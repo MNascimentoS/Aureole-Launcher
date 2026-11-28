@@ -18,7 +18,7 @@ import dev.mnascimentos.aureole.core.designsystem.utils.AureolePreview
 import dev.mnascimentos.aureole.feature.home.components.clock.EditClockOverlay
 import dev.mnascimentos.aureole.feature.home.components.clock.model.EditClockOverlayOptions
 import dev.mnascimentos.aureole.feature.home.components.onboarding.model.OnboardingUiState
-import dev.mnascimentos.aureole.fixtures.HomeCase
+import dev.mnascimentos.aureole.fixtures.HomeBehindCase
 import dev.mnascimentos.aureole.fixtures.createSampleHomeData
 
 /** 2026-11-11 17:29 UTC, o mesmo instante de `telas/relogio`, para os tiles de formato saírem iguais. */
@@ -40,7 +40,7 @@ private fun P02AvisoOnboardingScreenshotTest() {
     val uiState = sampleData.uiState.copy(
         onboarding = OnboardingUiState(stage = OnboardingStage.CHECKLIST, isChecklistExpanded = false)
     )
-    HomeCase(uiState) {
+    HomeBehindCase(uiState) {
         EditClockOverlay(
             uiState = uiState,
             actions = sampleData.actions,
