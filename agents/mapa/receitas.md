@@ -52,6 +52,8 @@ Exemplo: `app/src/screenshotTest/java/dev/mnascimentos/aureole/telas/<tela>/<Tel
    `@paisagem`; caso fora de `HomeCase`/`SettingsRootCase`/`SettingsSheetCase` vai dentro de `OrientedCase { }`.
 4. KDoc antes do `package` com o título da tela, `@en`, `@area` e `@paisagem`; KDoc em cada função com o título do
    estado na primeira frase e `@en` (`aureole_screenshots.md` §3). Nada a listar em outro arquivo.
+5. Sheet ou dialog dos ajustes sai sobre o que está atrás, borrado: `SettingsSheetCase(sheet)` (raiz atrás) ou
+   `BlurredBehindCase(behind, content)` (outra tela atrás, com um só scrim), ambos em `fixtures/SettingsFixtures.kt`.
 
 ### Passo de fluxo
 Exemplo: `app/src/screenshotTest/java/dev/mnascimentos/aureole/fluxos/<fluxo>/<Fluxo>FluxoScreenshotTest.kt`.

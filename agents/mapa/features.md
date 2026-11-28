@@ -67,7 +67,7 @@ Caminhos relativos a `app/src/main/java/dev/mnascimentos/aureole/` (`M/`). Só e
 | Navegação de sheets | `model/SettingsSheetNav.kt`: `SettingsSheet` (Area/Child), `SettingsSheetEvent`, enums `SettingsArea` (APPEARANCE, BEHAVIOR, ADVANCED), `SettingsChildKind`, `SettingsInnerKind` |
 - Sheet de área: `components/SettingsSheetHost.kt` (estado em `rememberSaveable`). Sheets filhos: `components/SettingsChildSheets.kt` (CARDS_GLASS, RELEASE_NOTES, CONTRIBUTORS, WALLPAPER_EDITOR).
 - Seções em `sections/` (Appearance, Behavior, Advanced); editor de wallpaper em `components/wallpaper/`.
-- Dialogs de tela em `screens/SettingsScreen.kt`: CreateFolder, ResetGrid, FavoriteApps, ContainerPosition, SettingsButtonPosition, SearchIconPosition (condicionados a `show*`). Lock screen: `components/BackgroundLockScreenRow.kt`.
+- Dialogs de tela em `screens/SettingsScreen.kt`: CreateFolder e FavoriteApps (condicionados a `show*`). O reset de layout e as sheets de posição (container, botão, busca) saíram (`settings-preview` D-01); as posições salvas continuam lidas pela home. Lock screen: `components/BackgroundLockScreenRow.kt`.
 - `ReleaseNotesBottomSheet` abre em `SettingsRootScreen.kt` ao tocar a versão; `LicenseDetailBottomSheet` em `SettingsLicensesScreen.kt`.
 
 ## secretgame

@@ -10,7 +10,7 @@ Antes de criar um composable, procure aqui. Regras em `agents/aureole_components
 | AureoleMenuSheet | composable/menu/AureoleMenuSheet.kt | Base do menu com header e conteúdo livre | title, onDismiss, params, content(dismiss) | Só se o conteúdo não for lista de `MenuEntry` |
 | AureoleMenuEntries | composable/menu/AureoleMenuEntries.kt | Renderiza `MenuEntry` (Row, Section, Divider, Content); `internal` | entries | Já vem dentro dos dois acima |
 | AureoleMenuRow / SectionLabel / Note | composable/menu/AureoleMenuRows.kt | Linha, rótulo de seção e nota | MenuRowParams, text | Via `MenuEntry`; avulso só em layout próprio |
-| AureoleRadioSheet / AureoleRadioRow | composable/menu/AureoleRadioSheet.kt, AureoleRadioRow.kt | Sheet e linha de escolha única | RadioSheetModels (menu/model) | Escolha única em lista |
+| AureoleRadioRow | composable/menu/AureoleRadioRow.kt | Linha de escolha única | - | Escolha única em lista (ação do atalho) |
 | AureoleSwitchRow | composable/menu/AureoleSwitchRow.kt | Linha com switch | SwitchRowParams | Toggle dentro de menu/sheet |
 | OverlaySheetHeader (+Logo) | core/designsystem/components/OverlaySheetHeader.kt | Cabeçalho de toda sheet; `internal`, token `sheetHeaderGap` | título, modifier, ação opcional | Sempre; ajuste aqui, nunca numa sheet só |
 | AureoleEditOverlay | core/designsystem/components/AureoleEditOverlay.kt | Overlay base de edição; alça visível no topo (`OverlaySheetGestureZone`, `internal`: barra `SheetHandleBarHeight`, alvo 48 dp, TalkBack "Fechar"). `showsDismissFeedback` no config: alça acesa e tick `SegmentFrequentTick` ao arrastar abaixo da altura de fechar (só a sheet do relógio) | AureoleEditOverlayParams | Sheet fora do padrão de menu |
