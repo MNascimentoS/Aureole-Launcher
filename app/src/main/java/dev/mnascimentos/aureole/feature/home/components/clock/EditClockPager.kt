@@ -68,7 +68,7 @@ internal fun EditClockPager(
             modifier = Modifier
                 .fillMaxWidth()
                 .semantics { contentDescription = description }
-                .fadingEdges(scrollState, AureoleDS.dimens.xSmall)
+                .fadingEdges(scrollState, AureoleDS.dimens.fadingEdge)
                 .verticalScroll(scrollState)
                 .padding(horizontal = AureoleDS.dimens.small)
         ) {

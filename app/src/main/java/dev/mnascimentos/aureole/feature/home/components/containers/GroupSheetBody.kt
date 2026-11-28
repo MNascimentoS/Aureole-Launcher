@@ -78,7 +78,7 @@ private fun ColumnScope.GroupTabs(params: GroupSheetBodyParams) {
             .weight(1f, fill = false)
             .fillMaxWidth()
             .reorderAutoScrollViewport(autoScroll)
-            .fadingEdges(scrollState, AureoleDS.dimens.xSmall)
+            .fadingEdges(scrollState, AureoleDS.dimens.fadingEdge)
             .verticalScroll(scrollState)
     ) {
         GroupTipCard(
@@ -118,7 +118,7 @@ private fun ColumnScope.GroupScrollingPage(content: @Composable ColumnScope.() -
         modifier = Modifier
             .weight(1f, fill = false)
             .fillMaxWidth()
-            .fadingEdges(scrollState, AureoleDS.dimens.xSmall)
+            .fadingEdges(scrollState, AureoleDS.dimens.fadingEdge)
             .verticalScroll(scrollState),
         content = content
     )
