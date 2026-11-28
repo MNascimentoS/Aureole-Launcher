@@ -13,6 +13,13 @@ fun clockColorRefFor(uiState: MainUiState, role: ComponentColorRole): ThemeColor
     ComponentColorRole.CARD -> clockColorRefOf(uiState.clockBackgroundColor, uiState.clockBackgroundColorRef)
 }
 
+/** Section label of the color page for [role] ("Clock text color", "Clock card color"; shown in capitals). */
+@StringRes
+fun clockColorLabelRes(role: ComponentColorRole): Int = when (role) {
+    ComponentColorRole.TEXT -> R.string.home_clock_color_text_label
+    ComponentColorRole.CARD -> R.string.home_clock_color_card_label
+}
+
 /** Title of the Colors row and of the color picker for [role] ("Text color", "Card color"). */
 @StringRes
 fun clockColorTitleRes(role: ComponentColorRole): Int = when (role) {

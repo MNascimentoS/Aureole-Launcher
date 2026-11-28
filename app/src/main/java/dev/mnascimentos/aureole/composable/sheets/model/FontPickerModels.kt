@@ -11,22 +11,24 @@ import dev.mnascimentos.aureole.core.designsystem.theme.model.FONT_KEY_LAUNCHER
  * has a bold switch, and applies every choice at once (a tap on a font also closes it).
  *
  * @property title Title of the sheet ("Clock font").
- * @property subtitle Line under the title ("Only for this clock").
+ * @property subtitle Line under the title; null for none.
  * @property sectionLabel Label above the grid ("CLOCK FONT").
  * @property sample Text each tile writes in its font (the current time, in the clock's format).
  * @property isBold Whether the bold switch is on; the samples follow it.
  * @property onBoldChange Called when the bold switch is flipped.
  * @property preview The component drawn above the sheet, so every choice shows on it at once.
+ * @property onSettingsClick Opens the Aureole settings from the header logo; null hides the logo.
  * @property startsExpanded Whether the sheet opens expanded; screenshots check the expanded height.
  */
 data class ComponentFontOptions(
     val title: String,
-    val subtitle: String,
+    val subtitle: String?,
     val sectionLabel: String,
     val sample: String,
     val isBold: Boolean,
     val onBoldChange: (Boolean) -> Unit,
     val preview: (@Composable BoxScope.() -> Unit)? = null,
+    val onSettingsClick: (() -> Unit)? = null,
     val startsExpanded: Boolean = false
 )
 

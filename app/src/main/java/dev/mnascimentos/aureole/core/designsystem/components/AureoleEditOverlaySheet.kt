@@ -305,7 +305,7 @@ internal fun OverlaySheetBody(
                 modifier = Modifier.padding(
                     start = AureoleDS.dimens.small,
                     end = AureoleDS.dimens.small,
-                    top = if (decorations.hasTabBottomBar) AureoleDS.dimens.xSmall else AureoleDS.dimens.small,
+                    top = if (decorations.hasTabBottomBar) 0.dp else AureoleDS.dimens.small,
                     bottom = if (decorations.hasTabBottomBar) AureoleDS.dimens.xSmall else AureoleDS.dimens.medium
                 )
             ) {

@@ -6,7 +6,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.res.stringResource
-import dev.mnascimentos.aureole.R
 import dev.mnascimentos.aureole.composable.sheets.AureoleSheetSavedHint
 import dev.mnascimentos.aureole.composable.sheets.asSheetPage
 import dev.mnascimentos.aureole.composable.sheets.model.ComponentColorRole
@@ -21,7 +20,7 @@ import dev.mnascimentos.aureole.feature.home.model.MainUiState
 import kotlinx.coroutines.launch
 
 /**
- * The header of the color page (RF-E4): back arrow, "Text color" / "Card color" and "Only for this clock". Back
+ * The header of the color page (RF-E4): back arrow, "Text color" / "Card color", no subtitle. Back
  * ([onBack]) returns to the Colors tab; dragging down or tapping outside still closes the editor ([onClose]).
  */
 @Composable
@@ -33,7 +32,7 @@ internal fun AureoleEditOverlayConfig.withColorPage(
     if (role == null) return this
     return asSheetPage(
         title = stringResource(clockColorTitleRes(role)),
-        subtitle = stringResource(R.string.home_clock_picker_subtitle),
+        subtitle = null,
         onBack = onBack,
         onClose = onClose
     )

@@ -141,12 +141,12 @@ class AureoleEditOverlaySheetTest {
     fun `when there is a subtitle and no title icon, title and subtitle should share the same center`() {
         renderHeader(
             onSettingsClick = {},
-            decorations = OverlaySheetDecorations(headerSlots = OverlayHeaderSlots(subtitle = "Only for this clock")),
+            decorations = OverlaySheetDecorations(headerSlots = OverlayHeaderSlots(subtitle = "Subtitle")),
             title = "Text color"
         )
 
         val title = composeTestRule.onNodeWithText("Text color").getUnclippedBoundsInRoot()
-        val subtitle = composeTestRule.onNodeWithText("Only for this clock").getUnclippedBoundsInRoot()
+        val subtitle = composeTestRule.onNodeWithText("Subtitle").getUnclippedBoundsInRoot()
         // RF-C3: the shorter title centers on the subtitle instead of leaning to its start.
         assertEquals(((title.left + title.right) / 2).value, ((subtitle.left + subtitle.right) / 2).value, 0.5f)
         assertTrue(abs(((title.left + title.right) / 2).value - SHEET_WIDTH.value / 2) <= 0.5f)

@@ -25,9 +25,9 @@ import dev.mnascimentos.aureole.core.designsystem.palette.ThemeColorRef
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleDS
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleLauncherTheme
 import dev.mnascimentos.aureole.core.designsystem.utils.AureolePreview
+import dev.mnascimentos.aureole.feature.home.components.clock.model.clockColorLabelRes
 import dev.mnascimentos.aureole.feature.home.components.clock.model.clockColorRefFor
 import dev.mnascimentos.aureole.feature.home.components.clock.model.clockColorTiles
-import dev.mnascimentos.aureole.feature.home.components.clock.model.clockColorTitleRes
 import dev.mnascimentos.aureole.feature.home.components.clock.model.selectedClockColorTile
 import dev.mnascimentos.aureole.feature.home.components.clock.model.toClockColorRef
 import dev.mnascimentos.aureole.feature.home.model.MainUiState
@@ -35,7 +35,8 @@ import dev.mnascimentos.aureole.feature.home.model.MainUiState
 /**
  * The color page of the clock editor, shown in the sheet itself in place of the tabs (RF-E4, D-02): "None" first for
  * the card, "Theme", "Current" when the saved color is in no palette, then the palettes. Each card tile is that card
- * with a strip in the current text color; each text tile is a strip in that color over the current card (RF-E6).
+ * with a strip in the current text color; each text tile is the strip of that color over the background of its own
+ * palette, with no outline (RF-05). A tap keeps the page open.
  * Tapping a tile reports its color through [onPick] (null: "None" or the text "Theme").
  */
 @Composable
@@ -50,10 +51,9 @@ internal fun EditClockColorPage(
     val marked = selectedClockColorTile(saved, role, isDarkTheme).key
     val textColor = clockColorRefFor(uiState, ComponentColorRole.TEXT)?.resolve(AureoleDS.colors)
         ?: clockDefaultColor(ComponentColorRole.TEXT)
-    val cardColor = clockColorRefFor(uiState, ComponentColorRole.CARD)?.resolve(AureoleDS.colors)
     ThemePickerGrid(
         params = ThemePickerGridParams(
-            label = stringResource(clockColorTitleRes(role)),
+            label = stringResource(clockColorLabelRes(role)),
             columns = ColorPageMetrics.COLUMNS
         ),
         modifier = Modifier.padding(horizontal = AureoleDS.dimens.small)
@@ -67,7 +67,11 @@ internal fun EditClockColorPage(
                         candidate,
                         textColor.takeIf { tile != ColorPageTile.None }
                     )
-                    ComponentColorRole.TEXT -> ColorTileLook(background = cardColor, strip = candidate)
+                    ComponentColorRole.TEXT -> ColorTileLook(
+                        background = textTileBackground(tile),
+                        strip = candidate,
+                        hasOutline = false
+                    )
                 },
                 isSelected = tile.key == marked,
                 onSelect = { onPick(tile.toClockColorRef(role)) }
@@ -75,6 +79,14 @@ internal fun EditClockColorPage(
         }
     }
 }
+
+/** The background of a text tile: the background of its own palette, or of the theme for "Theme" and "Current". */
+@Composable
+@ReadOnlyComposable
+private fun textTileBackground(tile: ColorPageTile): Color = when (tile) {
+    is ColorPageTile.Entry -> (tile.entry as? ComponentColorEntry.Palette)?.palette?.colors?.background
+    ColorPageTile.None -> null
+} ?: AureoleDS.colors.background
 
 /** The color a tile stands for under the current theme; null for "None". */
 @Composable

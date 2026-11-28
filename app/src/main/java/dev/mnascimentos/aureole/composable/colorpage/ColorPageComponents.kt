@@ -79,7 +79,11 @@ fun colorPageTileName(tile: ColorPageTile): String = when (tile) {
     }
 }
 
-/** A tile of a color page: [look] gives its background (null: none, the sheet's neutral surface) and its strip. */
+/**
+ * A tile of a color page: [look] gives its background (null: none, the sheet's neutral surface) and its strip.
+ * [ColorTileLook.hasOutline] draws the thin outline of an unselected tile; the selected one always has the light
+ * border.
+ */
 @Composable
 fun ColorPageTileChip(
     name: String,
@@ -97,8 +101,12 @@ fun ColorPageTileChip(
             .clip(shape)
             .background(background)
             .border(
-                if (isSelected) AureoleDS.dimens.borderMax else AureoleDS.dimens.borderMinimal,
-                if (isSelected) colors.onSurfaceHigh else colors.outline,
+                if (isSelected || !look.hasOutline) AureoleDS.dimens.borderMax else AureoleDS.dimens.borderMinimal,
+                when {
+                    isSelected -> colors.onSurfaceHigh
+                    look.hasOutline -> colors.outline
+                    else -> Color.Transparent
+                },
                 shape
             )
             .selectable(selected = isSelected, role = Role.RadioButton, onClick = onSelect)

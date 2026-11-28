@@ -45,7 +45,8 @@ internal fun ComponentFontSheet(
                 title = options.title,
                 subtitle = options.subtitle,
                 isLeftHanded = LocalLeftHanded.current,
-                showHeaderAction = false
+                onSettingsClick = { options.onSettingsClick?.invoke() },
+                showHeaderAction = options.onSettingsClick != null
             ),
             previewContent = options.preview,
             sheetContent = {
@@ -80,7 +81,7 @@ private fun ComponentFontSheetPreview() {
             onDismissRequest = {},
             options = ComponentFontOptions(
                 title = "Clock font",
-                subtitle = "Only for this clock",
+                subtitle = null,
                 sectionLabel = "Clock font",
                 sample = "16:16",
                 isBold = isBold,

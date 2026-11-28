@@ -31,9 +31,9 @@ sealed interface ColorPageTile {
 
 /**
  * How a tile of a color page looks: its [background] (null: no card, the sheet's neutral surface) and its [strip]
- * (null: the "None" mark).
+ * (null: the "None" mark); [hasOutline] draws the thin outline of an unselected tile.
  */
-data class ColorTileLook(val background: Color?, val strip: Color?)
+data class ColorTileLook(val background: Color?, val strip: Color?, val hasOutline: Boolean = true)
 
 /**
  * The tile that stands for the [saved] color of a card whose theme color is saved as [themeRef]: null is "None",

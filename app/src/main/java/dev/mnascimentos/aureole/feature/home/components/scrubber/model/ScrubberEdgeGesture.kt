@@ -1,37 +1,49 @@
 package dev.mnascimentos.aureole.feature.home.components.scrubber.model
 
-/** How long a finger resting on the alphabet edge of the home waits before the drawer opens on its letter. */
-const val EDGE_HOLD_MS = 180L
+import kotlin.math.abs
+
+/** A finger that leaves the edge mostly up or down this many touch slops before pulling in is not a pull. */
+const val EDGE_VERTICAL_YIELD_SLOPS = 3f
 
 /** What a touch that started on the alphabet edge of the home turned into. */
 enum class EdgePressOutcome {
-    /** Still down, still within the touch slop and the hold has not run out yet. */
+    /** Still down and not yet pulled in past the touch slop. */
     WAITING,
 
-    /** Held long enough or moved past the touch slop: open the drawer and scrub with the finger. */
+    /** Pulled in from the edge past the touch slop: open the drawer and scrub with the finger. */
     SCRUB,
 
-    /** Lifted before the hold: a plain tap, the edge does nothing. */
+    /** Lifted before pulling in: a plain tap, the edge does nothing. */
     TAP,
 
-    /** Something under the finger (a scrolling widget) took the movement: leave the gesture to it. */
+    /** Something under the finger took the movement, or the finger went up or down instead of in: not a pull. */
     YIELD
 }
 
 /** One reading of the finger while the edge waits to decide. */
 data class EdgePressSample(
     val isPressed: Boolean,
-    val travelPx: Float,
+    /** Travel from the touch down towards the inside of the screen; negative when the finger goes to the edge. */
+    val inwardPx: Float,
+    /** Vertical travel from the touch down, either way. */
+    val verticalPx: Float,
     val touchSlopPx: Float,
-    val isConsumed: Boolean = false,
-    val hasHoldElapsed: Boolean = false
+    val isConsumed: Boolean = false
 )
 
-/** The edge decision: a tap stays a tap, a hold or a move past the touch slop starts the scrub. */
+/** Horizontal travel [dxPx] as a pull into the screen: leftwards from the right edge, rightwards when left-handed. */
+fun inwardTravelPx(dxPx: Float, isLeftHanded: Boolean): Float = if (isLeftHanded) dxPx else -dxPx
+
+/**
+ * The edge decision, the gesture the onboarding teaches: the finger comes in from the alphabet edge and only then
+ * goes down the letters. A tap stays a tap, and a finger that goes up or down the edge without coming in is left to
+ * the home.
+ */
 fun edgePressOutcome(sample: EdgePressSample): EdgePressOutcome = when {
     !sample.isPressed -> EdgePressOutcome.TAP
     sample.isConsumed -> EdgePressOutcome.YIELD
-    sample.hasHoldElapsed || sample.travelPx > sample.touchSlopPx -> EdgePressOutcome.SCRUB
+    sample.inwardPx > sample.touchSlopPx -> EdgePressOutcome.SCRUB
+    abs(sample.verticalPx) > sample.touchSlopPx * EDGE_VERTICAL_YIELD_SLOPS -> EdgePressOutcome.YIELD
     else -> EdgePressOutcome.WAITING
 }
 

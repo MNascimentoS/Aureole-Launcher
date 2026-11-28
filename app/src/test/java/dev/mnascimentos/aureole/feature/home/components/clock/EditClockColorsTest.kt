@@ -97,7 +97,7 @@ class EditClockColorsTest {
     }
 
     @Test
-    fun `the card page opens in the sheet with None first, hides the tabs and goes back after a pick`() {
+    fun `the card page opens in the sheet with None first, hides the tabs and stays open after a pick`() {
         var picked: ThemeColorRef? = null
         val actions = createDefaultHomeScreenActions().copy(onUpdateClockBackgroundColor = { picked = it })
         setSheet(MainUiState(), actions)
@@ -105,13 +105,17 @@ class EditClockColorsTest {
         composeTestRule.onNodeWithText(string(R.string.home_clock_color_card_title)).performClick()
         advance()
 
-        composeTestRule.onNodeWithText(string(R.string.home_clock_picker_subtitle)).assertIsDisplayed()
+        composeTestRule.onNodeWithText(string(R.string.home_clock_color_card_label).uppercase()).assertIsDisplayed()
+        composeTestRule.onNodeWithText("Only for this clock").assertDoesNotExist()
         composeTestRule.onNode(hasText(string(R.string.home_clock_color_none)) and isSelectable()).assertIsSelected()
         composeTestRule.onNodeWithText("Format").assertDoesNotExist()
         composeTestRule.onNodeWithText(frostbitePalette.name).performClick()
         advance()
 
         assertEquals(frostbitePalette.name, paletteNameOf(picked, ComponentColorRole.CARD))
+        composeTestRule.onNodeWithText("Format").assertDoesNotExist()
+        composeTestRule.onNodeWithContentDescription(string(R.string.overlay_sheet_page_back)).performClick()
+        advance()
         composeTestRule.onNodeWithText("Format").assertIsDisplayed()
     }
 

@@ -54,7 +54,8 @@ internal fun ComponentColorSheet(
                 title = options.title,
                 subtitle = options.subtitle,
                 isLeftHanded = LocalLeftHanded.current,
-                showHeaderAction = false
+                onSettingsClick = { options.onSettingsClick?.invoke() },
+                showHeaderAction = options.onSettingsClick != null
             ),
             previewContent = options.preview,
             sheetContent = {
@@ -116,7 +117,7 @@ private fun ComponentColorSheetPreview() {
             options = ComponentColorOptions(
                 role = ComponentColorRole.TEXT,
                 title = "Text color",
-                subtitle = "Only for this clock",
+                subtitle = null,
                 selected = selected,
                 themeColor = AureoleDS.colors.onSurfaceHigh,
                 onSelect = { selected = it }

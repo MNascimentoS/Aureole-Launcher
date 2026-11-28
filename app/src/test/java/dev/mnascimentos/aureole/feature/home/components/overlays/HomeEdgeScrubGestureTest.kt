@@ -15,7 +15,6 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.unit.dp
-import dev.mnascimentos.aureole.feature.home.components.scrubber.model.EDGE_HOLD_MS
 import dev.mnascimentos.aureole.feature.home.components.scrubber.model.ScrubberBounds
 import dev.mnascimentos.aureole.feature.home.components.scrubber.model.letterCenterY
 import dev.mnascimentos.aureole.feature.home.components.scrubber.model.letterIndexAt
@@ -32,7 +31,10 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 private const val TAG = "home"
-private const val HOLD_MARGIN_MS = 60L
+private const val SETTLE_MS = 60L
+private const val REST_MS = 600L
+private const val PULL_STEP_PX = 30f
+private const val PULL_STEPS = 3
 private const val EDGE_X_PX = 4f
 private const val LETTER_COUNT = 26
 private const val P_INDEX = 15
@@ -86,18 +88,22 @@ class HomeEdgeScrubGestureTest {
         return bounds.topPx + letterCenterY(index, bounds.heightPx, LETTER_COUNT)
     }
 
-    private fun holdDown(position: (width: Float, height: Float) -> Offset) {
-        composeTestRule.mainClock.autoAdvance = false
-        composeTestRule.onNodeWithTag(TAG).performTouchInput { down(position(width.toFloat(), height.toFloat())) }
-        composeTestRule.mainClock.advanceTimeBy(EDGE_HOLD_MS + HOLD_MARGIN_MS)
+    /** Comes in from the edge, as the coach's finger does: down at [position], then towards the inside. */
+    private fun pullIn(isLeftHanded: Boolean = false, position: (width: Float, height: Float) -> Offset) {
+        val step = if (isLeftHanded) PULL_STEP_PX else -PULL_STEP_PX
+        composeTestRule.onNodeWithTag(TAG).performTouchInput {
+            down(position(width.toFloat(), height.toFloat()))
+            repeat(PULL_STEPS) { moveBy(Offset(step, 0f)) }
+        }
+        composeTestRule.waitForIdle()
     }
 
     @Test
-    fun `holding on the alphabet edge at P opens the drawer with the finger on P`() {
+    fun `pulling in from the alphabet edge at P opens the drawer with the finger on P`() {
         setHome()
         var heightPx = 0f
 
-        holdDown { width, height ->
+        pullIn { width, height ->
             heightPx = height
             Offset(width - EDGE_X_PX, letterY(height, P_INDEX))
         }
@@ -109,26 +115,39 @@ class HomeEdgeScrubGestureTest {
     }
 
     @Test
-    fun `sliding after the hold follows the finger from A to Z and lifting ends the scrub`() {
+    fun `going down after the pull follows the finger from A to Z and lifting ends the scrub`() {
         setHome()
         var heightPx = 0f
-        holdDown { width, height ->
+        pullIn { width, height ->
             heightPx = height
             Offset(width - EDGE_X_PX, letterY(height, P_INDEX))
         }
         val bounds = bounds(heightPx)
 
-        composeTestRule.onNodeWithTag(TAG).performTouchInput { moveTo(Offset(width - EDGE_X_PX, bounds.topPx)) }
+        composeTestRule.onNodeWithTag(TAG).performTouchInput { moveTo(Offset(width / 2f, bounds.topPx)) }
         assertEquals(0, letterIndexAt(touchYs.last(), bounds.heightPx, LETTER_COUNT))
-        composeTestRule.onNodeWithTag(TAG).performTouchInput { moveTo(Offset(width - EDGE_X_PX, bounds.bottomPx)) }
+        composeTestRule.onNodeWithTag(TAG).performTouchInput { moveTo(Offset(width / 2f, bounds.bottomPx)) }
         assertEquals(LETTER_COUNT - 1, letterIndexAt(touchYs.last(), bounds.heightPx, LETTER_COUNT))
         composeTestRule.onNodeWithTag(TAG).performTouchInput { up() }
-        composeTestRule.mainClock.advanceTimeBy(HOLD_MARGIN_MS)
+        composeTestRule.waitForIdle()
 
         assertEquals(-1f, touchYs.last(), 0f)
         assertEquals(listOf(true, false), scrubStates)
         assertEquals(1, drawerOpenCount)
         assertFalse(shadeOpened)
+    }
+
+    @Test
+    fun `pulling in and down at once still opens the drawer`() {
+        setHome()
+
+        composeTestRule.onNodeWithTag(TAG).performTouchInput {
+            down(Offset(width - EDGE_X_PX, letterY(height.toFloat(), P_INDEX)))
+            repeat(PULL_STEPS) { moveBy(Offset(-PULL_STEP_PX, PULL_STEP_PX)) }
+        }
+
+        assertEquals(1, drawerOpenCount)
+        assertEquals(listOf(true), scrubStates)
     }
 
     @Test
@@ -140,7 +159,7 @@ class HomeEdgeScrubGestureTest {
             down(Offset(width - EDGE_X_PX, y))
             up()
         }
-        composeTestRule.mainClock.advanceTimeBy(EDGE_HOLD_MS + HOLD_MARGIN_MS)
+        composeTestRule.mainClock.advanceTimeBy(SETTLE_MS)
 
         assertEquals(0, drawerOpenCount)
         assertTrue(touchYs.isEmpty())
@@ -148,40 +167,59 @@ class HomeEdgeScrubGestureTest {
     }
 
     @Test
-    fun `holding on the edge above the alphabet does nothing`() {
+    fun `a finger resting on the alphabet edge does nothing until it comes in`() {
+        setHome()
+        composeTestRule.mainClock.autoAdvance = false
+
+        composeTestRule.onNodeWithTag(TAG).performTouchInput {
+            down(Offset(width - EDGE_X_PX, letterY(height.toFloat(), P_INDEX)))
+        }
+        composeTestRule.mainClock.advanceTimeBy(REST_MS)
+        assertEquals(0, drawerOpenCount)
+        assertTrue(scrubStates.isEmpty())
+
+        composeTestRule.onNodeWithTag(TAG).performTouchInput {
+            repeat(PULL_STEPS) { moveBy(Offset(-PULL_STEP_PX, 0f)) }
+        }
+        composeTestRule.mainClock.advanceTimeBy(SETTLE_MS)
+        assertEquals(1, drawerOpenCount)
+    }
+
+    @Test
+    fun `pulling in from the edge above the alphabet does nothing`() {
         setHome()
 
-        holdDown { width, height -> Offset(width - EDGE_X_PX, bounds(height).topPx / 2f) }
+        pullIn { width, height -> Offset(width - EDGE_X_PX, bounds(height).topPx / 2f) }
 
         assertEquals(0, drawerOpenCount)
         assertTrue(scrubStates.isEmpty())
     }
 
     @Test
-    fun `holding inside the screen at the alphabet height does nothing`() {
+    fun `dragging sideways inside the screen at the alphabet height does nothing`() {
         setHome()
 
-        holdDown { width, height -> Offset(width / 2f, letterY(height, P_INDEX)) }
+        pullIn { width, height -> Offset(width / 2f, letterY(height, P_INDEX)) }
 
         assertEquals(0, drawerOpenCount)
         assertTrue(scrubStates.isEmpty())
     }
 
     @Test
-    fun `holding on the right edge in left handed mode does nothing`() {
+    fun `pulling in from the right edge in left handed mode does nothing`() {
         setHome(isLeftHanded = true)
 
-        holdDown { width, height -> Offset(width - EDGE_X_PX, letterY(height, P_INDEX)) }
+        pullIn { width, height -> Offset(width - EDGE_X_PX, letterY(height, P_INDEX)) }
 
         assertEquals(0, drawerOpenCount)
     }
 
     @Test
-    fun `holding on the left edge in left handed mode opens the drawer on the letter`() {
+    fun `pulling in from the left edge in left handed mode opens the drawer on the letter`() {
         setHome(isLeftHanded = true)
         var heightPx = 0f
 
-        holdDown { _, height ->
+        pullIn(isLeftHanded = true) { _, height ->
             heightPx = height
             Offset(EDGE_X_PX, letterY(height, P_INDEX))
         }
@@ -191,27 +229,27 @@ class HomeEdgeScrubGestureTest {
     }
 
     @Test
-    fun `holding on the edge with the alphabet disabled does nothing`() {
+    fun `pulling in from the edge with the alphabet disabled does nothing`() {
         setHome(isDisabled = true)
 
-        holdDown { width, height -> Offset(width - EDGE_X_PX, letterY(height, P_INDEX)) }
+        pullIn { width, height -> Offset(width - EDGE_X_PX, letterY(height, P_INDEX)) }
 
         assertEquals(0, drawerOpenCount)
     }
 
     @Test
-    fun `a vertical swipe starting on the alphabet edge scrubs instead of opening the shade`() {
+    fun `a vertical swipe down the alphabet edge neither scrubs nor opens the shade`() {
         setHome()
 
         composeTestRule.onNodeWithTag(TAG).performTouchInput {
-            down(Offset(width - EDGE_X_PX, letterY(height.toFloat(), P_INDEX)))
+            down(Offset(width - EDGE_X_PX, letterY(height.toFloat(), 0)))
             repeat(4) { moveBy(Offset(0f, 60f)) }
             up()
         }
 
         assertFalse(shadeOpened)
-        assertEquals(1, drawerOpenCount)
-        assertEquals(listOf(true, false), scrubStates)
+        assertEquals(0, drawerOpenCount)
+        assertTrue(scrubStates.isEmpty())
     }
 
     @Test

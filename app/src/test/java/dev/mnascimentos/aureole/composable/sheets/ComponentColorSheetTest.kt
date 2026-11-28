@@ -1,7 +1,6 @@
 package dev.mnascimentos.aureole.composable.sheets
 
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
@@ -34,7 +33,7 @@ class ComponentColorSheetTest {
                     color = ComponentColorOptions(
                         role = role,
                         title = "Text color",
-                        subtitle = "Only for this clock",
+                        subtitle = null,
                         selected = selected,
                         themeColor = Color.White,
                         onSelect = { picked += it }
@@ -50,7 +49,7 @@ class ComponentColorSheetTest {
     fun `shows the component header and marks Theme when nothing is saved`() {
         render(selected = null)
 
-        composeTestRule.onNodeWithText("Only for this clock").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Only for this clock").assertDoesNotExist()
         composeTestRule.onNodeWithText("Theme").assertIsSelected()
         composeTestRule.onNodeWithText("Current").assertDoesNotExist()
     }

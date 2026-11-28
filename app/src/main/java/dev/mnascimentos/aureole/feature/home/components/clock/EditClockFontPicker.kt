@@ -12,6 +12,7 @@ import dev.mnascimentos.aureole.composable.clock.model.formatClockSample
 import dev.mnascimentos.aureole.composable.sheets.PickFontBottomSheet
 import dev.mnascimentos.aureole.composable.sheets.model.ComponentFontOptions
 import dev.mnascimentos.aureole.composable.sheets.model.ThemePickerSheetOptions
+import dev.mnascimentos.aureole.composable.showsHomeSheetLogo
 import dev.mnascimentos.aureole.core.data.model.resolveClockFont
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleLauncherTheme
 import dev.mnascimentos.aureole.core.designsystem.utils.AureolePreview
@@ -38,6 +39,7 @@ internal fun EditClockFontPicker(
         DateFormat.is24HourFormat(LocalContext.current)
     )
     val title = stringResource(R.string.home_clock_font_title)
+    val openSettings: (() -> Unit)? = if (showsHomeSheetLogo()) actions.onSettingsClick else null
     PickFontBottomSheet(
         selectedFontName = font.fontKey,
         onFontSelected = actions.onUpdateClockFontFamily,
@@ -45,12 +47,13 @@ internal fun EditClockFontPicker(
         options = ThemePickerSheetOptions(
             componentFont = ComponentFontOptions(
                 title = title,
-                subtitle = stringResource(R.string.home_clock_picker_subtitle),
+                subtitle = null,
                 sectionLabel = title,
                 sample = formatClockSample(pattern, LocalConfiguration.current.locales[0], nowMillis),
                 isBold = font.isBold,
                 onBoldChange = actions.onUpdateClockFontBold,
-                preview = preview
+                preview = preview,
+                onSettingsClick = openSettings
             )
         )
     )
