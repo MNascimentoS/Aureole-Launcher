@@ -35,7 +35,7 @@ class ComponentFontSheetTest {
                     options = ThemePickerSheetOptions(
                         componentFont = ComponentFontOptions(
                             title = "Clock font",
-                            subtitle = "Only for this clock",
+                            subtitle = null,
                             sectionLabel = "Clock font",
                             sample = "16:16",
                             isBold = true,
@@ -52,7 +52,7 @@ class ComponentFontSheetTest {
     fun `opened by a component, shows its header, the bold switch and the launcher font marked first`() {
         renderComponent()
 
-        composeTestRule.onNodeWithText("Only for this clock").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Only for this clock").assertDoesNotExist()
         composeTestRule.onNodeWithText("CLOCK FONT").assertIsDisplayed()
         composeTestRule.onNodeWithText("Bold").assertIsDisplayed()
         composeTestRule.onNodeWithText("Launcher font").assertIsSelected()

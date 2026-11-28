@@ -34,7 +34,7 @@ class ComponentColorSheetTest {
                     color = ComponentColorOptions(
                         role = role,
                         title = "Text color",
-                        subtitle = "Only for this clock",
+                        subtitle = null,
                         selected = selected,
                         themeColor = Color.White,
                         onSelect = { picked += it }
@@ -50,7 +50,7 @@ class ComponentColorSheetTest {
     fun `shows the component header and marks Theme when nothing is saved`() {
         render(selected = null)
 
-        composeTestRule.onNodeWithText("Only for this clock").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Only for this clock").assertDoesNotExist()
         composeTestRule.onNodeWithText("Theme").assertIsSelected()
         composeTestRule.onNodeWithText("Current").assertDoesNotExist()
     }

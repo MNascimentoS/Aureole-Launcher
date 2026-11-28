@@ -47,7 +47,7 @@ internal fun EditClockFontPicker(
         options = ThemePickerSheetOptions(
             componentFont = ComponentFontOptions(
                 title = title,
-                subtitle = stringResource(R.string.home_clock_picker_subtitle),
+                subtitle = null,
                 sectionLabel = title,
                 sample = formatClockSample(pattern, LocalConfiguration.current.locales[0], nowMillis),
                 isBold = font.isBold,

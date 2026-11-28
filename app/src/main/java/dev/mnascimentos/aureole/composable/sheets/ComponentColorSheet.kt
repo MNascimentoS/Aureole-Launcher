@@ -117,7 +117,7 @@ private fun ComponentColorSheetPreview() {
             options = ComponentColorOptions(
                 role = ComponentColorRole.TEXT,
                 title = "Text color",
-                subtitle = "Only for this clock",
+                subtitle = null,
                 selected = selected,
                 themeColor = AureoleDS.colors.onSurfaceHigh,
                 onSelect = { selected = it }

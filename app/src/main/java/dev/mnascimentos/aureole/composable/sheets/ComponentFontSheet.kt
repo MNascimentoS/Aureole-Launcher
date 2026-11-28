@@ -81,7 +81,7 @@ private fun ComponentFontSheetPreview() {
             onDismissRequest = {},
             options = ComponentFontOptions(
                 title = "Clock font",
-                subtitle = "Only for this clock",
+                subtitle = null,
                 sectionLabel = "Clock font",
                 sample = "16:16",
                 isBold = isBold,
