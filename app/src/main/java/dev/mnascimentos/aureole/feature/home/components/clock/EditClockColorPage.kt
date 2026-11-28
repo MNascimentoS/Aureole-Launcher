@@ -25,9 +25,9 @@ import dev.mnascimentos.aureole.core.designsystem.palette.ThemeColorRef
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleDS
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleLauncherTheme
 import dev.mnascimentos.aureole.core.designsystem.utils.AureolePreview
+import dev.mnascimentos.aureole.feature.home.components.clock.model.clockColorLabelRes
 import dev.mnascimentos.aureole.feature.home.components.clock.model.clockColorRefFor
 import dev.mnascimentos.aureole.feature.home.components.clock.model.clockColorTiles
-import dev.mnascimentos.aureole.feature.home.components.clock.model.clockColorLabelRes
 import dev.mnascimentos.aureole.feature.home.components.clock.model.selectedClockColorTile
 import dev.mnascimentos.aureole.feature.home.components.clock.model.toClockColorRef
 import dev.mnascimentos.aureole.feature.home.model.MainUiState
@@ -67,9 +67,12 @@ internal fun EditClockColorPage(
                         candidate,
                         textColor.takeIf { tile != ColorPageTile.None }
                     )
-                    ComponentColorRole.TEXT -> ColorTileLook(background = textTileBackground(tile), strip = candidate)
+                    ComponentColorRole.TEXT -> ColorTileLook(
+                        background = textTileBackground(tile),
+                        strip = candidate,
+                        hasOutline = false
+                    )
                 },
-                hasOutline = role == ComponentColorRole.CARD,
                 isSelected = tile.key == marked,
                 onSelect = { onPick(tile.toClockColorRef(role)) }
             )
