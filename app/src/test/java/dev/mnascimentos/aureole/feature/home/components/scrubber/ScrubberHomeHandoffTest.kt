@@ -20,7 +20,6 @@ import dev.mnascimentos.aureole.composable.ProvideHomeUiState
 import dev.mnascimentos.aureole.core.designsystem.model.LocalLeftHanded
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleLauncherTheme
 import dev.mnascimentos.aureole.feature.home.HomeScreen
-import dev.mnascimentos.aureole.feature.home.components.scrubber.model.EDGE_HOLD_MS
 import dev.mnascimentos.aureole.feature.home.components.scrubber.model.ScrubberCallbacks
 import dev.mnascimentos.aureole.feature.home.components.scrubber.model.ScrubberMotion
 import dev.mnascimentos.aureole.feature.home.components.scrubber.model.ScrubberOptions
@@ -41,7 +40,10 @@ import org.robolectric.annotation.Config
 private val ALPHABET = ('A'..'Z').toList()
 private const val SWEEP_STEP_PX = 2
 private const val SWEEP_OVERSHOOT_PX = 30
-private const val HOLD_MARGIN_MS = 60L
+private const val SETTLE_MS = 60L
+private const val FRAME_MS = 16L
+private const val PULL_STEP_PX = 30f
+private const val PULL_STEPS = 3
 private const val EDGE_X_PX = 4f
 
 /** The letter the home computes for a Y is the letter the drawer scrubber selects for it (RF-20). */
@@ -105,9 +107,26 @@ class ScrubberHomeHandoffTest {
     }
 
     @Test
-    fun `holding on the home edge opens the drawer on P, follows the finger to Z and stays open on release`() {
+    fun `pulling in from the home edge opens the drawer on P, follows the finger to Z and stays open on release`() =
+        assertEdgeScrubSurvivesTheDrawerOpening(MainUiState())
+
+    /**
+     * With a home swipe on, opening the drawer takes the vertical detector off the home. That must not restart the
+     * edge detector, or the scrub ends under the finger and the letter is lost.
+     */
+    @Test
+    fun `the edge scrub keeps the letter when the swipe down is on and the drawer opens`() =
+        assertEdgeScrubSurvivesTheDrawerOpening(MainUiState(isSwipeDownNotificationsEnabled = true))
+
+    @Test
+    fun `the edge scrub keeps the letter when both home swipes are on and the drawer opens`() =
+        assertEdgeScrubSurvivesTheDrawerOpening(
+            MainUiState(isSwipeDownNotificationsEnabled = true, isSwipeUpAllAppsEnabled = true)
+        )
+
+    private fun assertEdgeScrubSurvivesTheDrawerOpening(base: MainUiState) {
         var uiState by mutableStateOf(
-            MainUiState(
+            base.copy(
                 isLoading = false,
                 alphabet = ALPHABET,
                 letterIndexMap = ALPHABET.withIndex().associate { (index, char) -> char to index }
@@ -138,25 +157,37 @@ class ScrubberHomeHandoffTest {
                     bounds.topPx + letterCenterY(ALPHABET.indexOf('P'), bounds.heightPx, ALPHABET.size)
                 )
             )
+            repeat(PULL_STEPS) { moveBy(Offset(-PULL_STEP_PX, 0f)) }
         }
-        composeTestRule.mainClock.advanceTimeBy(EDGE_HOLD_MS + HOLD_MARGIN_MS + ScrubberMotion.BADGE_ENTER_MS)
+        settle(SETTLE_MS + ScrubberMotion.BADGE_ENTER_MS)
 
         assertTrue(uiState.isAllAppsDrawerOpen)
         assertEquals("strip and badge both show P", 2, textCount("P"))
 
         composeTestRule.onRoot().performTouchInput {
             val bounds = scrubberBoundsFor(height.toFloat(), composeTestRule.density)
-            moveTo(Offset(width - EDGE_X_PX, bounds.bottomPx))
+            moveTo(Offset(width / 2f, bounds.bottomPx))
         }
-        composeTestRule.mainClock.advanceTimeBy(HOLD_MARGIN_MS + ScrubberMotion.BADGE_ENTER_MS)
+        settle(SETTLE_MS + ScrubberMotion.BADGE_ENTER_MS)
         assertEquals("the scrub kept going after the drawer opened", 2, textCount("Z"))
         assertEquals(1, textCount("P"))
 
         composeTestRule.onRoot().performTouchInput { up() }
-        composeTestRule.mainClock.advanceTimeBy(HOLD_MARGIN_MS + ScrubberMotion.BADGE_EXIT_MS * 2L)
+        settle(SETTLE_MS + ScrubberMotion.BADGE_EXIT_MS * 2L)
 
         assertTrue(uiState.isAllAppsDrawerOpen)
         assertEquals("the badge fades out on release", 1, textCount("Z"))
+    }
+
+    /**
+     * Runs [millis] of frames with a layout pass after each one, as a device does: the scrubber picks its letter
+     * while it is measured, and a bare clock advance composes without measuring.
+     */
+    private fun settle(millis: Long) {
+        repeat((millis / FRAME_MS).toInt() + 1) {
+            composeTestRule.mainClock.advanceTimeByFrame()
+            composeTestRule.waitForIdle()
+        }
     }
 
     private fun textCount(text: String): Int =

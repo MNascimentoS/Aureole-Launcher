@@ -9,59 +9,65 @@ class ScrubberEdgeGestureTest {
 
     private val slop = 8f
 
+    private fun sample(
+        inwardPx: Float = 0f,
+        verticalPx: Float = 0f,
+        isPressed: Boolean = true,
+        isConsumed: Boolean = false
+    ) = EdgePressSample(
+        isPressed = isPressed,
+        inwardPx = inwardPx,
+        verticalPx = verticalPx,
+        touchSlopPx = slop,
+        isConsumed = isConsumed
+    )
+
     @Test
-    fun `hold is between 150 and 200 ms`() {
-        assertTrue(EDGE_HOLD_MS in 150L..200L)
+    fun `finger resting within the slop keeps waiting, however long`() {
+        assertEquals(EdgePressOutcome.WAITING, edgePressOutcome(sample(inwardPx = 3f, verticalPx = 2f)))
+        assertEquals(EdgePressOutcome.WAITING, edgePressOutcome(sample(inwardPx = slop)))
     }
 
     @Test
-    fun `finger resting within the slop keeps waiting`() {
-        assertEquals(
-            EdgePressOutcome.WAITING,
-            edgePressOutcome(EdgePressSample(isPressed = true, travelPx = 3f, touchSlopPx = slop))
-        )
+    fun `pulling in past the slop starts the scrub`() {
+        assertEquals(EdgePressOutcome.SCRUB, edgePressOutcome(sample(inwardPx = slop + 1f)))
     }
 
     @Test
-    fun `finger still down when the hold runs out starts the scrub`() {
-        assertEquals(
-            EdgePressOutcome.SCRUB,
-            edgePressOutcome(
-                EdgePressSample(isPressed = true, travelPx = 0f, touchSlopPx = slop, hasHoldElapsed = true)
-            )
-        )
+    fun `pulling in while already going down still starts the scrub`() {
+        assertEquals(EdgePressOutcome.SCRUB, edgePressOutcome(sample(inwardPx = slop + 1f, verticalPx = slop * 2f)))
     }
 
     @Test
-    fun `moving past the slop starts the scrub before the hold`() {
-        assertEquals(
-            EdgePressOutcome.SCRUB,
-            edgePressOutcome(EdgePressSample(isPressed = true, travelPx = 9f, touchSlopPx = slop))
-        )
-        assertEquals(
-            EdgePressOutcome.WAITING,
-            edgePressOutcome(EdgePressSample(isPressed = true, travelPx = slop, touchSlopPx = slop))
-        )
+    fun `going down or up the edge without coming in is left to the home`() {
+        val far = slop * EDGE_VERTICAL_YIELD_SLOPS + 1f
+        assertEquals(EdgePressOutcome.YIELD, edgePressOutcome(sample(verticalPx = far)))
+        assertEquals(EdgePressOutcome.YIELD, edgePressOutcome(sample(verticalPx = -far)))
+        assertEquals(EdgePressOutcome.WAITING, edgePressOutcome(sample(verticalPx = far - 2f)))
     }
 
     @Test
-    fun `lifting before the hold is a plain tap`() {
-        assertEquals(
-            EdgePressOutcome.TAP,
-            edgePressOutcome(EdgePressSample(isPressed = false, travelPx = 0f, touchSlopPx = slop))
-        )
-        assertEquals(
-            EdgePressOutcome.TAP,
-            edgePressOutcome(EdgePressSample(isPressed = false, travelPx = 40f, touchSlopPx = slop, isConsumed = true))
-        )
+    fun `moving towards the edge never starts the scrub`() {
+        assertEquals(EdgePressOutcome.WAITING, edgePressOutcome(sample(inwardPx = -40f)))
+    }
+
+    @Test
+    fun `the pull is leftwards from the right edge and rightwards when left handed`() {
+        assertEquals(30f, inwardTravelPx(dxPx = -30f, isLeftHanded = false), 0f)
+        assertEquals(-30f, inwardTravelPx(dxPx = 30f, isLeftHanded = false), 0f)
+        assertEquals(30f, inwardTravelPx(dxPx = 30f, isLeftHanded = true), 0f)
+    }
+
+    @Test
+    fun `lifting before pulling in is a plain tap`() {
+        assertEquals(EdgePressOutcome.TAP, edgePressOutcome(sample(isPressed = false)))
+        val liftedOverChild = sample(inwardPx = 40f, isPressed = false, isConsumed = true)
+        assertEquals(EdgePressOutcome.TAP, edgePressOutcome(liftedOverChild))
     }
 
     @Test
     fun `movement taken by a child under the finger yields the gesture`() {
-        assertEquals(
-            EdgePressOutcome.YIELD,
-            edgePressOutcome(EdgePressSample(isPressed = true, travelPx = 40f, touchSlopPx = slop, isConsumed = true))
-        )
+        assertEquals(EdgePressOutcome.YIELD, edgePressOutcome(sample(inwardPx = 40f, isConsumed = true)))
     }
 
     @Test
