@@ -212,7 +212,7 @@ private fun rememberClockPagerState(initialTab: ClockTab): PagerState {
  * the sheet, with the real glass opacity (RF-B6). Never measured yet: it fills the width, as before.
  */
 @Composable
-private fun EditClockPreviewCard(
+internal fun EditClockPreviewCard(
     uiState: MainUiState,
     tempCustomGreeting: String,
     hazeState: HazeState? = null
