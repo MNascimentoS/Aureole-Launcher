@@ -10,26 +10,22 @@ package dev.mnascimentos.aureole.telas.ajustesfundo
 
 import androidx.compose.runtime.Composable
 import com.android.tools.screenshot.PreviewTest
-import dev.mnascimentos.aureole.composable.ProvideHomeUiState
 import dev.mnascimentos.aureole.core.data.model.WallpaperAdjustments
 import dev.mnascimentos.aureole.core.designsystem.model.GlassLevel
-import dev.mnascimentos.aureole.core.designsystem.theme.AureoleLauncherTheme
 import dev.mnascimentos.aureole.core.designsystem.utils.AureoleLandscapePreview
 import dev.mnascimentos.aureole.core.designsystem.utils.AureolePreview
-import dev.mnascimentos.aureole.feature.home.model.MainUiState
-import dev.mnascimentos.aureole.feature.settings.components.CardsGlassBottomSheet
 import dev.mnascimentos.aureole.feature.settings.components.wallpaper.WallpaperEditorOverlay
 import dev.mnascimentos.aureole.feature.settings.model.BlurOpacity
-import dev.mnascimentos.aureole.feature.settings.model.CardsGlassDraft
-import dev.mnascimentos.aureole.feature.settings.model.CardsGlassParams
 import dev.mnascimentos.aureole.feature.settings.model.SettingsArea
+import dev.mnascimentos.aureole.feature.settings.model.SettingsChildKind
 import dev.mnascimentos.aureole.feature.settings.model.SettingsInnerKind
 import dev.mnascimentos.aureole.feature.settings.model.SettingsSheet
 import dev.mnascimentos.aureole.feature.settings.model.SettingsUiState
 import dev.mnascimentos.aureole.feature.settings.model.WallpaperEditorParams
 import dev.mnascimentos.aureole.feature.settings.model.WallpaperEditorTab
-import dev.mnascimentos.aureole.fixtures.OrientedCase
+import dev.mnascimentos.aureole.fixtures.BlurredBehindCase
 import dev.mnascimentos.aureole.fixtures.SettingsSheetCase
+import dev.mnascimentos.aureole.fixtures.SettingsSheetContent
 
 private const val CARD_RADIUS_DP = 16
 
@@ -38,8 +34,6 @@ private val BackgroundSheet = SettingsSheet.Area(SettingsArea.APPEARANCE, inner 
 
 /** Valores ajustados, para a miniatura da foto não sair nos padrões. */
 private val EDITED = WallpaperAdjustments(zoom = 2f, dim = 0.45f, blurDp = 8f)
-
-private val MediumGlass = CardsGlassDraft(CARD_RADIUS_DP, GlassLevel.MEDIUM, BlurOpacity.MEDIUM.value)
 
 /**
  * Padrão.
@@ -57,28 +51,22 @@ private fun PadraoScreenshotTest() = SettingsSheetCase(sheet = BackgroundSheet)
 /**
  * Vidro dos cartões.
  *
- * Sheet "Vidro dos cartões" com raio e vidro médios.
+ * Sheet "Vidro dos cartões" com raio e vidro médios, aberta da Aparência sobre a raiz borrada.
  *
  * @en Cards glass
  */
 @PreviewTest
 @AureolePreview
 @Composable
-private fun VidroScreenshotTest() {
-    AureoleLauncherTheme {
-        ProvideHomeUiState(MainUiState()) {
-            CardsGlassBottomSheet(
-                params = CardsGlassParams(
-                    initial = MediumGlass,
-                    onChange = {},
-                    onCommit = {},
-                    onDismissRequest = {},
-                    isLeftHanded = false
-                )
-            )
-        }
-    }
-}
+private fun VidroScreenshotTest() = SettingsSheetCase(
+    sheet = SettingsSheet.Child(SettingsChildKind.CARDS_GLASS, returnTo = SettingsArea.APPEARANCE),
+    uiState = SettingsUiState(
+        cornerRadiusDp = CARD_RADIUS_DP,
+        isHazeEnabled = true,
+        hazeBlurLevel = GlassLevel.MEDIUM,
+        hazeOpacity = BlurOpacity.MEDIUM.value
+    )
+)
 
 /**
  * Imagem própria.
@@ -99,20 +87,23 @@ private fun FotoScreenshotTest() = SettingsSheetCase(
     )
 )
 
+/** O editor de foto sobre o seletor de fundo borrado, de onde ele é aberto (settings-preview D-02). */
 @Composable
-private fun EditorCase(tab: WallpaperEditorTab, isLeftHanded: Boolean) = OrientedCase {
-    AureoleLauncherTheme {
-        WallpaperEditorOverlay(
-            params = WallpaperEditorParams(
-                photoPath = null,
-                initial = EDITED,
-                onFinish = { _, _ -> },
-                onDismissRequest = {},
-                isLeftHanded = isLeftHanded,
-                initialTab = tab
-            )
-        )
+private fun EditorCase(tab: WallpaperEditorTab, isLeftHanded: Boolean) = BlurredBehindCase(
+    behind = {
+        SettingsSheetContent(sheet = BackgroundSheet, uiState = SettingsUiState(isLeftHandedMode = isLeftHanded))
     }
+) {
+    WallpaperEditorOverlay(
+        params = WallpaperEditorParams(
+            photoPath = null,
+            initial = EDITED,
+            onFinish = { _, _ -> },
+            onDismissRequest = {},
+            isLeftHanded = isLeftHanded,
+            initialTab = tab
+        )
+    )
 }
 
 /**

@@ -1,7 +1,12 @@
 package dev.mnascimentos.aureole.fixtures
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import dev.mnascimentos.aureole.core.designsystem.components.AureoleOverlayBackdrop
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleLauncherTheme
+import dev.mnascimentos.aureole.core.designsystem.utils.previewBlurSource
 import dev.mnascimentos.aureole.feature.settings.components.SettingsSheetHost
 import dev.mnascimentos.aureole.feature.settings.model.SettingsArea
 import dev.mnascimentos.aureole.feature.settings.model.SettingsScreenActions
@@ -29,7 +34,15 @@ internal fun SettingsSheetCase(
     sheet: SettingsSheet,
     uiState: SettingsUiState = SettingsUiState(),
     scroll: Int = 0
-) = OrientedCase {
+) = OrientedCase { SettingsSheetContent(sheet, uiState, scroll) }
+
+/** O mesmo que [SettingsSheetCase], sem o [OrientedCase], para quem já está dentro de um. */
+@Composable
+internal fun SettingsSheetContent(
+    sheet: SettingsSheet,
+    uiState: SettingsUiState = SettingsUiState(),
+    scroll: Int = 0
+) {
     AureoleLauncherTheme {
         SettingsSheetHost(
             params = SettingsSheetHostParams(
@@ -46,6 +59,21 @@ internal fun SettingsSheetCase(
                 onNavigateToAppearance = { onOpenArea(SettingsArea.APPEARANCE) },
                 onNavigateToAdvanced = { onOpenArea(SettingsArea.ADVANCED) }
             )
+        }
+    }
+}
+
+/**
+ * [content] por cima de [behind] borrado, com um só scrim entre os dois, como o `Sobre` (settings-preview RF-02):
+ * a tela de onde [content] é aberto aparece atrás dele. [content] não desenha scrim próprio.
+ */
+@Composable
+internal fun BlurredBehindCase(behind: @Composable () -> Unit, content: @Composable () -> Unit) = OrientedCase {
+    AureoleLauncherTheme {
+        Box(modifier = Modifier.fillMaxSize()) {
+            Box(modifier = Modifier.fillMaxSize().previewBlurSource()) { behind() }
+            AureoleOverlayBackdrop(hazeState = null, modifier = Modifier.fillMaxSize(), scrimsPreview = true)
+            content()
         }
     }
 }
