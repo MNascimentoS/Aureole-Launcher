@@ -1,3 +1,10 @@
+/**
+ * Atualização.
+ *
+ * @en Update
+ * @area home
+ * @paisagem
+ */
 package dev.mnascimentos.aureole.telas.atualizacao
 
 import androidx.compose.runtime.Composable
@@ -7,21 +14,33 @@ import dev.mnascimentos.aureole.core.designsystem.utils.AureolePreview
 import dev.mnascimentos.aureole.feature.home.components.overlays.UpdateAvailableDialog
 import dev.mnascimentos.aureole.feature.home.components.overlays.UpdateDownloadedDialog
 import dev.mnascimentos.aureole.feature.home.model.MainUiState
-import dev.mnascimentos.aureole.fixtures.HomeCase
+import dev.mnascimentos.aureole.fixtures.HomeBehindCase
 
-/** Atualização disponível na loja. */
+/**
+ * Disponível.
+ *
+ * Atualização disponível na loja.
+ *
+ * @en Available
+ */
 @PreviewTest
 @AureolePreview
 @AureoleLandscapePreview
 @Composable
-private fun PadraoScreenshotTest() = HomeCase(MainUiState()) {
+private fun PadraoScreenshotTest() = HomeBehindCase(MainUiState()) {
     UpdateAvailableDialog(onConfirmUpdate = {}, onDismiss = {})
 }
 
-/** Atualização baixada, pronta para reiniciar. */
+/**
+ * Baixada.
+ *
+ * Atualização baixada, pronta para reiniciar.
+ *
+ * @en Downloaded
+ */
 @PreviewTest
 @AureolePreview
 @Composable
-private fun BaixadaScreenshotTest() = HomeCase(MainUiState()) {
+private fun BaixadaScreenshotTest() = HomeBehindCase(MainUiState()) {
     UpdateDownloadedDialog(onConfirmRestart = {}, onDismiss = {})
 }

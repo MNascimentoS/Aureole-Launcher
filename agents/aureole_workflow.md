@@ -16,6 +16,13 @@ no `AGENTS.md`.
   - `EXECUTAR-<NOME>.md`: prompt pronto para colar no Claude Code.
   - Opcionais: protótipos/mockups `.html` e `codigo/` com código escrito e testado fora do repo.
 - O estado de todas as specs fica em [`specs/index.md`](../specs/index.md).
+- Spec nova entra no `specs/index.md`; se o agente da spec não puder escrever no arquivo, avisa o dono.
+- Formato que o painel do TeuSpecs lê no `PLANO.md`: cada fase é `## Fase N: título (Modelo)`, logo abaixo
+  `**RF:** RF-xx, …` (todo RF da SPEC em alguma fase) e, no fim, `**Pronto quando:** …`, em negrito.
+- RF numerados só com número (`RF-10`), sem sufixo (`RF-02b`).
+- Fase que apaga código de `main` apaga no mesmo passo o que o `screenshotTest` importa dele e roda
+  `./gradlew compileDebugScreenshotTestKotlin`; manifesto e referências podem ficar para a fase seguinte.
+- Fase que muda código de `main` não usa commit `test(…)`.
 
 ## 2. Decisões (`DECISOES.md`)
 ```text

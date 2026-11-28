@@ -8,12 +8,9 @@ import dev.mnascimentos.aureole.core.designsystem.model.GlassLevel
 import dev.mnascimentos.aureole.core.designsystem.model.TextResource
 
 sealed interface SettingValue {
-    data class ContainerPosition(val position: String) : SettingValue
     data class ManualSeedColor(val color: Int) : SettingValue
     data class SelectedTheme(val themeName: String) : SettingValue
     data class SelectedFont(val fontName: String) : SettingValue
-    data class SettingsButtonPosition(val position: String) : SettingValue
-    data class SearchIconPosition(val position: String) : SettingValue
     data class WallpaperScaleType(val scaleType: String) : SettingValue
     data class CardsGlass(val draft: CardsGlassDraft) : SettingValue
 }
@@ -25,7 +22,6 @@ data class SettingsUiState(
     val isContainerExpandCell: Boolean = false,
     val isClockBackgroundEnabled: Boolean = false,
     val showContainerAddFolderButton: Boolean = true,
-    val containerPosition: String = "Space Between",
     val showFolderLabels: Boolean = false,
     val homeButtonOpensAllApps: Boolean = true,
     val isWidgetRowEnabled: Boolean = true,
@@ -33,7 +29,6 @@ data class SettingsUiState(
     val allApps: List<AppInfo> = emptyList(),
     val isDefaultLauncher: Boolean = false,
     val showFavoritePickerDialog: Boolean = false,
-    val showContainerPositionDialog: Boolean = false,
     val isCustomWallpaperSet: Boolean = false,
     val customWallpaperPath: String? = null,
     val wallpaperScaleType: String = "Crop",
@@ -42,7 +37,6 @@ data class SettingsUiState(
     val applyToLockScreen: Boolean = false,
     val canSetWallpaper: Boolean = true,
     val isLockScreenNoticeSeen: Boolean = false,
-    val showResetGridDialog: Boolean = false,
     val showCreateFolderDialog: Boolean = false,
     val isDynamicWallpaperEnabled: Boolean = false,
     val manualSeedColor: Int = SettingsRepository.DEFAULT_SEED_COLOR,
@@ -61,11 +55,7 @@ data class SettingsUiState(
     val isSwipeDownNotificationsEnabled: Boolean = false,
     val isSwipeUpAllAppsEnabled: Boolean = false,
     val showSettingsButtonInAllApps: Boolean = true,
-    val settingsButtonPosition: String = "Right",
     val showSearchBarInAllApps: Boolean = true,
-    val searchIconPosition: String = "Left",
-    val showSettingsButtonPositionDialog: Boolean = false,
-    val showSearchIconPositionDialog: Boolean = false,
     /** The pending "Undo" offer shown at the bottom of the screen. */
     val undoSnackbar: UndoSnackbarState? = null,
     val secretBestScore: Int = 0,

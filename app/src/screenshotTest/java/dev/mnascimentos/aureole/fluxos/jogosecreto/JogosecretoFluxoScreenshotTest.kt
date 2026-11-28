@@ -1,3 +1,11 @@
+/**
+ * Jogo secreto.
+ *
+ * @en Secret game
+ * @area jogo
+ * @paisagem
+ * @ref P01CincoToques telas/ajustes/Padrao Cinco toques no logo / Five taps on the logo
+ */
 package dev.mnascimentos.aureole.fluxos.jogosecreto
 
 import androidx.compose.foundation.background
@@ -36,6 +44,16 @@ import dev.mnascimentos.aureole.feature.secretgame.model.SecretParticleKind
 import dev.mnascimentos.aureole.feature.secretgame.model.SecretStreak
 import dev.mnascimentos.aureole.feature.secretgame.model.newSecretStars
 import dev.mnascimentos.aureole.feature.secretgame.model.toFrame
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.platform.LocalDensity
+import dev.mnascimentos.aureole.core.designsystem.utils.AureoleFoldLandscapePreview
+import dev.mnascimentos.aureole.core.designsystem.utils.AureoleFoldPreview
+import dev.mnascimentos.aureole.feature.secretgame.components.SecretGameStage
+import dev.mnascimentos.aureole.feature.secretgame.model.SecretLogoPlacement
+import dev.mnascimentos.aureole.feature.secretgame.model.rescaledTo
+import dev.mnascimentos.aureole.feature.secretgame.model.secretArenaOf
+import dev.mnascimentos.aureole.feature.secretgame.model.secretLayoutOf
 import kotlin.math.cos
 import kotlin.math.sin
 import kotlin.random.Random
@@ -57,7 +75,7 @@ private fun GameCase(state: SecretGameState, showSoundButton: Boolean = false) {
                 .aspectRatio(1f / SAMPLE_ASPECT)
                 .background(AureoleDS.colors.surface)
         ) {
-            SecretGameCanvas(frame = state.toFrame(), colors = colors, aspect = SAMPLE_ASPECT)
+            SecretGameCanvas(frame = state.toFrame(), colors = colors, layout = state.layout)
             if (showSoundButton) {
                 val gap = SAMPLE_ASPECT * SecretGameTuning.CENTER_Y_FRACTION + SecretGameDrawing.SOUND_BUTTON_GAP
                 SecretSoundButton(
@@ -68,6 +86,34 @@ private fun GameCase(state: SecretGameState, showSoundButton: Boolean = false) {
                         .offset(y = maxWidth * gap + AureoleDS.dimens.medium)
                 )
             }
+        }
+    }
+}
+
+/**
+ * O jogo numa janela mais larga que um celular (dobrável aberto): arena centrada, estrelas também nas laterais e
+ * setas no meio de cada lateral. O quadro é o do [state] levado para a arena da janela.
+ */
+@Composable
+private fun WideGameCase(state: SecretGameState) {
+    AureoleLauncherTheme {
+        val colors = SecretGameColors(
+            ship = AureoleDS.colors.onSurfaceHigh,
+            face = lerp(AureoleDS.colors.onSurfaceHigh, AureoleDS.colors.surface, SecretGameDrawing.FACE_LIGHTEN)
+        )
+        BoxWithConstraints(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(AureoleDS.colors.surface)
+        ) {
+            val arena = secretArenaOf(constraints.maxWidth.toFloat(), constraints.maxHeight.toFloat())
+            val logo = SecretLogoPlacement(Offset(arena.left + arena.width / 2, arena.width / 4), arena.width / 3)
+            val layout = secretLayoutOf(arena, logo, LocalDensity.current.density)
+            val wide = state.rescaledTo(layout).copy(
+                stars = newSecretStars(layout.aspect, Random(1), layout.sideSpan),
+                streaks = SampleStreaks + listOf(SecretStreak(-0.4f, 0.8f, 0.1f), SecretStreak(1.3f, 0.3f, 0.12f)),
+            )
+            SecretGameStage(frame = wide.toFrame(), colors = colors, layout = layout, arena = arena)
         }
     }
 }
@@ -88,24 +134,71 @@ private fun BestScoreCase() {
     }
 }
 
+/**
+ * Dobrável deitado.
+ *
+ * Fold aberto em paisagem: o jogo numa coluna centrada, estrelas na tela toda e setas no meio das laterais.
+ *
+ * @en Foldable, landscape
+ */
+@PreviewTest
+@AureoleFoldLandscapePreview
+@Composable
+private fun P08FoldPaisagemScreenshotTest() =
+    WideGameCase(sampleState(SecretGamePhase.PLAY, PLAY_MS, score = PLAY_SCORE))
+
+/**
+ * Dobrável em pé.
+ *
+ * Fold aberto em retrato: a mesma arena, com laterais menores.
+ *
+ * @en Foldable, portrait
+ */
+@PreviewTest
+@AureoleFoldPreview
+@Composable
+private fun P09FoldRetratoScreenshotTest() =
+    WideGameCase(sampleState(SecretGamePhase.PLAY, PLAY_MS, score = PLAY_SCORE))
+
+/**
+ * Início.
+ *
+ * @en Start
+ */
 @PreviewTest
 @AureolePreview
 @Composable
 private fun P02InicioScreenshotTest() = GameCase(sampleState(SecretGamePhase.COUNTDOWN, COUNTDOWN_MS))
 
+/**
+ * Jogando.
+ *
+ * @en Playing
+ */
 @PreviewTest
 @AureolePreview
 @Composable
 private fun P03JogandoScreenshotTest() =
     GameCase(sampleState(SecretGamePhase.PLAY, PLAY_MS, score = PLAY_SCORE))
 
+/**
+ * Pausa.
+ *
+ * @en Paused
+ */
 @PreviewTest
 @AureolePreview
 @Composable
 private fun P04PausaScreenshotTest() =
     GameCase(sampleState(SecretGamePhase.PAUSED, PLAY_MS, score = PLAY_SCORE), showSoundButton = true)
 
-/** Fim com recorde novo e os fogos. */
+/**
+ * Fim.
+ *
+ * Fim com recorde novo e os fogos.
+ *
+ * @en Game over
+ */
 @PreviewTest
 @AureolePreview
 @Composable
@@ -114,12 +207,23 @@ private fun P05FimScreenshotTest() = GameCase(
         .copy(fireworks = fireworksSample())
 )
 
+/**
+ * Recorde.
+ *
+ * @en Best score
+ */
 @PreviewTest
 @AureolePreview
 @Composable
 private fun P06RecordeScreenshotTest() = BestScoreCase()
 
-/** Fim sem recorde: Best score pequeno acima de Your score e a mensagem abaixo. */
+/**
+ * Fim sem recorde.
+ *
+ * Fim sem recorde: Best score pequeno acima de Your score e a mensagem abaixo.
+ *
+ * @en Game over, no record
+ */
 @PreviewTest
 @AureolePreview
 @Composable
@@ -129,6 +233,8 @@ private fun P07FimSemRecordeScreenshotTest() = GameCase(
 )
 
 private val SampleLayout = SecretGameLayout(aspect = SAMPLE_ASPECT, logoX = 0.5f, logoY = 0.25f, logoWidth = 0.33f)
+
+private val SampleStreaks = listOf(SecretStreak(0.2f, 0.5f, 0.1f), SecretStreak(0.7f, 1.2f, 0.12f))
 
 private val SampleFaces = listOf(
     SecretFace(0, 0, 0.35f, SecretFaceKind.CREATOR, 0f),
@@ -149,7 +255,7 @@ private fun sampleState(
         clockMs = phaseMs,
         faces = SampleFaces,
         stars = newSecretStars(SAMPLE_ASPECT, Random(1)),
-        streaks = listOf(SecretStreak(0.2f, 0.5f, 0.1f), SecretStreak(0.7f, 1.2f, 0.12f)),
+        streaks = SampleStreaks,
         particles = listOf(SecretParticle(0.5f, 1.0f, 0f, 0f, 0.8f, 0.01f, SecretParticleKind.SHIP)),
         score = score,
         isNewRecord = record,

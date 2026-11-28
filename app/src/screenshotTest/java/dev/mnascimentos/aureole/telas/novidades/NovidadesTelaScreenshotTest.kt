@@ -1,3 +1,10 @@
+/**
+ * Novidades.
+ *
+ * @en Release notes
+ * @area home
+ * @paisagem
+ */
 package dev.mnascimentos.aureole.telas.novidades
 
 import androidx.compose.runtime.Composable
@@ -10,7 +17,7 @@ import dev.mnascimentos.aureole.core.data.model.ReleaseNoteVersion
 import dev.mnascimentos.aureole.core.designsystem.utils.AureoleLandscapePreview
 import dev.mnascimentos.aureole.core.designsystem.utils.AureolePreview
 import dev.mnascimentos.aureole.feature.home.model.MainUiState
-import dev.mnascimentos.aureole.fixtures.HomeCase
+import dev.mnascimentos.aureole.fixtures.HomeBehindCase
 
 private val SAMPLE_VERSION = ReleaseNoteVersion(
     versionName = "0.9.13",
@@ -35,12 +42,18 @@ private val SAMPLE_VERSION = ReleaseNoteVersion(
     )
 )
 
-/** Novidades: a versão atual aberta e duas anteriores. */
+/**
+ * Padrão.
+ *
+ * Novidades: a versão atual aberta e duas anteriores.
+ *
+ * @en Default
+ */
 @PreviewTest
 @AureolePreview
 @AureoleLandscapePreview
 @Composable
-private fun PadraoScreenshotTest() = HomeCase(MainUiState()) {
+private fun PadraoScreenshotTest() = HomeBehindCase(MainUiState()) {
     ReleaseNotesBottomSheet(
         onDismissRequest = {},
         allVersions = listOf(

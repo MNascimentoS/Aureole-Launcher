@@ -27,6 +27,7 @@ import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.contentDescription
@@ -52,6 +53,7 @@ import dev.mnascimentos.aureole.feature.settings.model.moved
 import dev.mnascimentos.aureole.feature.settings.model.overshootScale
 import dev.mnascimentos.aureole.feature.settings.model.pinched
 import dev.mnascimentos.aureole.feature.settings.model.settled
+import dev.mnascimentos.aureole.feature.settings.model.stageIsOpaque
 import dev.mnascimentos.aureole.feature.settings.model.zoomedBy
 import kotlinx.coroutines.launch
 
@@ -61,7 +63,7 @@ import kotlinx.coroutines.launch
  * between 1x and 2x at the point (RF-04); TalkBack gets zoom and move actions instead.
  *
  * @param painter The photo to draw: the original, or the small blurred copy on Android 9-11; null draws only the
- *   background color.
+ *   background color (in a preview or screenshot, not even that: see [stageIsOpaque]).
  */
 @Composable
 internal fun WallpaperEditorStage(
@@ -90,10 +92,11 @@ internal fun WallpaperEditorStage(
         onDoubleTap = { point -> handlers.onAnimateTo(latest.doubleTapTarget(latestFrame, point)) }
     )
     val currentCallbacks by rememberUpdatedState(callbacks)
+    val isOpaque = stageIsOpaque(isInspection = LocalInspectionMode.current, hasPhoto = painter != null)
     Box(
         modifier = modifier
             .fillMaxSize()
-            .background(AureoleDS.colors.background)
+            .then(if (isOpaque) Modifier.background(AureoleDS.colors.background) else Modifier)
             .editorGestures { currentCallbacks }
             .editorPhotoSemantics(editorA11yLabels(state.current.zoom), state, frame, handlers)
     ) {

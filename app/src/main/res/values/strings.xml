@@ -262,16 +262,10 @@
     <string name="home_grid_widget_unconfigured">Widget not configured</string>
 
     <!-- New Strings for Task 1 -->
-    <string name="settings_advanced_reset_layout_title">Reset layout?</string>
-    <string name="settings_advanced_reset_layout_message">Items go back to the starting position of the home screen.</string>
-    <string name="settings_advanced_reset_layout_restore">Restore</string>
     <string name="settings_appearance_blur_opacity_low">Low</string>
     <string name="settings_appearance_blur_opacity_medium">Medium</string>
     <string name="settings_appearance_blur_opacity_high">High</string>
     <string name="settings_appearance_blur_opacity_solid">Solid</string>
-    <string name="settings_dialogs_settings_button_position_title">Settings button position</string>
-    <string name="settings_dialogs_search_icon_position_title">Search icon position</string>
-    <string name="settings_dialogs_container_position_title">Sidebar alignment</string>
     <string name="settings_appearance_set_background_title">Set background</string>
     <string name="settings_appearance_solid_color">Solid color</string>
     <string name="settings_appearance_custom_image">Custom image</string>
@@ -526,14 +520,6 @@
     <string name="home_quickbutton_gesture_generic">Action: %1$s</string>
     <string name="home_quickbutton_shortcut_section_aureole">Aureole</string>
     <string name="home_quickbutton_menu_section">Button</string>
-    <string name="settings_position_option_left">Left</string>
-    <string name="settings_position_option_right">Right</string>
-    <string name="settings_position_option_top">Top</string>
-    <string name="settings_position_option_center">Center</string>
-    <string name="settings_position_option_bottom">Bottom</string>
-    <string name="settings_position_option_space_evenly">Space evenly</string>
-    <string name="settings_position_option_space_between">Space between</string>
-    <string name="settings_position_changed">Position changed</string>
     <string name="folder_icon_cat_work">Work</string>
     <string name="folder_icon_cat_social">Social</string>
     <string name="folder_icon_cat_media">Media</string>
@@ -544,7 +530,6 @@
     <string name="folder_icon_cat_tools">Tools</string>
     <string name="folder_icon_cat_actions">Actions</string>
     <string name="home_grid_no_space_error">Not enough free space on the grid for this component.</string>
-    <string name="settings_reset_grid_success">Home screen layout reset to default</string>
     <string name="settings_wallpaper_load_error">Could not load the selected image</string>
     <string name="settings_lock_screen_title">Also use on lock screen</string>
     <string name="settings_lock_screen_unavailable">Your device doesn\'t allow changing the wallpaper.</string>

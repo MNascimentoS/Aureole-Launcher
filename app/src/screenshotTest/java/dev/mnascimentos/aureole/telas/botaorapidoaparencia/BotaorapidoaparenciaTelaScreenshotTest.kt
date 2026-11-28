@@ -1,3 +1,10 @@
+/**
+ * Aparência do botão rápido.
+ *
+ * @en Quick button appearance
+ * @area home
+ * @paisagem
+ */
 package dev.mnascimentos.aureole.telas.botaorapidoaparencia
 
 import androidx.compose.runtime.Composable
@@ -8,16 +15,22 @@ import dev.mnascimentos.aureole.core.designsystem.utils.AureolePreview
 import dev.mnascimentos.aureole.feature.home.components.quickbutton.QuickButtonAppearanceBottomSheet
 import dev.mnascimentos.aureole.feature.home.model.MainUiState
 import dev.mnascimentos.aureole.feature.home.model.createDefaultHomeScreenActions
-import dev.mnascimentos.aureole.fixtures.HomeCase
+import dev.mnascimentos.aureole.fixtures.HomeBehindCase
 
-/** Editor de aparência: prévia ancorada, Cancelar / Salvar com Salvar sob o polegar. */
+/**
+ * Padrão.
+ *
+ * Editor de aparência: prévia ancorada, Cancelar / Salvar com Salvar sob o polegar.
+ *
+ * @en Default
+ */
 @PreviewTest
 @AureolePreview
 @AureoleLandscapePreview
 @Composable
 private fun PadraoScreenshotTest() {
     val uiState = MainUiState(activeQuickButtonModel = QuickButtonModel())
-    HomeCase(uiState) {
+    HomeBehindCase(uiState) {
         QuickButtonAppearanceBottomSheet(uiState = uiState, actions = createDefaultHomeScreenActions(), onDismissRequest = {})
     }
 }

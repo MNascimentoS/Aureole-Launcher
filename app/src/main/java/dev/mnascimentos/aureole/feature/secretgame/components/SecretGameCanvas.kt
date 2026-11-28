@@ -4,6 +4,7 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -18,15 +19,18 @@ import androidx.compose.ui.graphics.painter.BitmapPainter
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.imageResource
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.unit.dp
 import dev.mnascimentos.aureole.R
 import dev.mnascimentos.aureole.composable.fireworks.drawFireworks
 import dev.mnascimentos.aureole.composable.fireworks.model.FireworkColors
+import dev.mnascimentos.aureole.feature.secretgame.model.SecretButtonsFrame
 import dev.mnascimentos.aureole.feature.secretgame.model.SecretFaceKind
 import dev.mnascimentos.aureole.feature.secretgame.model.SecretGameColors
 import dev.mnascimentos.aureole.feature.secretgame.model.SecretGameFrame
+import dev.mnascimentos.aureole.feature.secretgame.model.SecretGameLayout
 import dev.mnascimentos.aureole.feature.secretgame.model.SecretGameTuning
 import dev.mnascimentos.aureole.feature.secretgame.model.SecretParticleKind
 import dev.mnascimentos.aureole.feature.secretgame.model.SecretSprite
@@ -37,34 +41,67 @@ import dev.mnascimentos.aureole.feature.secretgame.model.SecretGameDrawing as D
 /** Painters of the sprites, remembered once per canvas. */
 private class SecretPainters(val logo: Painter, val ship: Painter, val creator: Painter, val dreamer: Painter)
 
-@Composable
-private fun rememberSecretPainters(): SecretPainters = SecretPainters(
-    logo = rememberVectorPainter(ImageVector.vectorResource(R.drawable.ic_aureole_logo)),
-    ship = BitmapPainter(ImageBitmap.imageResource(R.drawable.secret_game_ship)),
-    creator = BitmapPainter(ImageBitmap.imageResource(R.drawable.secret_game_creator)),
-    dreamer = BitmapPainter(ImageBitmap.imageResource(R.drawable.secret_game_dreamer)),
+/** Sprites read once per canvas, not on every frame (re-reading them each frame breaks the animated preview). */
+private class SecretSprites(
+    val logo: ImageVector,
+    val ship: ImageBitmap,
+    val creator: ImageBitmap,
+    val dreamer: ImageBitmap
 )
 
-/** Draws one [SecretGameFrame]: stateless, every distance is a fraction of the screen width. */
+@Composable
+private fun rememberSecretPainters(): SecretPainters {
+    val res = LocalResources.current
+    // No key: the sprites never change while the game runs, and the preview tool reports a "cycle" after it
+    // parses the same XML 50 times in one (animated) render.
+    val sprites = remember {
+        SecretSprites(
+            logo = ImageVector.vectorResource(res = res, resId = R.drawable.ic_aureole_logo),
+            ship = ImageBitmap.imageResource(res, R.drawable.secret_game_ship),
+            creator = ImageBitmap.imageResource(res, R.drawable.secret_game_creator),
+            dreamer = ImageBitmap.imageResource(res, R.drawable.secret_game_dreamer),
+        )
+    }
+    val logo = rememberVectorPainter(sprites.logo)
+    return remember(sprites, logo) {
+        SecretPainters(
+            logo = logo,
+            ship = BitmapPainter(sprites.ship),
+            creator = BitmapPainter(sprites.creator),
+            dreamer = BitmapPainter(sprites.dreamer),
+        )
+    }
+}
+
+/**
+ * Draws one [SecretGameFrame] in the arena it fills: stateless, every distance is a fraction of the arena width.
+ * Nothing is clipped, so the background (and the side buttons) also reach the [SecretGameLayout.sideSpan].
+ */
 @Composable
 fun SecretGameCanvas(
     frame: SecretGameFrame,
     colors: SecretGameColors,
-    aspect: Float,
+    layout: SecretGameLayout,
     modifier: Modifier = Modifier
 ) {
     val painters = rememberSecretPainters()
     Box(modifier = modifier.fillMaxSize()) {
         Canvas(modifier = Modifier.fillMaxSize()) {
-            drawWorld(frame, colors, painters)
+            drawWorld(frame, colors, painters, layout)
         }
-        SecretGameTexts(frame = frame, colors = colors, aspect = aspect, modifier = Modifier.fillMaxSize())
+        SecretGameTexts(frame = frame, colors = colors, layout = layout, modifier = Modifier.fillMaxSize())
     }
 }
 
-private fun DrawScope.drawWorld(frame: SecretGameFrame, colors: SecretGameColors, painters: SecretPainters) {
+private fun DrawScope.drawWorld(
+    frame: SecretGameFrame,
+    colors: SecretGameColors,
+    painters: SecretPainters,
+    layout: SecretGameLayout
+) {
     val u = size.width
     drawStars(frame.stars, colors.face)
+    if (layout.sideSpan > 0f) frame.buttons?.let { drawArenaEdges(it, colors.ship) }
     frame.streaks.forEach {
         drawLine(
             color = colors.ship.copy(alpha = D.STREAK_ALPHA * frame.streaksAlpha),
@@ -92,7 +129,16 @@ private fun DrawScope.drawWorld(frame: SecretGameFrame, colors: SecretGameColors
     }
     val fireworkColors = FireworkColors(colors.ship, colors.face, colors.ship)
     drawFireworks(frame.rockets, frame.sparks, fireworkColors, frame.fireworksAlpha)
-    frame.buttons?.let { drawButtons(it, colors.ship) }
+    frame.buttons?.let { drawButtons(it, layout, colors.ship) }
+}
+
+/** Two faint lines on the sides of the arena, drawn and collapsed together with the button frames (D-02). */
+private fun DrawScope.drawArenaEdges(buttons: SecretButtonsFrame, color: Color) {
+    val alpha = D.ARENA_EDGE_ALPHA * buttons.draw.coerceAtMost(1f) * (1f - buttons.collapse)
+    if (alpha <= 0f) return
+    val tint = color.copy(alpha = alpha)
+    val stroke = D.ARENA_EDGE_STROKE_DP.dp.toPx()
+    listOf(0f, size.width).forEach { drawLine(tint, Offset(it, 0f), Offset(it, size.height), stroke) }
 }
 
 private fun DrawScope.drawStars(stars: List<SecretStarSprite>, color: Color) {

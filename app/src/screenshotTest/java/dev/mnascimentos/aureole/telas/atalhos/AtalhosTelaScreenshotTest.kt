@@ -1,3 +1,10 @@
+/**
+ * Atalhos.
+ *
+ * @en Shortcuts
+ * @area home
+ * @paisagem
+ */
 package dev.mnascimentos.aureole.telas.atalhos
 
 import androidx.compose.runtime.Composable
@@ -11,7 +18,7 @@ import dev.mnascimentos.aureole.feature.home.components.quickbutton.ShortcutSele
 import dev.mnascimentos.aureole.feature.home.components.quickbutton.model.ShortcutSelectionOptions
 import dev.mnascimentos.aureole.feature.home.model.MainUiState
 import dev.mnascimentos.aureole.feature.home.model.createDefaultHomeScreenActions
-import dev.mnascimentos.aureole.fixtures.HomeCase
+import dev.mnascimentos.aureole.fixtures.HomeBehindCase
 import dev.mnascimentos.aureole.fixtures.sampleApp
 
 private val SHORTCUT_APPS = listOf(
@@ -28,7 +35,7 @@ private fun ShortcutCase(query: String = "") {
         editingShortcutType = "click",
         apps = SHORTCUT_APPS
     )
-    HomeCase(uiState) {
+    HomeBehindCase(uiState) {
         ShortcutSelectionBottomSheet(
             uiState = uiState,
             actions = createDefaultHomeScreenActions(),
@@ -38,12 +45,22 @@ private fun ShortcutCase(query: String = "") {
     }
 }
 
+/**
+ * Padrão.
+ *
+ * @en Default
+ */
 @PreviewTest
 @AureolePreview
 @AureoleLandscapePreview
 @Composable
 private fun PadraoScreenshotTest() = ShortcutCase()
 
+/**
+ * Busca.
+ *
+ * @en Search
+ */
 @PreviewTest
 @AureolePreview
 @Composable

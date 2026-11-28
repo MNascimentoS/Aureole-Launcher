@@ -52,19 +52,6 @@ private fun SettingsViewModel.undoRestoreWallpaper(path: String) {
     }
 }
 
-fun SettingsViewModel.resetGridLayout() {
-    viewModelScope.launch {
-        gridRepository.resetToDefault()
-        updateUiState {
-            it.copy(
-                showResetGridDialog = false,
-                shouldFinishActivity = true,
-                errorMessage = TextResource.fromResId(R.string.settings_reset_grid_success)
-            )
-        }
-    }
-}
-
 fun SettingsViewModel.performFactoryReset() {
     viewModelScope.launch {
         withContext(Dispatchers.IO) {

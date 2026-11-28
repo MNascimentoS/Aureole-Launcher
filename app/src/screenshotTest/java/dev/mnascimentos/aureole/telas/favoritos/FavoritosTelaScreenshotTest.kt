@@ -1,3 +1,10 @@
+/**
+ * Favoritos.
+ *
+ * @en Favorites
+ * @area home
+ * @paisagem
+ */
 package dev.mnascimentos.aureole.telas.favoritos
 
 import androidx.compose.runtime.Composable
@@ -10,7 +17,7 @@ import dev.mnascimentos.aureole.composable.favorites.model.ShowAllAppsParams
 import dev.mnascimentos.aureole.composable.favorites.model.ShowLabelsParams
 import dev.mnascimentos.aureole.core.designsystem.utils.AureoleLandscapePreview
 import dev.mnascimentos.aureole.core.designsystem.utils.AureolePreview
-import dev.mnascimentos.aureole.fixtures.HomeCase
+import dev.mnascimentos.aureole.fixtures.HomeBehindCase
 import dev.mnascimentos.aureole.fixtures.createSampleHomeData
 
 private val THREE_FAVORITES = listOf("com.example.phone", "com.example.messages", "com.example.camera")
@@ -19,7 +26,7 @@ private val THREE_FAVORITES = listOf("com.example.phone", "com.example.messages"
 @Composable
 private fun FavoritesCase(isLeftHanded: Boolean, favorites: List<String>) {
     val sampleData = createSampleHomeData()
-    HomeCase(sampleData.uiState.copy(isLeftHandedMode = isLeftHanded)) {
+    HomeBehindCase(sampleData.uiState.copy(isLeftHandedMode = isLeftHanded)) {
         FavoriteAppsDialog(
             config = FavoriteAppsDialogConfig(
                 allApps = sampleData.apps,
@@ -33,19 +40,36 @@ private fun FavoritesCase(isLeftHanded: Boolean, favorites: List<String>) {
     }
 }
 
+/**
+ * Padrão.
+ *
+ * @en Default
+ */
 @PreviewTest
 @AureolePreview
 @AureoleLandscapePreview
 @Composable
 private fun PadraoScreenshotTest() = FavoritesCase(isLeftHanded = false, favorites = THREE_FAVORITES)
 
-/** Sem favoritos: o aviso de uma linha sobre a lista. */
+/**
+ * Vazio.
+ *
+ * Sem favoritos: o aviso de uma linha sobre a lista.
+ *
+ * @en Empty
+ */
 @PreviewTest
 @AureolePreview
 @Composable
 private fun VazioScreenshotTest() = FavoritesCase(isLeftHanded = false, favorites = emptyList())
 
-/** Canhoto: o logo vai para o início da linha do título e o lápis para o fim. */
+/**
+ * Canhoto.
+ *
+ * Canhoto: o logo vai para o início da linha do título e o lápis para o fim.
+ *
+ * @en Left-handed
+ */
 @PreviewTest
 @AureolePreview
 @Composable

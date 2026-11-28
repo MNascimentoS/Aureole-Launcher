@@ -14,15 +14,11 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
-import dev.mnascimentos.aureole.R
 import dev.mnascimentos.aureole.composable.ProvideHomeUiState
 import dev.mnascimentos.aureole.composable.dialogs.CreateFolderDialog
 import dev.mnascimentos.aureole.composable.favorites.FavoriteAppsDialog
 import dev.mnascimentos.aureole.composable.favorites.model.FavoriteAppsDialogActions
 import dev.mnascimentos.aureole.composable.favorites.model.FavoriteAppsDialogConfig
-import dev.mnascimentos.aureole.composable.sheets.AureoleConfirmDialog
-import dev.mnascimentos.aureole.composable.sheets.model.ConfirmDialogParams
 import dev.mnascimentos.aureole.composable.undo.AureoleUndoSnackbar
 import dev.mnascimentos.aureole.core.designsystem.model.asString
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleDS
@@ -30,9 +26,6 @@ import dev.mnascimentos.aureole.core.designsystem.theme.AureoleLauncherTheme
 import dev.mnascimentos.aureole.core.designsystem.utils.AureolePreview
 import dev.mnascimentos.aureole.feature.home.model.MainUiState
 import dev.mnascimentos.aureole.feature.settings.SettingsNavGraph
-import dev.mnascimentos.aureole.feature.settings.components.ContainerPositionDialog
-import dev.mnascimentos.aureole.feature.settings.components.SearchIconPositionDialog
-import dev.mnascimentos.aureole.feature.settings.components.SettingsButtonPositionDialog
 import dev.mnascimentos.aureole.feature.settings.model.SettingsScreenActions
 import dev.mnascimentos.aureole.feature.settings.model.SettingsUiState
 
@@ -79,7 +72,6 @@ private fun SettingsDialogs(
     actions: SettingsScreenActions
 ) {
     SettingsDialogsPrimary(uiState = uiState, actions = actions)
-    SettingsDialogsSecondary(uiState = uiState, actions = actions)
 }
 
 @Composable
@@ -98,12 +90,6 @@ private fun SettingsDialogsPrimary(
         }
     }
 
-    if (uiState.showResetGridDialog) {
-        ProvideHomeUiState(MainUiState(isLeftHandedMode = uiState.isLeftHandedMode)) {
-            ResetGridDialog(actions = actions)
-        }
-    }
-
     if (uiState.showFavoritePickerDialog) {
         FavoriteAppsDialog(
             config = FavoriteAppsDialogConfig(
@@ -116,70 +102,6 @@ private fun SettingsDialogsPrimary(
             )
         )
     }
-}
-
-@Composable
-private fun SettingsDialogsSecondary(
-    uiState: SettingsUiState,
-    actions: SettingsScreenActions
-) {
-    ProvideHomeUiState(MainUiState(isLeftHandedMode = uiState.isLeftHandedMode)) {
-        SettingsPositionSheets(uiState = uiState, actions = actions)
-    }
-}
-
-@Composable
-private fun SettingsPositionSheets(
-    uiState: SettingsUiState,
-    actions: SettingsScreenActions
-) {
-    if (uiState.showContainerPositionDialog) {
-        ContainerPositionDialog(
-            currentPosition = uiState.containerPosition,
-            onPositionSelected = { pos ->
-                actions.onContainerPositionSelected(pos)
-                actions.onDismissContainerPositionDialog()
-            },
-            onDismiss = actions.onDismissContainerPositionDialog
-        )
-    }
-
-    if (uiState.showSettingsButtonPositionDialog) {
-        SettingsButtonPositionDialog(
-            currentPosition = uiState.settingsButtonPosition,
-            onPositionSelected = { pos ->
-                actions.onSettingsButtonPositionSelected(pos)
-                actions.onDismissSettingsButtonPositionDialog()
-            },
-            onDismiss = actions.onDismissSettingsButtonPositionDialog
-        )
-    }
-
-    if (uiState.showSearchIconPositionDialog) {
-        SearchIconPositionDialog(
-            currentPosition = uiState.searchIconPosition,
-            onPositionSelected = { pos ->
-                actions.onSearchIconPositionSelected(pos)
-                actions.onDismissSearchIconPositionDialog()
-            },
-            onDismiss = actions.onDismissSearchIconPositionDialog
-        )
-    }
-}
-
-@Composable
-internal fun ResetGridDialog(
-    actions: SettingsScreenActions = SettingsScreenActions()
-) {
-    AureoleConfirmDialog(
-        params = ConfirmDialogParams(
-            title = stringResource(R.string.settings_advanced_reset_layout_title),
-            message = stringResource(R.string.settings_advanced_reset_layout_message),
-            confirmLabel = stringResource(R.string.settings_advanced_reset_layout_restore),
-            onConfirm = actions.onConfirmResetGrid,
-            onDismiss = actions.onDismissResetGridDialog
-        )
-    )
 }
 
 @AureolePreview

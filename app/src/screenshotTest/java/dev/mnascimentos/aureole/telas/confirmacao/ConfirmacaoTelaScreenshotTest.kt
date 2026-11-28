@@ -1,3 +1,10 @@
+/**
+ * Confirmação.
+ *
+ * @en Confirmation
+ * @area home
+ * @paisagem
+ */
 package dev.mnascimentos.aureole.telas.confirmacao
 
 import androidx.compose.runtime.Composable
@@ -8,14 +15,20 @@ import dev.mnascimentos.aureole.composable.sheets.model.ConfirmDialogParams
 import dev.mnascimentos.aureole.core.designsystem.utils.AureoleLandscapePreview
 import dev.mnascimentos.aureole.core.designsystem.utils.AureolePreview
 import dev.mnascimentos.aureole.feature.home.model.MainUiState
-import dev.mnascimentos.aureole.fixtures.HomeCase
+import dev.mnascimentos.aureole.fixtures.HomeBehindCase
 
-/** Confirmação simples: restaurar o layout da home. */
+/**
+ * Padrão.
+ *
+ * Confirmação simples: restaurar o layout da home.
+ *
+ * @en Default
+ */
 @PreviewTest
 @AureolePreview
 @AureoleLandscapePreview
 @Composable
-private fun PadraoScreenshotTest() = HomeCase(MainUiState()) {
+private fun PadraoScreenshotTest() = HomeBehindCase(MainUiState()) {
     AureoleConfirmDialog(
         params = ConfirmDialogParams(
             title = "Reset layout?",
@@ -27,11 +40,17 @@ private fun PadraoScreenshotTest() = HomeCase(MainUiState()) {
     )
 }
 
-/** Confirmação destrutiva: resetar o launcher segurando o botão. */
+/**
+ * Segurar para resetar.
+ *
+ * Confirmação destrutiva: resetar o launcher segurando o botão.
+ *
+ * @en Hold to reset
+ */
 @PreviewTest
 @AureolePreview
 @Composable
-private fun ResetarScreenshotTest() = HomeCase(MainUiState()) {
+private fun ResetarScreenshotTest() = HomeBehindCase(MainUiState()) {
     AureoleConfirmDialog(
         params = ConfirmDialogParams(
             title = "Reset launcher?",
