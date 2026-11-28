@@ -45,7 +45,8 @@ internal fun ComponentFontSheet(
                 title = options.title,
                 subtitle = options.subtitle,
                 isLeftHanded = LocalLeftHanded.current,
-                showHeaderAction = false
+                onSettingsClick = { options.onSettingsClick?.invoke() },
+                showHeaderAction = options.onSettingsClick != null
             ),
             previewContent = options.preview,
             sheetContent = {
