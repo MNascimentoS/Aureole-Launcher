@@ -61,7 +61,7 @@ internal fun ThemePickerGrid(
             verticalArrangement = Arrangement.spacedBy(AureoleDS.dimens.xSmall),
             modifier = Modifier
                 .weight(1f, fill = false)
-                .then(if (params.fadesEdges) Modifier.fadingEdges(gridState, AureoleDS.dimens.xSmall) else Modifier),
+                .then(if (params.fadesEdges) Modifier.fadingEdges(gridState, AureoleDS.dimens.fadingEdge) else Modifier),
             content = items
         )
         params.footer?.invoke()
