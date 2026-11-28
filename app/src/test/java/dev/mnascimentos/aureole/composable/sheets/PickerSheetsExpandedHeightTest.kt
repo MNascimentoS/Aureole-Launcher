@@ -75,7 +75,7 @@ class PickerSheetsExpandedHeightTest {
             options = ThemePickerSheetOptions(
                 componentFont = ComponentFontOptions(
                     title = "Clock font",
-                    subtitle = "Only for this clock",
+                    subtitle = null,
                     sectionLabel = "Clock font",
                     sample = "16:16",
                     isBold = true,
@@ -171,7 +171,7 @@ class PickerSheetsExpandedHeightTest {
                 color = ComponentColorOptions(
                     role = ComponentColorRole.TEXT,
                     title = "Text color",
-                    subtitle = "Only for this clock",
+                    subtitle = null,
                     selected = null,
                     themeColor = Color.White,
                     onSelect = {}

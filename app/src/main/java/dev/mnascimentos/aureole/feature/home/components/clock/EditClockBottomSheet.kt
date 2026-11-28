@@ -119,9 +119,8 @@ internal fun EditClockOverlay(
                         pagerState = pagerState,
                         params = options.pagerParams(clockState, actions, greeting, pickers),
                         onColorPicked = { role, picked ->
-                            // Applied at once, then back to the Colors tab (RF-E5).
+                            // Applied at once; the page stays open, the arrow goes back (chock-refactor D-07).
                             clockColorUpdate(actions, role)(picked)
-                            colorPickerRole = null
                         }
                     )
                 }

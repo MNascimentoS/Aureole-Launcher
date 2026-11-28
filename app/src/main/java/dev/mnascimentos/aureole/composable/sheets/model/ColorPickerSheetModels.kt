@@ -31,7 +31,7 @@ fun ComponentColorRole.colorIn(palette: ThemePalette): Color = when (this) {
  *
  * @property role What the color paints; picks the tone of each palette.
  * @property title Title of the sheet ("Text color").
- * @property subtitle Line under the title ("Only for this clock").
+ * @property subtitle Line under the title; null for none.
  * @property selected The saved color; null follows the theme.
  * @property themeColor What "Theme" gives under the current theme (the component's default color).
  * @property onSelect Called with the chosen color: null for "Theme", else a [ThemeColorRef].

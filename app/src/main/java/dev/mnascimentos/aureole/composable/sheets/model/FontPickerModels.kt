@@ -11,7 +11,7 @@ import dev.mnascimentos.aureole.core.designsystem.theme.model.FONT_KEY_LAUNCHER
  * has a bold switch, and applies every choice at once (a tap on a font also closes it).
  *
  * @property title Title of the sheet ("Clock font").
- * @property subtitle Line under the title ("Only for this clock").
+ * @property subtitle Line under the title; null for none.
  * @property sectionLabel Label above the grid ("CLOCK FONT").
  * @property sample Text each tile writes in its font (the current time, in the clock's format).
  * @property isBold Whether the bold switch is on; the samples follow it.
@@ -22,7 +22,7 @@ import dev.mnascimentos.aureole.core.designsystem.theme.model.FONT_KEY_LAUNCHER
  */
 data class ComponentFontOptions(
     val title: String,
-    val subtitle: String,
+    val subtitle: String?,
     val sectionLabel: String,
     val sample: String,
     val isBold: Boolean,
