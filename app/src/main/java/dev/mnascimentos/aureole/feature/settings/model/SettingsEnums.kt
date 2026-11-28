@@ -24,9 +24,5 @@ enum class SettingToggle {
 
 enum class SettingsDialog {
     FAVORITE_PICKER,
-    CONTAINER_POSITION,
-    CREATE_FOLDER,
-    RESET_GRID,
-    SETTINGS_BUTTON_POSITION,
-    SEARCH_ICON_POSITION
+    CREATE_FOLDER
 }

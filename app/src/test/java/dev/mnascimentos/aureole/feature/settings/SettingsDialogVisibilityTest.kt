@@ -27,11 +27,7 @@ class SettingsDialogVisibilityTest {
 
     private fun SettingsUiState.isShowing(dialog: SettingsDialog): Boolean = when (dialog) {
         SettingsDialog.FAVORITE_PICKER -> showFavoritePickerDialog
-        SettingsDialog.CONTAINER_POSITION -> showContainerPositionDialog
         SettingsDialog.CREATE_FOLDER -> showCreateFolderDialog
-        SettingsDialog.RESET_GRID -> showResetGridDialog
-        SettingsDialog.SETTINGS_BUTTON_POSITION -> showSettingsButtonPositionDialog
-        SettingsDialog.SEARCH_ICON_POSITION -> showSearchIconPositionDialog
     }
 
     @Test

@@ -22,14 +22,11 @@ import dev.mnascimentos.aureole.feature.settings.extensions.onSecretSoundToggled
 import dev.mnascimentos.aureole.feature.settings.extensions.onUndo
 import dev.mnascimentos.aureole.feature.settings.extensions.onUndoExpired
 import dev.mnascimentos.aureole.feature.settings.extensions.performFactoryReset
-import dev.mnascimentos.aureole.feature.settings.extensions.resetGridLayout
 import dev.mnascimentos.aureole.feature.settings.extensions.restoreDefaultWallpaper
-import dev.mnascimentos.aureole.feature.settings.extensions.selectPosition
 import dev.mnascimentos.aureole.feature.settings.extensions.toggleFavorite
 import dev.mnascimentos.aureole.feature.settings.extensions.turnLockScreenOff
 import dev.mnascimentos.aureole.feature.settings.extensions.turnLockScreenOn
 import dev.mnascimentos.aureole.feature.settings.extensions.wallpaperEditorOpened
-import dev.mnascimentos.aureole.feature.settings.model.PositionKind
 import dev.mnascimentos.aureole.feature.settings.model.SettingToggle
 import dev.mnascimentos.aureole.feature.settings.model.SettingValue
 import dev.mnascimentos.aureole.feature.settings.model.SettingsDialog
@@ -104,7 +101,6 @@ private fun buildSettingsScreenActions(
         onLockScreenTurnOff = viewModel::turnLockScreenOff,
         onWallpaperEditorClosed = viewModel::finishWallpaperEditor,
         onHeaderOffsetChanged = viewModel::setHeaderOffsetPercent,
-        onConfirmResetGrid = { viewModel.resetGridLayout() },
     )
     return applyTogglesAndDialogs(viewModel, baseActions)
 }
@@ -145,41 +141,10 @@ private fun applyToggleActions(viewModel: SettingsViewModel, base: SettingsScree
 
 private fun applyDialogActions(viewModel: SettingsViewModel, base: SettingsScreenActions): SettingsScreenActions {
     return base.copy(
-        onOpenContainerPositionDialog = { viewModel.setDialogVisible(SettingsDialog.CONTAINER_POSITION, true) },
-        onDismissContainerPositionDialog = {
-            viewModel.setDialogVisible(
-                SettingsDialog.CONTAINER_POSITION,
-                false
-            )
-        },
-        onContainerPositionSelected = { pos -> viewModel.selectPosition(PositionKind.CONTAINER, pos) },
-        onOpenResetGridDialog = { viewModel.setDialogVisible(SettingsDialog.RESET_GRID, true) },
-        onDismissResetGridDialog = { viewModel.setDialogVisible(SettingsDialog.RESET_GRID, false) },
         onConfirmFactoryReset = { viewModel.performFactoryReset() },
         onOpenFavoritePickerClick = { viewModel.setDialogVisible(SettingsDialog.FAVORITE_PICKER, true) },
         onAddFolderClick = { viewModel.setDialogVisible(SettingsDialog.CREATE_FOLDER, true) },
         onDismissCreateFolderDialog = { viewModel.setDialogVisible(SettingsDialog.CREATE_FOLDER, false) },
-        onOpenSettingsButtonPositionDialog = {
-            viewModel.setDialogVisible(
-                SettingsDialog.SETTINGS_BUTTON_POSITION,
-                true
-            )
-        },
-        onDismissSettingsButtonPositionDialog = {
-            viewModel.setDialogVisible(
-                SettingsDialog.SETTINGS_BUTTON_POSITION,
-                false
-            )
-        },
-        onSettingsButtonPositionSelected = { pos -> viewModel.selectPosition(PositionKind.SETTINGS_BUTTON, pos) },
-        onOpenSearchIconPositionDialog = { viewModel.setDialogVisible(SettingsDialog.SEARCH_ICON_POSITION, true) },
-        onDismissSearchIconPositionDialog = {
-            viewModel.setDialogVisible(
-                SettingsDialog.SEARCH_ICON_POSITION,
-                false
-            )
-        },
-        onSearchIconPositionSelected = { pos -> viewModel.selectPosition(PositionKind.SEARCH_ICON, pos) },
         onToggleFavorite = { pkg -> viewModel.toggleFavorite(pkg) },
         onDismissFavoritePickerDialog = { viewModel.setDialogVisible(SettingsDialog.FAVORITE_PICKER, visible = false) }
     )

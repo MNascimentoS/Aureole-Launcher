@@ -263,16 +263,10 @@
     <string name="home_grid_widget_unconfigured">Widget não configurado</string>
 
     <!-- New Strings for Task 1 -->
-    <string name="settings_advanced_reset_layout_title">Redefinir layout?</string>
-    <string name="settings_advanced_reset_layout_message">Os itens voltam para a posição inicial da home.</string>
-    <string name="settings_advanced_reset_layout_restore">Restaurar</string>
     <string name="settings_appearance_blur_opacity_low">Baixa</string>
     <string name="settings_appearance_blur_opacity_medium">Média</string>
     <string name="settings_appearance_blur_opacity_high">Alta</string>
     <string name="settings_appearance_blur_opacity_solid">Sólida</string>
-    <string name="settings_dialogs_settings_button_position_title">Posição do Botão de Configurações</string>
-    <string name="settings_dialogs_search_icon_position_title">Posição do Ícone de Busca</string>
-    <string name="settings_dialogs_container_position_title">Alinhamento do Painel Lateral</string>
     <string name="settings_appearance_set_background_title">Definir plano de fundo</string>
     <string name="settings_appearance_solid_color">Cor sólida</string>
     <string name="settings_appearance_custom_image">Imagem personalizada</string>
@@ -533,14 +527,6 @@
     <string name="home_quickbutton_gesture_generic">Ação: %1$s</string>
     <string name="home_quickbutton_shortcut_section_aureole">Aureole</string>
     <string name="home_quickbutton_menu_section">Botão</string>
-    <string name="settings_position_option_left">Esquerda</string>
-    <string name="settings_position_option_right">Direita</string>
-    <string name="settings_position_option_top">Superior</string>
-    <string name="settings_position_option_center">Centro</string>
-    <string name="settings_position_option_bottom">Inferior</string>
-    <string name="settings_position_option_space_evenly">Espaçamento igual</string>
-    <string name="settings_position_option_space_between">Espaçamento entre</string>
-    <string name="settings_position_changed">Posição alterada</string>
     <string name="folder_icon_cat_work">Trabalho</string>
     <string name="folder_icon_cat_social">Social</string>
     <string name="folder_icon_cat_media">Mídia</string>
@@ -551,7 +537,6 @@
     <string name="folder_icon_cat_tools">Ferramentas</string>
     <string name="folder_icon_cat_actions">Ações</string>
     <string name="home_grid_no_space_error">Não há espaço livre suficiente na grade para este componente.</string>
-    <string name="settings_reset_grid_success">Layout da tela inicial resetado para o padrão</string>
     <string name="settings_wallpaper_load_error">Não foi possível carregar a imagem selecionada</string>
     <string name="settings_lock_screen_title">Usar também na tela de bloqueio</string>
     <string name="settings_lock_screen_unavailable">Este aparelho não permite trocar o papel de parede.</string>

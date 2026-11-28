@@ -73,7 +73,6 @@ class SettingsViewModel(
                 isContainerExpandCell = settingsRepository.isContainerExpandCell,
                 isClockBackgroundEnabled = settingsRepository.isClockBackgroundEnabled,
                 showContainerAddFolderButton = settingsRepository.showContainerAddFolderButton,
-                containerPosition = settingsRepository.containerPosition,
                 showFolderLabels = settingsRepository.showFolderLabels,
                 homeButtonOpensAllApps = settingsRepository.homeButtonOpensAllApps,
                 isWidgetRowEnabled = settingsRepository.isWidgetRowEnabled,
@@ -100,9 +99,7 @@ class SettingsViewModel(
                 isSwipeDownNotificationsEnabled = settingsRepository.isSwipeDownNotificationsEnabled,
                 isSwipeUpAllAppsEnabled = settingsRepository.isSwipeUpAllAppsEnabled,
                 showSettingsButtonInAllApps = settingsRepository.showSettingsButtonInAllApps,
-                settingsButtonPosition = settingsRepository.settingsButtonPosition,
                 showSearchBarInAllApps = settingsRepository.showSearchBarInAllApps,
-                searchIconPosition = settingsRepository.searchIconPosition,
                 headerOffsetPercent = settingsRepository.headerOffsetPercent,
                 cornerRadiusDp = settingsRepository.cornerRadiusDp,
                 secretBestScore = settingsRepository.secretBestScore,
@@ -120,11 +117,7 @@ class SettingsViewModel(
         _uiState.update {
             when (dialog) {
                 SettingsDialog.FAVORITE_PICKER -> it.copy(showFavoritePickerDialog = visible)
-                SettingsDialog.CONTAINER_POSITION -> it.copy(showContainerPositionDialog = visible)
                 SettingsDialog.CREATE_FOLDER -> it.copy(showCreateFolderDialog = visible)
-                SettingsDialog.RESET_GRID -> it.copy(showResetGridDialog = visible)
-                SettingsDialog.SETTINGS_BUTTON_POSITION -> it.copy(showSettingsButtonPositionDialog = visible)
-                SettingsDialog.SEARCH_ICON_POSITION -> it.copy(showSearchIconPositionDialog = visible)
             }
         }
     }

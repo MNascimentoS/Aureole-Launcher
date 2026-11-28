@@ -10,20 +10,12 @@ import dev.mnascimentos.aureole.feature.settings.model.withCardsGlass
 
 internal fun SettingsViewModel.applySettingValue(value: SettingValue) {
     when (value) {
-        is SettingValue.ContainerPosition -> handleContainerPosition(value.position)
         is SettingValue.ManualSeedColor -> handleManualSeedColor(value.color)
         is SettingValue.SelectedTheme -> handleSelectedTheme(value.themeName)
         is SettingValue.SelectedFont -> handleSelectedFont(value.fontName)
-        is SettingValue.SettingsButtonPosition -> handleSettingsButtonPosition(value.position)
-        is SettingValue.SearchIconPosition -> handleSearchIconPosition(value.position)
         is SettingValue.WallpaperScaleType -> handleWallpaperScaleType(value.scaleType)
         is SettingValue.CardsGlass -> handleCardsGlass(value.draft)
     }
-}
-
-private fun SettingsViewModel.handleContainerPosition(position: String) {
-    settingsRepository.containerPosition = position
-    updateUiState { it.copy(containerPosition = position, showContainerPositionDialog = false) }
 }
 
 private fun SettingsViewModel.handleManualSeedColor(color: Int) {
@@ -56,16 +48,6 @@ private fun SettingsViewModel.handleSelectedTheme(themeName: String) {
 private fun SettingsViewModel.handleSelectedFont(fontName: String) {
     settingsRepository.selectedFontName = fontName
     updateUiState { it.copy(selectedFontName = fontName) }
-}
-
-private fun SettingsViewModel.handleSettingsButtonPosition(position: String) {
-    settingsRepository.settingsButtonPosition = position
-    updateUiState { it.copy(settingsButtonPosition = position, showSettingsButtonPositionDialog = false) }
-}
-
-private fun SettingsViewModel.handleSearchIconPosition(position: String) {
-    settingsRepository.searchIconPosition = position
-    updateUiState { it.copy(searchIconPosition = position, showSearchIconPositionDialog = false) }
 }
 
 private fun SettingsViewModel.handleWallpaperScaleType(scaleType: String) {
