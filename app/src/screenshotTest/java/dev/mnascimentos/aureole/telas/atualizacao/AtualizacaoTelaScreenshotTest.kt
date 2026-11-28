@@ -14,7 +14,7 @@ import dev.mnascimentos.aureole.core.designsystem.utils.AureolePreview
 import dev.mnascimentos.aureole.feature.home.components.overlays.UpdateAvailableDialog
 import dev.mnascimentos.aureole.feature.home.components.overlays.UpdateDownloadedDialog
 import dev.mnascimentos.aureole.feature.home.model.MainUiState
-import dev.mnascimentos.aureole.fixtures.HomeCase
+import dev.mnascimentos.aureole.fixtures.HomeBehindCase
 
 /**
  * Disponível.
@@ -27,7 +27,7 @@ import dev.mnascimentos.aureole.fixtures.HomeCase
 @AureolePreview
 @AureoleLandscapePreview
 @Composable
-private fun PadraoScreenshotTest() = HomeCase(MainUiState()) {
+private fun PadraoScreenshotTest() = HomeBehindCase(MainUiState()) {
     UpdateAvailableDialog(onConfirmUpdate = {}, onDismiss = {})
 }
 
@@ -41,6 +41,6 @@ private fun PadraoScreenshotTest() = HomeCase(MainUiState()) {
 @PreviewTest
 @AureolePreview
 @Composable
-private fun BaixadaScreenshotTest() = HomeCase(MainUiState()) {
+private fun BaixadaScreenshotTest() = HomeBehindCase(MainUiState()) {
     UpdateDownloadedDialog(onConfirmRestart = {}, onDismiss = {})
 }

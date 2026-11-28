@@ -3,19 +3,26 @@ package dev.mnascimentos.aureole.fixtures
 import android.appwidget.AppWidgetHost
 import android.content.ComponentName
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import dev.chrisbanes.haze.HazeState
 import dev.mnascimentos.aureole.composable.LocalHomeUiState
 import dev.mnascimentos.aureole.core.data.model.AppFolder
 import dev.mnascimentos.aureole.core.data.model.AppInfo
+import dev.mnascimentos.aureole.core.designsystem.components.AureoleOverlayBackdrop
 import dev.mnascimentos.aureole.core.designsystem.model.LocalLeftHanded
 import dev.mnascimentos.aureole.core.designsystem.palette.allPalettes
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleDimens
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleLauncherTheme
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleThemeConfig
+import dev.mnascimentos.aureole.core.designsystem.utils.LocalHazeState
+import dev.mnascimentos.aureole.core.designsystem.utils.previewBlurSource
 import dev.mnascimentos.aureole.feature.home.HomeScreen
 import dev.mnascimentos.aureole.feature.home.grid.GridDefaults
 import dev.mnascimentos.aureole.feature.home.model.DrawerDragState
@@ -146,5 +153,31 @@ internal fun HomeScreenContent(drawerDrag: DrawerDragState? = null) {
 @Composable
 internal fun ExampleHomeCase(isLeftHanded: Boolean = false, theme: PreviewTheme = DefaultPreviewTheme) =
     HomeScreenCase(exampleHomeState(isPreviewLandscape(), isLeftHanded), theme = theme)
+
+/**
+ * [content] (sheet ou dialog da home) aberto sobre a home de exemplo borrada, com um só scrim entre as duas
+ * (home-preview RF-04), como os ajustes fazem (`BlurredBehindCase`). A home de trás segue a mão de [uiState] e a
+ * orientação da prévia; [content] lê os locals de [uiState]. O `HazeState` dado às sheets faz o fundo delas virar
+ * Haze, que nada desenha no screenshot: o scrim daqui é o único.
+ */
+@Composable
+internal fun HomeBehindCase(
+    uiState: MainUiState,
+    dimens: AureoleDimens? = null,
+    theme: PreviewTheme = DefaultPreviewTheme,
+    content: @Composable () -> Unit
+) = OrientedCase {
+    AureoleLauncherTheme(previewThemeConfig(theme, dimens)) {
+        Box(modifier = Modifier.fillMaxSize()) {
+            Box(modifier = Modifier.fillMaxSize().previewBlurSource()) {
+                HomeLocals(exampleHomeState(isPreviewLandscape(), uiState.isLeftHandedMode)) { HomeScreenContent() }
+            }
+            AureoleOverlayBackdrop(hazeState = null, modifier = Modifier.fillMaxSize(), scrimsPreview = true)
+            CompositionLocalProvider(LocalHazeState provides remember { HazeState() }) {
+                HomeLocals(uiState, content)
+            }
+        }
+    }
+}
 
 private const val HOST_ID = 1024

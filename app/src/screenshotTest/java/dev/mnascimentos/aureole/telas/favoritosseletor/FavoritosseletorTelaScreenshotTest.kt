@@ -16,7 +16,7 @@ import dev.mnascimentos.aureole.composable.favorites.model.FavoriteAppsDialogCon
 import dev.mnascimentos.aureole.composable.favorites.model.ShowAllAppsParams
 import dev.mnascimentos.aureole.core.designsystem.utils.AureoleLandscapePreview
 import dev.mnascimentos.aureole.core.designsystem.utils.AureolePreview
-import dev.mnascimentos.aureole.fixtures.HomeCase
+import dev.mnascimentos.aureole.fixtures.HomeBehindCase
 import dev.mnascimentos.aureole.fixtures.createSampleHomeData
 
 /**
@@ -32,7 +32,7 @@ import dev.mnascimentos.aureole.fixtures.createSampleHomeData
 @Composable
 private fun PadraoScreenshotTest() {
     val sampleData = createSampleHomeData()
-    HomeCase(sampleData.uiState) {
+    HomeBehindCase(sampleData.uiState) {
         FavoriteAppsDialog(
             config = FavoriteAppsDialogConfig(
                 allApps = sampleData.apps,

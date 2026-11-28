@@ -21,7 +21,7 @@ import dev.mnascimentos.aureole.feature.home.components.widgets.model.WidgetAppG
 import dev.mnascimentos.aureole.feature.home.components.widgets.model.WidgetSelectorScreenParams
 import dev.mnascimentos.aureole.feature.home.components.widgets.model.WidgetSelectorState
 import dev.mnascimentos.aureole.feature.home.components.widgets.model.WidgetVariant
-import dev.mnascimentos.aureole.fixtures.HomeCase
+import dev.mnascimentos.aureole.fixtures.HomeBehindCase
 import dev.mnascimentos.aureole.fixtures.createSampleHomeData
 
 private const val CALENDAR_ID = "com.example.calendar"
@@ -52,7 +52,7 @@ private fun PadraoScreenshotTest() {
         widgetGroups = listOf(group),
         expandedAppIds = setOf(CALENDAR_ID)
     )
-    HomeCase(createSampleHomeData().uiState) {
+    HomeBehindCase(createSampleHomeData().uiState) {
         WidgetSelectorScreen(
             params = WidgetSelectorScreenParams(state = state, onIntent = {}, onWidgetSelected = {}, onDismiss = {})
         )
@@ -70,7 +70,7 @@ private fun PadraoScreenshotTest() {
 @AureolePreview
 @AureoleLandscapePreview
 @Composable
-private fun GrupoScreenshotTest() = HomeCase(createSampleHomeData().uiState) {
+private fun GrupoScreenshotTest() = HomeBehindCase(createSampleHomeData().uiState) {
     EditWidgetGroupScreen(
         params = EditWidgetGroupParams(
             item = LauncherItemState(

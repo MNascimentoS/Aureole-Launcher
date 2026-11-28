@@ -15,13 +15,13 @@ import dev.mnascimentos.aureole.core.designsystem.utils.AureolePreview
 import dev.mnascimentos.aureole.feature.home.components.quickbutton.QuickButtonSettingsBottomSheet
 import dev.mnascimentos.aureole.feature.home.model.MainUiState
 import dev.mnascimentos.aureole.feature.home.model.createDefaultHomeScreenActions
-import dev.mnascimentos.aureole.fixtures.HomeCase
+import dev.mnascimentos.aureole.fixtures.HomeBehindCase
 
 /** Menu do botão rápido: seção com atalho e aparência, Remover por último. */
 @Composable
 private fun QuickButtonSettingsCase(isLeftHanded: Boolean) {
     val uiState = MainUiState(activeQuickButtonModel = QuickButtonModel(), isLeftHandedMode = isLeftHanded)
-    HomeCase(uiState) {
+    HomeBehindCase(uiState) {
         QuickButtonSettingsBottomSheet(uiState = uiState, actions = createDefaultHomeScreenActions(), onDismissRequest = {})
     }
 }

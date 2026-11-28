@@ -17,7 +17,7 @@ import dev.mnascimentos.aureole.core.designsystem.utils.AureolePreview
 import dev.mnascimentos.aureole.feature.home.components.clock.EditClockOverlay
 import dev.mnascimentos.aureole.feature.home.components.clock.model.ClockTab
 import dev.mnascimentos.aureole.feature.home.components.clock.model.EditClockOverlayOptions
-import dev.mnascimentos.aureole.fixtures.HomeCase
+import dev.mnascimentos.aureole.fixtures.HomeBehindCase
 import dev.mnascimentos.aureole.fixtures.createSampleHomeData
 
 /** 2026-11-11 17:29 UTC, para os tiles de formato saírem iguais em toda execução. */
@@ -27,7 +27,7 @@ private const val FIXED_NOW_MILLIS = 1_794_418_140_000L
 @Composable
 private fun EditClockCase(tab: ClockTab = ClockTab.STYLE, colorRole: ComponentColorRole? = null) {
     val sampleData = createSampleHomeData()
-    HomeCase(sampleData.uiState) {
+    HomeBehindCase(sampleData.uiState) {
         EditClockOverlay(
             uiState = sampleData.uiState,
             actions = sampleData.actions,

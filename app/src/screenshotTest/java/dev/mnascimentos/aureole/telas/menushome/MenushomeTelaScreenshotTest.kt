@@ -18,11 +18,11 @@ import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.
 import dev.mnascimentos.aureole.feature.home.components.widgets.WidgetStackBottomSheet
 import dev.mnascimentos.aureole.feature.home.components.widgets.model.WidgetStackBottomSheetParams
 import dev.mnascimentos.aureole.feature.home.grid.EditGridItemDialog
-import dev.mnascimentos.aureole.fixtures.HomeCase
+import dev.mnascimentos.aureole.fixtures.HomeBehindCase
 import dev.mnascimentos.aureole.fixtures.createSampleHomeData
 
 @Composable
-private fun MenuCase(content: @Composable () -> Unit) = HomeCase(createSampleHomeData().uiState, content = content)
+private fun MenuCase(content: @Composable () -> Unit) = HomeBehindCase(createSampleHomeData().uiState, content = content)
 
 /**
  * Pasta.

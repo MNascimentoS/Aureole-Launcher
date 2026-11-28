@@ -17,7 +17,7 @@ import dev.mnascimentos.aureole.composable.favorites.model.ShowAllAppsParams
 import dev.mnascimentos.aureole.composable.favorites.model.ShowLabelsParams
 import dev.mnascimentos.aureole.core.designsystem.utils.AureoleLandscapePreview
 import dev.mnascimentos.aureole.core.designsystem.utils.AureolePreview
-import dev.mnascimentos.aureole.fixtures.HomeCase
+import dev.mnascimentos.aureole.fixtures.HomeBehindCase
 import dev.mnascimentos.aureole.fixtures.createSampleHomeData
 
 private val THREE_FAVORITES = listOf("com.example.phone", "com.example.messages", "com.example.camera")
@@ -26,7 +26,7 @@ private val THREE_FAVORITES = listOf("com.example.phone", "com.example.messages"
 @Composable
 private fun FavoritesCase(isLeftHanded: Boolean, favorites: List<String>) {
     val sampleData = createSampleHomeData()
-    HomeCase(sampleData.uiState.copy(isLeftHandedMode = isLeftHanded)) {
+    HomeBehindCase(sampleData.uiState.copy(isLeftHandedMode = isLeftHanded)) {
         FavoriteAppsDialog(
             config = FavoriteAppsDialogConfig(
                 allApps = sampleData.apps,

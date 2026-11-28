@@ -12,7 +12,7 @@ import com.android.tools.screenshot.PreviewTest
 import dev.mnascimentos.aureole.core.designsystem.utils.AureoleLandscapePreview
 import dev.mnascimentos.aureole.core.designsystem.utils.AureolePreview
 import dev.mnascimentos.aureole.feature.home.components.overlays.CustomizeBottomSheet
-import dev.mnascimentos.aureole.fixtures.HomeCase
+import dev.mnascimentos.aureole.fixtures.HomeBehindCase
 import dev.mnascimentos.aureole.fixtures.createSampleHomeData
 
 /** Sheet "Personalizar" (oito tiles, sem logo no cabeçalho). */
@@ -20,7 +20,7 @@ import dev.mnascimentos.aureole.fixtures.createSampleHomeData
 private fun CustomizeCase(isLeftHanded: Boolean) {
     val sampleData = createSampleHomeData()
     val uiState = sampleData.uiState.copy(isLeftHandedMode = isLeftHanded)
-    HomeCase(uiState) {
+    HomeBehindCase(uiState) {
         CustomizeBottomSheet(uiState = uiState, actions = sampleData.actions, onDismissRequest = {})
     }
 }

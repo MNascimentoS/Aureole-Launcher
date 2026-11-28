@@ -16,7 +16,7 @@ import dev.mnascimentos.aureole.composable.appitem.model.AppItemBottomSheetParam
 import dev.mnascimentos.aureole.composable.appitem.model.AppItemRowActions
 import dev.mnascimentos.aureole.core.designsystem.utils.AureoleLandscapePreview
 import dev.mnascimentos.aureole.core.designsystem.utils.AureolePreview
-import dev.mnascimentos.aureole.fixtures.HomeCase
+import dev.mnascimentos.aureole.fixtures.HomeBehindCase
 import dev.mnascimentos.aureole.fixtures.createSampleHomeData
 import dev.mnascimentos.aureole.fixtures.sampleApp
 import dev.mnascimentos.aureole.util.AureoleShortcutItem
@@ -37,7 +37,7 @@ private fun sampleShortcuts(): List<AureoleShortcutItem> {
 /** Menu de um app da home com atalhos do app, favorito e "Personalizar"; Remover por último. */
 @Composable
 private fun AppMenuCase(isLeftHanded: Boolean) =
-    HomeCase(createSampleHomeData().uiState.copy(isLeftHandedMode = isLeftHanded)) {
+    HomeBehindCase(createSampleHomeData().uiState.copy(isLeftHandedMode = isLeftHanded)) {
         AppItemBottomSheet(
             params = AppItemBottomSheetParams(
                 app = sampleApp("Browser", "com.example.browser", 0xFF1D8FE0),

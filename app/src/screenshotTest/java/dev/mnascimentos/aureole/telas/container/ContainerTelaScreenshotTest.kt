@@ -58,6 +58,7 @@ import dev.mnascimentos.aureole.feature.home.components.widgets.model.StackedWid
 import dev.mnascimentos.aureole.feature.home.grid.AddContainerDialog
 import dev.mnascimentos.aureole.feature.home.grid.EditGridItemDialog
 import dev.mnascimentos.aureole.feature.home.model.MainUiState
+import dev.mnascimentos.aureole.fixtures.HomeBehindCase
 import dev.mnascimentos.aureole.fixtures.HomeCase
 import dev.mnascimentos.aureole.fixtures.HomeScreenCase
 import dev.mnascimentos.aureole.fixtures.createSampleHomeData
@@ -105,7 +106,7 @@ private fun GroupSheetCase(
 ) {
     val sampleData = createSampleHomeData()
     val apps = sampleData.apps.take(PANEL_APPS)
-    HomeCase(sampleData.uiState) {
+    HomeBehindCase(sampleData.uiState) {
         EditContainerScreen(
             params = EditContainerScreenParams(
                 panel = sampleGroup(apps.map { it.packageName }),
@@ -177,7 +178,7 @@ private fun PaginaCorScreenshotTest() =
 @AureolePreview
 @AureoleLandscapePreview
 @Composable
-private fun AdicionarScreenshotTest() = HomeCase(MainUiState()) {
+private fun AdicionarScreenshotTest() = HomeBehindCase(MainUiState()) {
     AddContainerDialog(onDismissRequest = {}, onSelectType = {})
 }
 
@@ -191,7 +192,7 @@ private fun AdicionarScreenshotTest() = HomeCase(MainUiState()) {
 @PreviewTest
 @AureolePreview
 @Composable
-private fun ComponentesScreenshotTest() = HomeCase(MainUiState()) {
+private fun ComponentesScreenshotTest() = HomeBehindCase(MainUiState()) {
     AddContainerDialog(onDismissRequest = {}, onSelectType = {}, isNested = true)
 }
 
@@ -221,7 +222,7 @@ private fun group(children: List<LauncherItemState>) = LauncherItemState(
 @AureolePreview
 @AureoleLandscapePreview
 @Composable
-private fun RolavelScreenshotTest() = HomeCase(createSampleHomeData().uiState) {
+private fun RolavelScreenshotTest() = HomeBehindCase(createSampleHomeData().uiState) {
     EditGridItemDialog(
         item = group(
             listOf(
@@ -340,7 +341,7 @@ private val SAMPLE_FOLDER = AppFolder(
 )
 
 @Composable
-private fun FolderFormCase(folder: AppFolder?) = HomeCase(MainUiState()) {
+private fun FolderFormCase(folder: AppFolder?) = HomeBehindCase(MainUiState()) {
     FolderFormSheet(
         params = FolderFormParams(folder = folder, onDelete = if (folder != null) ({}) else null),
         onDismiss = {},
@@ -387,7 +388,7 @@ private val MARKED_LABELS = listOf("Câmera", "Fotos", "Galeria")
 private fun PickerGridCase(isLeftHanded: Boolean) {
     val selectedApps = GRID_APPS.filter { it.label in MARKED_LABELS }
     val selected = remember { mutableStateListOf<String>().apply { addAll(selectedApps.map { it.packageName }) } }
-    HomeCase(MainUiState(isLeftHandedMode = isLeftHanded)) {
+    HomeBehindCase(MainUiState(isLeftHandedMode = isLeftHanded)) {
         FolderAppPickerDialogBody(
             params = FolderAppPickerBodyParams(
                 folderName = "Media",
@@ -430,7 +431,7 @@ private fun PastaAppsBuscaScreenshotTest() {
     val camera = sampleApp("Camera Pro", "com.pro", 0xFF1B65C0)
     val gallery = sampleApp("Gallery", "com.gallery", 0xFFC62828)
     val selected = remember { mutableStateListOf(camera.packageName, gallery.packageName) }
-    HomeCase(MainUiState()) {
+    HomeBehindCase(MainUiState()) {
         FolderAppPickerDialogBody(
             params = FolderAppPickerBodyParams(
                 folderName = "Media",
@@ -482,7 +483,7 @@ private fun NewGroupCase(
             emptyList()
         }
     )
-    HomeCase(sampleData.uiState) {
+    HomeBehindCase(sampleData.uiState) {
         EditContainerScreen(
             params = EditContainerScreenParams(
                 panel = panel,
@@ -509,7 +510,7 @@ private fun NewGroupCase(
 @PreviewTest
 @AureolePreview
 @Composable
-private fun NovoAdicionarComponenteScreenshotTest() = HomeCase(MainUiState()) {
+private fun NovoAdicionarComponenteScreenshotTest() = HomeBehindCase(MainUiState()) {
     AddContainerDialog(onDismissRequest = {}, onSelectType = {}, showsGroupStartHere = true)
 }
 

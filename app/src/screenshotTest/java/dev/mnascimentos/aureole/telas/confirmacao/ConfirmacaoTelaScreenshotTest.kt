@@ -15,7 +15,7 @@ import dev.mnascimentos.aureole.composable.sheets.model.ConfirmDialogParams
 import dev.mnascimentos.aureole.core.designsystem.utils.AureoleLandscapePreview
 import dev.mnascimentos.aureole.core.designsystem.utils.AureolePreview
 import dev.mnascimentos.aureole.feature.home.model.MainUiState
-import dev.mnascimentos.aureole.fixtures.HomeCase
+import dev.mnascimentos.aureole.fixtures.HomeBehindCase
 
 /**
  * Padrão.
@@ -28,7 +28,7 @@ import dev.mnascimentos.aureole.fixtures.HomeCase
 @AureolePreview
 @AureoleLandscapePreview
 @Composable
-private fun PadraoScreenshotTest() = HomeCase(MainUiState()) {
+private fun PadraoScreenshotTest() = HomeBehindCase(MainUiState()) {
     AureoleConfirmDialog(
         params = ConfirmDialogParams(
             title = "Reset layout?",
@@ -50,7 +50,7 @@ private fun PadraoScreenshotTest() = HomeCase(MainUiState()) {
 @PreviewTest
 @AureolePreview
 @Composable
-private fun ResetarScreenshotTest() = HomeCase(MainUiState()) {
+private fun ResetarScreenshotTest() = HomeBehindCase(MainUiState()) {
     AureoleConfirmDialog(
         params = ConfirmDialogParams(
             title = "Reset launcher?",
