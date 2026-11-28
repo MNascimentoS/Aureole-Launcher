@@ -36,6 +36,7 @@ fun ComponentColorRole.colorIn(palette: ThemePalette): Color = when (this) {
  * @property themeColor What "Theme" gives under the current theme (the component's default color).
  * @property onSelect Called with the chosen color: null for "Theme", else a [ThemeColorRef].
  * @property preview The component drawn above the sheet, so every choice shows on it at once.
+ * @property onSettingsClick Opens the Aureole settings from the header logo; null hides the logo.
  */
 data class ComponentColorOptions(
     val role: ComponentColorRole,
@@ -44,7 +45,8 @@ data class ComponentColorOptions(
     val selected: ThemeColorRef?,
     val themeColor: Color,
     val onSelect: (ThemeColorRef?) -> Unit,
-    val preview: (@Composable BoxScope.() -> Unit)? = null
+    val preview: (@Composable BoxScope.() -> Unit)? = null,
+    val onSettingsClick: (() -> Unit)? = null
 )
 
 /** One tile of the palette picker in color mode. */
