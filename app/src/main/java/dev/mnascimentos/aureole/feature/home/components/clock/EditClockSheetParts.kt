@@ -6,7 +6,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.res.stringResource
-import dev.mnascimentos.aureole.R
 import dev.mnascimentos.aureole.composable.sheets.AureoleSheetSavedHint
 import dev.mnascimentos.aureole.composable.sheets.asSheetPage
 import dev.mnascimentos.aureole.composable.sheets.model.ComponentColorRole

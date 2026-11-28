@@ -81,7 +81,8 @@ fun colorPageTileName(tile: ColorPageTile): String = when (tile) {
 
 /**
  * A tile of a color page: [look] gives its background (null: none, the sheet's neutral surface) and its strip.
- * [hasOutline] draws the thin outline of an unselected tile; the selected tile always has the light border.
+ * [ColorTileLook.hasOutline] draws the thin outline of an unselected tile; the selected one always has the light
+ * border.
  */
 @Composable
 fun ColorPageTileChip(
@@ -89,8 +90,7 @@ fun ColorPageTileChip(
     look: ColorTileLook,
     isSelected: Boolean,
     onSelect: () -> Unit,
-    modifier: Modifier = Modifier,
-    hasOutline: Boolean = true
+    modifier: Modifier = Modifier
 ) {
     val colors = AureoleDS.colors
     val background = look.background ?: colors.surface
@@ -101,10 +101,10 @@ fun ColorPageTileChip(
             .clip(shape)
             .background(background)
             .border(
-                if (isSelected || !hasOutline) AureoleDS.dimens.borderMax else AureoleDS.dimens.borderMinimal,
+                if (isSelected || !look.hasOutline) AureoleDS.dimens.borderMax else AureoleDS.dimens.borderMinimal,
                 when {
                     isSelected -> colors.onSurfaceHigh
-                    hasOutline -> colors.outline
+                    look.hasOutline -> colors.outline
                     else -> Color.Transparent
                 },
                 shape
