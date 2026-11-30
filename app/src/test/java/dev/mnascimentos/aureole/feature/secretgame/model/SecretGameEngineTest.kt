@@ -92,10 +92,10 @@ class SecretGameEngineTest {
     }
 
     @Test
-    fun `each face that passes the bottom gives 10 points`() {
-        val far = playing().copy(faces = listOf(face(id = 99, lane = 0, y = layout.aspect + T.PASS_MARGIN - 0.001f)))
-        val s = engine.step(far.copy(spawnCooldownMs = BIG), STEP).state
-        assertEquals(T.POINTS_PER_FACE, s.score)
+    fun `a face leaving the screen is removed without scoring again`() {
+        val gone = face(id = 99, lane = 0, y = layout.aspect + T.PASS_MARGIN - 0.001f).copy(scored = true)
+        val s = engine.step(playing().copy(faces = listOf(gone), spawnCooldownMs = BIG), STEP).state
+        assertEquals(0, s.score)
         assertTrue(s.faces.none { it.id == 99 })
     }
 
@@ -188,7 +188,8 @@ class SecretGameEngineTest {
     @Test
     fun `crossing 100 points levels up once and flashes the hud`() {
         val s = playing().copy(score = 90, spawnCooldownMs = BIG)
-        val passing = s.copy(faces = listOf(face(99, 0, layout.aspect + T.PASS_MARGIN - 0.001f)))
+        val other = (s.lane + 1) % T.LANE_COUNT
+        val passing = s.copy(faces = listOf(face(99, other, s.shipY - EPS)))
         val step = engine.step(passing, STEP)
         assertEquals(listOf(SecretGameEvent.LevelUp(1)), step.events)
         assertEquals(T.LEVEL_FLASH_MS, step.state.levelFlashMs)

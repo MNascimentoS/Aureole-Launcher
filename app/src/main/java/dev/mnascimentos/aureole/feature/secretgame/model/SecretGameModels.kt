@@ -14,6 +14,7 @@ data class SecretFace(
     val y: Float,
     val kind: SecretFaceKind,
     val wobble: Float,
+    val scored: Boolean = false,
 )
 
 data class SecretParticle(
