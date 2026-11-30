@@ -32,6 +32,7 @@ import dev.mnascimentos.aureole.composable.fireworks.model.FireworkColors
 import dev.mnascimentos.aureole.feature.secretgame.model.SecretButtonsFrame
 import dev.mnascimentos.aureole.feature.secretgame.model.SecretCodeGlyphs
 import dev.mnascimentos.aureole.feature.secretgame.model.SecretFaceKind
+import dev.mnascimentos.aureole.feature.secretgame.model.SecretFaceSprite
 import dev.mnascimentos.aureole.feature.secretgame.model.SecretGameColors
 import dev.mnascimentos.aureole.feature.secretgame.model.SecretGameFrame
 import dev.mnascimentos.aureole.feature.secretgame.model.SecretGameLayout
@@ -127,15 +128,7 @@ private fun DrawScope.drawWorld(
             strokeWidth = D.STREAK_WIDTH * u
         )
     }
-    frame.faces.forEach {
-        if (it.kind == SecretFaceKind.CREATOR) {
-            if (it.trail > 0f) drawCreatorTrail(it, D.FACE_ASPECT_CREATOR, colors.face, painters.glyphs)
-            drawSprite(painters.creator, D.FACE_ASPECT_CREATOR, it.sprite, colors.face)
-        } else {
-            if (it.trail > 0f) drawDreamerTrail(it, D.FACE_ASPECT_DREAMER, colors.face)
-            drawSprite(painters.dreamer, D.FACE_ASPECT_DREAMER, it.sprite, colors.face)
-        }
-    }
+    frame.faces.forEach { drawFace(it, colors, painters) }
     if (frame.flame > 0f) drawFlame(frame, colors.ship)
     frame.logo?.let { drawSprite(painters.logo, SecretGameTuning.LOGO_ASPECT, it, colors.ship) }
     frame.ship?.let { drawSprite(painters.ship, SecretGameTuning.SHIP_ASPECT, it, colors.ship) }
@@ -147,6 +140,17 @@ private fun DrawScope.drawWorld(
     val fireworkColors = FireworkColors(colors.ship, colors.face, colors.ship)
     drawFireworks(frame.rockets, frame.sparks, fireworkColors, frame.fireworksAlpha)
     frame.buttons?.let { drawButtons(it, layout, colors.ship) }
+}
+
+/** A falling face with its trail behind it: code for the creator, clouds for the dreamer (RF-04, RF-05). */
+private fun DrawScope.drawFace(face: SecretFaceSprite, colors: SecretGameColors, painters: SecretPainters) {
+    if (face.kind == SecretFaceKind.CREATOR) {
+        if (face.trail > 0f) drawCreatorTrail(face, D.FACE_ASPECT_CREATOR, colors.face, painters.glyphs)
+        drawSprite(painters.creator, D.FACE_ASPECT_CREATOR, face.sprite, colors.face)
+    } else {
+        if (face.trail > 0f) drawDreamerTrail(face, D.FACE_ASPECT_DREAMER, colors.face)
+        drawSprite(painters.dreamer, D.FACE_ASPECT_DREAMER, face.sprite, colors.face)
+    }
 }
 
 /** Two faint lines on the sides of the arena, drawn and collapsed together with the button frames (D-02). */

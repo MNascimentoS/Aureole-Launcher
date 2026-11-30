@@ -46,11 +46,11 @@ val SecretCloudShapes: List<List<SecretCircle>> = listOf(
 )
 
 /** Posições x de cada nuvem numa onda de 2, 3 ou 4 nuvens. */
-private val CloudSlots = mapOf(
-    2 to listOf(-0.15f, 0.15f),
-    3 to listOf(-0.24f, 0f, 0.24f),
-    4 to listOf(-0.28f, -0.10f, 0.10f, 0.28f),
-)
+private fun cloudSlots(count: Int): List<Float> = when (count) {
+    2 -> listOf(-SLOT_PAIR, SLOT_PAIR)
+    THREE_CLOUDS -> listOf(-SLOT_TRIO, 0f, SLOT_TRIO)
+    else -> listOf(-SLOT_FOUR_OUT, -SLOT_FOUR_IN, SLOT_FOUR_IN, SLOT_FOUR_OUT)
+}
 
 /** Uma nuvem sorteada antes do desenho: onda [wave], posição [slot], subida [k] (0 = base, 1 = topo). */
 private class CloudPick(val wave: Int, val slot: Int, val k: Float, val style: Int, val size: Float, val x: Float)
@@ -78,7 +78,7 @@ private fun pick(seed: Int, t: Float, i: Int, j: Int): CloudPick? {
     val roll = trailRandom(seed, key, SALT_COUNT)
     val count = when {
         roll < D.CLOUD_TWO_BELOW -> 2
-        roll < D.CLOUD_THREE_BELOW -> 3
+        roll < D.CLOUD_THREE_BELOW -> THREE_CLOUDS
         else -> D.CLOUD_MAX_PER_WAVE
     }
     if (j >= count) return null
@@ -89,7 +89,7 @@ private fun pick(seed: Int, t: Float, i: Int, j: Int): CloudPick? {
         k = p - lap,
         style = style.coerceAtMost(SecretCloudShapes.size - 1),
         size = D.CLOUD_SIZE_MIN + (1f - D.CLOUD_SIZE_MIN) * trailRandom(seed, key, SALT_SIZE + j),
-        x = CloudSlots.getValue(count)[j] + (trailRandom(seed, key, SALT_X + j) - D.HALF) * D.CLOUD_X_JITTER,
+        x = cloudSlots(count)[j] + (trailRandom(seed, key, SALT_X + j) - D.HALF) * D.CLOUD_X_JITTER,
     )
 }
 
@@ -103,14 +103,19 @@ private fun cloudOf(c: CloudPick, seed: Int, t: Float, travel: Float): SecretClo
     val half = (D.CLOUD_HALF_START - D.CLOUD_HALF_SHRINK * c.k.pow(D.CLOUD_SHRINK_CURVE)) * c.size
     val centreY = y - D.CLOUD_CENTRE_RISE * half
     val index = c.wave * WAVE_MIX + c.slot
-    val circles = SecretCloudShapes[c.style].mapIndexed { n, it ->
+    val circles = SecretCloudShapes[c.style].mapIndexed { n, shape ->
         val breath = 1f + D.CLOUD_BREATH * sin(t * D.CLOUD_BREATH_FREQ + n * D.CLOUD_BREATH_PHASE + index)
-        SecretCircle(x + it.x * half, centreY + it.y * half, it.r * half * breath)
+        SecretCircle(x + shape.x * half, centreY + shape.y * half, shape.r * half * breath)
     }
     val thin = D.CLOUD_STROKE_THIN + (1f - D.CLOUD_STROKE_THIN) * (half / D.CLOUD_HALF_START).coerceAtMost(1f)
     return SecretCloud(circles, D.CLOUD_ALPHA * fadeIn * fadeOut, D.CLOUD_STROKE * thin)
 }
 
+private const val THREE_CLOUDS = 3
+private const val SLOT_PAIR = 0.15f
+private const val SLOT_TRIO = 0.24f
+private const val SLOT_FOUR_OUT = 0.28f
+private const val SLOT_FOUR_IN = 0.10f
 private const val LAG_MIX = 7
 private const val KEY_MIX = 1000
 private const val WAVE_MIX = 3

@@ -44,7 +44,7 @@ private fun columnCells(seed: Int, t: Float, length: Float, c: Int, column: Secr
     val bottom = secretCrownY(column.x) + column.size * start
     val cell = column.size * (D.CODE_CELL_MIN + D.CODE_CELL_RANGE * trailRandom(seed, c, SALT_CELL))
     val rows = maxOf(D.CODE_MIN_ROWS, floor(length * column.height / cell).toInt())
-    val drops = (0 until D.CODE_DROPS).map { j -> codeDrop(seed, t, c, j, rows, column.speed) }
+    val drops = (0 until D.CODE_DROPS).map { j -> codeDrop(DropSeed(seed, c, j), t, rows, column.speed) }
     val sway = sin(t * D.CODE_SWAY_FREQ + c * D.CODE_SWAY_PHASE) * D.CODE_SWAY
     return (0 until rows).map { r ->
         val lit = drops.maxOf { dropAlpha(it, r) }
@@ -65,7 +65,11 @@ private fun columnCells(seed: Int, t: Float, length: Float, c: Int, column: Secr
     }
 }
 
-private fun codeDrop(seed: Int, t: Float, c: Int, j: Int, rows: Int, speed: Float): CodeDrop {
+/** Quem é a gota: rosto ([seed]), coluna [c] e gota [j] da coluna. */
+private class DropSeed(val seed: Int, val c: Int, val j: Int)
+
+private fun codeDrop(key: DropSeed, t: Float, rows: Int, speed: Float): CodeDrop {
+    val (seed, c, j) = Triple(key.seed, key.c, key.j)
     val tail = rows * (D.CODE_TAIL_MIN + D.CODE_TAIL_RANGE * trailRandom(seed, c, SALT_TAIL + j))
     val travel = t * speed * (1f + D.CODE_DROP_FASTER * j) + trailRandom(seed, c, SALT_DROP + j) * rows * 2
     val loop = rows + tail + rows * D.CODE_DROP_GAP * j

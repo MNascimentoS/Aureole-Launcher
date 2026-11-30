@@ -14,9 +14,9 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.sp
 import dev.mnascimentos.aureole.feature.secretgame.model.SecretButtonsFrame
-import dev.mnascimentos.aureole.feature.secretgame.model.SecretGameLayout
 import dev.mnascimentos.aureole.feature.secretgame.model.SecretFaceKind
 import dev.mnascimentos.aureole.feature.secretgame.model.SecretFaceSprite
+import dev.mnascimentos.aureole.feature.secretgame.model.SecretGameLayout
 import dev.mnascimentos.aureole.feature.secretgame.model.SecretSprite
 import org.junit.Rule
 import org.junit.Test

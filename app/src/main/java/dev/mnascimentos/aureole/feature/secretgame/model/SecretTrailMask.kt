@@ -7,12 +7,6 @@ import kotlin.math.sqrt
 import dev.mnascimentos.aureole.feature.secretgame.model.SecretGameDrawing as D
 
 /**
- * Uma mancha da máscara do rastro, em larguras do rosto a partir da base (meio do cabelo): centro em (0, [dy]),
- * cheia até [D.TRAIL_MASK_SOLID] do [radius] e zero na borda. As manchas se somam (até 1).
- */
-data class SecretMaskBlob(val dy: Float, val radius: Float, val alpha: Float)
-
-/**
  * Máscara macia dos rastros (RF-04/RF-05): base circular de raio [wide] sobre o cabelo + coluna de manchas que afina
  * 40 % e some até o topo do rastro, [length] larguras do rosto acima da base. Sem corte reto.
  */

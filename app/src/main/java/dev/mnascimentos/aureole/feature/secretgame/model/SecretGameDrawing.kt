@@ -31,6 +31,12 @@ data class SecretText(val text: String, val y: Float, val size: Float, val color
  */
 class SecretCodeGlyphs(val regular: List<TextLayoutResult>, val bold: List<TextLayoutResult>, val refPx: Float)
 
+/**
+ * Uma mancha da máscara do rastro, em larguras do rosto a partir da base (meio do cabelo): centro em (0, [dy]),
+ * cheia até [SecretGameDrawing.TRAIL_MASK_SOLID] do [radius] e zero na borda. As manchas se somam (até 1).
+ */
+data class SecretMaskBlob(val dy: Float, val radius: Float, val alpha: Float)
+
 /** Medidas de desenho em larguras de tela (tela = 1f); os tempos e o mundo ficam em [SecretGameTuning]. */
 object SecretGameDrawing {
     const val FACE_LIGHTEN = 0.35f

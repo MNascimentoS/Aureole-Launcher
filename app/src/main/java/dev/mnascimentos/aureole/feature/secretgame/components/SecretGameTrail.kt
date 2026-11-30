@@ -19,10 +19,10 @@ import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.TextUnit
+import dev.mnascimentos.aureole.feature.secretgame.model.MS_PER_SECOND
 import dev.mnascimentos.aureole.feature.secretgame.model.SecretCloud
 import dev.mnascimentos.aureole.feature.secretgame.model.SecretCodeCell
 import dev.mnascimentos.aureole.feature.secretgame.model.SecretCodeGlyphs
-import dev.mnascimentos.aureole.feature.secretgame.model.MS_PER_SECOND
 import dev.mnascimentos.aureole.feature.secretgame.model.SecretFaceSprite
 import dev.mnascimentos.aureole.feature.secretgame.model.secretCloudTrail
 import dev.mnascimentos.aureole.feature.secretgame.model.secretCodeCells
