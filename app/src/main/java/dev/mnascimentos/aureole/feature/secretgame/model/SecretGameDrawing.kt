@@ -67,12 +67,12 @@ object SecretGameDrawing {
     const val CROWN_DROP = 0.22f
 
     // Nuvem do Aislan (RF-04, D-11 = B): nuvens de desenho em contorno, em larguras do rosto
-    const val CLOUD_WAVES = 5
+    const val CLOUD_WAVES = 4
     const val CLOUD_MAX_PER_WAVE = 3
     const val CLOUD_TWO_BELOW = 0.6f
     const val CLOUD_DIM_BELOW = 0.4f
-    const val CLOUD_DIM_MIN = 0.4f
-    const val CLOUD_DIM_MAX = 0.65f
+    const val CLOUD_DIM_MIN = 0.55f
+    const val CLOUD_DIM_MAX = 0.8f
     const val CLOUD_MAX_LAG = 0.08f
     const val CLOUD_SPEED = 0.12f
     const val CLOUD_SEED_SHIFT = 0.1f
@@ -87,7 +87,7 @@ object SecretGameDrawing {
     const val CLOUD_SLOT_PHASE = 2.3f
     const val CLOUD_FADE_IN = 10f
     const val CLOUD_FADE_OUT_FROM = 0.72f
-    const val CLOUD_ALPHA = 0.95f
+    const val CLOUD_ALPHA = 1f
     const val CLOUD_HALF_START = 0.25f
     const val CLOUD_HALF_SHRINK = 0.17f
     const val CLOUD_SHRINK_CURVE = 0.85f
@@ -95,7 +95,7 @@ object SecretGameDrawing {
     const val CLOUD_BREATH = 0.05f
     const val CLOUD_BREATH_FREQ = 1.4f
     const val CLOUD_BREATH_PHASE = 1.7f
-    const val CLOUD_STROKE = 0.016f
+    const val CLOUD_STROKE = 0.013f
     const val CLOUD_STROKE_THIN = 0.65f
     const val CLOUD_SHINE_CIRCLE = 1
     const val CLOUD_SHINE_RADIUS = 0.62f

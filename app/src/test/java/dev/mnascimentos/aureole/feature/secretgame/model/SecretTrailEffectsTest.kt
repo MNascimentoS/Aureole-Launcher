@@ -53,7 +53,7 @@ class SecretTrailEffectsTest {
     }
 
     @Test
-    fun `five waves of two or three clouds with a lighter stroke`() {
+    fun `four waves of two or three clouds with a lighter stroke`() {
         repeat(SAMPLES) { step ->
             val clouds = secretCloudTrail(SEED + step, step * STEP_S, length)
             assertTrue(clouds.size in D.CLOUD_WAVES * 2..D.CLOUD_WAVES * D.CLOUD_MAX_PER_WAVE)
@@ -62,7 +62,8 @@ class SecretTrailEffectsTest {
                 assertTrue(it.stroke >= D.CLOUD_STROKE * D.CLOUD_STROKE_THIN - EPS)
             }
         }
-        assertEquals(0.016f, D.CLOUD_STROKE, 0f)
+        assertEquals(0.013f, D.CLOUD_STROKE, 0f)
+        assertEquals(4, D.CLOUD_WAVES)
         assertEquals(D.CLOUD_MAX_PER_WAVE, 3)
     }
 

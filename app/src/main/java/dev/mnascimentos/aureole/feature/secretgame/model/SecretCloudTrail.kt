@@ -56,7 +56,7 @@ private class CloudPick(val wave: Int, val slot: Int, val k: Float, val x: Float
 private class CloudLook(val style: Int, val size: Float, val dim: Float)
 
 /**
- * Nuvens do rastro do Aislan, de trás para a frente (a de cima e a maior primeiro): 5 ondas emendadas de 2 ou 3
+ * Nuvens do rastro do Aislan, de trás para a frente (a de cima e a maior primeiro): 4 ondas emendadas de 2 ou 3
  * nuvens sobem da base [length] larguras do rosto; cada nuvem nasce grande e diminui subindo, balança e some no
  * topo. [seed] = id do rosto, [timeS] = relógio do jogo em segundos (pausa congela). O sorteio de cada nuvem (estilo,
  * tamanho, posição e quanto ela fica apagada) só muda quando ela some.
@@ -93,7 +93,7 @@ private fun pick(seed: Int, t: Float, i: Int, j: Int): CloudPick? {
     )
 }
 
-/** RF-09: ~40 % das nuvens mais apagadas (alpha × 0,4 a 0,65); sorteio da volta da nuvem, estável na subida. */
+/** RF-09: ~40 % das nuvens mais apagadas (alpha × 0,55 a 0,8); sorteio da volta da nuvem, estável na subida. */
 internal fun cloudDim(seed: Int, key: Int, slot: Int): Float {
     if (trailRandom(seed, key, SALT_DIM + slot) >= D.CLOUD_DIM_BELOW) return 1f
     return D.CLOUD_DIM_MIN + (D.CLOUD_DIM_MAX - D.CLOUD_DIM_MIN) * trailRandom(seed, key, SALT_DIM_LEVEL + slot)
