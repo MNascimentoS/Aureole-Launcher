@@ -9,8 +9,17 @@ import dev.mnascimentos.aureole.feature.secretgame.model.SecretGameTuning as T
 /** Um sprite em larguras de tela: centro ([x], [y]), largura, rotação em radianos e alpha. */
 data class SecretSprite(val x: Float, val y: Float, val width: Float, val rotation: Float, val alpha: Float)
 
-/** [trail]: comprimento do rastro acima do rosto, em larguras; 0 = sem rastro (parado ou fora do jogo). */
-data class SecretFaceSprite(val kind: SecretFaceKind, val sprite: SecretSprite, val trail: Float = 0f)
+/**
+ * Rosto na tela. [trail]: comprimento do rastro acima do rosto, em larguras de tela; 0 = sem rastro (parado ou fora
+ * do jogo). [id] (semente) e [timeMs] (relógio do jogo, congela na pausa) animam a nuvem e o código.
+ */
+data class SecretFaceSprite(
+    val kind: SecretFaceKind,
+    val sprite: SecretSprite,
+    val trail: Float = 0f,
+    val id: Int = 0,
+    val timeMs: Long = 0L,
+)
 
 /** Brilho radial (troca logo → nave e explosão). */
 data class SecretGlow(val x: Float, val y: Float, val radius: Float, val alpha: Float)

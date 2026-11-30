@@ -11,8 +11,12 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.unit.sp
 import dev.mnascimentos.aureole.feature.secretgame.model.SecretButtonsFrame
 import dev.mnascimentos.aureole.feature.secretgame.model.SecretGameLayout
+import dev.mnascimentos.aureole.feature.secretgame.model.SecretFaceKind
+import dev.mnascimentos.aureole.feature.secretgame.model.SecretFaceSprite
 import dev.mnascimentos.aureole.feature.secretgame.model.SecretSprite
 import org.junit.Rule
 import org.junit.Test
@@ -27,16 +31,16 @@ class SecretGameDrawingTest {
     val rule = createComposeRule()
 
     @Test
-    fun `when drawing the trail of a falling face, should render without failing`() {
+    fun `when drawing the cloud and the code behind falling faces, should render without failing`() {
         rule.setContent {
+            val measurer = rememberTextMeasurer()
+            val glyphs = measureSecretGlyphs(measurer, GLYPH_SP.sp, GLYPH_SP)
             Box(modifier = Modifier.fillMaxSize()) {
                 Canvas(modifier = Modifier.fillMaxSize()) {
-                    drawTrail(
-                        SecretSprite(0.5f, 0.6f, 0.2f, 0f, 1f),
-                        trail = 0.3f,
-                        faceAspect = 1f,
-                        color = Color.White
-                    )
+                    val sprite = SecretSprite(0.5f, 0.6f, 0.2f, 0f, 1f)
+                    drawDreamerTrail(SecretFaceSprite(SecretFaceKind.DREAMER, sprite, 0.3f, 1, 2400L), 1f, Color.White)
+                    val creator = SecretFaceSprite(SecretFaceKind.CREATOR, sprite, 0.3f, 2, 2400L)
+                    drawCreatorTrail(creator, 1f, Color.White, glyphs)
                 }
             }
         }
@@ -63,6 +67,7 @@ class SecretGameDrawingTest {
     }
 
     private companion object {
+        const val GLYPH_SP = 32f
         val PhoneLayout = SecretGameLayout(aspect = 2.1f, logoX = 0.5f, logoY = 0.25f, logoWidth = 0.33f)
     }
 }

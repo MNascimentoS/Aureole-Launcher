@@ -19,14 +19,18 @@ import androidx.compose.ui.graphics.painter.BitmapPainter
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.imageResource
 import androidx.compose.ui.res.vectorResource
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import dev.mnascimentos.aureole.R
 import dev.mnascimentos.aureole.composable.fireworks.drawFireworks
 import dev.mnascimentos.aureole.composable.fireworks.model.FireworkColors
 import dev.mnascimentos.aureole.feature.secretgame.model.SecretButtonsFrame
+import dev.mnascimentos.aureole.feature.secretgame.model.SecretCodeGlyphs
 import dev.mnascimentos.aureole.feature.secretgame.model.SecretFaceKind
 import dev.mnascimentos.aureole.feature.secretgame.model.SecretGameColors
 import dev.mnascimentos.aureole.feature.secretgame.model.SecretGameFrame
@@ -38,8 +42,14 @@ import dev.mnascimentos.aureole.feature.secretgame.model.SecretStarSprite
 import dev.mnascimentos.aureole.feature.secretgame.model.SecretStarsTuning
 import dev.mnascimentos.aureole.feature.secretgame.model.SecretGameDrawing as D
 
-/** Painters of the sprites, remembered once per canvas. */
-private class SecretPainters(val logo: Painter, val ship: Painter, val creator: Painter, val dreamer: Painter)
+/** Painters of the sprites and the measured code glyphs, remembered once per canvas. */
+private class SecretPainters(
+    val logo: Painter,
+    val ship: Painter,
+    val creator: Painter,
+    val dreamer: Painter,
+    val glyphs: SecretCodeGlyphs,
+)
 
 /** Sprites read once per canvas, not on every frame (re-reading them each frame breaks the animated preview). */
 private class SecretSprites(
@@ -63,12 +73,19 @@ private fun rememberSecretPainters(): SecretPainters {
         )
     }
     val logo = rememberVectorPainter(sprites.logo)
-    return remember(sprites, logo) {
+    val measurer = rememberTextMeasurer()
+    val density = LocalDensity.current
+    val glyphs = remember(measurer, density) {
+        val fontSize = D.CODE_GLYPH_REF_SP.sp
+        measureSecretGlyphs(measurer, fontSize, with(density) { fontSize.toPx() })
+    }
+    return remember(sprites, logo, glyphs) {
         SecretPainters(
             logo = logo,
             ship = BitmapPainter(sprites.ship),
             creator = BitmapPainter(sprites.creator),
             dreamer = BitmapPainter(sprites.dreamer),
+            glyphs = glyphs,
         )
     }
 }
@@ -111,13 +128,13 @@ private fun DrawScope.drawWorld(
         )
     }
     frame.faces.forEach {
-        val (painter, aspect) = if (it.kind == SecretFaceKind.CREATOR) {
-            painters.creator to D.FACE_ASPECT_CREATOR
+        if (it.kind == SecretFaceKind.CREATOR) {
+            if (it.trail > 0f) drawCreatorTrail(it, D.FACE_ASPECT_CREATOR, colors.face, painters.glyphs)
+            drawSprite(painters.creator, D.FACE_ASPECT_CREATOR, it.sprite, colors.face)
         } else {
-            painters.dreamer to D.FACE_ASPECT_DREAMER
+            if (it.trail > 0f) drawDreamerTrail(it, D.FACE_ASPECT_DREAMER, colors.face)
+            drawSprite(painters.dreamer, D.FACE_ASPECT_DREAMER, it.sprite, colors.face)
         }
-        if (it.trail > 0f) drawTrail(it.sprite, it.trail, aspect, colors.ship)
-        drawSprite(painter, aspect, it.sprite, colors.face)
     }
     if (frame.flame > 0f) drawFlame(frame, colors.ship)
     frame.logo?.let { drawSprite(painters.logo, SecretGameTuning.LOGO_ASPECT, it, colors.ship) }

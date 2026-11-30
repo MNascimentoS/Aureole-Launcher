@@ -14,7 +14,7 @@ internal fun SecretGameState.faceSprite(face: SecretFace, alpha: Float): SecretF
     }
     val swing = sin(clockMs / MS_PER_SECOND * T.FACE_SWING_FREQ + face.wobble) * T.FACE_SWING
     val sprite = SecretSprite(laneX(face.lane), face.y + hover, T.FACE_SIZE, swing, alpha)
-    return SecretFaceSprite(face.kind, sprite, trail = faceTrail())
+    return SecretFaceSprite(face.kind, sprite, trail = faceTrail(), id = face.id, timeMs = clockMs)
 }
 
 /** Rastro só com o rosto caindo; cresce com a velocidade do nível. */
