@@ -53,6 +53,39 @@ class SecretTrailEffectsTest {
     }
 
     @Test
+    fun `five waves of two or three clouds with a lighter stroke`() {
+        repeat(SAMPLES) { step ->
+            val clouds = secretCloudTrail(SEED + step, step * STEP_S, length)
+            assertTrue(clouds.size in D.CLOUD_WAVES * 2..D.CLOUD_WAVES * D.CLOUD_MAX_PER_WAVE)
+            clouds.forEach {
+                assertTrue(it.stroke <= D.CLOUD_STROKE + EPS)
+                assertTrue(it.stroke >= D.CLOUD_STROKE * D.CLOUD_STROKE_THIN - EPS)
+            }
+        }
+        assertEquals(0.016f, D.CLOUD_STROKE, 0f)
+        assertEquals(D.CLOUD_MAX_PER_WAVE, 3)
+    }
+
+    @Test
+    fun `about 40 percent of the clouds are dimmed and the rest full`() {
+        val dims = (0 until DIM_SAMPLES).map { cloudDim(SEED, it, it % D.CLOUD_MAX_PER_WAVE) }
+        val dimmed = dims.filter { it < 1f }
+        assertTrue(dimmed.all { it in D.CLOUD_DIM_MIN..D.CLOUD_DIM_MAX })
+        assertTrue(dims.filter { it >= 1f }.all { it == 1f })
+        val share = dimmed.size.toFloat() / dims.size
+        assertTrue(share in DIM_SHARE_MIN..DIM_SHARE_MAX)
+    }
+
+    @Test
+    fun `a cloud keeps its dim while it rises`() {
+        val key = KEY
+        assertEquals(cloudDim(SEED, key, 1), cloudDim(SEED, key, 1), 0f)
+        val alphas = (0 until SAMPLES).map { step -> secretCloudTrail(SEED, step * STEP_S, length).map { it.alpha } }
+        assertTrue(alphas.flatten().any { it > 0f && it <= D.CLOUD_ALPHA * D.CLOUD_DIM_MAX })
+        assertTrue(alphas.flatten().any { it > D.CLOUD_ALPHA * D.CLOUD_DIM_MAX })
+    }
+
+    @Test
     fun `code has six columns rising from the crown and never over the face`() {
         val cells = secretCodeCells(SEED, TIME_S, length)
         val columns = cells.map { cellColumn(it) }.toSet()
@@ -107,5 +140,9 @@ class SecretTrailEffectsTest {
         const val MIN_CIRCLES = 3
         const val EPS = 0.0001f
         const val EPS_ORDER = 0.3f
+        const val DIM_SAMPLES = 2000
+        const val DIM_SHARE_MIN = 0.35f
+        const val DIM_SHARE_MAX = 0.45f
+        const val KEY = 4001
     }
 }

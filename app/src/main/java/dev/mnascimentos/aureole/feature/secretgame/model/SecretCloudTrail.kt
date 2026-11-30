@@ -45,20 +45,21 @@ val SecretCloudShapes: List<List<SecretCircle>> = listOf(
     ),
 )
 
-/** Posições x de cada nuvem numa onda de 2, 3 ou 4 nuvens. */
-private fun cloudSlots(count: Int): List<Float> = when (count) {
-    2 -> listOf(-SLOT_PAIR, SLOT_PAIR)
-    THREE_CLOUDS -> listOf(-SLOT_TRIO, 0f, SLOT_TRIO)
-    else -> listOf(-SLOT_FOUR_OUT, -SLOT_FOUR_IN, SLOT_FOUR_IN, SLOT_FOUR_OUT)
-}
+/** Posições x de cada nuvem numa onda de 2 ou 3 nuvens. */
+private fun cloudSlots(count: Int): List<Float> =
+    if (count == 2) listOf(-SLOT_PAIR, SLOT_PAIR) else listOf(-SLOT_TRIO, 0f, SLOT_TRIO)
 
 /** Uma nuvem sorteada antes do desenho: onda [wave], posição [slot], subida [k] (0 = base, 1 = topo). */
-private class CloudPick(val wave: Int, val slot: Int, val k: Float, val style: Int, val size: Float, val x: Float)
+private class CloudPick(val wave: Int, val slot: Int, val k: Float, val x: Float, val look: CloudLook)
+
+/** O sorteio de cada volta da nuvem: estilo, tamanho (0,45 a 1) e quanto ela fica apagada (RF-09). */
+private class CloudLook(val style: Int, val size: Float, val dim: Float)
 
 /**
- * Nuvens do rastro do Aislan, de trás para a frente (a de cima e a maior primeiro): 6 ondas emendadas sobem da base
- * [length] larguras do rosto; cada nuvem nasce grande e diminui subindo, balança e some no topo. [seed] = id do
- * rosto, [timeS] = relógio do jogo em segundos (pausa congela). O sorteio de cada nuvem só muda quando ela some.
+ * Nuvens do rastro do Aislan, de trás para a frente (a de cima e a maior primeiro): 5 ondas emendadas de 2 ou 3
+ * nuvens sobem da base [length] larguras do rosto; cada nuvem nasce grande e diminui subindo, balança e some no
+ * topo. [seed] = id do rosto, [timeS] = relógio do jogo em segundos (pausa congela). O sorteio de cada nuvem (estilo,
+ * tamanho, posição e quanto ela fica apagada) só muda quando ela some.
  */
 fun secretCloudTrail(seed: Int, timeS: Float, length: Float): List<SecretCloud> {
     val travel = length + D.CLOUD_TRAVEL_EXTRA
@@ -66,7 +67,7 @@ fun secretCloudTrail(seed: Int, timeS: Float, length: Float): List<SecretCloud> 
         (0 until D.CLOUD_MAX_PER_WAVE).mapNotNull { j -> pick(seed, timeS, i, j) }
     }
     return picks
-        .sortedWith(compareByDescending<CloudPick> { it.k }.thenByDescending { it.size })
+        .sortedWith(compareByDescending<CloudPick> { it.k }.thenByDescending { it.look.size })
         .map { cloudOf(it, seed, timeS, travel) }
 }
 
@@ -76,21 +77,26 @@ private fun pick(seed: Int, t: Float, i: Int, j: Int): CloudPick? {
     val lap = floor(p)
     val key = i * KEY_MIX + lap.toInt()
     val roll = trailRandom(seed, key, SALT_COUNT)
-    val count = when {
-        roll < D.CLOUD_TWO_BELOW -> 2
-        roll < D.CLOUD_THREE_BELOW -> THREE_CLOUDS
-        else -> D.CLOUD_MAX_PER_WAVE
-    }
+    val count = if (roll < D.CLOUD_TWO_BELOW) 2 else D.CLOUD_MAX_PER_WAVE
     if (j >= count) return null
     val style = (trailRandom(seed, key, SALT_STYLE + j) * SecretCloudShapes.size).toInt()
     return CloudPick(
         wave = i,
         slot = j,
         k = p - lap,
-        style = style.coerceAtMost(SecretCloudShapes.size - 1),
-        size = D.CLOUD_SIZE_MIN + (1f - D.CLOUD_SIZE_MIN) * trailRandom(seed, key, SALT_SIZE + j),
         x = cloudSlots(count)[j] + (trailRandom(seed, key, SALT_X + j) - D.HALF) * D.CLOUD_X_JITTER,
+        look = CloudLook(
+            style = style.coerceAtMost(SecretCloudShapes.size - 1),
+            size = D.CLOUD_SIZE_MIN + (1f - D.CLOUD_SIZE_MIN) * trailRandom(seed, key, SALT_SIZE + j),
+            dim = cloudDim(seed, key, j),
+        ),
     )
+}
+
+/** RF-09: ~40 % das nuvens mais apagadas (alpha × 0,4 a 0,65); sorteio da volta da nuvem, estável na subida. */
+internal fun cloudDim(seed: Int, key: Int, slot: Int): Float {
+    if (trailRandom(seed, key, SALT_DIM + slot) >= D.CLOUD_DIM_BELOW) return 1f
+    return D.CLOUD_DIM_MIN + (D.CLOUD_DIM_MAX - D.CLOUD_DIM_MIN) * trailRandom(seed, key, SALT_DIM_LEVEL + slot)
 }
 
 private fun cloudOf(c: CloudPick, seed: Int, t: Float, travel: Float): SecretCloud {
@@ -100,22 +106,19 @@ private fun cloudOf(c: CloudPick, seed: Int, t: Float, travel: Float): SecretClo
     val y = -c.k * travel
     val fadeIn = (c.k * D.CLOUD_FADE_IN).coerceAtMost(1f)
     val fadeOut = if (c.k > D.CLOUD_FADE_OUT_FROM) (1f - c.k) / (1f - D.CLOUD_FADE_OUT_FROM) else 1f
-    val half = (D.CLOUD_HALF_START - D.CLOUD_HALF_SHRINK * c.k.pow(D.CLOUD_SHRINK_CURVE)) * c.size
+    val half = (D.CLOUD_HALF_START - D.CLOUD_HALF_SHRINK * c.k.pow(D.CLOUD_SHRINK_CURVE)) * c.look.size
     val centreY = y - D.CLOUD_CENTRE_RISE * half
     val index = c.wave * WAVE_MIX + c.slot
-    val circles = SecretCloudShapes[c.style].mapIndexed { n, shape ->
+    val circles = SecretCloudShapes[c.look.style].mapIndexed { n, shape ->
         val breath = 1f + D.CLOUD_BREATH * sin(t * D.CLOUD_BREATH_FREQ + n * D.CLOUD_BREATH_PHASE + index)
         SecretCircle(x + shape.x * half, centreY + shape.y * half, shape.r * half * breath)
     }
     val thin = D.CLOUD_STROKE_THIN + (1f - D.CLOUD_STROKE_THIN) * (half / D.CLOUD_HALF_START).coerceAtMost(1f)
-    return SecretCloud(circles, D.CLOUD_ALPHA * fadeIn * fadeOut, D.CLOUD_STROKE * thin)
+    return SecretCloud(circles, D.CLOUD_ALPHA * c.look.dim * fadeIn * fadeOut, D.CLOUD_STROKE * thin)
 }
 
-private const val THREE_CLOUDS = 3
 private const val SLOT_PAIR = 0.15f
 private const val SLOT_TRIO = 0.24f
-private const val SLOT_FOUR_OUT = 0.28f
-private const val SLOT_FOUR_IN = 0.10f
 private const val LAG_MIX = 7
 private const val KEY_MIX = 1000
 private const val WAVE_MIX = 3
@@ -123,4 +126,6 @@ private const val SALT_LAG = 61
 private const val SALT_COUNT = 40
 private const val SALT_SIZE = 50
 private const val SALT_X = 70
+private const val SALT_DIM = 90
+private const val SALT_DIM_LEVEL = 95
 private const val SALT_STYLE = 80
