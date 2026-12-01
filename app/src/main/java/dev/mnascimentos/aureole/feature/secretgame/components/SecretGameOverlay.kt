@@ -58,6 +58,7 @@ import dev.mnascimentos.aureole.feature.secretgame.model.SecretKeyAction
 import dev.mnascimentos.aureole.feature.secretgame.model.SecretLogoPlacement
 import dev.mnascimentos.aureole.feature.secretgame.model.onKey
 import dev.mnascimentos.aureole.feature.secretgame.model.rescaledTo
+import dev.mnascimentos.aureole.feature.secretgame.model.secretMusicFor
 import dev.mnascimentos.aureole.feature.secretgame.model.secretArenaOf
 import dev.mnascimentos.aureole.feature.secretgame.model.secretButtonTopLeft
 import dev.mnascimentos.aureole.feature.secretgame.model.secretKeyAction
@@ -112,6 +113,7 @@ fun SecretGameOverlay(
             }
             currentOnFinished()
         }
+        SecretMusicEffect(secretMusicFor(state, sound.isOn))
         BackHandler { apply(engine.onBack(state)) }
         KeepAwakeInPortrait()
         PauseOnBackground { state = engine.onLifecyclePause(state) }
