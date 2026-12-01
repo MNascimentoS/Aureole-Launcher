@@ -57,23 +57,34 @@ private class CloudLook(val style: Int, val size: Float, val dim: Float)
 
 /**
  * Nuvens do rastro do Aislan, de trás para a frente (a de cima e a maior primeiro): 4 ondas emendadas de 2 ou 3
- * nuvens sobem da base [length] larguras do rosto; cada nuvem nasce grande e diminui subindo, balança e some no
- * topo. [seed] = id do rosto, [timeS] = relógio do jogo em segundos (pausa congela). O sorteio de cada nuvem (estilo,
- * tamanho, posição e quanto ela fica apagada) só muda quando ela some.
+ * nuvens sobem da base [length] larguras do rosto, na mesma velocidade das letras do código
+ * ([secretCodeRiseSpeed], `jogo-secreto-play-nuvens` RF-03) em qualquer nível; cada nuvem nasce grande e diminui
+ * subindo, balança e some no topo. [seed] = id do rosto, [timeS] = relógio do jogo em segundos (pausa congela). O
+ * sorteio de cada nuvem (estilo, tamanho, posição e quanto ela fica apagada) só muda quando ela some.
  */
 fun secretCloudTrail(seed: Int, timeS: Float, length: Float): List<SecretCloud> {
     val travel = length + D.CLOUD_TRAVEL_EXTRA
+    val laps = secretCloudLaps(timeS, length)
     val picks = (0 until D.CLOUD_WAVES).flatMap { i ->
-        (0 until D.CLOUD_MAX_PER_WAVE).mapNotNull { j -> pick(seed, timeS, i, j) }
+        (0 until D.CLOUD_MAX_PER_WAVE).mapNotNull { j -> pick(seed, laps, i, j) }
     }
     return picks
         .sortedWith(compareByDescending<CloudPick> { it.k }.thenByDescending { it.look.size })
         .map { cloudOf(it, seed, timeS, travel) }
 }
 
-private fun pick(seed: Int, t: Float, i: Int, j: Int): CloudPick? {
+/**
+ * Quantas subidas a esteira de nuvens já fez em [timeS]: o caminho é o rastro ([length]) mais a folga do topo, e a
+ * subida anda [secretCodeRiseSpeed] larguras do rosto por segundo, então rastro maior = volta mais longa, mesma
+ * velocidade.
+ */
+internal fun secretCloudLaps(timeS: Float, length: Float): Float =
+    timeS * secretCodeRiseSpeed() / (length + D.CLOUD_TRAVEL_EXTRA)
+
+/** [laps] = quantas subidas a esteira já fez ([secretCloudLaps]). */
+private fun pick(seed: Int, laps: Float, i: Int, j: Int): CloudPick? {
     val lag = D.CLOUD_MAX_LAG * trailRandom(seed, i * LAG_MIX + j, SALT_LAG)
-    val p = t * D.CLOUD_SPEED + i.toFloat() / D.CLOUD_WAVES + seed * D.CLOUD_SEED_SHIFT - lag
+    val p = laps + i.toFloat() / D.CLOUD_WAVES + seed * D.CLOUD_SEED_SHIFT - lag
     val lap = floor(p)
     val key = i * KEY_MIX + lap.toInt()
     val roll = trailRandom(seed, key, SALT_COUNT)

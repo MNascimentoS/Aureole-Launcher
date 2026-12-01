@@ -50,6 +50,7 @@ import dev.mnascimentos.aureole.feature.secretgame.components.SecretGameLayer
 import dev.mnascimentos.aureole.feature.secretgame.components.SecretThankYou
 import dev.mnascimentos.aureole.feature.secretgame.components.rememberSecretShine
 import dev.mnascimentos.aureole.feature.secretgame.components.rememberSecretSoundPlayer
+import dev.mnascimentos.aureole.feature.secretgame.components.openWithFeedback
 import dev.mnascimentos.aureole.feature.secretgame.components.secretGameTrigger
 import dev.mnascimentos.aureole.feature.secretgame.model.SecretGameActions
 import dev.mnascimentos.aureole.feature.secretgame.model.SecretGameHostState
@@ -107,11 +108,13 @@ fun SettingsRootScreen(
     val shine = rememberSecretShine(enabled = shouldShowSecretShine(uiState.secretGamePlayed))
     val player = rememberSecretSoundPlayer()
     val sound = SecretGameSound(player, uiState.secretSoundOn, secretActions.onSoundToggled)
+    val haptic = LocalHapticFeedback.current
+    val onSecretOpened = {
+        if (uiState.secretSoundOn) player.play(SecretSound.OPEN)
+        secretActions.onOpened()
+    }
     val secret = SecretGameModifiers(
-        thankYou = Modifier.secretGameTrigger(game, LocalHapticFeedback.current, shine) {
-            if (uiState.secretSoundOn) player.play(SecretSound.OPEN)
-            secretActions.onOpened()
-        },
+        thankYou = Modifier.secretGameTrigger(game, haptic, shine, onSecretOpened),
         logo = game.logoModifier
     )
     val header =
@@ -155,6 +158,7 @@ fun SettingsRootScreen(
             host = game,
             bestScore = uiState.secretBestScore,
             sound = sound,
+            onPlay = { game.openWithFeedback(haptic, onSecretOpened) },
             onGameOver = onSecretGameOver
         )
     }
