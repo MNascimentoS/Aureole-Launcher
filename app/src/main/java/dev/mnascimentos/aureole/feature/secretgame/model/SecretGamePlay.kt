@@ -9,8 +9,12 @@ internal fun SecretGameState.stepPlay(dt: Long, random: Random): SecretGameStep 
     val level = secretLevel(score)
     val fall = secretFallSpeed(level) * layout.aspect * (dt / MS_PER_SECOND)
     val fallen = faces.map { it.copy(y = it.y + fall) }
-    val kept = fallen.filter { it.y < layout.aspect + T.PASS_MARGIN }
-    val newScore = score + (fallen.size - kept.size) * T.POINTS_PER_FACE
+    val hitId = fallen.firstOrNull { hits(it) }?.id
+    val passedIds = fallen.filter { it.id != hitId && passedShip(it) }.map { it.id }.toSet()
+    val kept = fallen
+        .map { if (it.id in passedIds) it.copy(scored = true) else it }
+        .filter { it.y < layout.aspect + T.PASS_MARGIN }
+    val newScore = score + passedIds.size * T.POINTS_PER_FACE
     val levelUp = secretLevel(newScore) > level
     val scored = copy(
         playMs = playMs + dt,
@@ -28,6 +32,9 @@ internal fun SecretGameState.stepPlay(dt: Long, random: Random): SecretGameStep 
         levelEvents + listOf(SecretGameEvent.Crash, SecretGameEvent.GameOver(scored.score)),
     )
 }
+
+/** O centro do rosto cruzou o centro da nave (D-01 = B): pontua uma vez só, em qualquer faixa. */
+internal fun SecretGameState.passedShip(face: SecretFace): Boolean = !face.scored && face.y >= shipY
 
 internal fun SecretGameState.hits(face: SecretFace): Boolean {
     val shipHeight = T.SHIP_WIDTH * T.SHIP_ASPECT

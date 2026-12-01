@@ -5,12 +5,14 @@ import android.media.AudioAttributes
 import android.media.SoundPool
 import dev.mnascimentos.aureole.R
 import dev.mnascimentos.aureole.feature.secretgame.model.SecretSound
-import dev.mnascimentos.aureole.feature.secretgame.model.gain
 
 private const val MAX_STREAMS = 6
 private const val PRIORITY = 1
 private const val NO_LOOP = 0
 private const val NORMAL_RATE = 1f
+
+/** Todos os sons tocam no volume cheio: o equilíbrio entre eles já vem nos arquivos. */
+internal const val FULL_VOLUME = 1f
 
 /**
  * Efeitos sonoros do jogo secreto num [SoundPool] (volume de mídia). Quem cria deve chamar [release] ao fechar o
@@ -18,15 +20,14 @@ private const val NORMAL_RATE = 1f
  * nada. Cada som é o `res/raw/secret_<nome em minúsculas>.ogg`.
  */
 class SecretSoundPlayer(context: Context, isEnabled: Boolean = true) {
-    private val pool = if (isEnabled) buildPool() else null
+    internal val pool = if (isEnabled) buildPool() else null
     private val ids = pool?.let { loaded ->
         SecretSound.entries.associateWith { loaded.load(context, it.rawRes(), PRIORITY) }
     }.orEmpty()
 
     fun play(sound: SecretSound) {
         val id = ids[sound] ?: return
-        val volume = sound.gain()
-        pool?.play(id, volume, volume, PRIORITY, NO_LOOP, NORMAL_RATE)
+        pool?.play(id, FULL_VOLUME, FULL_VOLUME, PRIORITY, NO_LOOP, NORMAL_RATE)
     }
 
     fun release() {
@@ -44,7 +45,7 @@ class SecretSoundPlayer(context: Context, isEnabled: Boolean = true) {
         .build()
 }
 
-private fun SecretSound.rawRes(): Int = when (this) {
+internal fun SecretSound.rawRes(): Int = when (this) {
     SecretSound.OPEN -> R.raw.secret_open
     SecretSound.LANE -> R.raw.secret_lane
     SecretSound.COUNT -> R.raw.secret_count
