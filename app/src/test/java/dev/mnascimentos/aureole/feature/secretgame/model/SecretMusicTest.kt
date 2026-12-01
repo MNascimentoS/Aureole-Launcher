@@ -75,8 +75,13 @@ class SecretMusicTest {
 
         assertEquals(SecretGamePhase.EXPLODE, state.phase)
         val expected = listOf(
-            SecretMusicState.STOPPED, SecretMusicState.PLAYING, SecretMusicState.PAUSED, SecretMusicState.PLAYING,
-            SecretMusicState.PAUSED, SecretMusicState.PLAYING, SecretMusicState.STOPPED,
+            SecretMusicState.STOPPED,
+            SecretMusicState.PLAYING,
+            SecretMusicState.PAUSED,
+            SecretMusicState.PLAYING,
+            SecretMusicState.PAUSED,
+            SecretMusicState.PLAYING,
+            SecretMusicState.STOPPED,
         )
         assertEquals(expected, targets)
     }

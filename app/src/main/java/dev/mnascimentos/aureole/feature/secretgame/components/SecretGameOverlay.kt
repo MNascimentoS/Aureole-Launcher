@@ -58,11 +58,11 @@ import dev.mnascimentos.aureole.feature.secretgame.model.SecretKeyAction
 import dev.mnascimentos.aureole.feature.secretgame.model.SecretLogoPlacement
 import dev.mnascimentos.aureole.feature.secretgame.model.onKey
 import dev.mnascimentos.aureole.feature.secretgame.model.rescaledTo
-import dev.mnascimentos.aureole.feature.secretgame.model.secretMusicFor
 import dev.mnascimentos.aureole.feature.secretgame.model.secretArenaOf
 import dev.mnascimentos.aureole.feature.secretgame.model.secretButtonTopLeft
 import dev.mnascimentos.aureole.feature.secretgame.model.secretKeyAction
 import dev.mnascimentos.aureole.feature.secretgame.model.secretLayoutOf
+import dev.mnascimentos.aureole.feature.secretgame.model.secretMusicFor
 import dev.mnascimentos.aureole.feature.secretgame.model.secretSoundsFor
 import dev.mnascimentos.aureole.feature.secretgame.model.toFrame
 import dev.mnascimentos.aureole.feature.secretgame.model.SecretGameDrawing as D
