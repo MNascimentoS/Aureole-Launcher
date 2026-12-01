@@ -9,6 +9,7 @@ import androidx.compose.ui.platform.LocalInspectionMode
 import dev.mnascimentos.aureole.feature.secretgame.audio.SecretMusicPlayer
 import dev.mnascimentos.aureole.feature.secretgame.audio.SecretSoundPlayer
 import dev.mnascimentos.aureole.feature.secretgame.model.SecretMusicState
+import dev.mnascimentos.aureole.feature.secretgame.model.SecretSound
 
 /** The [SecretSoundPlayer] of this screen: loaded once and released when the screen leaves. */
 @Composable
@@ -35,4 +36,10 @@ fun rememberSecretMusicPlayer(): SecretMusicPlayer {
     val player = remember { SecretMusicPlayer(context, isEnabled = !isPreview) }
     DisposableEffect(player) { onDispose { player.release() } }
     return player
+}
+
+/** What happens when the game opens (5 taps or Play in the popup): the open sound, if on, then [onOpened]. */
+fun SecretSoundPlayer.onGameOpened(isSoundOn: Boolean, onOpened: () -> Unit): () -> Unit = {
+    if (isSoundOn) play(SecretSound.OPEN)
+    onOpened()
 }

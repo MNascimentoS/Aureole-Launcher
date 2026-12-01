@@ -48,15 +48,15 @@ import dev.mnascimentos.aureole.core.designsystem.utils.AureolePreview
 import dev.mnascimentos.aureole.core.designsystem.utils.glassBlurRadius
 import dev.mnascimentos.aureole.feature.secretgame.components.SecretGameLayer
 import dev.mnascimentos.aureole.feature.secretgame.components.SecretThankYou
+import dev.mnascimentos.aureole.feature.secretgame.components.onGameOpened
+import dev.mnascimentos.aureole.feature.secretgame.components.openWithFeedback
 import dev.mnascimentos.aureole.feature.secretgame.components.rememberSecretShine
 import dev.mnascimentos.aureole.feature.secretgame.components.rememberSecretSoundPlayer
-import dev.mnascimentos.aureole.feature.secretgame.components.openWithFeedback
 import dev.mnascimentos.aureole.feature.secretgame.components.secretGameTrigger
 import dev.mnascimentos.aureole.feature.secretgame.model.SecretGameActions
 import dev.mnascimentos.aureole.feature.secretgame.model.SecretGameHostState
 import dev.mnascimentos.aureole.feature.secretgame.model.SecretGameModifiers
 import dev.mnascimentos.aureole.feature.secretgame.model.SecretGameSound
-import dev.mnascimentos.aureole.feature.secretgame.model.SecretSound
 import dev.mnascimentos.aureole.feature.secretgame.model.shouldShowSecretShine
 import dev.mnascimentos.aureole.feature.settings.components.SettingsAreaCard
 import dev.mnascimentos.aureole.feature.settings.extensions.getVersionName
@@ -109,10 +109,7 @@ fun SettingsRootScreen(
     val player = rememberSecretSoundPlayer()
     val sound = SecretGameSound(player, uiState.secretSoundOn, secretActions.onSoundToggled)
     val haptic = LocalHapticFeedback.current
-    val onSecretOpened = {
-        if (uiState.secretSoundOn) player.play(SecretSound.OPEN)
-        secretActions.onOpened()
-    }
+    val onSecretOpened = player.onGameOpened(uiState.secretSoundOn, secretActions.onOpened)
     val secret = SecretGameModifiers(
         thankYou = Modifier.secretGameTrigger(game, haptic, shine, onSecretOpened),
         logo = game.logoModifier

@@ -16,7 +16,10 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 
-/** `jogo-secreto-play-nuvens` RF-01, D-02 = A: Play in the best score popup opens like the 5 taps and counts as played. */
+/**
+ * `jogo-secreto-play-nuvens` RF-01, D-02 = A: Play in the best score popup opens like the 5 taps and counts as
+ * played; only opening the popup does not.
+ */
 @RunWith(RobolectricTestRunner::class)
 class SettingsSecretPlayTest {
 
