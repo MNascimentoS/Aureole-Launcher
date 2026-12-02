@@ -43,6 +43,27 @@ class SecretTrailEffectsTest {
     }
 
     @Test
+    fun `clouds rise at the average speed of the code drops`() {
+        assertEquals(CODE_RISE, secretCodeRiseSpeed(), EPS_RISE)
+        val fastest = secretFallSpeed(MAX_LEVEL) * T.TRAIL_SPEED + T.TRAIL_BASE
+        listOf(length, fastest).forEach { trail ->
+            val travel = trail + D.CLOUD_TRAVEL_EXTRA
+            val rise = (secretCloudLaps(TIME_S + 1f, trail) - secretCloudLaps(TIME_S, trail)) * travel
+            assertEquals(secretCodeRiseSpeed(), rise, EPS_RISE)
+        }
+    }
+
+    @Test
+    fun `a cloud climbs the trail at the code speed`() {
+        val start = secretCloudTrail(SEED, 0f, length)
+        val later = secretCloudTrail(SEED, SMALL_DT_S, length)
+        val lowStart = start.minOf { c -> c.circles.minOf { it.y } }
+        val lowLater = later.minOf { c -> c.circles.minOf { it.y } }
+        val climbed = lowStart - lowLater
+        assertEquals(secretCodeRiseSpeed() * SMALL_DT_S, climbed, secretCodeRiseSpeed() * SMALL_DT_S * CLIMB_TOLERANCE)
+    }
+
+    @Test
     fun `clouds shrink as they rise and are drawn from the back`() {
         val clouds = secretCloudTrail(SEED, TIME_S, length)
         val tops = clouds.map { c -> c.circles.maxOf { it.y } }
@@ -145,5 +166,10 @@ class SecretTrailEffectsTest {
         const val DIM_SHARE_MIN = 0.35f
         const val DIM_SHARE_MAX = 0.45f
         const val KEY = 4001
+        const val CODE_RISE = 0.79f
+        const val EPS_RISE = 0.01f
+        const val MAX_LEVEL = 40
+        const val SMALL_DT_S = 0.01f
+        const val CLIMB_TOLERANCE = 0.5f
     }
 }

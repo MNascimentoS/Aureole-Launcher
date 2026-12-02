@@ -74,7 +74,6 @@ object SecretGameDrawing {
     const val CLOUD_DIM_MIN = 0.55f
     const val CLOUD_DIM_MAX = 0.8f
     const val CLOUD_MAX_LAG = 0.08f
-    const val CLOUD_SPEED = 0.12f
     const val CLOUD_SEED_SHIFT = 0.1f
     const val CLOUD_TRAVEL_EXTRA = 0.1f
     const val CLOUD_SIZE_MIN = 0.45f
