@@ -39,6 +39,7 @@ import dev.mnascimentos.aureole.core.designsystem.theme.AureoleDS
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleLauncherTheme
 import dev.mnascimentos.aureole.core.designsystem.utils.AureolePreview
 import dev.mnascimentos.aureole.core.designsystem.utils.LocalHazeState
+import dev.mnascimentos.aureole.core.designsystem.utils.reportsSheetScroll
 import dev.mnascimentos.aureole.feature.home.components.onboarding.model.AppearancePicker
 import dev.mnascimentos.aureole.feature.home.components.overlays.extensions.addCustomizeItem
 import dev.mnascimentos.aureole.feature.home.components.overlays.extensions.blockingTouches
@@ -179,10 +180,12 @@ private fun CustomizeOverlay(
                 headerAccessory = showcaseProgress?.let { progress -> { CustomizeShowcaseRing(progress) } }
             ),
             sheetContent = {
+                val scrollState = rememberScrollState()
                 Column(
                     modifier = Modifier
                         .blockingTouches(isShowcase)
-                        .verticalScroll(rememberScrollState(), enabled = !isShowcase)
+                        .reportsSheetScroll(scrollState)
+                        .verticalScroll(scrollState, enabled = !isShowcase)
                 ) {
                     CustomizeAdjustSection(
                         onAdjust = { item ->

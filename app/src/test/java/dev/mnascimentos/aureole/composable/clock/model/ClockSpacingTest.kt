@@ -94,4 +94,44 @@ class ClockSpacingTest {
         assertEquals("no pull at the smallest time, where the room is gone", 0f, pulls.first(), 0.01f)
         assertTrue("below the share at small sizes", pulls[2] < 20f * 4f / 68f)
     }
+
+    @Test
+    fun `the visible top margin matches the visible bottom one in every layout (RF-07)`() {
+        listOf(12f, 30f, 68f).forEach { time ->
+            val metrics = clockMetrics(time)
+            ClockLayout.entries.forEach { layout ->
+                val lines = layout.lines
+                val top = metrics.edgeDp + clockTopBalanceDp(lines, metrics) + metrics.textSp(lines.first()) * TOP_ROOM
+                val bottom = metrics.edgeDp + metrics.textSp(lines.last()) * BOTTOM_ROOM
+
+                assertEquals("t=$time ${layout.name}", bottom, top, 1f)
+            }
+        }
+    }
+
+    @Test
+    fun `time only gets more room on top, the bottom being the measure`() {
+        val metrics = clockMetrics(68f)
+
+        assertEquals(68f * (BOTTOM_ROOM - TOP_ROOM), clockTopBalanceDp(ClockLayout.TIME_ONLY.lines, metrics), 0.01f)
+        assertEquals(0f, clockTopBalanceDp(emptyList(), metrics), 0f)
+    }
+
+    @Test
+    fun `a larger font scale grows the top room with the text`() {
+        val metrics = clockMetrics(40f)
+        val lines = ClockLayout.MSG_TIME_DATE.lines
+
+        assertEquals(
+            clockTopBalanceDp(lines, metrics) * 1.3f,
+            clockTopBalanceDp(lines, metrics, fontScale = 1.3f),
+            0.01f
+        )
+    }
+
+    private companion object {
+        /** Room a trimmed line of Istok Web keeps above its capitals and below its baseline (D-23). */
+        const val TOP_ROOM = 0.09f
+        const val BOTTOM_ROOM = 0.29f
+    }
 }

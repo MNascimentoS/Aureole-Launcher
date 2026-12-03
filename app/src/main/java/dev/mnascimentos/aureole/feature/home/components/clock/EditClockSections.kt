@@ -23,7 +23,9 @@ import dev.mnascimentos.aureole.R
 import dev.mnascimentos.aureole.composable.controls.AureoleSegmentedControl
 import dev.mnascimentos.aureole.composable.controls.model.SegmentStyle
 import dev.mnascimentos.aureole.composable.menu.AureoleMenuRow
+import dev.mnascimentos.aureole.composable.menu.AureoleSwitchRow
 import dev.mnascimentos.aureole.composable.menu.model.MenuRowParams
+import dev.mnascimentos.aureole.composable.menu.model.SwitchRowParams
 import dev.mnascimentos.aureole.core.data.model.ClockFontChoice
 import dev.mnascimentos.aureole.core.data.model.ClockMessage
 import dev.mnascimentos.aureole.core.data.model.resolveClockFont
@@ -37,7 +39,6 @@ import dev.mnascimentos.aureole.core.designsystem.theme.AureoleLauncherTheme
 import dev.mnascimentos.aureole.core.designsystem.theme.model.fontNameRes
 import dev.mnascimentos.aureole.core.designsystem.utils.AureolePreview
 import dev.mnascimentos.aureole.feature.home.components.clock.model.ClockAlignmentOption
-import dev.mnascimentos.aureole.feature.home.components.clock.model.ClockMessageOption
 import dev.mnascimentos.aureole.feature.home.components.clock.model.EditClockMetrics
 import dev.mnascimentos.aureole.feature.home.model.HomeScreenActions
 import dev.mnascimentos.aureole.feature.home.model.MainUiState
@@ -51,26 +52,54 @@ internal fun EditClockStyleSection(
     onGreetingChange: (String) -> Unit
 ) {
     val choice = resolveClockLayout(uiState.clockStyle, uiState.clockMessage)
-    EditClockSectionHeader(title = stringResource(R.string.home_clock_layout))
-    EditClockStyleCards(
-        selectedKey = choice.layout.key,
-        onSelect = { actions.onUpdateClockStyle(it.key) },
-        alignment = uiState.clockAlignment
-    )
-    if (!choice.layout.showsMessage) return
+    Column(modifier = Modifier.fillMaxWidth()) {
+        EditClockSectionHeader(title = stringResource(R.string.home_clock_layout))
+        EditClockStyleCards(
+            selectedKey = choice.layout.key,
+            onSelect = { actions.onUpdateClockStyle(it.key) },
+            alignment = uiState.clockAlignment
+        )
+        if (choice.layout.showsMessage) {
+            Spacer(modifier = Modifier.height(AureoleDS.dimens.medium))
+            EditClockSectionHeader(title = stringResource(R.string.home_clock_message))
+            EditClockMessageControls(
+                isCustom = choice.message == ClockMessage.CUSTOM,
+                onCustomChange = { custom ->
+                    val message = if (custom) ClockMessage.CUSTOM else ClockMessage.GREETING
+                    actions.onUpdateClockMessage(message.key)
+                },
+                text = tempCustomGreeting,
+                onTextChange = onGreetingChange
+            )
+        }
+    }
+}
 
-    Spacer(modifier = Modifier.height(AureoleDS.dimens.medium))
-    EditClockSectionHeader(title = stringResource(R.string.home_clock_message))
-    AureoleSegmentedControl(
-        options = ClockMessageOption.entries.map { stringResource(it.labelRes) },
-        selectedIndex = ClockMessageOption.indexOfKey(choice.message.key),
-        onSelect = { actions.onUpdateClockMessage(ClockMessageOption.entries[it].message.key) }
-    )
-    if (choice.message == ClockMessage.CUSTOM) {
-        Spacer(modifier = Modifier.height(AureoleDS.dimens.small + AureoleDS.dimens.xSmall))
+/**
+ * Style › Message (clock-round-10 RF-02): the "Custom text" switch (off = the greeting of the day) and the text
+ * field, always on screen: enabled with the switch on, disabled and dimmed with it off, keeping the saved text.
+ * The field keeps its 56 dp and the "Greeting text" label on its border (D-02 A).
+ */
+@Composable
+private fun EditClockMessageControls(
+    isCustom: Boolean,
+    onCustomChange: (Boolean) -> Unit,
+    text: String,
+    onTextChange: (String) -> Unit
+) {
+    Column(modifier = Modifier.fillMaxWidth()) {
+        AureoleSwitchRow(
+            SwitchRowParams(
+                title = stringResource(R.string.home_clock_custom_text),
+                checked = isCustom,
+                onCheckedChange = onCustomChange
+            )
+        )
+        Spacer(modifier = Modifier.height(AureoleDS.dimens.xSmall))
         OutlinedTextField(
-            value = tempCustomGreeting,
-            onValueChange = onGreetingChange,
+            value = text,
+            onValueChange = onTextChange,
+            enabled = isCustom,
             label = { AureoleText(stringResource(R.string.home_clock_greeting_text)) },
             placeholder = { AureoleText(stringResource(R.string.home_clock_greeting_placeholder)) },
             singleLine = true,

@@ -75,6 +75,9 @@ fun rememberAureoleEditOverlayState(
  * end, left-handed): a shortcut of the sheet, such as the "Customize home" pencil of "Choose favorites".
  * @property contentKey Changes whenever the content of the sheet swaps for another of a different height (a tab, a
  * page, an item added) without the sheet itself changing size: the sheet then measures again how far it can expand.
+ * @property followsContentHeight Expanded, a swap of [contentKey] to content that fits at rest takes the sheet back
+ * to rest by itself, and one of another height resizes it, both animated (the clock editor, clock-round-10 D-21,
+ * D-25).
  */
 data class AureoleEditOverlayConfig(
     val title: String? = null,
@@ -107,6 +110,7 @@ data class AureoleEditOverlayConfig(
     val headerAccessory: (@Composable () -> Unit)? = null,
     val headerLeadingAction: (@Composable () -> Unit)? = null,
     val contentKey: Any? = null,
+    val followsContentHeight: Boolean = false,
 )
 
 /**

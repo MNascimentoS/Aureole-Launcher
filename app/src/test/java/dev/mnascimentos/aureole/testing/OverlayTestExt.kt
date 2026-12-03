@@ -15,6 +15,13 @@ const val SHEET_SLIDE_IN_MS = 600L
  * while it closes, so the callbacks of the sheet have run when this returns.
  */
 fun ComposeTestRule.closeOverlayWithBack() {
+    pressSystemBack()
+    mainClock.advanceTimeBy(OVERLAY_CLOSE_ANIMATION_MS)
+    waitForIdle()
+}
+
+/** The system back key, sent to the topmost composition (a page inside a sheet goes back to its tab with it). */
+fun ComposeTestRule.pressSystemBack() {
     waitForIdle()
     // The Android root of a composition is the compose view itself. A screen with a dialog window has more
     // than one, the topmost last.
@@ -22,7 +29,5 @@ fun ComposeTestRule.closeOverlayWithBack() {
         .firstNotNullOfOrNull { (it.root as View).findViewTreeOnBackPressedDispatcherOwner() }
     val dispatcher = checkNotNull(owner).onBackPressedDispatcher
     runOnUiThread { dispatcher.onBackPressed() }
-    waitForIdle()
-    mainClock.advanceTimeBy(OVERLAY_CLOSE_ANIMATION_MS)
     waitForIdle()
 }

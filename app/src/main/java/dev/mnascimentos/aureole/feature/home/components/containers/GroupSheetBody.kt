@@ -57,9 +57,9 @@ internal fun ColumnScope.GroupSheetBody(params: GroupSheetBodyParams) {
             })
         }
         is GroupSheetPage.Color -> GroupColorPage(state = state, target = page.target) { picked ->
-            // Applied at once, then back to the Appearance tab (RF-E2).
+            // Applied at once; the page stays open, and the system back returns to the Appearance tab
+            // (clock-round-10 RF-03, D-03 B, D-18 B).
             state.setColor(page.target, picked)
-            nav.back()
         }
         is GroupSheetPage.FolderEditor -> GroupFolderEditorPage(nav, state, page.folderId)
         is GroupSheetPage.QuickButtonEditor -> GroupQuickButtonEditorPage(state, page.quickButtonId)

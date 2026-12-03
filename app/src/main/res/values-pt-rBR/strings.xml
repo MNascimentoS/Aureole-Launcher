@@ -8,7 +8,6 @@
     <string name="core_common_understood">Entendido</string>
 
     <!-- Clock -->
-    <string name="home_clock_daily_greeting">Saudação diária</string>
     <string name="home_clock_date_on_top">Data em cima</string>
     <string name="home_clock_custom_text">Texto personalizado</string>
     <string name="home_clock_time_only">Só a hora</string>
@@ -181,6 +180,7 @@
     <string name="home_clock_align_center">Centro</string>
     <string name="home_clock_align_right">Direita</string>
     <string name="home_clock_font_title">Fonte do relógio</string>
+    <string name="home_clock_font_weight">Peso do relógio</string>
     <string name="home_clock_font_summary_bold">%1$s · Negrito</string>
     <string name="home_clock_time_date_format">Formato de Hora e Data</string>
     <string name="home_clock_time_format">Hora</string>
@@ -426,7 +426,6 @@
     <string name="home_onboarding_task_layout">Ajuste o &lt;b&gt;layout&lt;/b&gt;</string>
     <string name="home_onboarding_layout_needs_item">Adicione um item primeiro.</string>
     <string name="home_onboarding_task_locked_a11y">%1$s, bloqueada até montar a home</string>
-    <string name="overlay_preview_label">Prévia</string>
     <string name="settings_background_color">Cor</string>
     <string name="home_onboarding_task_skip">Pular</string>
     <string name="home_onboarding_task_skipped_a11y">%1$s, pulada. Toque para fazer agora</string>
@@ -455,6 +454,7 @@
     <string name="undo_folder_changed">Pasta atualizada</string>
     <string name="settings_background_light_warning">Essa cor gera um tema claro</string>
     <string name="home_undo_action">Desfazer</string>
+    <string name="home_undo_dismiss">Dispensar</string>
     <string name="home_undo_removed_from_folder">%1$s saiu da pasta</string>
     <string name="home_undo_favorite_added">%1$s nos favoritos</string>
     <string name="home_undo_favorite_removed">%1$s saiu dos favoritos</string>

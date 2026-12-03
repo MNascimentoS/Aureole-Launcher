@@ -16,10 +16,12 @@ import dev.mnascimentos.aureole.core.data.model.ContainerItemEntity
 import dev.mnascimentos.aureole.core.data.model.ContainerItemType
 import dev.mnascimentos.aureole.core.data.model.ContainerModel
 import dev.mnascimentos.aureole.core.data.model.OnboardingStage
+import dev.mnascimentos.aureole.core.designsystem.palette.frostbitePalette
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleLauncherTheme
 import dev.mnascimentos.aureole.feature.home.components.containers.model.EditContainerScreenParams
 import dev.mnascimentos.aureole.feature.home.components.onboarding.model.OnboardingUiState
 import dev.mnascimentos.aureole.feature.home.model.MainUiState
+import dev.mnascimentos.aureole.testing.pressSystemBack
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -137,6 +139,23 @@ class GroupSheetScreenTest {
         composeTestRule.onNodeWithText("Group background").performClick()
         composeTestRule.waitForIdle()
         composeTestRule.onNodeWithText("Only for this group").assertIsDisplayed()
+    }
+
+    @Test
+    fun `when a color is picked, the color page stays open and the system back returns to the tab (D-03 B)`() {
+        setSheet(isNew = false)
+        composeTestRule.onNodeWithText("Appearance").performClick()
+        composeTestRule.waitForIdle()
+        composeTestRule.onNodeWithText("Group background").performClick()
+        composeTestRule.waitForIdle()
+
+        composeTestRule.onNodeWithText(frostbitePalette.name).performClick()
+        composeTestRule.waitForIdle()
+        composeTestRule.onNodeWithText("Only for this group").assertIsDisplayed()
+
+        composeTestRule.pressSystemBack()
+        composeTestRule.onNodeWithText("Only for this group").assertDoesNotExist()
+        composeTestRule.onNodeWithText("Group background").assertIsDisplayed()
     }
 
     @Test

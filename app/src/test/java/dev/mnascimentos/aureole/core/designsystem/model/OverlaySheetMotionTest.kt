@@ -290,4 +290,40 @@ class OverlaySheetMotionTest {
         expandable.dragBy(delta = -250f, isExpanded = false, bounds = ELASTIC_BOUNDS)
         assertEquals(0.5f, expandFractionOf(expandable, isExpanded = false, bounds = ELASTIC_BOUNDS), 0.001f)
     }
+
+    @Test
+    fun `expanded, content that now fits asks to settle again from the old expanded height (RF-21)`() {
+        val motion = OverlaySheetMotion().apply { restHeight = 500f }
+        motion.updateContentFullHeight(800f, BOUNDS, resettles = false)
+
+        motion.updateContentFullHeight(450f, BOUNDS, resettles = true)
+
+        assertEquals(800f, motion.pendingResettleFrom)
+        assertFalse(motion.canExpand(BOUNDS))
+    }
+
+    @Test
+    fun `a sheet that does not follow its content, or keeps its height, asks nothing`() {
+        val motion = OverlaySheetMotion().apply { restHeight = 500f }
+        motion.updateContentFullHeight(800f, BOUNDS, resettles = false)
+
+        motion.updateContentFullHeight(450f, BOUNDS, resettles = false)
+        assertNull(motion.pendingResettleFrom)
+
+        motion.updateContentFullHeight(450f, BOUNDS, resettles = true)
+        assertNull(motion.pendingResettleFrom)
+    }
+
+    @Test
+    fun `resettle animates from the old height back to rest when the content fits`() {
+        val motion = OverlaySheetMotion().apply { restHeight = 500f }
+        motion.updateContentFullHeight(450f, BOUNDS, resettles = false)
+        val controller = controller(motion, isExpanded = true)
+
+        controller.resettleFrom(motion, from = 800f)
+
+        assertEquals(800f, motion.pinnedHeight)
+        assertEquals(listOf(false), expandedChanges)
+        assertFalse(controller.isExpanded)
+    }
 }

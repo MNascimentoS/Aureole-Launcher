@@ -34,6 +34,12 @@ internal class OverlaySheetMotion {
     /** The [AureoleEditOverlayConfig.contentKey] it was measured for. */
     var contentKey: Any? = null
 
+    /**
+     * Height the expanded sheet had when its content swapped for one of another height; the sheet then settles from
+     * there to the new height, or back to rest (clock-round-10 RF-21, D-21 A). Null when nothing is pending.
+     */
+    var pendingResettleFrom by mutableStateOf<Float?>(null)
+
     var settleJob: Job? = null
 
     /** Finger height behind the elastic stretch, and the stretched height it produced. */

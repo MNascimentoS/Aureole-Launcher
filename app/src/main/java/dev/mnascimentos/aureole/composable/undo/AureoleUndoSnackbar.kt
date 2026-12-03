@@ -3,6 +3,7 @@ package dev.mnascimentos.aureole.composable.undo
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.animate
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -10,6 +11,9 @@ import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.Orientation
+import androidx.compose.foundation.gestures.draggable
+import androidx.compose.foundation.gestures.rememberDraggableState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -23,8 +27,11 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -32,21 +39,29 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import dev.mnascimentos.aureole.R
+import dev.mnascimentos.aureole.composable.undo.model.UNDO_DISMISS_DISTANCE_SHARE
 import dev.mnascimentos.aureole.composable.undo.model.UndoSnackbarState
+import dev.mnascimentos.aureole.composable.undo.model.shouldDismissUndo
+import dev.mnascimentos.aureole.composable.undo.model.undoSwipeAlpha
 import dev.mnascimentos.aureole.core.designsystem.model.TextResource
 import dev.mnascimentos.aureole.core.designsystem.model.asString
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleDS
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleLauncherTheme
 import dev.mnascimentos.aureole.core.designsystem.utils.AureolePreview
 import kotlinx.coroutines.delay
+import kotlin.math.sign
 
 private const val ANIMATION_MS = 180
 private const val ENTER_OFFSET_DIVISOR = 3
@@ -57,7 +72,8 @@ private const val CENTER = 0.5f
 /**
  * Snackbar with a thumb-side "Undo" button and a 3 dp bar that drains over [UndoSnackbarState.durationMs].
  * Right-handed: button on the right, bar drains toward the left origin. Left-handed: mirrored.
- * [onTimeout] receives the id of the offer that ran out, so the owner can ignore stale ones.
+ * [onTimeout] receives the id of the offer that ran out, so the owner can ignore stale ones; a sideways swipe (or
+ * the TalkBack "Dismiss" action) ends the offer the same way at once, keeping the change (clock-round-10 RF-12).
  */
 @Composable
 fun AureoleUndoSnackbar(
@@ -84,7 +100,56 @@ fun AureoleUndoSnackbar(
         enter = fadeIn(tween(ANIMATION_MS)) + slideInVertically(tween(ANIMATION_MS)) { it / ENTER_OFFSET_DIVISOR },
         exit = fadeOut(tween(ANIMATION_MS)) + slideOutVertically(tween(ANIMATION_MS)) { it / ENTER_OFFSET_DIVISOR },
     ) {
-        lastState?.let { UndoSnackbarBody(it, isLeftHanded, onUndo) }
+        lastState?.let { shown ->
+            UndoSwipeBox(id = shown.id, onDismiss = { onTimeout(shown.id) }) {
+                UndoSnackbarBody(shown, isLeftHanded, onUndo)
+            }
+        }
+    }
+}
+
+/**
+ * Lets the user dismiss the offer at once (clock-round-10 RF-12, D-12 A): a sideways swipe, either way, past
+ * [UNDO_DISMISS_DISTANCE_SHARE] of the width or flung, slides it out and calls [onDismiss], which ends the offer and
+ * keeps the change (never undoes it); short of that it slides back. TalkBack gets a "Dismiss" action. Keyed by
+ * [id], so a new offer starts in place. The drag is horizontal only, so it never reaches the home's vertical swipes.
+ */
+@Composable
+private fun UndoSwipeBox(id: Long, onDismiss: () -> Unit, content: @Composable () -> Unit) {
+    // Moved at once by the finger, so the release always reads where the finger left it.
+    var offset by remember(id) { mutableFloatStateOf(EMPTY) }
+    val density = LocalDensity.current.density
+    var width by remember { mutableIntStateOf(0) }
+    val dismissLabel = stringResource(R.string.home_undo_dismiss)
+    val currentOnDismiss by rememberUpdatedState(onDismiss)
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .onSizeChanged { width = it.width }
+            .graphicsLayer {
+                translationX = offset
+                alpha = undoSwipeAlpha(offset, width.toFloat())
+            }
+            .draggable(
+                state = rememberDraggableState { delta -> offset += delta },
+                orientation = Orientation.Horizontal,
+                onDragStopped = { velocity ->
+                    val dismisses = shouldDismissUndo(offset, width.toFloat(), velocity, density)
+                    val target = if (dismisses) sign(offset) * width else EMPTY
+                    animate(offset, target, animationSpec = tween(ANIMATION_MS)) { value, _ -> offset = value }
+                    if (dismisses) currentOnDismiss()
+                }
+            )
+            .semantics {
+                customActions = listOf(
+                    CustomAccessibilityAction(dismissLabel) {
+                        currentOnDismiss()
+                        true
+                    }
+                )
+            }
+    ) {
+        content()
     }
 }
 

@@ -25,7 +25,7 @@ class ComponentFontSheetTest {
     private val boldChanges = mutableListOf<Boolean>()
     private var dismissCount = 0
 
-    private fun renderComponent(selectedFontName: String = FONT_KEY_LAUNCHER) {
+    private fun renderComponent(selectedFontName: String = FONT_KEY_LAUNCHER, boldLabel: String? = null) {
         composeTestRule.setContent {
             AureoleLauncherTheme {
                 PickFontBottomSheet(
@@ -39,7 +39,8 @@ class ComponentFontSheetTest {
                             sectionLabel = "Clock font",
                             sample = "16:16",
                             isBold = true,
-                            onBoldChange = { boldChanges += it }
+                            onBoldChange = { boldChanges += it },
+                            boldLabel = boldLabel
                         )
                     )
                 )
@@ -70,7 +71,7 @@ class ComponentFontSheetTest {
     }
 
     @Test
-    fun `tapping a font applies it at once and closes the sheet`() {
+    fun `tapping a font applies it at once and keeps the sheet open with the font marked (RF-03)`() {
         renderComponent()
 
         composeTestRule.onNodeWithText("Roboto").performClick()
@@ -78,7 +79,16 @@ class ComponentFontSheetTest {
         composeTestRule.waitForIdle()
 
         assertEquals(listOf("Roboto"), selected)
-        assertEquals(1, dismissCount)
+        assertEquals(0, dismissCount)
+        composeTestRule.onNodeWithText("CLOCK FONT").assertIsDisplayed()
+    }
+
+    @Test
+    fun `with its own label, the switch is named after the component (RF-05)`() {
+        renderComponent(boldLabel = "Clock weight")
+
+        composeTestRule.onNodeWithText("Clock weight").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Bold").assertDoesNotExist()
     }
 
     @Test

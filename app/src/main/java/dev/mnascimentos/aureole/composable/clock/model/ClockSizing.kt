@@ -22,8 +22,11 @@ private const val GREETING_LINE_EM = 23f / 15f * (1f - GREETING_TRIM_TOP - GREET
 /** Width of the time ("00:00") in ems of its size, with room for the wider fonts of the catalog. */
 private const val TIME_WIDTH_EM = 2.8f
 
-/** Width of a 12 h time with AM/PM ("12:59 PM"), same room for the wider fonts (onboarding-redesenho RF-C3). */
-private const val TIME_WIDTH_12H_EM = 4.3f
+/**
+ * Width of a 12 h time with AM/PM ("12:59 PM"), same room for the wider fonts (onboarding-redesenho RF-C3). The
+ * AM/PM follows a thin space (clock-round-10 RF-06), about 0.2 em narrower than the full space it replaced.
+ */
+private const val TIME_WIDTH_12H_EM = 4.1f
 
 /** Ceiling (the large size of `seletores-relogio`) and floor of the time size, in sp. */
 const val CLOCK_MAX_TIME_SP = 68f
@@ -49,9 +52,9 @@ data class ClockSizing(
  * Sizes a clock card drawing [lines] (top to bottom) in a room [maxTextWidthDp] wide for the text and
  * [maxHeightDp] tall for the whole card (edges included): the time takes the biggest size, from
  * [CLOCK_MIN_TIME_SP] to [CLOCK_MAX_TIME_SP], whose card fits both (RF-B2), and every other size follows it
- * (D-08). Time and date come first: the message shows when the layout has one and it still fits with the time at
- * that size; otherwise it is dropped, so a taller card never makes the time smaller. [isTwelveHour] leaves room
- * for the AM/PM of the 12 h time.
+ * (D-08). Every line of the layout counts: a short card makes the time smaller so the message still shows
+ * (clock-round-10 RF-01, D-01). The message is dropped only when the card does not fit it even with the time at
+ * [CLOCK_MIN_TIME_SP]. [isTwelveHour] leaves room for the AM/PM of the 12 h time.
  */
 fun resolveClockSizing(
     lines: List<ClockLine>,
@@ -63,14 +66,28 @@ fun resolveClockSizing(
     val widthEm = if (isTwelveHour) TIME_WIDTH_12H_EM else TIME_WIDTH_EM
     val ceiling = (maxTextWidthDp / (fontScale * widthEm)).coerceIn(CLOCK_MIN_TIME_SP, CLOCK_MAX_TIME_SP)
     val withoutMessage = lines.filter { it != ClockLine.MESSAGE }
-    val size = fittedTimeSize(withoutMessage, ceiling, maxHeightDp, fontScale)
     val showGreeting = withoutMessage.size != lines.size &&
-        clockCardHeightDp(lines, size, fontScale) <= maxHeightDp + FIT_TOLERANCE_DP
+        clockCardHeightDp(lines, CLOCK_MIN_TIME_SP, fontScale) <= maxHeightDp + FIT_TOLERANCE_DP
     val shown = if (showGreeting) lines else withoutMessage
+    val size = fittedTimeSize(shown, ceiling, maxHeightDp, fontScale)
     return ClockSizing(size, showGreeting, blockHeightDp = clockCardHeightDp(shown, size, fontScale))
 }
 
-/** Height of a clock card drawing [lines] with the time at [timeSp]: edges, trimmed lines and the spaces. */
+/** The lines of [lines] this card draws: all of them, without the message when it does not fit. */
+fun ClockSizing.shownLines(lines: List<ClockLine>): List<ClockLine> =
+    lines.filter { it != ClockLine.MESSAGE || showGreeting }
+
+/**
+ * Room above the first line of the card, in dp: the edge plus the balance that matches the visible margins
+ * (`clockTopBalanceDp`, clock-round-10 RF-07); never negative. [lines] are the layout's lines.
+ */
+fun ClockSizing.topPaddingDp(lines: List<ClockLine>, fontScale: Float = 1f): Float =
+    (metrics.edgeDp + clockTopBalanceDp(shownLines(lines), metrics, fontScale)).coerceAtLeast(0f)
+
+/**
+ * Height of a clock card drawing [lines] with the time at [timeSp]: edges, trimmed lines, the spaces and the room
+ * added on top so the visible margins match (`clockTopBalanceDp`, clock-round-10 RF-07).
+ */
 fun clockCardHeightDp(lines: List<ClockLine>, timeSp: Float, fontScale: Float = 1f): Float {
     val metrics = clockMetrics(timeSp)
     val spacing = clockSpacing(lines)
@@ -82,7 +99,7 @@ fun clockCardHeightDp(lines: List<ClockLine>, timeSp: Float, fontScale: Float = 
         }.toDouble()
     }.toFloat() * fontScale
     val spaces = (spacing.between + spacing.above + spacing.below).sumOf { metrics.gapDp(it).toDouble() }.toFloat()
-    return text + spaces
+    return text + spaces + clockTopBalanceDp(lines, metrics, fontScale)
 }
 
 /** Biggest time size up to [ceiling] whose card fits [maxHeightDp]; the floor when not even it fits. */

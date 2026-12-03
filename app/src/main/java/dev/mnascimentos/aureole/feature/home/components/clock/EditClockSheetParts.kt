@@ -5,6 +5,7 @@ import androidx.compose.foundation.pager.PagerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.compose.ui.res.stringResource
 import dev.mnascimentos.aureole.composable.sheets.AureoleSheetSavedHint
 import dev.mnascimentos.aureole.composable.sheets.asSheetPage
@@ -20,8 +21,9 @@ import dev.mnascimentos.aureole.feature.home.model.MainUiState
 import kotlinx.coroutines.launch
 
 /**
- * The header of the color page (RF-E4): back arrow, "Text color" / "Card color", no subtitle. Back
- * ([onBack]) returns to the Colors tab; dragging down or tapping outside still closes the editor ([onClose]).
+ * The header of the color page (RF-E4): "Text color" / "Card color", no subtitle and no back arrow
+ * (clock-round-10 RF-14, D-13 A). The system back ([onBack]) returns to the Colors tab; dragging down or tapping
+ * outside still closes the editor ([onClose]).
  */
 @Composable
 internal fun AureoleEditOverlayConfig.withColorPage(
@@ -34,7 +36,8 @@ internal fun AureoleEditOverlayConfig.withColorPage(
         title = stringResource(clockColorTitleRes(role)),
         subtitle = null,
         onBack = onBack,
-        onClose = onClose
+        onClose = onClose,
+        hasBackArrow = false
     )
 }
 
@@ -56,12 +59,16 @@ internal fun clockBottomBar(
     null
 }
 
-/** The sheet content: the color page of [colorRole] while one is open (RF-E4), else the tabs. */
+/**
+ * The sheet content: the color page of [colorRole] while one is open (RF-E4), else the tabs, whose measured heights
+ * go to [pageHeights] (clock-round-10 RF-21).
+ */
 @Composable
 internal fun EditClockSheetBody(
     colorRole: ComponentColorRole?,
     pagerState: PagerState,
     params: EditClockPagerParams,
+    pageHeights: SnapshotStateList<Int>,
     onColorPicked: (ComponentColorRole, ThemeColorRef?) -> Unit
 ) {
     // Outlives the color page, so coming back to the tabs keeps the height of the session (RF-C2).
@@ -69,7 +76,12 @@ internal fun EditClockSheetBody(
     if (colorRole != null) {
         EditClockColorPage(uiState = params.uiState, role = colorRole) { onColorPicked(colorRole, it) }
     } else {
-        EditClockPager(pagerState = pagerState, params = params, sessionTallest = sessionTallest)
+        EditClockPager(
+            pagerState = pagerState,
+            params = params,
+            sessionTallest = sessionTallest,
+            pageHeights = pageHeights
+        )
     }
 }
 

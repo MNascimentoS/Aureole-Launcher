@@ -42,6 +42,7 @@ import dev.mnascimentos.aureole.core.designsystem.theme.AureoleLauncherTheme
 import dev.mnascimentos.aureole.core.designsystem.utils.AureolePreview
 import dev.mnascimentos.aureole.core.designsystem.utils.LocalHazeState
 import dev.mnascimentos.aureole.core.designsystem.utils.previewBlurSource
+import dev.mnascimentos.aureole.core.designsystem.utils.reportsSheetScroll
 import dev.mnascimentos.aureole.feature.settings.model.AppearanceMenuDialogActions
 import dev.mnascimentos.aureole.feature.settings.model.AreaSheetEvents
 import dev.mnascimentos.aureole.feature.settings.model.AreaSheetSpec
@@ -239,7 +240,7 @@ private fun ScrolledAreaList(scroll: IntArray, content: @Composable () -> Unit) 
     val saved = scroll[0]
     val scrollState = rememberScrollState(initial = saved)
     RestoreAreaScroll(scrollState = scrollState, saved = saved, onScrolled = { scroll[0] = it })
-    Column(modifier = Modifier.verticalScroll(scrollState)) {
+    Column(modifier = Modifier.reportsSheetScroll(scrollState).verticalScroll(scrollState)) {
         content()
         Spacer(modifier = Modifier.height(AureoleDS.dimens.large))
     }

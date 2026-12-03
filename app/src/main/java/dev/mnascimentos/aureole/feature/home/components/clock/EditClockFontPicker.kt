@@ -22,7 +22,7 @@ import dev.mnascimentos.aureole.feature.home.model.createDefaultHomeScreenAction
 
 /**
  * The launcher font picker opened by the clock editor (RF-B2 to B5): "Clock font", "Launcher font" first, the
- * time in [uiState]'s format written in each font and the bold switch. Every choice goes straight to [actions]
+ * time in [uiState]'s format written in each font and the "Clock weight" switch (RF-05, D-04 A). Every choice goes straight to [actions]
  * (auto-save, like the rest of the editor), so [preview] (the edited clock) shows it at once.
  */
 @Composable
@@ -53,7 +53,8 @@ internal fun EditClockFontPicker(
                 isBold = font.isBold,
                 onBoldChange = actions.onUpdateClockFontBold,
                 preview = preview,
-                onSettingsClick = openSettings
+                onSettingsClick = openSettings,
+                boldLabel = stringResource(R.string.home_clock_font_weight)
             )
         )
     )

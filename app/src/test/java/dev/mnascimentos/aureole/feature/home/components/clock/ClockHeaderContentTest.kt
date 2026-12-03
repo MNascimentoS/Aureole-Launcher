@@ -134,7 +134,7 @@ class ClockHeaderContentTest {
     }
 
     @Test
-    fun `when rendering clock header content with compact height, should hide the greeting that does not fit`() {
+    fun `when rendering clock header content too short even with the smallest time, should hide the greeting`() {
         // Arrange & Act
         composeTestRule.setContent {
             AureoleLauncherTheme {
@@ -143,7 +143,7 @@ class ClockHeaderContentTest {
                         sizing = resolveClockSizing(
                             ClockLayout.MSG_TIME_DATE.lines,
                             maxTextWidthDp = 300f,
-                            maxHeightDp = 80f
+                            maxHeightDp = 50f
                         ),
                         colorPrimary = android.graphics.Color.WHITE,
                         composeTextColor = Color.White,

@@ -3,7 +3,6 @@ package dev.mnascimentos.aureole.feature.home.components.clock.model
 import androidx.annotation.StringRes
 import dev.mnascimentos.aureole.R
 import dev.mnascimentos.aureole.core.data.model.ClockLayout
-import dev.mnascimentos.aureole.core.data.model.ClockMessage
 
 /** Cards per row of the layout picker. */
 const val CLOCK_LAYOUT_COLUMNS = 3
@@ -24,18 +23,5 @@ enum class ClockLayoutOption(val layout: ClockLayout, @StringRes val labelRes: I
     companion object {
         /** The options split into picker rows of [CLOCK_LAYOUT_COLUMNS] cards. */
         val rows: List<List<ClockLayoutOption>> = entries.chunked(CLOCK_LAYOUT_COLUMNS)
-    }
-}
-
-/** What the message line shows, in the order of the Style › Message segmented control. */
-enum class ClockMessageOption(val message: ClockMessage, @StringRes val labelRes: Int) {
-    GREETING(ClockMessage.GREETING, R.string.home_clock_daily_greeting),
-    CUSTOM(ClockMessage.CUSTOM, R.string.home_clock_custom_text);
-
-    companion object {
-        /** Segment to highlight for the stored message; an unknown one reads as the daily greeting. */
-        fun indexOfKey(key: String): Int = ClockMessage.fromKey(key).let { message ->
-            entries.indexOfFirst { it.message == message }
-        }
     }
 }

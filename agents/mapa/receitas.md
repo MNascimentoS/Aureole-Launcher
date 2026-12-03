@@ -14,7 +14,7 @@ Exemplo: `M/composable/appitem/AppItemMenus.kt` (`AppItemBottomSheet`).
 Exemplo: `M/feature/home/components/clock/EditClockBottomSheet.kt`; outro: `quickbutton/QuickButtonAppearanceBottomSheet.kt`.
 1. Enum das abas em `model/` com `@StringRes labelRes`, `index`, `pageCount` (`clock/model/ClockTab.kt`).
 2. `HorizontalPager` + `rememberPagerState`; barra **no rodapé** com `AureoleSheetTabBar` (`M/composable/controls/AureoleSheetTabBar.kt`), via wrapper como `EditClockTabBar`.
-3. Cada página rolável usa `.fadingEdges(scrollState, AureoleDS.dimens.fadingEdge)` (`M/core/designsystem/utils/FadingEdges.kt`).
+3. Cada página rolável usa `.fadingEdges(scrollState, AureoleDS.dimens.fadingEdge)` (`M/core/designsystem/utils/FadingEdges.kt`); num pager, `isActive` só na página assentada, para a faixa do título seguir a página da frente.
 4. Clique na aba: `pagerState.animateScrollToPage(tab.index)`. Cabeçalho com `OverlaySheetHeader`.
 
 ## Nova string (EN + pt-rBR)

@@ -203,6 +203,14 @@ class AureoleEditOverlaySheetTest {
         assertEquals(EXPANDED_FRACTION, sheetHeightFraction(), FRACTION_TOLERANCE)
     }
 
+    @Test
+    fun `the preview shows with no Preview label under it (clock-round-10 RF-08)`() {
+        renderLazySheet(AureoleEditOverlayState())
+
+        composeTestRule.onNodeWithText("Lazy Preview").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Preview").assertDoesNotExist()
+    }
+
     private companion object {
         // Narrower than the 320 dp Robolectric screen, so the box really gets this width.
         val SHEET_WIDTH = 300.dp

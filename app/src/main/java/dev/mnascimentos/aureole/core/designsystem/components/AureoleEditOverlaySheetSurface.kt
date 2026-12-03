@@ -46,6 +46,7 @@ import dev.mnascimentos.aureole.core.designsystem.model.OverlaySheetMotion
 import dev.mnascimentos.aureole.core.designsystem.model.OverlaySheetStateData
 import dev.mnascimentos.aureole.core.designsystem.model.SheetBounds
 import dev.mnascimentos.aureole.core.designsystem.model.isDismissArmed
+import dev.mnascimentos.aureole.core.designsystem.model.updateContentFullHeight
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleDS
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleLauncherTheme
 import dev.mnascimentos.aureole.core.designsystem.utils.AureolePreview
@@ -74,6 +75,7 @@ internal fun SheetSurface(
     val nestedScrollConnection = remember(controller) { sheetNestedScrollConnection(controller) }
     val draggableState = rememberDraggableState { delta -> controller.onDrag(delta) }
     val isExpanded = stateData.isExpanded
+    FollowContentHeight(controller, motion)
     // Flips only when the drag crosses the close height, so the handle does not recompose every frame.
     val isDismissArmed by remember(motion, bounds) { derivedStateOf { motion.isDismissArmed(bounds) } }
     val showsArmed = config.showsDismissFeedback && isDismissArmed
@@ -83,7 +85,7 @@ internal fun SheetSurface(
             .widthIn(max = config.host.maxSheetWidth)
             .fillMaxWidth()
             .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom))
-            .sheetHeight(motion, isExpanded, bounds, config.contentKey)
+            .sheetHeight(motion, isExpanded, bounds, config.contentKey, config.followsContentHeight)
             .onSizeChanged { size ->
                 if (motion.fixedHeight(isExpanded, bounds) == null) motion.restHeight = size.height.toFloat()
             }
@@ -105,20 +107,22 @@ internal fun SheetSurface(
         color = AureoleDS.colors.surface,
         contentColor = AureoleDS.colors.onSurfaceMedium
     ) {
-        OverlaySheetBody(
-            title = config.title,
-            onSettingsClick = config.onSettingsClick,
-            bottomBarContent = params.bottomBarContent,
-            sheetContent = params.sheetContent,
-            decorations = config.sheetDecorations {
-                OverlaySheetGestureZone(
-                    state = GestureZoneState(isExpanded, config.isLeftHanded, motion.canExpand(bounds), showsArmed),
-                    onToggleExpanded = if (config.isLocked) ({}) else controller::toggle,
-                    onSettingsClick = config.onSettingsClick.takeUnless { config.isLocked },
-                    onDismiss = stateData.triggerDismiss.takeUnless { config.isLocked }
-                )
-            }
-        )
+        SheetTitleBandBox {
+            OverlaySheetBody(
+                title = config.title,
+                onSettingsClick = config.onSettingsClick,
+                bottomBarContent = params.bottomBarContent,
+                sheetContent = params.sheetContent,
+                decorations = config.sheetDecorations {
+                    OverlaySheetGestureZone(
+                        state = GestureZoneState(isExpanded, config.isLeftHanded, motion.canExpand(bounds), showsArmed),
+                        onToggleExpanded = if (config.isLocked) ({}) else controller::toggle,
+                        onSettingsClick = config.onSettingsClick.takeUnless { config.isLocked },
+                        onDismiss = stateData.triggerDismiss.takeUnless { config.isLocked }
+                    )
+                }
+            )
+        }
     }
 }
 
@@ -176,7 +180,8 @@ private fun Modifier.sheetHeight(
     motion: OverlaySheetMotion,
     isExpanded: Boolean,
     bounds: SheetBounds,
-    contentKey: Any?
+    contentKey: Any?,
+    followsContentHeight: Boolean = false
 ): Modifier {
     return layout { measurable, constraints ->
         val fixed = motion.fixedHeight(isExpanded, bounds)?.roundToInt()?.coerceAtMost(constraints.maxHeight)
@@ -186,12 +191,21 @@ private fun Modifier.sheetHeight(
             constraints.copy(minHeight = fixed, maxHeight = fixed)
         }
         val placeable = measurable.measure(childConstraints)
-        // Asking for the intrinsic height invalidates the layout again, so it is asked only when the size changed.
+        // Asking for the intrinsic height invalidates the layout again, so it is asked only when the size changed
+        // at rest, or when the content swapped ([contentKey]); with [followsContentHeight] also while expanded, so a
+        // tab that fits at rest brings the sheet back to rest (clock-round-10 RF-21, D-21 A, D-25).
         val measuredSize = (placeable.width.toLong() shl Int.SIZE_BITS) or placeable.height.toLong()
-        if (fixed == null && (motion.contentMeasuredSize != measuredSize || motion.contentKey != contentKey)) {
-            motion.contentMeasuredSize = measuredSize
+        val sizeChanged = fixed == null && motion.contentMeasuredSize != measuredSize
+        // Expanded, only a sheet that follows its content measures again; the others keep the rest measure.
+        val keyChanged = motion.contentKey != contentKey && (fixed == null || followsContentHeight)
+        if (sizeChanged || keyChanged) {
+            // The first measure is not a swap: a sheet opened expanded stays expanded.
+            val isSwap = motion.contentKey != null && motion.contentKey != contentKey && followsContentHeight
+            if (fixed == null) motion.contentMeasuredSize = measuredSize
             motion.contentKey = contentKey
-            motion.contentFullHeight = measurable.fullHeightOrNull(placeable.width, placeable.height)
+            val floor = if (fixed == null) placeable.height else 0
+            val resettles = isSwap && isExpanded && motion.pinnedHeight == null
+            motion.updateContentFullHeight(measurable.fullHeightOrNull(placeable.width, floor), bounds, resettles)
         }
         layout(placeable.width, placeable.height) { placeable.place(0, 0) }
     }

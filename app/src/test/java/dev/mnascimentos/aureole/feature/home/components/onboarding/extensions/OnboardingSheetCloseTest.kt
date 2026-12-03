@@ -103,9 +103,9 @@ class OnboardingSheetCloseTest {
     fun `the Visual preview writes the time as the clock does`() {
         val afternoon = Calendar.getInstance().apply { set(2026, Calendar.JANUARY, 5, 15, 5, 0) }.timeInMillis
 
-        assertEquals("3:05 PM", visualPreviewTime("12H", isSystem24Hour = true, Locale.US, afternoon))
+        assertEquals("3:05\u2009PM", visualPreviewTime("12H", isSystem24Hour = true, Locale.US, afternoon))
         assertEquals("15:05", visualPreviewTime("24H", isSystem24Hour = false, Locale.US, afternoon))
         assertEquals("15:05", visualPreviewTime("SYSTEM", isSystem24Hour = true, Locale.US, afternoon))
-        assertEquals("3:05 PM", visualPreviewTime("SYSTEM", isSystem24Hour = false, Locale.US, afternoon))
+        assertEquals("3:05\u2009PM", visualPreviewTime("SYSTEM", isSystem24Hour = false, Locale.US, afternoon))
     }
 }

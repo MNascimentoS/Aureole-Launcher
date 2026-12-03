@@ -33,6 +33,7 @@ import dev.mnascimentos.aureole.composable.clock.model.ClockHazeConfig
 import dev.mnascimentos.aureole.composable.clock.model.ClockHeaderContentParams
 import dev.mnascimentos.aureole.composable.clock.model.ResolvedClockConfig
 import dev.mnascimentos.aureole.composable.clock.model.resolveClockSizing
+import dev.mnascimentos.aureole.composable.clock.model.topPaddingDp
 import dev.mnascimentos.aureole.core.data.model.ClockMessage
 import dev.mnascimentos.aureole.core.data.model.resolveClockLayout
 import dev.mnascimentos.aureole.core.data.repository.SettingsRepository
@@ -92,7 +93,7 @@ fun ClockHeader(
             fontScale = fontScale,
             isTwelveHour = isTwelveHourClock(resolvedConfig.timeFormat)
         )
-        val edge = sizing.metrics.edgeDp.dp
+        val top = sizing.topPaddingDp(layoutChoice.layout.lines, fontScale).dp
         Box(
             contentAlignment = Alignment.Center,
             modifier = Modifier
@@ -102,8 +103,9 @@ fun ClockHeader(
                 .clockHazeEffect(isHazeEnabled, hazeStateRef, hazeOpacity, hazeBlurRadius, hazeTintColor)
                 .background(containerBgColor)
                 .clockLongPressOf(onLongClick)
-                // Inner room: 24 dp on the sides; above and below the trimmed lines, the edge share of the time.
-                .padding(start = sidePadding, end = sidePadding, top = edge, bottom = edge)
+                // Inner room: 24 dp on the sides; above and below the trimmed lines, the edge share of the time, plus
+                // the room that makes the visible top margin match the bottom one (clock-round-10 RF-07).
+                .padding(start = sidePadding, end = sidePadding, top = top, bottom = sizing.metrics.edgeDp.dp)
         ) {
             ClockHeaderContent(
                 params = ClockHeaderContentParams(

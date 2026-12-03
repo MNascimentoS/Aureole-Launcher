@@ -83,7 +83,13 @@ class ClockHeaderStyleTest {
     }
 
     @Test
-    fun `timeWeight is bold only with the bold switch on`() {
+    fun `messageWeight is bold with the bold switch on and medium with it off (RF-04)`() {
+        assertEquals(FontWeight.Bold, ClockFontChoice(FONT_KEY_SERIF, isBold = true).messageWeight)
+        assertEquals(FontWeight.Medium, ClockFontChoice(FONT_KEY_SERIF, isBold = false).messageWeight)
+    }
+
+    @Test
+    fun `timeWeight, also the date's, is bold only with the bold switch on`() {
         assertEquals(FontWeight.Bold, ClockFontChoice(FONT_KEY_SERIF, isBold = true).timeWeight)
         assertEquals(FontWeight.Normal, ClockFontChoice(FONT_KEY_SERIF, isBold = false).timeWeight)
     }

@@ -24,8 +24,8 @@ class ClockHeaderUtilsTest {
         val result = ClockHeaderUtils.resolveClockTimeFormats(input)
 
         // Assert
-        assertEquals("h:mm a", result.first)
-        assertEquals("h:mm a", result.second)
+        assertEquals("h:mm\u2009a", result.first)
+        assertEquals("h:mm\u2009a", result.second)
     }
 
     @Test
@@ -48,9 +48,9 @@ class ClockHeaderUtilsTest {
         val resultUnknown = ClockHeaderUtils.resolveClockTimeFormats("RANDOM")
 
         // Assert
-        assertEquals("h:mm a", resultSystem.first)
+        assertEquals("h:mm\u2009a", resultSystem.first)
         assertEquals("HH:mm", resultSystem.second)
-        assertEquals("h:mm a", resultUnknown.first)
+        assertEquals("h:mm\u2009a", resultUnknown.first)
         assertEquals("HH:mm", resultUnknown.second)
     }
 
@@ -64,13 +64,13 @@ class ClockHeaderUtilsTest {
         val text = formatClockSample(pattern, Locale.US, afternoon)
 
         // Assert
-        assertEquals("3:15 PM", text)
+        assertEquals("3:15\u2009PM", text)
     }
 
     @Test
     fun `when SYSTEM, should follow the system 24 hour setting`() {
         assertEquals("HH:mm", ClockHeaderUtils.resolveClockTimePattern("SYSTEM", isSystem24Hour = true))
-        assertEquals("h:mm a", ClockHeaderUtils.resolveClockTimePattern("SYSTEM", isSystem24Hour = false))
+        assertEquals("h:mm\u2009a", ClockHeaderUtils.resolveClockTimePattern("SYSTEM", isSystem24Hour = false))
         assertEquals("HH:mm", ClockHeaderUtils.resolveClockTimePattern("24H", isSystem24Hour = false))
     }
 

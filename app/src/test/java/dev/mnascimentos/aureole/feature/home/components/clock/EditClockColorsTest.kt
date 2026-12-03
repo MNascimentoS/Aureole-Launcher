@@ -23,6 +23,7 @@ import dev.mnascimentos.aureole.feature.home.components.clock.model.EditClockOve
 import dev.mnascimentos.aureole.feature.home.model.HomeScreenActions
 import dev.mnascimentos.aureole.feature.home.model.MainUiState
 import dev.mnascimentos.aureole.feature.home.model.createDefaultHomeScreenActions
+import dev.mnascimentos.aureole.testing.pressSystemBack
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -114,7 +115,7 @@ class EditClockColorsTest {
 
         assertEquals(frostbitePalette.name, paletteNameOf(picked, ComponentColorRole.CARD))
         composeTestRule.onNodeWithText("Format").assertDoesNotExist()
-        composeTestRule.onNodeWithContentDescription(string(R.string.overlay_sheet_page_back)).performClick()
+        composeTestRule.pressSystemBack()
         advance()
         composeTestRule.onNodeWithText("Format").assertIsDisplayed()
     }
@@ -133,7 +134,7 @@ class EditClockColorsTest {
     }
 
     @Test
-    fun `the back arrow of the text page keeps the color and returns to the tabs`() {
+    fun `the text page has no back arrow, and the system back keeps the color and returns to the tabs (RF-14)`() {
         var calls = 0
         val actions = createDefaultHomeScreenActions().copy(onUpdateClockTextColor = { calls++ })
         setSheet(MainUiState(clockTextColor = OLD_ARGB), actions)
@@ -142,7 +143,8 @@ class EditClockColorsTest {
         advance()
         val current = hasText(string(R.string.theme_color_option_current)) and isSelectable()
         composeTestRule.onNode(current).assertIsSelected()
-        composeTestRule.onNodeWithContentDescription(string(R.string.overlay_sheet_page_back)).performClick()
+        composeTestRule.onNodeWithContentDescription(string(R.string.overlay_sheet_page_back)).assertDoesNotExist()
+        composeTestRule.pressSystemBack()
         advance()
 
         assertEquals(0, calls)

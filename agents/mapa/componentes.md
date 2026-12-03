@@ -11,7 +11,7 @@ Antes de criar um composable, procure aqui. Regras em `agents/aureole_components
 | AureoleMenuEntries | composable/menu/AureoleMenuEntries.kt | Renderiza `MenuEntry` (Row, Section, Divider, Content); `internal` | entries | Já vem dentro dos dois acima |
 | AureoleMenuRow / SectionLabel / Note | composable/menu/AureoleMenuRows.kt | Linha, rótulo de seção e nota | MenuRowParams, text | Via `MenuEntry`; avulso só em layout próprio |
 | AureoleRadioRow | composable/menu/AureoleRadioRow.kt | Linha de escolha única | - | Escolha única em lista (ação do atalho) |
-| AureoleSwitchRow | composable/menu/AureoleSwitchRow.kt | Linha com switch | SwitchRowParams | Toggle dentro de menu/sheet |
+| AureoleSwitchRow | composable/menu/AureoleSwitchRow.kt | Linha com switch; `SwitchRowParams.titleStyle = SECTION_LABEL` escreve o título como rótulo de seção, sem caixa alta (só "Peso do relógio") | SwitchRowParams | Toggle dentro de menu/sheet |
 | OverlaySheetHeader (+Logo) | core/designsystem/components/OverlaySheetHeader.kt | Cabeçalho de toda sheet; `internal`, token `sheetHeaderGap` | título, modifier, ação opcional | Sempre; ajuste aqui, nunca numa sheet só |
 | AureoleEditOverlay | core/designsystem/components/AureoleEditOverlay.kt | Overlay base de edição; alça visível no topo (`OverlaySheetGestureZone`, `internal`: barra `SheetHandleBarHeight`, alvo 48 dp, TalkBack "Fechar"). `showsDismissFeedback` no config: alça acesa e tick `SegmentFrequentTick` ao arrastar abaixo da altura de fechar (só a sheet do relógio) | AureoleEditOverlayParams | Sheet fora do padrão de menu |
 | AureoleOverlayBackdrop | core/designsystem/components/AureoleOverlayBackdrop.kt | Fundo com haze do overlay | hazeState | Backdrop de overlay |
@@ -83,7 +83,7 @@ Antes de criar um composable, procure aqui. Regras em `agents/aureole_components
 | AureoleText (2 overloads) | core/designsystem/components/AureoleText.kt | Texto do DS, no lugar de `Text` |
 | AureoleLogoRing | core/designsystem/components/AureoleLogoRing.kt | Anel do logo |
 | AureoleTipCard, TipPulse | composable/tips/ (+ `model/TipCardModels.kt`: `TipCardContent`, `TipCardMetrics`) | Cartão de dica guiada (traços de passo, "Pular dicas", título, texto, botão em pílula; região "Dica N de M") e anel que pulsa no alvo (sem pulso com "remover animações") |
-| AureoleUndoSnackbar | composable/undo/AureoleUndoSnackbar.kt | Snackbar de desfazer (state, isLeftHanded, onUndo, onTimeout); estado em `composable/undo/model` |
+| AureoleUndoSnackbar | composable/undo/AureoleUndoSnackbar.kt | Snackbar de desfazer (state, isLeftHanded, onUndo, onTimeout); deslizar para o lado ou "Dispensar" do TalkBack chama `onTimeout` na hora; estado e regra do deslize (`shouldDismissUndo`) em `composable/undo/model` |
 | UndoController | core/undo/UndoController.kt | Não é composable: `show(msg, undo)`, `undo()`, `expire(id)`; o timer fica na UI |
 | LeftHandMirror | composable/mirror/LeftHandMirror.kt | Espelha o layout para canhotos |
 | AureolePreviewFrame | composable/preview/AureolePreviewFrame.kt | Moldura de previews |
