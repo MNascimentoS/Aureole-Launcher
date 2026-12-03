@@ -21,11 +21,11 @@ import dev.mnascimentos.aureole.feature.home.components.clock.extensions.updateC
 import dev.mnascimentos.aureole.feature.home.components.clock.extensions.updateClockCustomGreeting
 import dev.mnascimentos.aureole.feature.home.components.clock.extensions.updateClockDateFormat
 import dev.mnascimentos.aureole.feature.home.components.clock.extensions.updateClockFontBold
-import dev.mnascimentos.aureole.feature.home.components.clock.extensions.updateClockTextSize
 import dev.mnascimentos.aureole.feature.home.components.clock.extensions.updateClockFontFamily
 import dev.mnascimentos.aureole.feature.home.components.clock.extensions.updateClockMessage
 import dev.mnascimentos.aureole.feature.home.components.clock.extensions.updateClockStyle
 import dev.mnascimentos.aureole.feature.home.components.clock.extensions.updateClockTextColor
+import dev.mnascimentos.aureole.feature.home.components.clock.extensions.updateClockTextSize
 import dev.mnascimentos.aureole.feature.home.components.clock.extensions.updateClockTimeFormat
 import dev.mnascimentos.aureole.feature.home.components.containers.extensions.closeEditContainerDialog
 import dev.mnascimentos.aureole.feature.home.components.containers.extensions.deleteContainerInstance

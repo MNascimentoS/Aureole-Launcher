@@ -44,6 +44,16 @@ private const val FIT_TOLERANCE_DP = 1f
 private const val SEARCH_STEPS = 24
 
 /**
+ * How the text of a clock fills its room: the system [fontScale], [isTwelveHour] (room for the AM/PM) and the
+ * [textSize] the user picked (clock-round-10-2 RF-07).
+ */
+data class ClockFit(
+    val fontScale: Float = 1f,
+    val isTwelveHour: Boolean = false,
+    val textSize: ClockTextSize = ClockTextSize.MEDIUM
+)
+
+/**
  * What the clock card draws in a given room: the size of the time ([textSizePx], in sp), whether the message
  * fits, the height of the whole card ([blockHeightDp], edges and spaces included, with the font scale) and the
  * other sizes, all shares of the time ([metrics]).
@@ -61,9 +71,20 @@ data class ClockSizing(
  * [CLOCK_MIN_TIME_SP] to [CLOCK_MAX_TIME_SP], whose card fits both (RF-B2), and every other size follows it
  * (D-08). Every line of the layout counts: a short card makes the time smaller so the message still shows
  * (clock-round-10 RF-01, D-01). The message is dropped only when the card does not fit it even with the time at
- * [CLOCK_MIN_TIME_SP]. [isTwelveHour] leaves room for the AM/PM of the 12 h time.
- *
- * [textSize] adjusts on top of that size (clock-round-10-2 RF-07, D-09 A, D-10 B): Medium is it; Small is 80% of it
+ * [CLOCK_MIN_TIME_SP]. [isTwelveHour] leaves room for the AM/PM of the 12 h time. The text size is Medium; see the
+ * overload with a [ClockFit] for the others.
+ */
+fun resolveClockSizing(
+    lines: List<ClockLine>,
+    maxTextWidthDp: Float,
+    maxHeightDp: Float,
+    fontScale: Float = 1f,
+    isTwelveHour: Boolean = false
+): ClockSizing = resolveClockSizing(lines, maxTextWidthDp, maxHeightDp, ClockFit(fontScale, isTwelveHour))
+
+/**
+ * [resolveClockSizing] with the whole [fit]. Its text size adjusts on top of that size (clock-round-10-2 RF-07,
+ * D-09 A, D-10 B): Medium is it; Small is 80% of it
  * (never under [CLOCK_MIN_TIME_SP]); Large is the biggest size up to [CLOCK_LARGE_TARGET_TIME_SP] that fits the
  * width and the height, never smaller than Medium. The date, the message, the margins and the corner follow the
  * time, as always; whether the message shows does not change with the size.
@@ -72,11 +93,11 @@ fun resolveClockSizing(
     lines: List<ClockLine>,
     maxTextWidthDp: Float,
     maxHeightDp: Float,
-    fontScale: Float = 1f,
-    isTwelveHour: Boolean = false,
-    textSize: ClockTextSize = ClockTextSize.MEDIUM
+    fit: ClockFit
 ): ClockSizing {
-    val widthLimit = timeWidthLimit(maxTextWidthDp, fontScale, isTwelveHour)
+    val fontScale = fit.fontScale
+    val textSize = fit.textSize
+    val widthLimit = timeWidthLimit(maxTextWidthDp, fontScale, fit.isTwelveHour)
     val withoutMessage = lines.filter { it != ClockLine.MESSAGE }
     val showGreeting = withoutMessage.size != lines.size &&
         clockCardHeightDp(lines, CLOCK_MIN_TIME_SP, fontScale) <= maxHeightDp + FIT_TOLERANCE_DP
@@ -103,7 +124,8 @@ fun clockLargeLacksRoom(
     fontScale: Float = 1f,
     isTwelveHour: Boolean = false
 ): Boolean {
-    val large = resolveClockSizing(lines, maxTextWidthDp, maxHeightDp, fontScale, isTwelveHour, ClockTextSize.LARGE)
+    val fit = ClockFit(fontScale, isTwelveHour, ClockTextSize.LARGE)
+    val large = resolveClockSizing(lines, maxTextWidthDp, maxHeightDp, fit)
     return large.textSizePx < CLOCK_LARGE_TARGET_TIME_SP - LARGE_ROOM_TOLERANCE_SP
 }
 

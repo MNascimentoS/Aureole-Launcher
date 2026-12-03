@@ -1,7 +1,6 @@
 package dev.mnascimentos.aureole.composable.sheets
 
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import dev.mnascimentos.aureole.R
@@ -26,8 +25,7 @@ internal fun ComponentColorChip(
     role: ComponentColorRole,
     themeColor: Color,
     isSelected: Boolean,
-    onSelect: () -> Unit,
-    modifier: Modifier = Modifier
+    onSelect: () -> Unit
 ) {
     val theme = ThemePalette(name = stringResource(R.string.theme_color_swatch_default), colors = AureoleDS.colors)
     val (palette, label) = when (entry) {
@@ -39,7 +37,7 @@ internal fun ComponentColorChip(
         )
         is ComponentColorEntry.Palette -> entry.palette to PaletteChipLabel(entry.name, role.colorIn(entry.palette))
     }
-    PaletteChip(palette = palette, label = label, isSelected = isSelected, onSelect = onSelect, modifier = modifier)
+    PaletteChip(palette = palette, label = label, isSelected = isSelected, onSelect = onSelect)
 }
 
 @AureolePreview

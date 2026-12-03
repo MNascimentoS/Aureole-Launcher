@@ -20,6 +20,7 @@ import dev.mnascimentos.aureole.core.designsystem.theme.model.FONT_KEY_LAUNCHER
 import dev.mnascimentos.aureole.core.designsystem.utils.AureoleLandscapePreview
 import dev.mnascimentos.aureole.core.designsystem.utils.AureolePreview
 import dev.mnascimentos.aureole.feature.home.components.clock.EditClockPreviewCard
+import dev.mnascimentos.aureole.feature.home.components.clock.EditClockTextSizeSection
 import dev.mnascimentos.aureole.feature.home.model.MainUiState
 import dev.mnascimentos.aureole.fixtures.HomeBehindCase
 import dev.mnascimentos.aureole.fixtures.createSampleHomeData
@@ -32,10 +33,11 @@ private fun ClockPreview(uiState: MainUiState): @Composable BoxScope.() -> Unit 
 
 /**
  * Seletor de fonte do relógio sobre a home borrada, com a prévia e o logo dos ajustes (chock-refactor RF-02 a RF-04);
- * negrito ligado ou desligado é o mesmo layout (D-18).
+ * negrito ligado ou desligado é o mesmo layout (D-18). "Tamanho do texto" entre o peso e o divider
+ * (clock-round-10-2 RF-06, RF-12); com [isLarge], "Grande" sem espaço para crescer mostra o aviso (RF-10).
  */
 @Composable
-private fun FontCase(isExpanded: Boolean) {
+private fun FontCase(isExpanded: Boolean, isLarge: Boolean = false) {
     val uiState = createSampleHomeData().uiState
     HomeBehindCase(uiState) {
         ComponentFontSheet(
@@ -52,7 +54,14 @@ private fun FontCase(isExpanded: Boolean) {
                 preview = ClockPreview(uiState),
                 onSettingsClick = {},
                 startsExpanded = isExpanded,
-                boldLabel = "Clock weight"
+                boldLabel = "Clock weight",
+                extraSection = {
+                    EditClockTextSizeSection(
+                        selectedKey = if (isLarge) "LARGE" else "MEDIUM",
+                        onSelect = {},
+                        showsNoRoom = isLarge
+                    )
+                }
             )
         )
     }
@@ -72,14 +81,15 @@ private fun PadraoScreenshotTest() = FontCase(isExpanded = false)
 /**
  * Fonte expandida.
  *
- * RF-F2: o seletor de fonte expandido chega ao teto de 0,9 da tela.
+ * RF-F2: o seletor de fonte expandido chega ao teto de 0,9 da tela; aqui com "Grande" escolhido e o aviso "Sem
+ * espaço para crescer" (clock-round-10-2 RF-10).
  *
  * @en Font expanded
  */
 @PreviewTest
 @AureolePreview
 @Composable
-private fun ExpandidoScreenshotTest() = FontCase(isExpanded = true)
+private fun ExpandidoScreenshotTest() = FontCase(isExpanded = true, isLarge = true)
 
 /**
  * Cor.

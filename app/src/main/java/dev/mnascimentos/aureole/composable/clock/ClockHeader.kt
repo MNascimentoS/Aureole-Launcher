@@ -29,6 +29,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import dev.mnascimentos.aureole.R
 import dev.mnascimentos.aureole.composable.clock.model.CLOCK_TIME_PATTERN_12H
+import dev.mnascimentos.aureole.composable.clock.model.ClockFit
 import dev.mnascimentos.aureole.composable.clock.model.ClockHazeConfig
 import dev.mnascimentos.aureole.composable.clock.model.ClockHeaderContentParams
 import dev.mnascimentos.aureole.composable.clock.model.ResolvedClockConfig
@@ -91,9 +92,7 @@ fun ClockHeader(
             lines = layoutChoice.layout.lines,
             maxTextWidthDp = (maxWidth - sidePadding * 2).value,
             maxHeightDp = maxHeight.value,
-            fontScale = fontScale,
-            isTwelveHour = isTwelveHourClock(resolvedConfig.timeFormat),
-            textSize = resolvedConfig.textSize
+            fit = ClockFit(fontScale, isTwelveHourClock(resolvedConfig.timeFormat), resolvedConfig.textSize)
         )
         val top = sizing.topPaddingDp(layoutChoice.layout.lines, fontScale).dp
         Box(
