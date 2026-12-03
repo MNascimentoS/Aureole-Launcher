@@ -25,7 +25,7 @@
 - **Menu é lista vertical.** Os menus usam `AureoleMenuListSheet` (ou `AureoleMenuEntries` dentro de `AureoleMenuSheet`). Sem pager e sem `bottomBarContent`: nada de fileira de botões redondos no rodapé.
 - **Altura:** a sheet abraça o conteúdo, até 60% da tela. Não sobra espaço vazio entre a última linha e a borda inferior.
 - **Ação destrutiva no fim:** Remover, Remover da pasta e Desinstalar (`isDestructive = true`) ficam depois de um divider, em vermelho. Nunca no topo nem no meio da lista. A ordem vem de `withDestructiveDivider`, que é estável.
-- **Remoção usa desfazer de 4 s** (`UndoController` com `AureoleUndoSnackbar`). **Desinstalar usa segurar** (`requiresHold = true`), porque o sistema já pede confirmação.
+- **Remoção usa desfazer de 4 s** (`UndoController` com `AureoleUndoSnackbar`). Todo aviso de desfazer pode ser dispensado na hora deslizando para o lado (qualquer lado, sem X) ou pela ação "Dispensar" do TalkBack: encerra a oferta (`expire`) e mantém a mudança (`clock-round-10` RF-12, D-12). **Desinstalar usa segurar** (`requiresHold = true`), porque o sistema já pede confirmação.
 - **Exceção registrada:** o recorde do jogo secreto usa popup central (`Dialog`), não sheet (`specs/jogo-secreto` D-06). Outra exceção a esta seção só vale registrada no `DECISOES.md` da spec.
 
 ## 7. Sheets: cabeçalho e abas

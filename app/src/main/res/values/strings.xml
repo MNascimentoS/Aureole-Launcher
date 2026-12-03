@@ -448,6 +448,7 @@
     <string name="undo_folder_changed">Folder updated</string>
     <string name="settings_background_light_warning">This color makes a light theme</string>
     <string name="home_undo_action">Undo</string>
+    <string name="home_undo_dismiss">Dismiss</string>
     <string name="home_undo_removed_from_folder">%1$s left the folder</string>
     <string name="home_undo_favorite_added">%1$s added to favorites</string>
     <string name="home_undo_favorite_removed">%1$s removed from favorites</string>

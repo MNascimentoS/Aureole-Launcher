@@ -454,6 +454,7 @@
     <string name="undo_folder_changed">Pasta atualizada</string>
     <string name="settings_background_light_warning">Essa cor gera um tema claro</string>
     <string name="home_undo_action">Desfazer</string>
+    <string name="home_undo_dismiss">Dispensar</string>
     <string name="home_undo_removed_from_folder">%1$s saiu da pasta</string>
     <string name="home_undo_favorite_added">%1$s nos favoritos</string>
     <string name="home_undo_favorite_removed">%1$s saiu dos favoritos</string>
