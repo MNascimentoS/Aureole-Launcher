@@ -1,5 +1,6 @@
 package dev.mnascimentos.aureole.feature.home.components.clock
 
+import androidx.compose.foundation.interaction.collectIsDraggedAsState
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Spacer
@@ -11,6 +12,7 @@ import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.snapshots.SnapshotStateList
@@ -25,6 +27,7 @@ import dev.mnascimentos.aureole.core.designsystem.theme.AureoleDS
 import dev.mnascimentos.aureole.core.designsystem.utils.fadingEdges
 import dev.mnascimentos.aureole.feature.home.components.clock.model.ClockTab
 import dev.mnascimentos.aureole.feature.home.components.clock.model.EditClockPagerParams
+import dev.mnascimentos.aureole.feature.home.components.clock.model.clockFrontPage
 
 /** Pages kept composed beside the visible one, so every tab is measured and the height can follow the tabs. */
 private const val OFFSCREEN_PAGES = 2
@@ -44,13 +47,14 @@ internal fun EditClockPager(
     sessionTallest: IntArray = remember { IntArray(1) },
     pageHeights: SnapshotStateList<Int> = rememberClockPageHeights()
 ) {
+    val frontPage = rememberClockFrontPage(pagerState)
     HorizontalPager(
         state = pagerState,
         modifier = modifier
             .fillMaxWidth()
             // No animateContentSize: its spring lagged behind the sheet while it grew, so the content was
             // revealed from the bottom up instead of moving 1:1 with the finger (ajustes-review-aislan-2 RF-F1).
-            .followActivePage(pagerState, pageHeights, params.isExpanded, sessionTallest),
+            .followActivePage(pagerState, pageHeights, params.isExpanded, sessionTallest, frontPage),
         verticalAlignment = Alignment.Top,
         beyondViewportPageCount = OFFSCREEN_PAGES,
         key = { it }
@@ -116,4 +120,14 @@ private fun ColumnScope.EditClockFormatPage(params: EditClockPagerParams) {
 @Composable
 private fun ColumnScope.EditClockColorsPage(params: EditClockPagerParams) {
     EditClockColorsSection(uiState = params.uiState, onOpenColorPicker = params.pickers.onColor)
+}
+
+/**
+ * The tab the clock sheet follows (`clockFrontPage`): the pager's target once a tab is tapped or a swipe is let go,
+ * the page it left while a finger drags it.
+ */
+@Composable
+internal fun rememberClockFrontPage(pagerState: PagerState): Int {
+    val isDragged by pagerState.interactionSource.collectIsDraggedAsState()
+    return clockFrontPage(pagerState.settledPage, pagerState.targetPage, isDragged)
 }

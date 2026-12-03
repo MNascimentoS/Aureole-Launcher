@@ -299,6 +299,8 @@ class OverlaySheetMotionTest {
         motion.updateContentFullHeight(450f, BOUNDS, resettles = true)
 
         assertEquals(800f, motion.pendingResettleFrom)
+        // Held at the old height until the settle starts: no frame at the new height first.
+        assertEquals(800f, motion.fixedHeight(isExpanded = true, bounds = BOUNDS))
         assertFalse(motion.canExpand(BOUNDS))
     }
 
@@ -312,6 +314,7 @@ class OverlaySheetMotionTest {
 
         motion.updateContentFullHeight(450f, BOUNDS, resettles = true)
         assertNull(motion.pendingResettleFrom)
+        assertNull(motion.pinnedHeight)
     }
 
     @Test

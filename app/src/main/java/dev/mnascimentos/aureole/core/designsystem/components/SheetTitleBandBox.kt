@@ -41,7 +41,11 @@ internal fun SheetTitleBandBox(content: @Composable () -> Unit) {
         label = "titleBand"
     )
     val color = AureoleDS.colors.surfaceVariant
+    // The sheet's fixed height (expanded, dragged or settling) reaches the body, so its bottom bar stays at the
+    // bottom of the sheet while a shorter tab swaps in and the sheet animates; at rest the minimum is zero and the
+    // sheet still hugs its content.
     Box(
+        propagateMinConstraints = true,
         modifier = Modifier
             .onGloballyPositioned { sheetTop.floatValue = it.positionInWindow().y }
             .drawBehind {
@@ -66,7 +70,12 @@ internal fun FollowContentHeight(controller: OverlaySheetController, motion: Ove
     LaunchedEffect(controller, motion) {
         snapshotFlow { motion.pendingResettleFrom }.filterNotNull().collect { from ->
             motion.pendingResettleFrom = null
-            if (controller.isExpanded && !controller.isHeld) controller.resettleFrom(motion, from)
+            // The swap already held the sheet at [from] (no finger moves it then), so it settles from there.
+            if (controller.isExpanded) {
+                controller.resettleFrom(motion, from)
+            } else if (motion.pinnedHeight == from) {
+                motion.pinnedHeight = null
+            }
         }
     }
 }

@@ -16,6 +16,14 @@ fun sessionTallestPage(previousPx: Int, pageHeights: List<Int>): Int =
     maxOf(previousPx, pageHeights.maxOrNull() ?: 0, 0)
 
 /**
+ * The tab the sheet follows: where the pager is going ([targetPage]) as soon as a tab is tapped or a swipe is let go,
+ * so an expanded sheet starts back to rest together with the page instead of after it lands; while a finger still
+ * drags the pager ([isDragged]), the page it left ([settledPage]), so a swipe that changes its mind moves nothing.
+ */
+fun clockFrontPage(settledPage: Int, targetPage: Int, isDragged: Boolean): Int =
+    if (isDragged) settledPage else targetPage
+
+/**
  * Full height of the tab in front ([settledPage]), its content and the end margin, as last measured; null while it
  * was never measured, which keeps the old rule (the sheet always expands). The sheet compares it with its rest
  * height to expand or bounce (clock-round-10 RF-21).
