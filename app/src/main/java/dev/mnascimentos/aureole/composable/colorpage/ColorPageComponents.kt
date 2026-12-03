@@ -7,8 +7,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.defaultMinSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -30,13 +28,11 @@ import androidx.compose.ui.text.font.FontWeight
 import dev.mnascimentos.aureole.R
 import dev.mnascimentos.aureole.composable.colorpage.model.ColorPageMetrics
 import dev.mnascimentos.aureole.composable.colorpage.model.ColorPageTile
-import dev.mnascimentos.aureole.composable.colorpage.model.ColorTileLook
 import dev.mnascimentos.aureole.composable.menu.AureoleMenuRow
 import dev.mnascimentos.aureole.composable.menu.model.MenuRowParams
 import dev.mnascimentos.aureole.composable.sheets.model.ComponentColorEntry
 import dev.mnascimentos.aureole.core.designsystem.components.AureoleText
 import dev.mnascimentos.aureole.core.designsystem.components.AureoleTextFormatParams
-import dev.mnascimentos.aureole.core.designsystem.palette.readableOn
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleDS
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleLauncherTheme
 import dev.mnascimentos.aureole.core.designsystem.utils.AureolePreview
@@ -90,54 +86,32 @@ fun colorPageTileName(tile: ColorPageTile): String = when (tile) {
 }
 
 /**
- * A tile of a color page: [look] gives its background (null: none, the sheet's neutral surface) and its strip.
- * [ColorTileLook.hasOutline] draws the thin outline of an unselected tile; the selected one always has the light
- * border.
+ * The "None" tile of a color page (clock-round-10-2 RF-13): the dashed dot over the background of the current theme,
+ * as the "Theme" tile, with no outline; the selected one has the light border.
  */
 @Composable
-fun ColorPageTileChip(
+fun NoneColorTile(
     name: String,
-    look: ColorTileLook,
     isSelected: Boolean,
     onSelect: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val colors = AureoleDS.colors
-    val background = look.background ?: colors.surface
     val shape = RoundedCornerShape(AureoleDS.dimens.radiusSmall)
     Column(
         modifier = modifier
             .defaultMinSize(minHeight = AureoleDS.dimens.sizeLarge)
             .clip(shape)
-            .background(background)
-            .border(
-                if (isSelected || !look.hasOutline) AureoleDS.dimens.borderMax else AureoleDS.dimens.borderMinimal,
-                when {
-                    isSelected -> colors.onSurfaceHigh
-                    look.hasOutline -> colors.outline
-                    else -> Color.Transparent
-                },
-                shape
-            )
+            .background(colors.background)
+            .border(AureoleDS.dimens.borderMax, if (isSelected) colors.onSurfaceHigh else Color.Transparent, shape)
             .selectable(selected = isSelected, role = Role.RadioButton, onClick = onSelect)
             .padding(AureoleDS.dimens.xSmall),
         verticalArrangement = Arrangement.spacedBy(AureoleDS.dimens.xSmall)
     ) {
-        val strip = look.strip
-        if (strip == null) {
-            NoneColorDot(modifier = Modifier.size(AureoleDS.dimens.iconMediumSmall))
-        } else {
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(AureoleDS.dimens.iconMediumSmall)
-                    .clip(RoundedCornerShape(AureoleDS.dimens.radiusMinimal))
-                    .background(strip)
-            )
-        }
+        NoneColorDot(modifier = Modifier.size(AureoleDS.dimens.iconMediumSmall))
         AureoleText(
             text = name,
-            color = readableOn(background, colors),
+            color = colors.onSurfaceHigh,
             format = AureoleTextFormatParams(
                 style = AureoleDS.typography.smallTitle,
                 fontWeight = FontWeight.Bold,
@@ -198,9 +172,8 @@ private fun ColorPageComponentsPreview() {
             AureoleColorRow(title = "Group background", value = "Theme", color = AureoleDS.colors.surface, onClick = {})
             AureoleColorRow(title = "Item background", value = "None", color = null, onClick = {})
             Row {
-                ColorPageTileChip(
+                NoneColorTile(
                     name = "None",
-                    look = ColorTileLook(background = null, strip = null),
                     isSelected = true,
                     onSelect = {},
                     modifier = Modifier.width(AureoleDS.dimens.sizeExtraLarge)

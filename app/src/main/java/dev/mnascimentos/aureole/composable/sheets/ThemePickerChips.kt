@@ -59,7 +59,8 @@ internal fun PaletteChip(
     val displayName = label.name
     val strip = label.strip
     val shape = RoundedCornerShape(AureoleDS.dimens.radiusSmall)
-    val description = stringResource(R.string.settings_appearance_palette_chip_description, displayName)
+    val paletteDescription = stringResource(R.string.settings_appearance_palette_chip_description, displayName)
+    val description = if (label.isPalette) paletteDescription else displayName
     Column(
         modifier = modifier
             .defaultMinSize(minHeight = AureoleDS.dimens.sizeLarge)

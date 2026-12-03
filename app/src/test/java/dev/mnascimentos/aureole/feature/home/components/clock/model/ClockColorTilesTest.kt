@@ -18,11 +18,11 @@ class ClockColorTilesTest {
     private val theme = ColorPageTile.Entry(ComponentColorEntry.Theme)
 
     @Test
-    fun `when the card has no color, should mark None, first of the card tiles`() {
+    fun `when the card has no color, should mark None, which sits above the grid (clock-round-10-2 RF-14)`() {
         val tiles = clockColorTiles(saved = null, role = ComponentColorRole.CARD, isDarkTheme = true)
 
-        assertEquals(ColorPageTile.None, tiles.first())
-        assertEquals(theme, tiles[1])
+        assertEquals(theme, tiles.first())
+        assertTrue(tiles.none { it.key == ColorPageTile.None.key })
         assertEquals(ColorPageTile.None, selectedClockColorTile(null, ComponentColorRole.CARD, isDarkTheme = true))
     }
 
@@ -31,8 +31,8 @@ class ClockColorTilesTest {
         val tiles = clockColorTiles(CLOCK_CARD_THEME_REF, ComponentColorRole.CARD, isDarkTheme = true)
 
         assertEquals(theme, selectedClockColorTile(CLOCK_CARD_THEME_REF, ComponentColorRole.CARD, isDarkTheme = true))
-        assertTrue(tiles.none { it is ColorPageTile.Entry && it.entry is ComponentColorEntry.Current })
-        assertEquals(1 + 1 + allPalettes.distinctBy { it.name }.size, tiles.size)
+        assertTrue(tiles.none { it.entry is ComponentColorEntry.Current })
+        assertEquals(1 + allPalettes.distinctBy { it.name }.size, tiles.size)
     }
 
     @Test
@@ -40,7 +40,7 @@ class ClockColorTilesTest {
         val tiles = clockColorTiles(saved = null, role = ComponentColorRole.TEXT, isDarkTheme = false)
 
         assertEquals(theme, tiles.first())
-        assertTrue(ColorPageTile.None !in tiles)
+        assertTrue(tiles.none { it.key == ColorPageTile.None.key })
         assertEquals(theme, selectedClockColorTile(null, ComponentColorRole.TEXT, isDarkTheme = false))
     }
 
@@ -58,5 +58,13 @@ class ClockColorTilesTest {
         val tile = selectedClockColorTile(other, ComponentColorRole.CARD, isDarkTheme = true)
 
         assertEquals(ColorPageTile.Entry(ComponentColorEntry.Current(other)), tile)
+    }
+
+    @Test
+    fun `a palette sits on the same place on the text and the card grids (clock-round-10-2 RF-14)`() {
+        val text = clockColorTiles(saved = null, role = ComponentColorRole.TEXT, isDarkTheme = true)
+        val card = clockColorTiles(saved = null, role = ComponentColorRole.CARD, isDarkTheme = true)
+
+        assertEquals(text.map { it.key }, card.map { it.key })
     }
 }

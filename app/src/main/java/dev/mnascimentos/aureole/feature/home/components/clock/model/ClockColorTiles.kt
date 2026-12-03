@@ -29,15 +29,15 @@ fun selectedClockColorTile(
 }
 
 /**
- * Tiles of the clock's color page, in order: "None" first for the card (RF-E4), then "Theme", "Current" when the
- * saved color is in no palette, and every palette.
+ * Tiles of the grid of the clock's color page, in order: "Theme", "Current" when the saved color is in no palette,
+ * and every palette, the same on both pages (clock-round-10-2 RF-14); the card's "None" is drawn above the grid.
  */
 fun clockColorTiles(
     saved: ThemeColorRef?,
     role: ComponentColorRole,
     isDarkTheme: Boolean,
     palettes: List<ThemePalette> = allPalettes
-): List<ColorPageTile> = when (role) {
+): List<ColorPageTile.Entry> = when (role) {
     ComponentColorRole.CARD -> cardColorTiles(saved, CLOCK_CARD_THEME_REF, isDarkTheme, palettes)
     ComponentColorRole.TEXT -> componentColorEntries(saved, role, isDarkTheme, palettes).map { ColorPageTile.Entry(it) }
 }
