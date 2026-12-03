@@ -125,6 +125,7 @@ class SettingsRepository(
             putInt(KEY_CLOCK_BACKGROUND_COLOR, 0)
             remove(KEY_CLOCK_TEXT_COLOR_REF)
             remove(KEY_CLOCK_BACKGROUND_COLOR_REF)
+            remove(KEY_CLOCK_TEXT_SIZE)
         }
     }
 
@@ -436,7 +437,6 @@ class SettingsRepository(
         private const val KEY_CLOCK_STYLE = "clock_style"
         private const val KEY_CLOCK_CUSTOM_GREETING = "clock_custom_greeting"
         private const val KEY_CLOCK_MESSAGE = "clock_message"
-
         private fun SharedPreferences.savedClockLayout() = resolveClockLayout(
             style = getString(KEY_CLOCK_STYLE, DEFAULT_CLOCK_STYLE),
             message = getString(KEY_CLOCK_MESSAGE, null)

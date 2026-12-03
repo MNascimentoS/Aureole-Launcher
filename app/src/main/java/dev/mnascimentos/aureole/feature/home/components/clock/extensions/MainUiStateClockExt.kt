@@ -17,7 +17,8 @@ fun MainUiState.defaultClockConfig(): ClockConfig = ClockConfig(
     backgroundColor = clockBackgroundColor,
     textColorRef = clockTextColorRef,
     backgroundColorRef = clockBackgroundColorRef,
-    isFontBold = clockFontBold
+    isFontBold = clockFontBold,
+    textSize = clockTextSize
 )
 
 /** Whether the clock look of the state has a card: it has a card color (null is "None", RF-E2). */
@@ -45,7 +46,8 @@ fun MainUiState.withClockFields(config: ClockConfig): MainUiState = copy(
     clockBackgroundColor = config.backgroundColor,
     clockTextColorRef = config.textColorRef,
     clockBackgroundColorRef = config.backgroundColorRef,
-    clockFontBold = config.isFontBold
+    clockFontBold = config.isFontBold,
+    clockTextSize = config.textSize
 )
 
 /**
@@ -68,5 +70,6 @@ fun ClockConfig.toHeaderConfig(): ClockHeaderConfig = ClockHeaderConfig(
     textColorRef = textColorRef,
     backgroundColorRef = backgroundColorRef,
     isBackgroundEnabled = isBackgroundEnabled,
-    isFontBold = isFontBold
+    isFontBold = isFontBold,
+    textSize = textSize
 )

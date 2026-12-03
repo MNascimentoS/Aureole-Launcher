@@ -27,6 +27,7 @@ import dev.mnascimentos.aureole.composable.menu.AureoleSwitchRow
 import dev.mnascimentos.aureole.composable.menu.model.MenuRowParams
 import dev.mnascimentos.aureole.composable.menu.model.SwitchRowParams
 import dev.mnascimentos.aureole.core.data.model.ClockFontChoice
+import dev.mnascimentos.aureole.core.data.model.ClockTextSize
 import dev.mnascimentos.aureole.core.data.model.ClockMessage
 import dev.mnascimentos.aureole.core.data.model.resolveClockFont
 import dev.mnascimentos.aureole.core.data.model.resolveClockLayout
@@ -39,6 +40,7 @@ import dev.mnascimentos.aureole.core.designsystem.theme.AureoleLauncherTheme
 import dev.mnascimentos.aureole.core.designsystem.theme.model.fontNameRes
 import dev.mnascimentos.aureole.core.designsystem.utils.AureolePreview
 import dev.mnascimentos.aureole.feature.home.components.clock.model.ClockAlignmentOption
+import dev.mnascimentos.aureole.feature.home.components.clock.model.ClockTextSizeOption
 import dev.mnascimentos.aureole.feature.home.components.clock.model.EditClockMetrics
 import dev.mnascimentos.aureole.feature.home.model.HomeScreenActions
 import dev.mnascimentos.aureole.feature.home.model.MainUiState
@@ -138,7 +140,10 @@ internal fun EditClockFontSection(uiState: MainUiState, onOpenFontPicker: () -> 
     AureoleMenuRow(
         MenuRowParams(
             title = stringResource(R.string.settings_appearance_change_font),
-            subtitle = clockFontSummary(resolveClockFont(uiState.clockFontFamily, uiState.clockFontBold)),
+            subtitle = clockFontSummary(
+                font = resolveClockFont(uiState.clockFontFamily, uiState.clockFontBold),
+                textSize = ClockTextSize.fromKey(uiState.clockTextSize)
+            ),
             icon = { m, c -> AureoleDS.icons.Text(modifier = m, tint = c) },
             showChevron = true,
             onClick = onOpenFontPicker
@@ -146,12 +151,18 @@ internal fun EditClockFontSection(uiState: MainUiState, onOpenFontPicker: () -> 
     )
 }
 
-/** Name of the clock's font ("Launcher font", "Montserrat"), with "· Bold" when the bold switch is on. */
+/**
+ * Name of the clock's font ("Launcher font", "Montserrat"), with "· Bold" when the bold switch is on and the text
+ * size when it is not Medium ("Launcher font · Bold · Large", clock-round-10-2 RF-06).
+ */
 @Composable
 @ReadOnlyComposable
-private fun clockFontSummary(font: ClockFontChoice): String {
+private fun clockFontSummary(font: ClockFontChoice, textSize: ClockTextSize): String {
     val name = fontNameRes(font.fontKey)?.let { stringResource(it) } ?: font.fontKey
-    return if (font.isBold) stringResource(R.string.home_clock_font_summary_bold, name) else name
+    val withWeight = if (font.isBold) stringResource(R.string.home_clock_font_summary_bold, name) else name
+    if (textSize == ClockTextSize.MEDIUM) return withWeight
+    val sizeLabel = stringResource(ClockTextSizeOption.entries.first { it.size == textSize }.labelRes)
+    return stringResource(R.string.home_clock_font_summary_size, withWeight, sizeLabel)
 }
 
 @Composable
@@ -192,7 +203,12 @@ private fun EditClockDateSubsection(
     val dimmed = Modifier.alpha(if (showsDate) 1f else EditClockMetrics.DISABLED_ALPHA)
     Column {
         FormatSubtitle(text = stringResource(R.string.home_clock_date_format_label), modifier = dimmed)
-        if (!showsDate) EditClockNoDateNotice()
+        if (!showsDate) {
+            EditClockNotice(
+                text = stringResource(R.string.home_clock_format_no_date),
+                modifier = Modifier.padding(bottom = AureoleDS.dimens.small)
+            )
+        }
         EditClockDateTiles(
             selectedKey = selectedKey,
             nowMillis = nowMillis,
@@ -203,10 +219,14 @@ private fun EditClockDateSubsection(
     }
 }
 
+/**
+ * A notice of the clock editor: the info icon (16 dp) and [text], centered on each other ("This layout doesn't show
+ * the date.", and "No room to grow…" under "Text size", clock-round-10-2 RF-10).
+ */
 @Composable
-private fun EditClockNoDateNotice() {
+internal fun EditClockNotice(text: String, modifier: Modifier = Modifier) {
     Row(
-        modifier = Modifier.padding(bottom = AureoleDS.dimens.small),
+        modifier = modifier,
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(AureoleDS.dimens.xSmall)
     ) {
@@ -215,7 +235,7 @@ private fun EditClockNoDateNotice() {
             modifier = Modifier.size(AureoleDS.dimens.iconSmall)
         )
         AureoleText(
-            text = stringResource(R.string.home_clock_format_no_date),
+            text = text,
             color = AureoleDS.colors.onSurfaceMedium,
             format = AureoleTextFormatParams(style = AureoleDS.typography.bodySmall)
         )

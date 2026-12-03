@@ -8,6 +8,7 @@ import dev.mnascimentos.aureole.composable.clock.model.ClockHazeConfig
 import dev.mnascimentos.aureole.composable.clock.model.ClockHeaderConfig
 import dev.mnascimentos.aureole.composable.clock.model.ResolvedClockConfig
 import dev.mnascimentos.aureole.composable.clock.model.resolveClockColor
+import dev.mnascimentos.aureole.core.data.model.ClockTextSize
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleColors
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleDS
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleLauncherTheme
@@ -45,6 +46,7 @@ internal fun resolveClockConfig(
         alignment = config.alignment ?: uiState.clockAlignment,
         fontFamily = config.fontFamily ?: uiState.clockFontFamily,
         isFontBold = config.isFontBold ?: uiState.clockFontBold,
+        textSize = ClockTextSize.fromKey(config.textSize ?: uiState.clockTextSize),
         timeFormat = config.timeFormat ?: uiState.clockTimeFormat,
         dateFormat = config.dateFormat ?: uiState.clockDateFormat,
         textColor = resolveClockColor(

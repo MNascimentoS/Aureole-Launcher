@@ -104,4 +104,16 @@ class ClockSettingsRepositoryTest {
         assertEquals(SettingsRepository.DEFAULT_CLOCK_STYLE, repository.clockStyle)
         assertEquals("GREETING", repository.clockMessage)
     }
+
+    @Test
+    fun `the text size is Medium until picked, persists and goes back to Medium on reset (clock-round-10-2 RF-08)`() {
+        assertEquals("MEDIUM", repository.clockTextSize)
+
+        repository.clockTextSize = "LARGE"
+        assertEquals("LARGE", SettingsRepository(context).clockTextSize)
+        assertEquals("LARGE", repository.globalClockConfig().textSize)
+
+        repository.resetClockSettings()
+        assertEquals("MEDIUM", repository.clockTextSize)
+    }
 }

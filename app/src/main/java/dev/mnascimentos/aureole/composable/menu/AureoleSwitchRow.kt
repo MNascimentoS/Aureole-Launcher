@@ -45,7 +45,8 @@ fun AureoleSwitchRow(params: SwitchRowParams, modifier: Modifier = Modifier) {
                     role = Role.Switch,
                     onValueChange = params.onCheckedChange
                 )
-                .padding(horizontal = AureoleDS.dimens.xxSmall, vertical = AureoleDS.dimens.xSmall),
+                .then(if (params.hasSideInset) Modifier.padding(horizontal = AureoleDS.dimens.xxSmall) else Modifier)
+                .padding(vertical = AureoleDS.dimens.xSmall),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(AureoleDS.dimens.small)
         ) {

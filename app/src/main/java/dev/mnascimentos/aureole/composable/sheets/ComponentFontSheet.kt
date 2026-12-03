@@ -1,5 +1,7 @@
 package dev.mnascimentos.aureole.composable.sheets
 
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -26,7 +28,8 @@ import dev.mnascimentos.aureole.core.designsystem.utils.AureolePreview
 
 /**
  * The font picker of a component that has its own font (the clock), opened over the component's own sheet: the
- * bold switch under the header ([ComponentFontOptions.boldLabel], written as a section label), a divider, then
+ * bold switch under the header ([ComponentFontOptions.boldLabel], written as a section label, on the edges of the
+ * divider), the optional [ComponentFontOptions.extraSection] (the clock's "Text size"), a divider, then
  * "Launcher font" and the catalog, each tile writing the component's sample. Every choice applies at once, with no
  * draft, and keeps the sheet open (clock-round-10 RF-03): flipping the switch calls
  * [ComponentFontOptions.onBoldChange], tapping a font calls [onFontSelected] and marks it. Dragging, tapping outside
@@ -61,13 +64,18 @@ internal fun ComponentFontSheet(
                         title = options.boldLabel ?: boldLabel,
                         checked = options.isBold,
                         onCheckedChange = options.onBoldChange,
-                        titleStyle = SwitchTitleStyle.SECTION_LABEL
+                        titleStyle = SwitchTitleStyle.SECTION_LABEL,
+                        // "Clock weight" and the switch on the edges of the divider (clock-round-10-2 RF-12, D-15 A).
+                        hasSideInset = false
                     ),
                     // Up by the empty room above the switch, so the space after the title matches the color page's
                     // (RF-15, D-14 A); the row keeps 48 dp of touch target below the header.
                     modifier = Modifier.lineGap(-AureoleDS.dimens.xSmall)
                 )
+                options.extraSection?.invoke()
                 AureoleDivider()
+                // 16 dp from the divider to "CLOCK FONT", as in the print (RF-12).
+                Spacer(modifier = Modifier.height(AureoleDS.dimens.xxSmall))
                 FontPickerGrid(shownFont = selectedFontName, onSelect = onFontSelected, component = options)
             }
         )

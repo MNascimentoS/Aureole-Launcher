@@ -2,6 +2,7 @@ package dev.mnascimentos.aureole.feature.home.components.clock.extensions
 
 import androidx.lifecycle.viewModelScope
 import dev.mnascimentos.aureole.core.data.model.ClockConfig
+import dev.mnascimentos.aureole.core.data.repository.clockTextSize
 import dev.mnascimentos.aureole.feature.home.HomeViewModel
 import kotlinx.coroutines.launch
 
@@ -39,6 +40,7 @@ private fun HomeViewModel.saveDefaultClockConfig(config: ClockConfig) {
         clockAlignment = config.alignment
         clockFontFamily = config.fontFamily
         clockFontBold = config.isFontBold
+        clockTextSize = config.textSize
         clockTimeFormat = config.timeFormat
         clockDateFormat = config.dateFormat
         clockTextColor = config.textColor

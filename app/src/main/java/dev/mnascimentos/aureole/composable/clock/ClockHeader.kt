@@ -92,7 +92,8 @@ fun ClockHeader(
             maxTextWidthDp = (maxWidth - sidePadding * 2).value,
             maxHeightDp = maxHeight.value,
             fontScale = fontScale,
-            isTwelveHour = isTwelveHourClock(resolvedConfig.timeFormat)
+            isTwelveHour = isTwelveHourClock(resolvedConfig.timeFormat),
+            textSize = resolvedConfig.textSize
         )
         val top = sizing.topPaddingDp(layoutChoice.layout.lines, fontScale).dp
         Box(

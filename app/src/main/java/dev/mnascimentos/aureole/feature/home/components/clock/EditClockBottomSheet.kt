@@ -231,12 +231,15 @@ internal fun EditClockPreviewCard(
             .padding(AureoleDS.dimens.medium),
         contentAlignment = Alignment.Center
     ) {
+        // The list header clock (no id) has a free height on the home: no cap, so a bigger text size grows the preview
+        // as it grows the home (clock-round-10-2 RF-07).
+        val hasFreeHeight = uiState.editingClockId == null
         val clockModifier = homeSize?.let { size ->
             val scale = previewFitScale(size.width.value, size.height.value, maxWidth.value, maxHeight.value)
             Modifier
                 .scaledLayout(scale)
                 .width(size.width)
-                .heightIn(max = size.height)
+                .then(if (hasFreeHeight) Modifier else Modifier.heightIn(max = size.height))
         } ?: Modifier
         HomeClockHeader(
             modifier = clockModifier,

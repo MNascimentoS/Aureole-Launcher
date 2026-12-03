@@ -3,9 +3,13 @@ package dev.mnascimentos.aureole.core.data.repository
 import android.content.SharedPreferences
 import androidx.core.content.edit
 import dev.mnascimentos.aureole.core.data.model.CLOCK_CARD_THEME_REF
+import dev.mnascimentos.aureole.core.data.model.ClockConfig
 import dev.mnascimentos.aureole.core.data.model.migratedClockCardRef
 
 private const val KEY_CLOCK_SAVE_HINT_DISMISSED = "clock_save_hint_dismissed"
+
+/** Text size of the settings clock look (a `ClockTextSize` key); cleared by `resetClockSettings`. */
+internal const val KEY_CLOCK_TEXT_SIZE = "clock_text_size"
 
 /** The removed card switch of the settings clock look: read once by [migrateClockCard], then deleted. */
 private const val KEY_LEGACY_CLOCK_BACKGROUND_ENABLED = "clock_background_enabled"
@@ -19,6 +23,14 @@ private const val KEY_CLOCK_BACKGROUND_COLOR_REF = "clock_background_color_ref"
 var SettingsRepository.isClockSaveHintDismissed: Boolean
     get() = prefs.getBoolean(KEY_CLOCK_SAVE_HINT_DISMISSED, false)
     set(value) = prefs.edit { putBoolean(KEY_CLOCK_SAVE_HINT_DISMISSED, value) }
+
+/**
+ * Text size of the settings clock look, the size a new clock starts with (clock-round-10-2 RF-08): a `ClockTextSize`
+ * key, Medium until one is picked.
+ */
+var SettingsRepository.clockTextSize: String
+    get() = prefs.getString(KEY_CLOCK_TEXT_SIZE, ClockConfig.DEFAULT_TEXT_SIZE) ?: ClockConfig.DEFAULT_TEXT_SIZE
+    set(value) = prefs.edit { putString(KEY_CLOCK_TEXT_SIZE, value) }
 
 /** The settings preferences, with the old card switch already folded into the card color ([migrateClockCard]). */
 internal fun SettingsRepository.clockCardPrefs(): SharedPreferences {

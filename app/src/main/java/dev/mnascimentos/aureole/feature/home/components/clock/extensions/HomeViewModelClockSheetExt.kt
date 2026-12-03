@@ -3,6 +3,7 @@ package dev.mnascimentos.aureole.feature.home.components.clock.extensions
 import androidx.compose.ui.unit.DpSize
 import dev.mnascimentos.aureole.R
 import dev.mnascimentos.aureole.core.data.model.ClockConfig
+import dev.mnascimentos.aureole.core.data.repository.clockTextSize
 import dev.mnascimentos.aureole.core.data.repository.isClockSaveHintDismissed
 import dev.mnascimentos.aureole.core.designsystem.model.TextResource
 import dev.mnascimentos.aureole.feature.home.HomeViewModel
@@ -53,6 +54,7 @@ fun HomeViewModel.resetClockSettings() {
             clockAlignment = settingsRepository.clockAlignment,
             clockFontFamily = settingsRepository.clockFontFamily,
             clockFontBold = settingsRepository.clockFontBold,
+            clockTextSize = settingsRepository.clockTextSize,
             clockTimeFormat = settingsRepository.clockTimeFormat,
             clockDateFormat = settingsRepository.clockDateFormat,
             clockTextColor = settingsRepository.clockTextColor,

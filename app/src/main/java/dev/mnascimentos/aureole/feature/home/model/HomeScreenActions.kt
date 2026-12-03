@@ -111,6 +111,8 @@ data class HomeScreenActions(
     val onUpdateClockFontFamily: (String) -> Unit = {},
     /** Turns the bold of the clock's time on or off. */
     val onUpdateClockFontBold: (Boolean) -> Unit = {},
+    /** Picks the text size of the clock (a `ClockTextSize` key). */
+    val onUpdateClockTextSize: (String) -> Unit = {},
     val onUpdateClockTimeFormat: (String) -> Unit = {},
     val onUpdateClockDateFormat: (String) -> Unit = {},
     val onUpdateClockTextColor: (ThemeColorRef?) -> Unit = {},

@@ -1,17 +1,20 @@
 package dev.mnascimentos.aureole.feature.home.components.clock
 
 import android.content.Context
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextInput
 import androidx.test.core.app.ApplicationProvider
 import dev.mnascimentos.aureole.R
 import dev.mnascimentos.aureole.core.designsystem.palette.ThemeColorRef
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleLauncherTheme
+import dev.mnascimentos.aureole.core.designsystem.theme.model.FONT_KEY_LAUNCHER
 import dev.mnascimentos.aureole.feature.home.model.HomeScreenActions
 import dev.mnascimentos.aureole.feature.home.model.MainUiState
 import dev.mnascimentos.aureole.feature.home.model.createDefaultHomeScreenActions
@@ -34,6 +37,7 @@ class EditClockBottomSheetTest {
         var onUpdateClockAlignment: (String) -> Unit = {},
         var onUpdateClockFontFamily: (String) -> Unit = {},
         var onUpdateClockFontBold: (Boolean) -> Unit = {},
+        var onUpdateClockTextSize: (String) -> Unit = {},
         var onUpdateClockTimeFormat: (String) -> Unit = {},
         var onUpdateClockDateFormat: (String) -> Unit = {},
         var onUpdateClockTextColor: (ThemeColorRef?) -> Unit = {},
@@ -49,6 +53,7 @@ class EditClockBottomSheetTest {
             onUpdateClockAlignment = config.onUpdateClockAlignment,
             onUpdateClockFontFamily = config.onUpdateClockFontFamily,
             onUpdateClockFontBold = config.onUpdateClockFontBold,
+            onUpdateClockTextSize = config.onUpdateClockTextSize,
             onUpdateClockTimeFormat = config.onUpdateClockTimeFormat,
             onUpdateClockDateFormat = config.onUpdateClockDateFormat,
             onUpdateClockTextColor = config.onUpdateClockTextColor,
@@ -182,12 +187,14 @@ class EditClockBottomSheetTest {
     }
 
     @Test
-    fun `the clock font picker saves the font and the bold through the clock actions`() {
+    fun `the clock font picker saves the font, the bold and the text size through the clock actions`() {
         var selectedFont = ""
         var bold: Boolean? = null
+        var textSize = ""
         val actions = createDefaultActions {
             onUpdateClockFontFamily = { selectedFont = it }
             onUpdateClockFontBold = { bold = it }
+            onUpdateClockTextSize = { textSize = it }
         }
         composeTestRule.setContent {
             AureoleLauncherTheme {
@@ -203,10 +210,13 @@ class EditClockBottomSheetTest {
 
         composeTestRule.onNodeWithText("Clock font").assertIsDisplayed()
         composeTestRule.onNodeWithText("Clock weight").performClick()
-        composeTestRule.onNodeWithText("Roboto").performClick()
+        composeTestRule.onNodeWithText("Large").performClick()
+        // The grid starts lower with "Text size" above it: the first tile may sit under the resting sheet's edge.
+        composeTestRule.onNodeWithText("Launcher font").performSemanticsAction(SemanticsActions.OnClick)
 
         assertEquals(false, bold)
-        assertEquals("Roboto", selectedFont)
+        assertEquals("LARGE", textSize)
+        assertEquals(FONT_KEY_LAUNCHER, selectedFont)
     }
 
     @Test
