@@ -59,6 +59,7 @@ fun ClockHeader(
 ) {
     val hazeStateRef = hazeConfig.hazeState ?: LocalHazeState.current
     val isHazeEnabled = hazeConfig.isHazeEnabled
+    val hasGlass = hasClockGlass(isHazeEnabled, hazeConfig.isBackgroundEnabled)
     val hazeOpacity = hazeConfig.hazeOpacity
     val defaultTextColor = AureoleDS.colors.onSurfaceHigh
     val colorPrimaryInt = if (resolvedConfig.textColor != 0) resolvedConfig.textColor else defaultTextColor.toArgb()
@@ -100,7 +101,7 @@ fun ClockHeader(
                 .fillMaxWidth()
                 .then(if (isCentered && constraints.hasBoundedHeight) Modifier.fillMaxHeight() else Modifier)
                 .clip(RoundedCornerShape(sizing.metrics.radiusDp.dp))
-                .clockHazeEffect(isHazeEnabled, hazeStateRef, hazeOpacity, hazeBlurRadius, hazeTintColor)
+                .clockHazeEffect(hasGlass, hazeStateRef, hazeOpacity, hazeBlurRadius, hazeTintColor)
                 .background(containerBgColor)
                 .clockLongPressOf(onLongClick)
                 // Inner room: 24 dp on the sides; above and below the trimmed lines, the edge share of the time, plus

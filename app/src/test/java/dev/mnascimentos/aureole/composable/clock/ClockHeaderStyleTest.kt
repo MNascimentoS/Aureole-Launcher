@@ -77,6 +77,21 @@ class ClockHeaderStyleTest {
     }
 
     @Test
+    fun `hasClockGlass is on only with the glass and the card both on`() {
+        assertEquals(true, hasClockGlass(isHazeEnabled = true, isBackgroundEnabled = true))
+        assertEquals(false, hasClockGlass(isHazeEnabled = true, isBackgroundEnabled = false))
+        assertEquals(false, hasClockGlass(isHazeEnabled = false, isBackgroundEnabled = true))
+        assertEquals(false, hasClockGlass(isHazeEnabled = false, isBackgroundEnabled = false))
+    }
+
+    @Test
+    fun `None with the glass on leaves the modifier untouched (clock-round-10-2 RF-01)`() {
+        val base = Modifier
+        val glass = hasClockGlass(isHazeEnabled = true, isBackgroundEnabled = false)
+        assertSame(base, base.clockHazeEffect(glass, HazeState(), 0.5f, 16.dp, surface))
+    }
+
+    @Test
     fun `fontFamilyFor uses the theme family when the clock follows the launcher font`() {
         val theme = FontFamily.Cursive
         assertEquals(theme, ClockFontChoice(FONT_KEY_LAUNCHER, isBold = false).fontFamilyFor(theme))
