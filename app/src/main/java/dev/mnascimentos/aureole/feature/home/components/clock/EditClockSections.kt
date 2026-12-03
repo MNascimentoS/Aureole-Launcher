@@ -76,9 +76,10 @@ internal fun EditClockStyleSection(
 }
 
 /**
- * Style › Message (clock-round-10 RF-02): the "Custom text" switch (off = the greeting of the day) and the text
- * field, always on screen: enabled with the switch on, disabled and dimmed with it off, keeping the saved text.
- * The field keeps its 56 dp and the "Greeting text" label on its border (D-02 A).
+ * Style › Message: the "Custom text" switch (off = the greeting of the day) and, only with it on, the text field
+ * (clock-round-10-2 RF-05): off, the field and the 8 dp above it leave the tab; turning it off keeps the saved text,
+ * which comes back when it is on again. The field keeps its 56 dp and the "Greeting text" label on its border
+ * (clock-round-10 D-02 A). No height animation, as the rest of the message section (see `EditClockPager`).
  */
 @Composable
 private fun EditClockMessageControls(
@@ -95,11 +96,11 @@ private fun EditClockMessageControls(
                 onCheckedChange = onCustomChange
             )
         )
+        if (!isCustom) return@Column
         Spacer(modifier = Modifier.height(AureoleDS.dimens.xSmall))
         OutlinedTextField(
             value = text,
             onValueChange = onTextChange,
-            enabled = isCustom,
             label = { AureoleText(stringResource(R.string.home_clock_greeting_text)) },
             placeholder = { AureoleText(stringResource(R.string.home_clock_greeting_placeholder)) },
             singleLine = true,
