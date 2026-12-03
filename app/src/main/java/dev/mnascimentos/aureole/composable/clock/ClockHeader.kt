@@ -32,7 +32,9 @@ import dev.mnascimentos.aureole.composable.clock.model.CLOCK_TIME_PATTERN_12H
 import dev.mnascimentos.aureole.composable.clock.model.ClockHazeConfig
 import dev.mnascimentos.aureole.composable.clock.model.ClockHeaderContentParams
 import dev.mnascimentos.aureole.composable.clock.model.ResolvedClockConfig
+import dev.mnascimentos.aureole.composable.clock.model.clockTopBalanceDp
 import dev.mnascimentos.aureole.composable.clock.model.resolveClockSizing
+import dev.mnascimentos.aureole.composable.clock.model.shownLines
 import dev.mnascimentos.aureole.core.data.model.ClockMessage
 import dev.mnascimentos.aureole.core.data.model.resolveClockLayout
 import dev.mnascimentos.aureole.core.data.repository.SettingsRepository
@@ -93,6 +95,8 @@ fun ClockHeader(
             isTwelveHour = isTwelveHourClock(resolvedConfig.timeFormat)
         )
         val edge = sizing.metrics.edgeDp.dp
+        val topBalance = clockTopBalanceDp(sizing.shownLines(layoutChoice.layout.lines), sizing.metrics, fontScale).dp
+        val top = (edge + topBalance).coerceAtLeast(0.dp)
         Box(
             contentAlignment = Alignment.Center,
             modifier = Modifier
@@ -102,8 +106,9 @@ fun ClockHeader(
                 .clockHazeEffect(isHazeEnabled, hazeStateRef, hazeOpacity, hazeBlurRadius, hazeTintColor)
                 .background(containerBgColor)
                 .clockLongPressOf(onLongClick)
-                // Inner room: 24 dp on the sides; above and below the trimmed lines, the edge share of the time.
-                .padding(start = sidePadding, end = sidePadding, top = edge, bottom = edge)
+                // Inner room: 24 dp on the sides; above and below the trimmed lines, the edge share of the time, plus
+                // the room that makes the visible top margin match the bottom one (clock-round-10 RF-07).
+                .padding(start = sidePadding, end = sidePadding, top = top, bottom = edge)
         ) {
             ClockHeaderContent(
                 params = ClockHeaderContentParams(

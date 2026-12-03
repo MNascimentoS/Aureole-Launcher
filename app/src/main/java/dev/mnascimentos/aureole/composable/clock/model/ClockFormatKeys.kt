@@ -4,8 +4,11 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
-/** 12 h time without a leading zero and with AM/PM ("3:15 PM", onboarding-redesenho RF-C3). */
-const val CLOCK_TIME_PATTERN_12H = "h:mm a"
+/**
+ * 12 h time without a leading zero and with AM/PM ("3:15 PM", onboarding-redesenho RF-C3). The AM/PM sits a thin
+ * space (U+2009, about 1/5 of the time size) after the time, not a full one (clock-round-10 RF-06, D-06).
+ */
+const val CLOCK_TIME_PATTERN_12H = "h:mm\u2009a"
 const val CLOCK_TIME_PATTERN_24H = "HH:mm"
 
 /**

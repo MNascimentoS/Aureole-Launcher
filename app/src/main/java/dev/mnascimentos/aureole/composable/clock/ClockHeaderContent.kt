@@ -33,6 +33,7 @@ import dev.mnascimentos.aureole.composable.clock.model.TIME_TRIM_TOP
 import dev.mnascimentos.aureole.composable.clock.model.clockSpacing
 import dev.mnascimentos.aureole.composable.clock.model.gapDp
 import dev.mnascimentos.aureole.composable.clock.model.resolveClockSizing
+import dev.mnascimentos.aureole.composable.clock.model.shownLines
 import dev.mnascimentos.aureole.core.data.model.ClockLayout
 import dev.mnascimentos.aureole.core.data.model.ClockLine
 import dev.mnascimentos.aureole.core.data.model.resolveClockFont
@@ -74,7 +75,7 @@ internal fun ClockHeaderContent(params: ClockHeaderContentParams) {
         horizontalAlignment = horizontalAlignment
     ) {
         // The lines follow the layout, top to bottom; the message only shows when it fits (resolveClockSizing).
-        val lines = params.layout.lines.filter { it != ClockLine.MESSAGE || sizing.showGreeting }
+        val lines = sizing.shownLines(params.layout.lines)
         val gaps = clockSpacing(lines).between
         lines.forEachIndexed { index, line ->
             // Keyed by line, so a layout change moves the TextClocks instead of rebuilding them.

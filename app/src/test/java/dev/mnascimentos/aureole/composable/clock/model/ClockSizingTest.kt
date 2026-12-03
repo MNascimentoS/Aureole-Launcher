@@ -1,6 +1,7 @@
 package dev.mnascimentos.aureole.composable.clock.model
 
 import dev.mnascimentos.aureole.core.data.model.ClockLayout
+import dev.mnascimentos.aureole.core.data.model.ClockLine
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -87,7 +88,7 @@ class ClockSizingTest {
 
     @Test
     fun `when the room is too short for a greeting, should drop it and keep the time`() {
-        val sizing = resolveClockSizing(full, maxTextWidthDp = wide, maxHeightDp = 80f)
+        val sizing = resolveClockSizing(full, maxTextWidthDp = wide, maxHeightDp = 50f)
 
         assertFalse(sizing.showGreeting)
         assertTrue(sizing.textSizePx > CLOCK_MIN_TIME_SP)
@@ -125,5 +126,51 @@ class ClockSizingTest {
     @Test
     fun `when the card is smaller than the floor, should stop at the floor`() {
         assertEquals(CLOCK_MIN_TIME_SP, resolveClockSizing(full, 20f, 10f).textSizePx)
+    }
+
+    @Test
+    fun `print 01, a card just tall enough for time and date, shows the message with a smaller time (RF-01)`() {
+        val timeAndDate = ClockLayout.TIME_ON_TOP.lines
+        val printCard = clockCardHeightDp(timeAndDate, CLOCK_MAX_TIME_SP)
+
+        val sizing = resolveClockSizing(full, maxTextWidthDp = wide, maxHeightDp = printCard)
+
+        assertTrue(sizing.showGreeting)
+        assertTrue(sizing.textSizePx < CLOCK_MAX_TIME_SP)
+        assertTrue(sizing.blockHeightDp <= printCard + 1f)
+    }
+
+    @Test
+    fun `every layout with a message shows it in a short card, in 12 h and 24 h (RF-01)`() {
+        val withMessage = ClockLayout.entries.filter { ClockLine.MESSAGE in it.lines }
+        listOf(false, true).forEach { twelve ->
+            withMessage.forEach { layout ->
+                val sizing = resolveClockSizing(layout.lines, wide, 90f, isTwelveHour = twelve)
+
+                assertTrue("${layout.name} 12h=$twelve", sizing.showGreeting)
+                assertTrue("${layout.name} 12h=$twelve", sizing.blockHeightDp <= 91f)
+            }
+        }
+    }
+
+    @Test
+    fun `the message drops only when not even the smallest time fits it`() {
+        val floorCard = clockCardHeightDp(full, CLOCK_MIN_TIME_SP)
+
+        assertTrue(resolveClockSizing(full, wide, floorCard).showGreeting)
+        assertFalse(resolveClockSizing(full, wide, floorCard - 2f).showGreeting)
+    }
+
+    @Test
+    fun `the card height counts the room added on top`() {
+        val lines = ClockLayout.TIME_ONLY.lines
+        val metrics = clockMetrics(CLOCK_MAX_TIME_SP)
+        val withoutBalance = CLOCK_MAX_TIME_SP * 1.41f * 0.75f + metrics.edgeDp * 2
+
+        assertEquals(
+            withoutBalance + clockTopBalanceDp(lines, metrics),
+            clockCardHeightDp(lines, CLOCK_MAX_TIME_SP),
+            0.01f
+        )
     }
 }

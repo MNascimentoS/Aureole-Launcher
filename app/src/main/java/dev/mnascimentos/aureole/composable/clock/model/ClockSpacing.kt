@@ -33,6 +33,14 @@ private const val DATE_TOP_ROOM_SHARE = 0.045f
 const val CLOCK_MIN_VISIBLE_GAP_DP = 2f
 
 /**
+ * Empty room a trimmed line keeps above its capitals and below its baseline, as a share of its own text size.
+ * Measured on Istok Web, the launcher font (ascent 1.006 em, descent 0.433 em, capitals 0.70 em), which every line
+ * type shares once trimmed: about 0.09 em above and 0.29 em below (clock-round-10 RF-07, D-23).
+ */
+private const val LINE_TOP_ROOM_SHARE = 0.09f
+private const val LINE_BOTTOM_ROOM_SHARE = 0.29f
+
+/**
  * A space of the clock card (`seletores-relogio` D-10), measured from the visible text: the lines are trimmed of
  * the font's empty bands (`trimVerticalBands`), so only these spaces sit between them. Its size is a share of the
  * time size ([ClockMetrics.gapDp]).
@@ -79,6 +87,26 @@ fun clockMetrics(timeSp: Float): ClockMetrics {
         widerGapDp = timeSp * WIDER_SHARE,
         tighterGapDp = -pull
     )
+}
+
+/**
+ * Room added above the first line so the visible top margin (card edge to the capitals of the first line) matches
+ * the visible bottom one (baseline of the last line to the card edge), the bottom being the measure
+ * (clock-round-10 RF-07): the font leaves more room below a line than above it. Negative when the first line is
+ * much bigger than the last (time on top of the date): the top edge then shrinks. In dp, with the [fontScale].
+ */
+fun clockTopBalanceDp(lines: List<ClockLine>, metrics: ClockMetrics, fontScale: Float = 1f): Float {
+    val first = lines.firstOrNull() ?: return 0f
+    val last = lines.last()
+    val balance = metrics.textSp(last) * LINE_BOTTOM_ROOM_SHARE - metrics.textSp(first) * LINE_TOP_ROOM_SHARE
+    return balance * fontScale
+}
+
+/** Text size of [line] in this card, in sp. */
+fun ClockMetrics.textSp(line: ClockLine): Float = when (line) {
+    ClockLine.TIME -> timeSp
+    ClockLine.DATE -> dateSp
+    ClockLine.MESSAGE -> greetingSp
 }
 
 /** Size of [space] in this card, in dp. */
