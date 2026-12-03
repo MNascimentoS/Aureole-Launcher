@@ -43,8 +43,9 @@ import dev.mnascimentos.aureole.core.designsystem.utils.AureolePreview
 import kotlin.math.sqrt
 
 /**
- * A color row of a component's sheet (the clock's Colors tab, the group's Appearance tab): a dot of the current
- * [color] (null: the "None" dot), the [title], the color's name ([value]) and a chevron. [onClick] opens the color
+ * A color row of a component's sheet (the clock's Colors tab, the group's Appearance tab): a 36 dp dot of the
+ * current [color] (null: the "None" dot), filling the icon column (clock-round-10-2 RF-11), the [title], the color's
+ * name ([value]) and a chevron; the texts and the row height are those of any menu row. [onClick] opens the color
  * page.
  */
 @Composable
@@ -59,7 +60,16 @@ fun AureoleColorRow(
         MenuRowParams(
             title = title,
             subtitle = value,
-            icon = { m, _ -> if (color == null) NoneColorDot(modifier = m) else ColorDot(color = color, modifier = m) },
+            // The dot takes the whole 36 dp icon column, without the inset of the other dots (clock-round-10-2 RF-11,
+            // D-12 C): the given modifier is the 22 dp of the menu icons, so the row passes its own.
+            icon = { _, _ ->
+                val dot = Modifier.size(AureoleDS.dimens.iconXLarge)
+                if (color == null) {
+                    NoneColorDot(modifier = dot, hasInset = false)
+                } else {
+                    ColorDot(color = color, modifier = dot, hasInset = false)
+                }
+            },
             showChevron = true,
             onClick = onClick
         ),
@@ -137,10 +147,10 @@ fun ColorPageTileChip(
     }
 }
 
-/** A dot of [color] with a thin outline. */
+/** A dot of [color] with a thin outline, 4 dp inside [modifier] unless not [hasInset]. */
 @Composable
-fun ColorDot(color: Color, modifier: Modifier = Modifier) {
-    Box(modifier = modifier.padding(AureoleDS.dimens.xxSmall)) {
+fun ColorDot(color: Color, modifier: Modifier = Modifier, hasInset: Boolean = true) {
+    Box(modifier = modifier.then(if (hasInset) Modifier.padding(AureoleDS.dimens.xxSmall) else Modifier)) {
         Box(
             modifier = Modifier
                 .matchParentSize()
@@ -151,14 +161,14 @@ fun ColorDot(color: Color, modifier: Modifier = Modifier) {
     }
 }
 
-/** The "None" color: a dashed circle crossed out by a diagonal line. */
+/** The "None" color: a dashed circle crossed out by a diagonal line, 4 dp inside [modifier] unless not [hasInset]. */
 @Composable
-fun NoneColorDot(modifier: Modifier = Modifier) {
+fun NoneColorDot(modifier: Modifier = Modifier, hasInset: Boolean = true) {
     val color = AureoleDS.colors.onSurfaceLow
     val strokeWidth = AureoleDS.dimens.borderMinimal
     Box(
         modifier = modifier
-            .padding(AureoleDS.dimens.xxSmall)
+            .then(if (hasInset) Modifier.padding(AureoleDS.dimens.xxSmall) else Modifier)
             .drawBehind {
                 val width = strokeWidth.toPx()
                 val dash = size.minDimension * ColorPageMetrics.NONE_DOT_DASH_FRACTION
