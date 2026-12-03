@@ -20,8 +20,9 @@ import dev.mnascimentos.aureole.feature.home.model.MainUiState
 import kotlinx.coroutines.launch
 
 /**
- * The header of the color page (RF-E4): back arrow, "Text color" / "Card color", no subtitle. Back
- * ([onBack]) returns to the Colors tab; dragging down or tapping outside still closes the editor ([onClose]).
+ * The header of the color page (RF-E4): "Text color" / "Card color", no subtitle and no back arrow
+ * (clock-round-10 RF-14, D-13 A). The system back ([onBack]) returns to the Colors tab; dragging down or tapping
+ * outside still closes the editor ([onClose]).
  */
 @Composable
 internal fun AureoleEditOverlayConfig.withColorPage(
@@ -34,7 +35,8 @@ internal fun AureoleEditOverlayConfig.withColorPage(
         title = stringResource(clockColorTitleRes(role)),
         subtitle = null,
         onBack = onBack,
-        onClose = onClose
+        onClose = onClose,
+        hasBackArrow = false
     )
 }
 

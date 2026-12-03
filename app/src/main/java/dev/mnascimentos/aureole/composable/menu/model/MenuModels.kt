@@ -57,6 +57,7 @@ fun holdProgress(elapsedMs: Long, holdMs: Long = MENU_HOLD_MS): Float =
  * @property description Optional second line under the title.
  * @property icon Optional leading icon drawn centered in a fixed column; receives the modifier and the tint.
  * @property enabled False dims the row and ignores taps (the description then says why).
+ * @property titleStyle How the title is written; the row style everywhere but the clock font sheet.
  */
 data class SwitchRowParams(
     val title: String,
@@ -64,5 +65,18 @@ data class SwitchRowParams(
     val onCheckedChange: (Boolean) -> Unit,
     val description: String? = null,
     val icon: (@Composable (Modifier, Color) -> Unit)? = null,
-    val enabled: Boolean = true
+    val enabled: Boolean = true,
+    val titleStyle: SwitchTitleStyle = SwitchTitleStyle.ROW
 )
+
+/** How an [dev.mnascimentos.aureole.composable.menu.AureoleSwitchRow] writes its title. */
+enum class SwitchTitleStyle {
+    /** `bodyLarge`, like the other rows of a menu. */
+    ROW,
+
+    /**
+     * The look of a section label ("ALIGNMENT": `labelSmall`, bold, `onSurfaceLow`) without forcing capitals: the
+     * "Clock weight" switch on top of the clock font sheet (clock-round-10 RF-05, D-05 C).
+     */
+    SECTION_LABEL
+}

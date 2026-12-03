@@ -8,7 +8,8 @@ import dev.mnascimentos.aureole.core.designsystem.theme.model.FONT_KEY_LAUNCHER
 /**
  * `PickFontBottomSheet` opened by a component that has its own font (the clock), instead of by Customize › Font.
  * The sheet then offers "Launcher font" first ([FONT_KEY_LAUNCHER]), shows [sample] in each font in place of "Aa",
- * has a bold switch, and applies every choice at once (a tap on a font also closes it).
+ * has a bold switch, and applies every choice at once; the sheet stays open until the user closes it
+ * (clock-round-10 RF-03).
  *
  * @property title Title of the sheet ("Clock font").
  * @property subtitle Line under the title; null for none.
@@ -19,6 +20,7 @@ import dev.mnascimentos.aureole.core.designsystem.theme.model.FONT_KEY_LAUNCHER
  * @property preview The component drawn above the sheet, so every choice shows on it at once.
  * @property onSettingsClick Opens the Aureole settings from the header logo; null hides the logo.
  * @property startsExpanded Whether the sheet opens expanded; screenshots check the expanded height.
+ * @property boldLabel Title of the bold switch ("Clock weight"); null for the generic "Bold".
  */
 data class ComponentFontOptions(
     val title: String,
@@ -29,7 +31,8 @@ data class ComponentFontOptions(
     val onBoldChange: (Boolean) -> Unit,
     val preview: (@Composable BoxScope.() -> Unit)? = null,
     val onSettingsClick: (() -> Unit)? = null,
-    val startsExpanded: Boolean = false
+    val startsExpanded: Boolean = false,
+    val boldLabel: String? = null
 )
 
 /**

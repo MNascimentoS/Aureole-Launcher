@@ -154,11 +154,11 @@ internal fun FontChip(
         verticalAlignment = Alignment.CenterVertically
     ) {
         if (isLeftHanded) {
-            FontChipName(displayName, family, isLeftHanded, Modifier.weight(1f))
+            FontChipName(displayName, family, look, Modifier.weight(1f))
             FontChipSample(family, look)
         } else {
             FontChipSample(family, look)
-            FontChipName(displayName, family, isLeftHanded, Modifier.weight(1f))
+            FontChipName(displayName, family, look, Modifier.weight(1f))
         }
     }
 }
@@ -179,9 +179,12 @@ private fun FontChipSample(family: FontFamily?, look: FontChipLook) {
     )
 }
 
-/** Font name in the font itself; right-aligned in the left-handed mode, where the chip is mirrored. */
+/**
+ * Font name in the font itself, bold with the sample when [look] asks (clock-round-10 RF-04); right-aligned in the
+ * left-handed mode, where the chip is mirrored.
+ */
 @Composable
-private fun FontChipName(fontName: String, family: FontFamily?, isLeftHanded: Boolean, modifier: Modifier = Modifier) {
+private fun FontChipName(fontName: String, family: FontFamily?, look: FontChipLook, modifier: Modifier = Modifier) {
     AureoleText(
         text = fontName,
         color = AureoleDS.colors.onSurfaceMedium,
@@ -189,8 +192,9 @@ private fun FontChipName(fontName: String, family: FontFamily?, isLeftHanded: Bo
         format = AureoleTextFormatParams(
             style = AureoleDS.typography.smallText,
             fontFamily = family,
+            fontWeight = if (look.isBold) FontWeight.Bold else null,
             maxLines = 1,
-            textAlign = if (isLeftHanded) TextAlign.End else TextAlign.Start
+            textAlign = if (look.isLeftHanded) TextAlign.End else TextAlign.Start
         )
     )
 }

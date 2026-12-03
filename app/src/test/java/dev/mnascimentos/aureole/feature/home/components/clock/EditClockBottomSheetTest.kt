@@ -202,7 +202,7 @@ class EditClockBottomSheetTest {
         advanceAnimation()
 
         composeTestRule.onNodeWithText("Clock font").assertIsDisplayed()
-        composeTestRule.onNodeWithText("Bold").performClick()
+        composeTestRule.onNodeWithText("Clock weight").performClick()
         composeTestRule.onNodeWithText("Roboto").performClick()
 
         assertEquals(false, bold)

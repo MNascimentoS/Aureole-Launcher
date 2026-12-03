@@ -6,7 +6,10 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertIsOff
+import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -55,23 +58,29 @@ class EditClockLayoutSectionsTest {
     }
 
     @Test
-    fun `when the layout has a message, should offer the greeting and the custom text`() {
+    fun `when the layout has a message, the custom text switch is off and the field shows disabled (RF-02)`() {
         var picked: String? = null
         val actions = createDefaultHomeScreenActions().copy(onUpdateClockMessage = { picked = it })
         setStyleSection(MainUiState(clockStyle = "MSG_ON_TOP"), actions)
 
         composeTestRule.onNodeWithText("MESSAGE").performScrollTo().assertIsDisplayed()
-        assertEquals(0, countOf(hasSetTextAction()))
+        composeTestRule.onNodeWithText("Custom text").assertIsOff()
+        composeTestRule.onNodeWithText("Greeting text").performScrollTo().assertIsDisplayed().assertIsNotEnabled()
         composeTestRule.onNodeWithText("Custom text").performScrollTo().performClick()
 
         assertEquals("CUSTOM", picked)
     }
 
     @Test
-    fun `when the message is the custom text, should show the text field`() {
-        setStyleSection(MainUiState(clockStyle = "MSG_ON_BOTTOM", clockMessage = "CUSTOM"))
+    fun `when the message is the custom text, the switch is on and the field is enabled (RF-02)`() {
+        var picked: String? = null
+        val actions = createDefaultHomeScreenActions().copy(onUpdateClockMessage = { picked = it })
+        setStyleSection(MainUiState(clockStyle = "MSG_ON_BOTTOM", clockMessage = "CUSTOM"), actions)
 
-        composeTestRule.onNode(hasSetTextAction()).performScrollTo().assertIsDisplayed()
+        composeTestRule.onNode(hasSetTextAction()).performScrollTo().assertIsDisplayed().assertIsEnabled()
+        composeTestRule.onNodeWithText("Custom text").assertIsOn().performClick()
+
+        assertEquals("GREETING", picked)
     }
 
     @Test

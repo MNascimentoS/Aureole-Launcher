@@ -14,9 +14,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.LayoutDirection
 import dev.mnascimentos.aureole.composable.menu.model.SwitchRowParams
+import dev.mnascimentos.aureole.composable.menu.model.SwitchTitleStyle
 import dev.mnascimentos.aureole.composable.mirror.LeftHandMirror
 import dev.mnascimentos.aureole.core.designsystem.components.AureoleText
 import dev.mnascimentos.aureole.core.designsystem.components.AureoleTextFormatParams
@@ -49,13 +51,7 @@ fun AureoleSwitchRow(params: SwitchRowParams, modifier: Modifier = Modifier) {
         ) {
             params.icon?.let { MenuIconColumn(icon = it) }
             Column(modifier = Modifier.weight(1f)) {
-                AureoleText(
-                    text = params.title,
-                    color = if (params.enabled) menuRowTitleColor(false) else AureoleDS.colors.onSurfaceLow,
-                    format = AureoleTextFormatParams(
-                        style = AureoleDS.typography.bodyLarge.copy(textDirection = TextDirection.Content)
-                    )
-                )
+                SwitchRowTitle(params)
                 if (params.description != null) {
                     AureoleText(
                         text = params.description,
@@ -72,6 +68,22 @@ fun AureoleSwitchRow(params: SwitchRowParams, modifier: Modifier = Modifier) {
             }
         }
     }
+}
+
+/** The title of the row, in the row style or, for [SwitchTitleStyle.SECTION_LABEL], as a section label. */
+@Composable
+private fun SwitchRowTitle(params: SwitchRowParams) {
+    val rowColor = if (params.enabled) menuRowTitleColor(false) else AureoleDS.colors.onSurfaceLow
+    val isLabel = params.titleStyle == SwitchTitleStyle.SECTION_LABEL
+    AureoleText(
+        text = params.title,
+        color = if (isLabel) AureoleDS.colors.onSurfaceLow else rowColor,
+        format = AureoleTextFormatParams(
+            style = (if (isLabel) AureoleDS.typography.labelSmall else AureoleDS.typography.bodyLarge)
+                .copy(textDirection = TextDirection.Content),
+            fontWeight = if (isLabel) FontWeight.Bold else null
+        )
+    )
 }
 
 @AureolePreview

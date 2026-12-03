@@ -15,8 +15,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -34,6 +32,7 @@ import dev.mnascimentos.aureole.composable.clock.model.clockSpacing
 import dev.mnascimentos.aureole.composable.clock.model.gapDp
 import dev.mnascimentos.aureole.composable.clock.model.resolveClockSizing
 import dev.mnascimentos.aureole.composable.clock.model.shownLines
+import dev.mnascimentos.aureole.core.data.model.ClockFontChoice
 import dev.mnascimentos.aureole.core.data.model.ClockLayout
 import dev.mnascimentos.aureole.core.data.model.ClockLine
 import dev.mnascimentos.aureole.core.data.model.resolveClockFont
@@ -55,7 +54,6 @@ internal fun ClockHeaderContent(params: ClockHeaderContentParams) {
     val dateSize = sizing.metrics.dateSp
 
     val font = resolveClockFont(params.fontFamily, params.isFontBold)
-    val fontFamily = font.fontFamily()
     val dateTypeface = font.dateTypeface()
     val (format12, format24) = ClockHeaderUtils.resolveClockTimeFormats(params.timeFormat)
     val timeParams = ClockTimeDisplayParams(
@@ -87,7 +85,7 @@ internal fun ClockHeaderContent(params: ClockHeaderContentParams) {
                         ClockLine.MESSAGE -> ClockGreetingDisplay(
                             greeting = params.greeting,
                             greetingSizeSp = greetingSize,
-                            fontFamily = fontFamily,
+                            font = font,
                             textColor = params.composeTextColor,
                             textAlign = textAlign
                         )
@@ -106,14 +104,17 @@ internal fun ClockHeaderContent(params: ClockHeaderContentParams) {
     }
 }
 
+/** The message line, in the clock's family and in [ClockFontChoice.messageWeight] (bold with the switch, RF-04). */
 @Composable
 private fun ClockGreetingDisplay(
     greeting: String,
     greetingSizeSp: Float,
-    fontFamily: FontFamily,
+    font: ClockFontChoice,
     textColor: Color,
     textAlign: TextAlign
 ) {
+    val fontFamily = font.fontFamily()
+    val fontWeight = font.messageWeight
     Crossfade(
         modifier = Modifier.trimVerticalBands(GREETING_TRIM_TOP, GREETING_TRIM_BOTTOM),
         targetState = greeting,
@@ -126,7 +127,7 @@ private fun ClockGreetingDisplay(
             format = AureoleTextFormatParams(
                 fontSize = greetingSizeSp.sp,
                 fontFamily = fontFamily,
-                fontWeight = FontWeight.Medium,
+                fontWeight = fontWeight,
                 textAlign = textAlign,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis

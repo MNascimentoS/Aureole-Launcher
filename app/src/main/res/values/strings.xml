@@ -8,7 +8,6 @@
     <string name="core_common_understood">Got it</string>
 
     <!-- Clock -->
-    <string name="home_clock_daily_greeting">Daily greeting</string>
     <string name="home_clock_date_on_top">Date on top</string>
     <string name="home_clock_custom_text">Custom text</string>
     <string name="home_clock_time_only">Time only</string>
@@ -181,6 +180,7 @@
     <string name="home_clock_align_center">Center</string>
     <string name="home_clock_align_right">Right</string>
     <string name="home_clock_font_title">Clock font</string>
+    <string name="home_clock_font_weight">Clock weight</string>
     <string name="home_clock_font_summary_bold">%1$s · Bold</string>
     <string name="home_clock_time_date_format">Time and Date Format</string>
     <string name="home_clock_time_format">Time</string>
