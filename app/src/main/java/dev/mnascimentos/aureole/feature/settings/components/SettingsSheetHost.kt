@@ -42,6 +42,7 @@ import dev.mnascimentos.aureole.core.designsystem.theme.AureoleLauncherTheme
 import dev.mnascimentos.aureole.core.designsystem.utils.AureolePreview
 import dev.mnascimentos.aureole.core.designsystem.utils.LocalHazeState
 import dev.mnascimentos.aureole.core.designsystem.utils.previewBlurSource
+import dev.mnascimentos.aureole.core.designsystem.utils.reportsSheetScroll
 import dev.mnascimentos.aureole.feature.settings.model.AppearanceMenuDialogActions
 import dev.mnascimentos.aureole.feature.settings.model.AreaSheetEvents
 import dev.mnascimentos.aureole.feature.settings.model.AreaSheetSpec
@@ -63,7 +64,6 @@ import dev.mnascimentos.aureole.feature.settings.model.settingsSheetTitle
 import dev.mnascimentos.aureole.feature.settings.sections.AdvancedSections
 import dev.mnascimentos.aureole.feature.settings.sections.AppearanceSections
 import dev.mnascimentos.aureole.feature.settings.sections.BehaviorSections
-import dev.mnascimentos.aureole.core.designsystem.utils.reportsSheetScroll
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withTimeoutOrNull
 

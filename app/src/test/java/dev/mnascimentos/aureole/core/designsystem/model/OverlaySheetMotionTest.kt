@@ -320,7 +320,7 @@ class OverlaySheetMotionTest {
         motion.updateContentFullHeight(450f, BOUNDS, resettles = false)
         val controller = controller(motion, isExpanded = true)
 
-        controller.resettle(from = 800f)
+        controller.resettleFrom(motion, from = 800f)
 
         assertEquals(800f, motion.pinnedHeight)
         assertEquals(listOf(false), expandedChanges)

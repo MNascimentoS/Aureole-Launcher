@@ -44,7 +44,6 @@ internal fun EditClockPager(
     sessionTallest: IntArray = remember { IntArray(1) },
     pageHeights: SnapshotStateList<Int> = rememberClockPageHeights()
 ) {
-
     HorizontalPager(
         state = pagerState,
         modifier = modifier

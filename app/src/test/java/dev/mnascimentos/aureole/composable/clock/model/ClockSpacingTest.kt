@@ -122,7 +122,11 @@ class ClockSpacingTest {
         val metrics = clockMetrics(40f)
         val lines = ClockLayout.MSG_TIME_DATE.lines
 
-        assertEquals(clockTopBalanceDp(lines, metrics) * 1.3f, clockTopBalanceDp(lines, metrics, fontScale = 1.3f), 0.01f)
+        assertEquals(
+            clockTopBalanceDp(lines, metrics) * 1.3f,
+            clockTopBalanceDp(lines, metrics, fontScale = 1.3f),
+            0.01f
+        )
     }
 
     private companion object {

@@ -52,25 +52,27 @@ internal fun EditClockStyleSection(
     onGreetingChange: (String) -> Unit
 ) {
     val choice = resolveClockLayout(uiState.clockStyle, uiState.clockMessage)
-    EditClockSectionHeader(title = stringResource(R.string.home_clock_layout))
-    EditClockStyleCards(
-        selectedKey = choice.layout.key,
-        onSelect = { actions.onUpdateClockStyle(it.key) },
-        alignment = uiState.clockAlignment
-    )
-    if (!choice.layout.showsMessage) return
-
-    Spacer(modifier = Modifier.height(AureoleDS.dimens.medium))
-    EditClockSectionHeader(title = stringResource(R.string.home_clock_message))
-    EditClockMessageControls(
-        isCustom = choice.message == ClockMessage.CUSTOM,
-        onCustomChange = { custom ->
-            val message = if (custom) ClockMessage.CUSTOM else ClockMessage.GREETING
-            actions.onUpdateClockMessage(message.key)
-        },
-        text = tempCustomGreeting,
-        onTextChange = onGreetingChange
-    )
+    Column(modifier = Modifier.fillMaxWidth()) {
+        EditClockSectionHeader(title = stringResource(R.string.home_clock_layout))
+        EditClockStyleCards(
+            selectedKey = choice.layout.key,
+            onSelect = { actions.onUpdateClockStyle(it.key) },
+            alignment = uiState.clockAlignment
+        )
+        if (choice.layout.showsMessage) {
+            Spacer(modifier = Modifier.height(AureoleDS.dimens.medium))
+            EditClockSectionHeader(title = stringResource(R.string.home_clock_message))
+            EditClockMessageControls(
+                isCustom = choice.message == ClockMessage.CUSTOM,
+                onCustomChange = { custom ->
+                    val message = if (custom) ClockMessage.CUSTOM else ClockMessage.GREETING
+                    actions.onUpdateClockMessage(message.key)
+                },
+                text = tempCustomGreeting,
+                onTextChange = onGreetingChange
+            )
+        }
+    }
 }
 
 /**
@@ -85,28 +87,30 @@ private fun EditClockMessageControls(
     text: String,
     onTextChange: (String) -> Unit
 ) {
-    AureoleSwitchRow(
-        SwitchRowParams(
-            title = stringResource(R.string.home_clock_custom_text),
-            checked = isCustom,
-            onCheckedChange = onCustomChange
+    Column(modifier = Modifier.fillMaxWidth()) {
+        AureoleSwitchRow(
+            SwitchRowParams(
+                title = stringResource(R.string.home_clock_custom_text),
+                checked = isCustom,
+                onCheckedChange = onCustomChange
+            )
         )
-    )
-    Spacer(modifier = Modifier.height(AureoleDS.dimens.xSmall))
-    OutlinedTextField(
-        value = text,
-        onValueChange = onTextChange,
-        enabled = isCustom,
-        label = { AureoleText(stringResource(R.string.home_clock_greeting_text)) },
-        placeholder = { AureoleText(stringResource(R.string.home_clock_greeting_placeholder)) },
-        singleLine = true,
-        shape = RoundedCornerShape(AureoleDS.dimens.radiusMedium),
-        colors = OutlinedTextFieldDefaults.colors(
-            focusedTextColor = AureoleDS.colors.onSurfaceHigh,
-            unfocusedTextColor = AureoleDS.colors.onSurfaceHigh
-        ),
-        modifier = Modifier.fillMaxWidth()
-    )
+        Spacer(modifier = Modifier.height(AureoleDS.dimens.xSmall))
+        OutlinedTextField(
+            value = text,
+            onValueChange = onTextChange,
+            enabled = isCustom,
+            label = { AureoleText(stringResource(R.string.home_clock_greeting_text)) },
+            placeholder = { AureoleText(stringResource(R.string.home_clock_greeting_placeholder)) },
+            singleLine = true,
+            shape = RoundedCornerShape(AureoleDS.dimens.radiusMedium),
+            colors = OutlinedTextFieldDefaults.colors(
+                focusedTextColor = AureoleDS.colors.onSurfaceHigh,
+                unfocusedTextColor = AureoleDS.colors.onSurfaceHigh
+            ),
+            modifier = Modifier.fillMaxWidth()
+        )
+    }
 }
 
 @Composable

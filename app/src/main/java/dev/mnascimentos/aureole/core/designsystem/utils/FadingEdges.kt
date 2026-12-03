@@ -74,14 +74,10 @@ private class FadingEdgesNode(
     private var band: SheetTitleBand? = null
     private var reporting: Job? = null
 
-    override fun onAttach() {
-        band = currentValueOf(LocalSheetTitleBand)
-        restartReporting()
-    }
-
     override fun onDetach() {
         reporting = null
         band?.release(this)
+        band = null
     }
 
     fun update(state: ScrollableState, fadeHeight: Dp, isActive: Boolean) {
@@ -89,7 +85,7 @@ private class FadingEdgesNode(
         this.state = state
         this.fadeHeight = fadeHeight
         this.isActive = isActive
-        if (changed && isAttached) restartReporting()
+        if (changed && band != null) restartReporting()
         invalidateDraw()
     }
 
@@ -108,13 +104,19 @@ private class FadingEdgesNode(
     }
 
     override fun onGloballyPositioned(coordinates: LayoutCoordinates) {
+        // The sheet's band is read once the area is placed, then kept until it leaves.
+        if (band == null) {
+            band = currentValueOf(LocalSheetTitleBand)
+            restartReporting()
+        }
         if (isActive) band?.place(this, coordinates.positionInWindow().y)
     }
 
     override fun ContentDrawScope.draw() {
         drawContent()
         if (fadeHeight == Dp.Unspecified) return
-        val edges = fadeEdgesFor(state.canScrollBackward, state.canScrollForward, inTitleBandSheet = band != null)
+        val inSheet = currentValueOf(LocalSheetTitleBand) != null
+        val edges = fadeEdgesFor(state.canScrollBackward, state.canScrollForward, inTitleBandSheet = inSheet)
         val height = fadeHeight.toPx().coerceAtMost(size.height / 2)
         if (edges.top) {
             drawRect(

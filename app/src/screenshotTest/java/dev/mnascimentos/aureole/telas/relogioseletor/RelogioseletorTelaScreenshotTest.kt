@@ -51,7 +51,8 @@ private fun FontCase(isExpanded: Boolean) {
                 onBoldChange = {},
                 preview = ClockPreview(uiState),
                 onSettingsClick = {},
-                startsExpanded = isExpanded
+                startsExpanded = isExpanded,
+                boldLabel = "Clock weight"
             )
         )
     }

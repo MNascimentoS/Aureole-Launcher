@@ -78,6 +78,13 @@ fun ClockSizing.shownLines(lines: List<ClockLine>): List<ClockLine> =
     lines.filter { it != ClockLine.MESSAGE || showGreeting }
 
 /**
+ * Room above the first line of the card, in dp: the edge plus the balance that matches the visible margins
+ * (`clockTopBalanceDp`, clock-round-10 RF-07); never negative. [lines] are the layout's lines.
+ */
+fun ClockSizing.topPaddingDp(lines: List<ClockLine>, fontScale: Float = 1f): Float =
+    (metrics.edgeDp + clockTopBalanceDp(shownLines(lines), metrics, fontScale)).coerceAtLeast(0f)
+
+/**
  * Height of a clock card drawing [lines] with the time at [timeSp]: edges, trimmed lines, the spaces and the room
  * added on top so the visible margins match (`clockTopBalanceDp`, clock-round-10 RF-07).
  */

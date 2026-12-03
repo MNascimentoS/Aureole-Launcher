@@ -109,7 +109,7 @@ internal fun EditClockOverlay(
             state = options.overlayState,
             params = AureoleEditOverlayParams(
                 config = clockOverlayConfig(clockState, actions, effectiveHazeState, isVisible).copy(
-                    // The tab in front and its height (or the color page): the sheet bounces when it fits at rest (RF-21).
+                    // The tab in front and its height (or the color page): it bounces when it fits at rest (RF-21).
                     contentKey = colorRole ?: clockSheetContentKey(pagerState.settledPage, pageHeights),
                     followsContentHeight = true
                 ).withColorPage(
