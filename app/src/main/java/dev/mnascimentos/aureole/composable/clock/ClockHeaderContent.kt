@@ -1,20 +1,26 @@
 package dev.mnascimentos.aureole.composable.clock
 
+import android.graphics.Paint
 import android.graphics.Typeface
+import android.text.format.DateFormat
 import android.view.View
 import android.widget.TextClock
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.key
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -28,7 +34,10 @@ import dev.mnascimentos.aureole.composable.clock.model.GREETING_TRIM_BOTTOM
 import dev.mnascimentos.aureole.composable.clock.model.GREETING_TRIM_TOP
 import dev.mnascimentos.aureole.composable.clock.model.TIME_TRIM_BOTTOM
 import dev.mnascimentos.aureole.composable.clock.model.TIME_TRIM_TOP
+import dev.mnascimentos.aureole.composable.clock.model.clockDateSamples
 import dev.mnascimentos.aureole.composable.clock.model.clockSpacing
+import dev.mnascimentos.aureole.composable.clock.model.clockTimeSamples
+import dev.mnascimentos.aureole.composable.clock.model.fittedLineSizeSp
 import dev.mnascimentos.aureole.composable.clock.model.gapDp
 import dev.mnascimentos.aureole.composable.clock.model.resolveClockSizing
 import dev.mnascimentos.aureole.composable.clock.model.shownLines
@@ -143,14 +152,19 @@ private fun ClockDateDisplay(
     dateTypeface: Typeface,
     textColor: Color,
     textAlign: TextAlign
-) {
+) = BoxWithConstraints {
+    val locale = LocalConfiguration.current.locales[0]
+    // One line, never wider than the card: the widest weekday and month of the pattern set the size.
+    val samples = remember(datePattern, locale) { clockDateSamples(datePattern, locale) }
+    val fittedSp = rememberFittedLineSp(dateSizeSp, dateTypeface, constraints.maxWidth, samples)
     AndroidView(
         modifier = Modifier.trimVerticalBands(DATE_TRIM_TOP, DATE_TRIM_BOTTOM),
         factory = { ctx ->
             TextClock(ctx).apply {
+                isSingleLine = true
                 format12Hour = datePattern
                 format24Hour = datePattern
-                textSize = dateSizeSp
+                textSize = fittedSp
                 typeface = dateTypeface
                 setTextColor(textColor.toArgb())
                 textAlignment = when (textAlign) {
@@ -163,7 +177,7 @@ private fun ClockDateDisplay(
         update = { clock ->
             clock.format12Hour = datePattern
             clock.format24Hour = datePattern
-            clock.textSize = dateSizeSp
+            clock.textSize = fittedSp
             clock.typeface = dateTypeface
             clock.setTextColor(textColor.toArgb())
             clock.textAlignment = when (textAlign) {
@@ -182,14 +196,27 @@ private fun ClockTimeDisplay(params: ClockTimeDisplayParams) {
         "END", "RIGHT" -> View.TEXT_ALIGNMENT_TEXT_END
         else -> View.TEXT_ALIGNMENT_TEXT_START
     }
+    val pattern = if (DateFormat.is24HourFormat(LocalContext.current)) params.format24 else params.format12
+    val locale = LocalConfiguration.current.locales[0]
 
+    BoxWithConstraints {
+        // One line, never wider than the card: a wide font in 12 h never wraps the AM/PM over the date.
+        val samples = remember(pattern, locale) { clockTimeSamples(pattern, locale) }
+        val fittedSp = rememberFittedLineSp(params.textSizePx, params.typeface, constraints.maxWidth, samples)
+        ClockTimeTextClock(params, fittedSp, textClockAlignment)
+    }
+}
+
+@Composable
+private fun ClockTimeTextClock(params: ClockTimeDisplayParams, sizeSp: Float, textClockAlignment: Int) {
     AndroidView(
         modifier = Modifier.trimVerticalBands(TIME_TRIM_TOP, TIME_TRIM_BOTTOM),
         factory = { ctx ->
             TextClock(ctx).apply {
+                isSingleLine = true
                 format12Hour = params.format12
                 format24Hour = params.format24
-                textSize = params.textSizePx
+                textSize = sizeSp
                 setTextColor(params.colorPrimary)
                 typeface = params.typeface
                 textAlignment = textClockAlignment
@@ -198,12 +225,34 @@ private fun ClockTimeDisplay(params: ClockTimeDisplayParams) {
         update = { clock ->
             clock.format12Hour = params.format12
             clock.format24Hour = params.format24
-            clock.textSize = params.textSizePx
+            clock.textSize = sizeSp
             clock.setTextColor(params.colorPrimary)
             clock.typeface = params.typeface
             clock.textAlignment = textClockAlignment
         }
     )
+}
+
+/**
+ * [sizeSp] shrunk so the widest of [samples] (measured in [typeface]) fits [maxWidthPx] on one line
+ * ([fittedLineSizeSp]); measured again only when one of them changes.
+ */
+@Composable
+private fun rememberFittedLineSp(
+    sizeSp: Float,
+    typeface: Typeface,
+    maxWidthPx: Int,
+    samples: List<String>
+): Float {
+    val textSizePx = with(LocalDensity.current) { sizeSp.sp.toPx() }
+    return remember(samples, textSizePx, typeface, maxWidthPx) {
+        val paint = Paint().apply {
+            this.typeface = typeface
+            textSize = textSizePx
+        }
+        val widest = samples.maxOfOrNull { paint.measureText(it) } ?: 0f
+        fittedLineSizeSp(sizeSp, widest, maxWidthPx.toFloat())
+    }
 }
 
 @AureolePreview
