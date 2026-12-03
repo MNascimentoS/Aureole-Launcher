@@ -16,14 +16,22 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Surface
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
@@ -31,13 +39,16 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.IntrinsicMeasurable
 import androidx.compose.ui.layout.layout
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.unit.Velocity
 import dev.mnascimentos.aureole.core.designsystem.model.AureoleEditOverlayConfig
 import dev.mnascimentos.aureole.core.designsystem.model.AureoleEditOverlayParams
 import dev.mnascimentos.aureole.core.designsystem.model.GestureZoneState
+import dev.mnascimentos.aureole.core.designsystem.model.LocalSheetTitleBand
 import dev.mnascimentos.aureole.core.designsystem.model.OverlayHeaderSlots
 import dev.mnascimentos.aureole.core.designsystem.model.OverlaySheetController
 import dev.mnascimentos.aureole.core.designsystem.model.OverlaySheetDecorations
@@ -45,10 +56,14 @@ import dev.mnascimentos.aureole.core.designsystem.model.OverlaySheetEvents
 import dev.mnascimentos.aureole.core.designsystem.model.OverlaySheetMotion
 import dev.mnascimentos.aureole.core.designsystem.model.OverlaySheetStateData
 import dev.mnascimentos.aureole.core.designsystem.model.SheetBounds
+import dev.mnascimentos.aureole.core.designsystem.model.SheetTitleBand
+import dev.mnascimentos.aureole.core.designsystem.model.TITLE_BAND_TRANSITION_MS
 import dev.mnascimentos.aureole.core.designsystem.model.isDismissArmed
+import dev.mnascimentos.aureole.core.designsystem.model.titleBandHeight
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleDS
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleLauncherTheme
 import dev.mnascimentos.aureole.core.designsystem.utils.AureolePreview
+import kotlinx.coroutines.flow.filterNotNull
 import kotlin.math.roundToInt
 
 private const val PREVIEW_REST_MAX_PX = 900f
@@ -74,6 +89,7 @@ internal fun SheetSurface(
     val nestedScrollConnection = remember(controller) { sheetNestedScrollConnection(controller) }
     val draggableState = rememberDraggableState { delta -> controller.onDrag(delta) }
     val isExpanded = stateData.isExpanded
+    FollowContentHeight(controller, motion)
     // Flips only when the drag crosses the close height, so the handle does not recompose every frame.
     val isDismissArmed by remember(motion, bounds) { derivedStateOf { motion.isDismissArmed(bounds) } }
     val showsArmed = config.showsDismissFeedback && isDismissArmed
@@ -83,7 +99,7 @@ internal fun SheetSurface(
             .widthIn(max = config.host.maxSheetWidth)
             .fillMaxWidth()
             .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom))
-            .sheetHeight(motion, isExpanded, bounds, config.contentKey)
+            .sheetHeight(motion, isExpanded, bounds, config.contentKey, config.followsContentHeight)
             .onSizeChanged { size ->
                 if (motion.fixedHeight(isExpanded, bounds) == null) motion.restHeight = size.height.toFloat()
             }
@@ -105,20 +121,68 @@ internal fun SheetSurface(
         color = AureoleDS.colors.surface,
         contentColor = AureoleDS.colors.onSurfaceMedium
     ) {
-        OverlaySheetBody(
-            title = config.title,
-            onSettingsClick = config.onSettingsClick,
-            bottomBarContent = params.bottomBarContent,
-            sheetContent = params.sheetContent,
-            decorations = config.sheetDecorations {
-                OverlaySheetGestureZone(
-                    state = GestureZoneState(isExpanded, config.isLeftHanded, motion.canExpand(bounds), showsArmed),
-                    onToggleExpanded = if (config.isLocked) ({}) else controller::toggle,
-                    onSettingsClick = config.onSettingsClick.takeUnless { config.isLocked },
-                    onDismiss = stateData.triggerDismiss.takeUnless { config.isLocked }
-                )
+        SheetTitleBandBox {
+            OverlaySheetBody(
+                title = config.title,
+                onSettingsClick = config.onSettingsClick,
+                bottomBarContent = params.bottomBarContent,
+                sheetContent = params.sheetContent,
+                decorations = config.sheetDecorations {
+                    OverlaySheetGestureZone(
+                        state = GestureZoneState(isExpanded, config.isLeftHanded, motion.canExpand(bounds), showsArmed),
+                        onToggleExpanded = if (config.isLocked) ({}) else controller::toggle,
+                        onSettingsClick = config.onSettingsClick.takeUnless { config.isLocked },
+                        onDismiss = stateData.triggerDismiss.takeUnless { config.isLocked }
+                    )
+                }
+            )
+        }
+    }
+}
+
+/**
+ * Hands a [SheetTitleBand] to the sheet's content and paints it: from the top of the sheet to where the list in
+ * front starts (handle, title and what is fixed above the list), edge to edge, in `surfaceVariant` while content is
+ * scrolled behind it, with a short fade in and out (clock-round-10 RF-10, RF-11, D-20 A). The handle and the texts
+ * are drawn over it.
+ */
+@Composable
+private fun SheetTitleBandBox(content: @Composable () -> Unit) {
+    val band = remember { SheetTitleBand() }
+    val sheetTop = remember { mutableFloatStateOf(0f) }
+    val shown by animateFloatAsState(
+        targetValue = if (band.isScrolled) 1f else 0f,
+        animationSpec = tween(TITLE_BAND_TRANSITION_MS),
+        label = "titleBand"
+    )
+    val color = AureoleDS.colors.surfaceVariant
+    Box(
+        modifier = Modifier
+            .onGloballyPositioned { sheetTop.floatValue = it.positionInWindow().y }
+            .drawBehind {
+                val height = titleBandHeight(sheetTop.floatValue, band.listTopInWindow).coerceAtMost(size.height)
+                if (shown > 0f && height > 0f) {
+                    drawRect(color = color.copy(alpha = color.alpha * shown), size = Size(size.width, height))
+                }
             }
-        )
+    ) {
+        CompositionLocalProvider(LocalSheetTitleBand provides band, content = content)
+    }
+}
+
+/**
+ * While expanded, follows the content when it swaps for one of another height (a tab): one that fits at rest takes
+ * the sheet back to rest, and one that still needs room only resizes it, both animated from where the sheet was
+ * (clock-round-10 RF-21, D-21 A). Nothing at rest (going back to a taller tab never expands by itself) nor while
+ * a finger holds the sheet.
+ */
+@Composable
+private fun FollowContentHeight(controller: OverlaySheetController, motion: OverlaySheetMotion) {
+    LaunchedEffect(controller, motion) {
+        snapshotFlow { motion.pendingResettleFrom }.filterNotNull().collect { from ->
+            motion.pendingResettleFrom = null
+            if (controller.isExpanded && !controller.isHeld) controller.resettle(from = from)
+        }
     }
 }
 
@@ -176,7 +240,8 @@ private fun Modifier.sheetHeight(
     motion: OverlaySheetMotion,
     isExpanded: Boolean,
     bounds: SheetBounds,
-    contentKey: Any?
+    contentKey: Any?,
+    followsContentHeight: Boolean = false
 ): Modifier {
     return layout { measurable, constraints ->
         val fixed = motion.fixedHeight(isExpanded, bounds)?.roundToInt()?.coerceAtMost(constraints.maxHeight)
@@ -186,12 +251,21 @@ private fun Modifier.sheetHeight(
             constraints.copy(minHeight = fixed, maxHeight = fixed)
         }
         val placeable = measurable.measure(childConstraints)
-        // Asking for the intrinsic height invalidates the layout again, so it is asked only when the size changed.
+        // Asking for the intrinsic height invalidates the layout again, so it is asked only when the size changed
+        // at rest, or when the content swapped ([contentKey]); with [followsContentHeight] also while expanded, so a
+        // tab that fits at rest brings the sheet back to rest (clock-round-10 RF-21, D-21 A, D-25).
         val measuredSize = (placeable.width.toLong() shl Int.SIZE_BITS) or placeable.height.toLong()
-        if (fixed == null && (motion.contentMeasuredSize != measuredSize || motion.contentKey != contentKey)) {
-            motion.contentMeasuredSize = measuredSize
+        val sizeChanged = fixed == null && motion.contentMeasuredSize != measuredSize
+        // Expanded, only a sheet that follows its content measures again; the others keep the rest measure.
+        val keyChanged = motion.contentKey != contentKey && (fixed == null || followsContentHeight)
+        if (sizeChanged || keyChanged) {
+            // The first measure is not a swap: a sheet opened expanded stays expanded.
+            val isSwap = motion.contentKey != null && motion.contentKey != contentKey && followsContentHeight
+            if (fixed == null) motion.contentMeasuredSize = measuredSize
             motion.contentKey = contentKey
-            motion.contentFullHeight = measurable.fullHeightOrNull(placeable.width, placeable.height)
+            val floor = if (fixed == null) placeable.height else 0
+            val resettles = isSwap && isExpanded && motion.pinnedHeight == null
+            motion.updateContentFullHeight(measurable.fullHeightOrNull(placeable.width, floor), bounds, resettles)
         }
         layout(placeable.width, placeable.height) { placeable.place(0, 0) }
     }

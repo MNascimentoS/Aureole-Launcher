@@ -13,21 +13,18 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.unit.constrainHeight
 import dev.mnascimentos.aureole.R
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleDS
 import dev.mnascimentos.aureole.core.designsystem.utils.fadingEdges
 import dev.mnascimentos.aureole.feature.home.components.clock.model.ClockTab
 import dev.mnascimentos.aureole.feature.home.components.clock.model.EditClockPagerParams
-import dev.mnascimentos.aureole.feature.home.components.clock.model.pagerMinHeight
-import dev.mnascimentos.aureole.feature.home.components.clock.model.sessionTallestPage
 
 /** Pages kept composed beside the visible one, so every tab is measured and the height can follow the tabs. */
 private const val OFFSCREEN_PAGES = 2
@@ -36,16 +33,17 @@ private const val OFFSCREEN_PAGES = 2
  * Sheet content of the clock editor: one vertically scrollable page per [ClockTab], swiped sideways.
  * The pager is as tall as the active page and eases to the height of the next one while it slides,
  * so the Style tab has no empty gap below it. [sessionTallest] keeps the tallest page of the session; it is read
- * and written at measure time only (a plain holder, so growing it never recomposes).
+ * and written at measure time only (a plain holder, so growing it never recomposes). [pageHeights] holds the full
+ * height of each page; the sheet reads the one in front to expand or bounce (clock-round-10 RF-21).
  */
 @Composable
 internal fun EditClockPager(
     pagerState: PagerState,
     params: EditClockPagerParams,
     modifier: Modifier = Modifier,
-    sessionTallest: IntArray = remember { IntArray(1) }
+    sessionTallest: IntArray = remember { IntArray(1) },
+    pageHeights: SnapshotStateList<Int> = rememberClockPageHeights()
 ) {
-    val pageHeights = remember { mutableStateListOf<Int>().apply { repeat(ClockTab.pageCount) { add(0) } } }
 
     HorizontalPager(
         state = pagerState,
@@ -68,7 +66,8 @@ internal fun EditClockPager(
             modifier = Modifier
                 .fillMaxWidth()
                 .semantics { contentDescription = description }
-                .fadingEdges(scrollState, AureoleDS.dimens.fadingEdge)
+                // Only the page in front tells the sheet whether content is behind its title (RF-10).
+                .fadingEdges(scrollState, AureoleDS.dimens.fadingEdge, isActive = page == pagerState.settledPage)
                 .verticalScroll(scrollState)
                 .padding(horizontal = AureoleDS.dimens.small)
         ) {
@@ -82,32 +81,18 @@ internal fun EditClockPager(
                     ClockTab.FORMAT -> EditClockFormatPage(params)
                     ClockTab.COLORS -> EditClockColorsPage(params)
                 }
-                // No room under the last control: the fading edge itself meets the notice and the tab bar, almost
-                // without margin (telas-ajustesfundo RF-05).
+                // At the end of the scroll the last control stays 16 dp away from the tab bar, the height of the fade
+                // (clock-round-10 RF-09, D-08 B); counted in the page height, so the bounce rule sees it (RF-21).
+                Spacer(modifier = Modifier.height(AureoleDS.dimens.fadingEdge))
             }
         }
     }
 }
 
-/**
- * Sizes the pager from the measured page heights (at rest, at least the tallest page of the session, see
- * [pagerMinHeight] and [sessionTallestPage]); read at measure time, so a swipe does not recompose.
- */
-private fun Modifier.followActivePage(
-    pagerState: PagerState,
-    pageHeights: List<Int>,
-    isExpanded: Boolean,
-    sessionTallest: IntArray
-): Modifier =
-    layout { measurable, constraints ->
-        val followed = ClockTab.pagerHeight(pageHeights, pagerState.currentPage, pagerState.currentPageOffsetFraction)
-        sessionTallest[0] = sessionTallestPage(sessionTallest[0], pageHeights)
-        val wanted = maxOf(followed, pagerMinHeight(isExpanded, sessionTallest[0]))
-        val height = constraints.constrainHeight(wanted)
-        val fixed = if (wanted > 0) constraints.copy(minHeight = height, maxHeight = height) else constraints
-        val placeable = measurable.measure(fixed)
-        layout(placeable.width, placeable.height) { placeable.placeRelative(0, 0) }
-    }
+/** The measured height of each clock page, one per [ClockTab]; zero until measured. */
+@Composable
+internal fun rememberClockPageHeights(): SnapshotStateList<Int> =
+    remember { mutableStateListOf<Int>().apply { repeat(ClockTab.pageCount) { add(0) } } }
 
 @Composable
 private fun ColumnScope.EditClockStylePage(params: EditClockPagerParams) {

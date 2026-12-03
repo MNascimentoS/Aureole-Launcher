@@ -34,11 +34,28 @@ internal class OverlaySheetMotion {
     /** The [AureoleEditOverlayConfig.contentKey] it was measured for. */
     var contentKey: Any? = null
 
+    /**
+     * Height the expanded sheet had when its content swapped for one of another height; the sheet then settles from
+     * there to the new height, or back to rest (clock-round-10 RF-21, D-21 A). Null when nothing is pending.
+     */
+    var pendingResettleFrom by mutableStateOf<Float?>(null)
+
     var settleJob: Job? = null
 
     /** Finger height behind the elastic stretch, and the stretched height it produced. */
     private var rawHeight: Float? = null
     private var stretchedFrom: Float? = null
+
+    /**
+     * The content now needs [full] pixels to show everything. With [resettles] (an expanded sheet that follows its
+     * content, after a swap) a change of the expanded height asks the sheet to settle again from where it was
+     * ([pendingResettleFrom]): back to rest when the content now fits (clock-round-10 RF-21, D-21 A).
+     */
+    fun updateContentFullHeight(full: Float?, bounds: SheetBounds, resettles: Boolean) {
+        val before = expandedHeight(bounds)
+        contentFullHeight = full
+        if (resettles && before != null && expandedHeight(bounds) != before) pendingResettleFrom = before
+    }
 
     fun restOrFallback(bounds: SheetBounds): Float {
         return if (restHeight > 0f) restHeight.coerceAtMost(bounds.restMaxPx) else bounds.restMaxPx
@@ -191,6 +208,15 @@ internal class OverlaySheetController(
     /** Double tap: expands or collapses; a sheet whose content already fits only bounces. */
     fun toggle() {
         if (!expanded && !motion.canExpand(bounds)) springBack(bounce = true) else settleTo(expand = !expanded)
+    }
+
+    /**
+     * The content changed height while expanded: from [from] (where the sheet was), back to rest when it now fits,
+     * or to its new expanded height (clock-round-10 RF-21, D-21 A).
+     */
+    fun resettle(from: Float) {
+        motion.pinnedHeight = from
+        settleTo(expand = motion.canExpand(bounds))
     }
 
     fun settleTo(expand: Boolean) {

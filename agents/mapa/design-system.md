@@ -58,4 +58,4 @@ Base: `app/src/main/java/dev/mnascimentos/aureole/core/designsystem/`. Acesso: `
 | palette/ThemeSeedColor.kt, VividBackgroundMigration.kt | Semente do tema; migração de fundos "Vivid" |
 | utils/AureolePreview.kt | `@AureolePreview` (dark) e `@AureoleLandscapePreview` (891x411) |
 | utils/PressIndication.kt | `pressHighlightColor`/`aureolePressIndication(colors)`: realce de toque (ripple `onSurfaceHigh`), provido por `AureoleLauncherTheme` via `LocalIndication` para menus e itens de app |
-| utils/ | HazeUtils, FadingEdges (`Modifier.fadingEdges`), GlassBlur, LongPressViewConfiguration, OverlaySheetUtils, SharedTransitionUtils, SystemMotion |
+| utils/ | HazeUtils, FadingEdges (`Modifier.fadingEdges`; dentro de uma sheet do overlay sem fade de cima e informando a faixa do título, `LocalSheetTitleBand` em `model/SheetTitleBand.kt`; `Modifier.reportsSheetScroll` para lista sem fade), GlassBlur, LongPressViewConfiguration, OverlaySheetUtils, SharedTransitionUtils, SystemMotion |

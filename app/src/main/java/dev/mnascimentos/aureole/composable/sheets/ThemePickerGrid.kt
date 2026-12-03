@@ -23,6 +23,7 @@ import dev.mnascimentos.aureole.composable.sheets.model.ThemePickerGridParams
 import dev.mnascimentos.aureole.core.designsystem.components.AureoleText
 import dev.mnascimentos.aureole.core.designsystem.components.AureoleTextFormatParams
 import dev.mnascimentos.aureole.core.designsystem.palette.allPalettes
+import dev.mnascimentos.aureole.core.designsystem.model.LocalSheetTitleBand
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleDS
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleLauncherTheme
 import dev.mnascimentos.aureole.core.designsystem.utils.AureolePreview
@@ -31,7 +32,9 @@ import dev.mnascimentos.aureole.core.designsystem.utils.fadingEdges
 /**
  * Sheet body of the palette and font pickers: a small uppercase section label above a grid with
  * `params.columns` columns, and the optional footer below it. The label stays on the left in both hands.
- * The grid scrolls when it is taller than the sheet.
+ * The grid scrolls when it is taller than the sheet. Inside an overlay sheet it always reports to the title band
+ * (the label sits in the band, clock-round-10 D-20 A) and fades only at the bottom; elsewhere it fades when
+ * `params.fadesEdges`.
  */
 @Composable
 internal fun ThemePickerGrid(
@@ -54,6 +57,7 @@ internal fun ThemePickerGrid(
             )
         )
         val gridState = rememberLazyGridState()
+        val inSheet = LocalSheetTitleBand.current != null
         LazyVerticalGrid(
             columns = GridCells.Fixed(params.columns),
             state = gridState,
@@ -62,7 +66,11 @@ internal fun ThemePickerGrid(
             modifier = Modifier
                 .weight(1f, fill = false)
                 .then(
-                    if (params.fadesEdges) Modifier.fadingEdges(gridState, AureoleDS.dimens.fadingEdge) else Modifier
+                    if (params.fadesEdges || inSheet) {
+                        Modifier.fadingEdges(gridState, AureoleDS.dimens.fadingEdge)
+                    } else {
+                        Modifier
+                    }
                 ),
             content = items
         )

@@ -47,6 +47,7 @@ import dev.mnascimentos.aureole.feature.home.components.clock.model.EditClockGre
 import dev.mnascimentos.aureole.feature.home.components.clock.model.EditClockOverlayOptions
 import dev.mnascimentos.aureole.feature.home.components.clock.model.EditClockPagerParams
 import dev.mnascimentos.aureole.feature.home.components.clock.model.EditClockPickerOpeners
+import dev.mnascimentos.aureole.feature.home.components.clock.model.clockSheetContentKey
 import dev.mnascimentos.aureole.feature.home.model.HomeScreenActions
 import dev.mnascimentos.aureole.feature.home.model.MainUiState
 import kotlinx.coroutines.delay
@@ -89,6 +90,7 @@ internal fun EditClockOverlay(
     val savedGreeting = clockState.clockCustomGreeting
     var tempCustomGreeting by remember(savedGreeting) { mutableStateOf(savedGreeting) }
     val pagerState = rememberClockPagerState(options.initialTab)
+    val pageHeights = rememberClockPageHeights()
     val effectiveHazeState = if (clockState.isHazeEnabled) options.hazeState else null
     var isFontPickerOpen by remember { mutableStateOf(false) }
     var colorPickerRole by remember { mutableStateOf(options.initialColorRole) }
@@ -106,7 +108,11 @@ internal fun EditClockOverlay(
             onDismissRequest = { isVisible = false },
             state = options.overlayState,
             params = AureoleEditOverlayParams(
-                config = clockOverlayConfig(clockState, actions, effectiveHazeState, isVisible).withColorPage(
+                config = clockOverlayConfig(clockState, actions, effectiveHazeState, isVisible).copy(
+                    // The tab in front and its height (or the color page): the sheet bounces when it fits at rest (RF-21).
+                    contentKey = colorRole ?: clockSheetContentKey(pagerState.settledPage, pageHeights),
+                    followsContentHeight = true
+                ).withColorPage(
                     role = colorRole,
                     onBack = { colorPickerRole = null },
                     onClose = { isVisible = false }
@@ -118,8 +124,9 @@ internal fun EditClockOverlay(
                         colorRole = colorRole,
                         pagerState = pagerState,
                         params = options.pagerParams(clockState, actions, greeting, pickers),
+                        pageHeights = pageHeights,
                         onColorPicked = { role, picked ->
-                            // Applied at once; the page stays open, the arrow goes back (chock-refactor D-07).
+                            // Applied at once; the page stays open, the system back goes back (clock-round-10 D-13).
                             clockColorUpdate(actions, role)(picked)
                         }
                     )

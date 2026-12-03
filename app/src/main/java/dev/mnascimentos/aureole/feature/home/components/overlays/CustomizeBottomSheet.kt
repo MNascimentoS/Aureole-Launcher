@@ -48,6 +48,7 @@ import dev.mnascimentos.aureole.feature.home.components.overlays.model.Customize
 import dev.mnascimentos.aureole.feature.home.components.overlays.model.customizeShowcaseProgress
 import dev.mnascimentos.aureole.feature.home.model.HomeScreenActions
 import dev.mnascimentos.aureole.feature.home.model.MainUiState
+import dev.mnascimentos.aureole.core.designsystem.utils.reportsSheetScroll
 import kotlinx.coroutines.delay
 
 /** Lets the sheet slide out before the caller removes it. */
@@ -179,10 +180,12 @@ private fun CustomizeOverlay(
                 headerAccessory = showcaseProgress?.let { progress -> { CustomizeShowcaseRing(progress) } }
             ),
             sheetContent = {
+                val scrollState = rememberScrollState()
                 Column(
                     modifier = Modifier
                         .blockingTouches(isShowcase)
-                        .verticalScroll(rememberScrollState(), enabled = !isShowcase)
+                        .reportsSheetScroll(scrollState)
+                        .verticalScroll(scrollState, enabled = !isShowcase)
                 ) {
                     CustomizeAdjustSection(
                         onAdjust = { item ->

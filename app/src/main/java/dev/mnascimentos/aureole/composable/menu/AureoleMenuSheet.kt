@@ -23,6 +23,7 @@ import dev.mnascimentos.aureole.core.designsystem.model.LocalLeftHanded
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleDS
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleLauncherTheme
 import dev.mnascimentos.aureole.core.designsystem.utils.AureolePreview
+import dev.mnascimentos.aureole.core.designsystem.utils.reportsSheetScroll
 import kotlinx.coroutines.delay
 
 /** Lets the sheet slide out before the caller removes it. */
@@ -67,7 +68,8 @@ fun AureoleMenuSheet(
             ),
             bottomBarContent = bottomBar?.let { bar -> { bar() } },
             sheetContent = {
-                Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
+                val scrollState = rememberScrollState()
+                Column(modifier = Modifier.reportsSheetScroll(scrollState).verticalScroll(scrollState)) {
                     content { isVisible = false }
                     if (bottomBar == null) Spacer(Modifier.height(AureoleDS.dimens.large))
                 }

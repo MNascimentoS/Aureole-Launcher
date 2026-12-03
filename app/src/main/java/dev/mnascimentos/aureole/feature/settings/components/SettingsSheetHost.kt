@@ -63,6 +63,7 @@ import dev.mnascimentos.aureole.feature.settings.model.settingsSheetTitle
 import dev.mnascimentos.aureole.feature.settings.sections.AdvancedSections
 import dev.mnascimentos.aureole.feature.settings.sections.AppearanceSections
 import dev.mnascimentos.aureole.feature.settings.sections.BehaviorSections
+import dev.mnascimentos.aureole.core.designsystem.utils.reportsSheetScroll
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withTimeoutOrNull
 
@@ -239,7 +240,7 @@ private fun ScrolledAreaList(scroll: IntArray, content: @Composable () -> Unit) 
     val saved = scroll[0]
     val scrollState = rememberScrollState(initial = saved)
     RestoreAreaScroll(scrollState = scrollState, saved = saved, onScrolled = { scroll[0] = it })
-    Column(modifier = Modifier.verticalScroll(scrollState)) {
+    Column(modifier = Modifier.reportsSheetScroll(scrollState).verticalScroll(scrollState)) {
         content()
         Spacer(modifier = Modifier.height(AureoleDS.dimens.large))
     }

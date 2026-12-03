@@ -14,3 +14,18 @@ fun pagerMinHeight(isExpanded: Boolean, tallestPx: Int): Int =
  */
 fun sessionTallestPage(previousPx: Int, pageHeights: List<Int>): Int =
     maxOf(previousPx, pageHeights.maxOrNull() ?: 0, 0)
+
+/**
+ * Full height of the tab in front ([settledPage]), its content and the end margin, as last measured; null while it
+ * was never measured, which keeps the old rule (the sheet always expands). The sheet compares it with its rest
+ * height to expand or bounce (clock-round-10 RF-21).
+ */
+fun activePageHeight(pageHeights: List<Int>, settledPage: Int): Int? =
+    pageHeights.getOrNull(settledPage)?.takeIf { it > 0 }
+
+/**
+ * What tells the clock sheet its content swapped for one of another height: the tab in front once it settles and
+ * its measured height (a message section that opens, a larger system font, RF-21).
+ */
+fun clockSheetContentKey(settledPage: Int, pageHeights: List<Int>): Pair<Int, Int> =
+    settledPage to (pageHeights.getOrNull(settledPage) ?: 0)
