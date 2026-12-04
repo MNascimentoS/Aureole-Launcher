@@ -19,7 +19,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import dev.mnascimentos.aureole.composable.clock.ClockHeaderUtils
-import dev.mnascimentos.aureole.composable.optiontile.AureoleOptionTile
+import dev.mnascimentos.aureole.composable.optiontile.AureoleCenteredOptionTile
 import dev.mnascimentos.aureole.core.data.model.ClockConfig
 import dev.mnascimentos.aureole.core.data.model.ClockLine
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleDS
@@ -38,7 +38,8 @@ private object StyleCardMetrics {
  * Clock layout picker: one card per [ClockLayoutOption], three per row, each with a miniature of its lines (the
  * time is the thick bar; the date and the message are thin, the message lighter). Stateless: the tapped layout is
  * reported through [onSelect]. The rows are not mirrored in the left-handed mode. The bars follow the clock's
- * [alignment] key (left, center, right; RF-D5); the tile label stays at the start.
+ * [alignment] key (left, center, right; RF-D5); the tile label is always centered
+ * (`clock-round-11` D-01).
  */
 @Composable
 internal fun EditClockStyleCards(
@@ -77,7 +78,7 @@ private fun RowScope.StyleCard(
     barsAlignment: Alignment.Horizontal,
     onClick: () -> Unit
 ) {
-    AureoleOptionTile(
+    AureoleCenteredOptionTile(
         sample = { StyleMiniature(lines = option.layout.lines, alignment = barsAlignment) },
         label = stringResource(option.labelRes),
         selected = isSelected,

@@ -29,23 +29,11 @@ private object OptionTileMetrics {
 }
 
 /**
- * Selectable tile with a [sample] of the option on top and its [label] below, both at the start. Stateless: the tap
- * is reported through [onClick]. The selected tile gets an outline in the high-emphasis color and is exposed as a
- * radio button. A null [onClick] leaves the tile disabled: it ignores taps and is exposed as disabled; dimming it is
- * up to the caller.
+ * Selectable tile with a [sample] of the option on top and its [label] below, both in the middle of the tile (the
+ * clock Layout and Format tiles, the group Layout tiles). Stateless: the tap is reported through [onClick]. The
+ * selected tile gets an outline in the high-emphasis color and is exposed as a radio button. A null [onClick] leaves
+ * the tile disabled: it ignores taps and is exposed as disabled; dimming it is up to the caller.
  */
-@Composable
-fun AureoleOptionTile(
-    sample: @Composable () -> Unit,
-    label: String,
-    selected: Boolean,
-    onClick: (() -> Unit)?,
-    modifier: Modifier = Modifier
-) {
-    OptionTileBody(OptionTileContent(sample, label, selected, onClick), isCentered = false, modifier = modifier)
-}
-
-/** [AureoleOptionTile] with the sample and the label in the middle of the tile (the clock Format pills). */
 @Composable
 fun AureoleCenteredOptionTile(
     sample: @Composable () -> Unit,
@@ -54,11 +42,11 @@ fun AureoleCenteredOptionTile(
     onClick: (() -> Unit)?,
     modifier: Modifier = Modifier
 ) {
-    OptionTileBody(OptionTileContent(sample, label, selected, onClick), isCentered = true, modifier = modifier)
+    OptionTileBody(OptionTileContent(sample, label, selected, onClick), modifier = modifier)
 }
 
 @Composable
-private fun OptionTileBody(content: OptionTileContent, isCentered: Boolean, modifier: Modifier = Modifier) {
+private fun OptionTileBody(content: OptionTileContent, modifier: Modifier = Modifier) {
     val (sample, label) = content
     val selected = content.selected
     val onClick = content.onClick
@@ -77,19 +65,19 @@ private fun OptionTileBody(content: OptionTileContent, isCentered: Boolean, modi
                 onClick = { onClick?.invoke() }
             )
             .padding(horizontal = AureoleDS.dimens.small, vertical = AureoleDS.dimens.xSmall),
-        horizontalAlignment = if (isCentered) Alignment.CenterHorizontally else Alignment.Start,
+        horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
         Box(
             modifier = Modifier.fillMaxWidth(),
-            contentAlignment = if (isCentered) Alignment.Center else Alignment.CenterStart
+            contentAlignment = Alignment.Center
         ) { sample() }
         AureoleText(
             text = label,
             color = if (selected) AureoleDS.colors.onSurfaceHigh else AureoleDS.colors.onSurfaceMedium,
             format = AureoleTextFormatParams(
                 style = AureoleDS.typography.labelSmall,
-                textAlign = if (isCentered) TextAlign.Center else TextAlign.Start,
+                textAlign = TextAlign.Center,
                 maxLines = 2
             )
         )
@@ -98,9 +86,9 @@ private fun OptionTileBody(content: OptionTileContent, isCentered: Boolean, modi
 
 @AureolePreview
 @Composable
-private fun AureoleOptionTilePreview() {
+private fun AureoleCenteredOptionTilePreview() {
     AureoleLauncherTheme {
-        AureoleOptionTile(
+        AureoleCenteredOptionTile(
             sample = { AureoleText(text = "17:29", color = AureoleDS.colors.onSurfaceHigh) },
             label = "24 h",
             selected = true,

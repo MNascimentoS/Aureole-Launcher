@@ -15,6 +15,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
@@ -22,10 +23,12 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import dev.mnascimentos.aureole.R
+import dev.mnascimentos.aureole.composable.colorpage.model.COLOR_ROW_DOT_TAG
 import dev.mnascimentos.aureole.composable.colorpage.model.ColorPageMetrics
 import dev.mnascimentos.aureole.composable.colorpage.model.ColorPageTile
 import dev.mnascimentos.aureole.composable.menu.AureoleMenuRow
@@ -39,8 +42,8 @@ import dev.mnascimentos.aureole.core.designsystem.utils.AureolePreview
 import kotlin.math.sqrt
 
 /**
- * A color row of a component's sheet (the clock's Colors tab, the group's Appearance tab): a 36 dp dot of the
- * current [color] (null: the "None" dot), filling the icon column (clock-round-10-2 RF-11), the [title], the color's
+ * A color row of a component's sheet (the clock's Colors tab, the group's Appearance tab): a 32 dp dot of the
+ * current [color] (null: the "None" dot), centered in the 36 dp icon column (clock-round-11 RF-02), the [title], the color's
  * name ([value]) and a chevron; the texts and the row height are those of any menu row. [onClick] opens the color
  * page.
  */
@@ -56,14 +59,16 @@ fun AureoleColorRow(
         MenuRowParams(
             title = title,
             subtitle = value,
-            // The dot takes the whole 36 dp icon column, without the inset of the other dots (clock-round-10-2 RF-11,
-            // D-12 C): the given modifier is the 22 dp of the menu icons, so the row passes its own.
+            // A 32 dp dot centered in the 36 dp icon column, without the inset of the other dots (clock-round-11 D-03):
+            // the given modifier is the 22 dp of the menu icons, so the row passes its own.
             icon = { _, _ ->
-                val dot = Modifier.size(AureoleDS.dimens.iconXLarge)
-                if (color == null) {
-                    NoneColorDot(modifier = dot, hasInset = false)
-                } else {
-                    ColorDot(color = color, modifier = dot, hasInset = false)
+                Box(modifier = Modifier.size(AureoleDS.dimens.iconXLarge), contentAlignment = Alignment.Center) {
+                    val dot = Modifier.size(AureoleDS.dimens.iconXLargeDot).testTag(COLOR_ROW_DOT_TAG)
+                    if (color == null) {
+                        NoneColorDot(modifier = dot, hasInset = false)
+                    } else {
+                        ColorDot(color = color, modifier = dot, hasInset = false)
+                    }
                 }
             },
             showChevron = true,

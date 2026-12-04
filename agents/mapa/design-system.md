@@ -8,7 +8,7 @@ Base: `app/src/main/java/dev/mnascimentos/aureole/core/designsystem/`. Acesso: `
 | Espaço | zero 0, minimal 2, xxSmall 4, xSmall 8, smallCompact 10, small 12, medium 16, large 24, xLarge 32, xxLarge 40 |
 | Layout | minTouchTarget 48, sheetHeaderGap 12, fadingEdge 16, swatchLabelWidth 64, homeTopGrabZone 40 |
 | Tamanhos | itemHeightExtraLarge 52, menuRowHeight 56, avatarSize 64, quickActionIconSize 50, sizeLarge 68, sizeExtraLarge 120, controlHeight 44, dragHandleWidth 44, dragHandleHeight 38, clockLineHeightLarge 14, dashLength 6, floatingElevation 8, previewListMaxHeight 300, shortcutTileHeight 92, settingsContentMaxWidth 480, backgroundThumbHeight 84 |
-| Ícones | iconXSmall 12, iconSmallCompact 14, iconSmall 16, iconMediumSmall 18, sheetHeaderLogo 20, iconMedium 20, iconLargePlus 22, iconLarge 24, iconXLargeSmall 26, iconXLargeMedium 28, iconXLarge 36, iconHuge 40 |
+| Ícones | iconXSmall 12, iconSmallCompact 14, iconSmall 16, iconMediumSmall 18, sheetHeaderLogo 20, iconMedium 20, iconLargePlus 22, iconLarge 24, iconXLargeSmall 26, iconXLargeMedium 28, iconXLargeDot 32 (bolinha da linha de cor), iconXLarge 36, iconHuge 40 |
 | Bordas | borderMinimal 1, borderMax 3 |
 | Raios | radiusMinimal 4, radiusXSmall 8, radiusSmallCompact 10, radiusSmall 12, radiusMedium 16, radiusMediumLarge 20, radiusLarge 24, radiusAppIcon 12, radiusFull 100 |
 - Raios escalam em runtime por `AureoleDimens.forCornerRadius(userDp)` (padrão 20, `SettingsRepository.DEFAULT_CORNER_RADIUS_DP`). Não há tokens em sp aqui.
