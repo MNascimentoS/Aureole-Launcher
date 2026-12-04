@@ -16,6 +16,7 @@ import dev.mnascimentos.aureole.core.data.model.ContainerItemEntity
 import dev.mnascimentos.aureole.core.data.model.ContainerItemType
 import dev.mnascimentos.aureole.core.data.model.ContainerModel
 import dev.mnascimentos.aureole.core.data.model.OnboardingStage
+import dev.mnascimentos.aureole.core.designsystem.model.SHEET_PAGE_SLIDE_MS
 import dev.mnascimentos.aureole.core.designsystem.palette.frostbitePalette
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleLauncherTheme
 import dev.mnascimentos.aureole.feature.home.components.containers.model.EditContainerScreenParams
@@ -159,6 +160,26 @@ class GroupSheetScreenTest {
     }
 
     @Test
+    fun `the color page slides in over the Appearance tab and back (clock-round-11 RF-08)`() {
+        setSheet(isNew = false)
+        composeTestRule.onNodeWithText("Appearance").performClick()
+        composeTestRule.waitForIdle()
+        composeTestRule.mainClock.autoAdvance = false
+
+        composeTestRule.onNodeWithText("Group background").performClick()
+        composeTestRule.mainClock.advanceTimeBy(SHEET_PAGE_SLIDE_MS / 2L)
+        composeTestRule.onNodeWithText("Only for this group").assertExists()
+        composeTestRule.onNodeWithText("Items").assertExists()
+
+        composeTestRule.mainClock.advanceTimeBy(SHEET_PAGE_SLIDE_MS.toLong() + FRAME_MS)
+        composeTestRule.onNodeWithText("Items").assertDoesNotExist()
+        composeTestRule.pressSystemBack()
+        composeTestRule.mainClock.advanceTimeBy(SHEET_PAGE_SLIDE_MS.toLong() + FRAME_MS)
+        composeTestRule.onNodeWithText("Only for this group").assertDoesNotExist()
+        composeTestRule.onNodeWithText("Items").assertIsDisplayed()
+    }
+
+    @Test
     fun `when a folder of the group is tapped, should open its form in the sheet`() {
         val folder = AppFolder(id = "folder", panelId = "group", name = "Misc", appPackageNames = listOf(APP_PACKAGE))
         val item = ContainerItemEntity(
@@ -177,6 +198,7 @@ class GroupSheetScreenTest {
 
     private companion object {
         const val OPEN_MS = 500L
+        const val FRAME_MS = 32L
         const val SAVED_HINT = "Your changes are saved automatically when you close"
         const val APP_LABEL = "Camera"
         const val APP_PACKAGE = "com.example.camera"

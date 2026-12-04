@@ -8,6 +8,12 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 
 /**
+ * Slide of a page of a sheet coming in or going back to the tabs (or to the list, in Settings), and fade of the sheet
+ * title that changes with it (clock-round-11 RF-07, D-06 A).
+ */
+const val SHEET_PAGE_SLIDE_MS = 280
+
+/**
  * Live height of the overlay sheet, in pixels.
  *
  * At rest the sheet hugs its content and [pinnedHeight] is null. While a finger moves it, or while it

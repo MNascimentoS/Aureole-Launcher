@@ -14,6 +14,9 @@ import androidx.compose.ui.res.stringResource
 import dev.mnascimentos.aureole.R
 import dev.mnascimentos.aureole.composable.LocalHomeUiState
 import dev.mnascimentos.aureole.composable.ProvideHomeUiState
+import dev.mnascimentos.aureole.composable.sheets.SheetTabBarVisibility
+import dev.mnascimentos.aureole.composable.sheets.isTabBarDrawn
+import dev.mnascimentos.aureole.composable.sheets.rememberSheetTabBarState
 import dev.mnascimentos.aureole.core.data.model.ContainerModel
 import dev.mnascimentos.aureole.core.data.model.FolderDetails
 import dev.mnascimentos.aureole.core.designsystem.components.AureoleEditOverlay
@@ -22,6 +25,7 @@ import dev.mnascimentos.aureole.core.designsystem.theme.AureoleLauncherTheme
 import dev.mnascimentos.aureole.core.designsystem.utils.AureolePreview
 import dev.mnascimentos.aureole.feature.home.components.containers.model.EditContainerCloser
 import dev.mnascimentos.aureole.feature.home.components.containers.model.EditContainerScreenParams
+import dev.mnascimentos.aureole.feature.home.components.containers.model.GroupBottomBarParams
 import dev.mnascimentos.aureole.feature.home.components.containers.model.GroupRemoval
 import dev.mnascimentos.aureole.feature.home.components.containers.model.GroupRemovalBar
 import dev.mnascimentos.aureole.feature.home.components.containers.model.GroupSheetBodyParams
@@ -69,6 +73,8 @@ fun EditContainerScreen(
             tips.onTabSelected(tab)
         }
         val removal = rememberGroupRemoval(state, effectiveUiState.isLeftHandedMode)
+        // The tab bar shrinks and fades with the tabs when a color page slides in (clock-round-11 RF-08).
+        val tabBar = rememberSheetTabBarState(isOnTabs = nav.page !is GroupSheetPage.Color)
         val baseConfig = groupBaseConfig(
             params = params,
             frame = GroupSheetFrame(
@@ -84,9 +90,12 @@ fun EditContainerScreen(
             modifier = modifier,
             state = overlayState,
             params = AureoleEditOverlayParams(
-                config = baseConfig.forGroupPage(nav, state, onBack = goBack, onClose = closer::closeOnce),
+                config = baseConfig.forGroupPage(nav, state, onBack = goBack, onClose = closer::closeOnce).let {
+                    // While the tab bar shrinks away it keeps its margins, so the sheet does not jump.
+                    if (nav.page is GroupSheetPage.Color && tabBar.isTabBarDrawn) it.copy(hasTabBottomBar = true) else it
+                },
                 previewContent = { GroupPreviewSlot(params, nav, state) },
-                bottomBarContent = groupBottomBar(nav, state, removal.bar, tips, selectTab),
+                bottomBarContent = groupBottomBar(GroupBottomBarParams(nav, state, removal.bar, tips, tabBar), selectTab),
                 sheetContent = {
                     GroupSheetBody(
                         GroupSheetBodyParams(
@@ -104,35 +113,43 @@ fun EditContainerScreen(
     }
 }
 
-/** What sits under the content: the tab bar with its notices on the tabs, the "Create folder" button on its page. */
+/**
+ * What sits under the content: the tab bar with its notices on the tabs, shrinking away while a color page slides in
+ * ([GroupBottomBarParams.tabBar]), the "Create folder" button on its page.
+ */
 private fun groupBottomBar(
-    nav: GroupSheetNav,
-    state: EditContainerState,
-    removal: GroupRemovalBar,
-    tips: GroupTipFlow,
+    params: GroupBottomBarParams,
     onTabSelected: (GroupTab) -> Unit
-): (@Composable ColumnScope.() -> Unit)? = when (nav.page) {
-    GroupSheetPage.Tabs -> {
-        {
+): (@Composable ColumnScope.() -> Unit)? {
+    val nav = params.nav
+    val tabBar: @Composable ColumnScope.() -> Unit = {
+        SheetTabBarVisibility(params.tabBar) {
             GroupSheetBottomBar(
                 nav = nav,
-                removal = removal,
-                isLayoutPulsing = tips.tip == GroupTip.CHOOSE_POSITION,
+                removal = params.removal,
+                isLayoutPulsing = params.tips.tip == GroupTip.CHOOSE_POSITION,
                 onTabSelected = onTabSelected
             )
         }
     }
-    GroupSheetPage.NewFolder -> {
-        {
-            val defaultName = stringResource(R.string.home_container_group_folder_default_name)
-            GroupNewFolderFooter(selectedCount = nav.newFolder.apps.size) {
-                val draft = nav.newFolder
-                state.addFolder(FolderDetails(name = draft.name.ifBlank { defaultName }.trim()), draft.apps)
-                nav.back()
+    return when (nav.page) {
+        GroupSheetPage.Tabs -> tabBar
+        is GroupSheetPage.Color -> if (params.tabBar.isTabBarDrawn) tabBar else null
+        GroupSheetPage.NewFolder -> {
+            {
+                val defaultName = stringResource(R.string.home_container_group_folder_default_name)
+                GroupNewFolderFooter(selectedCount = nav.newFolder.apps.size) {
+                    val draft = nav.newFolder
+                    params.state.addFolder(
+                        FolderDetails(name = draft.name.ifBlank { defaultName }.trim()),
+                        draft.apps
+                    )
+                    nav.back()
+                }
             }
         }
+        else -> null
     }
-    else -> null
 }
 
 /** The item removed with × and its Undo for 4 s (RF-C6); a new removal replaces the one still offered. */

@@ -1,6 +1,7 @@
 package dev.mnascimentos.aureole.feature.home.components.clock
 
 import androidx.annotation.StringRes
+import androidx.compose.animation.core.MutableTransitionState
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.pager.PagerState
 import androidx.compose.runtime.Composable
@@ -10,7 +11,10 @@ import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.compose.ui.res.stringResource
 import dev.mnascimentos.aureole.R
 import dev.mnascimentos.aureole.composable.sheets.AureoleSheetSavedHint
+import dev.mnascimentos.aureole.composable.sheets.SheetPageSwitch
+import dev.mnascimentos.aureole.composable.sheets.SheetTabBarVisibility
 import dev.mnascimentos.aureole.composable.sheets.asSheetPage
+import dev.mnascimentos.aureole.composable.sheets.isTabBarDrawn
 import dev.mnascimentos.aureole.composable.sheets.model.ComponentColorRole
 import dev.mnascimentos.aureole.core.designsystem.model.AureoleEditOverlayConfig
 import dev.mnascimentos.aureole.core.designsystem.palette.ThemeColorRef
@@ -57,14 +61,17 @@ internal fun clockColorUpdate(actions: HomeScreenActions, role: ComponentColorRo
     ComponentColorRole.CARD -> actions.onUpdateClockBackgroundColor
 }
 
-/** The bottom bar under the tabs; none on a page, which hides the tab bar (RF-E5). */
+/**
+ * The bottom bar under the tabs: on a page the tab bar shrinks and fades out with the tabs ([tabBar], clock-round-11
+ * RF-07), then the sheet has none, as the color page always did (RF-E5).
+ */
 internal fun clockBottomBar(
-    page: ClockSheetPage?,
+    tabBar: MutableTransitionState<Boolean>,
     clockState: MainUiState,
     actions: HomeScreenActions,
     pagerState: PagerState
-): (@Composable ColumnScope.() -> Unit)? = if (page == null) {
-    { EditClockBottomBar(clockState, actions, pagerState) }
+): (@Composable ColumnScope.() -> Unit)? = if (tabBar.isTabBarDrawn) {
+    { SheetTabBarVisibility(tabBar) { EditClockBottomBar(clockState, actions, pagerState) } }
 } else {
     null
 }
@@ -83,21 +90,24 @@ internal fun EditClockSheetBody(
 ) {
     // Outlives the pages, so coming back to the tabs keeps the height of the session (RF-C2).
     val sessionTallest = remember { IntArray(1) }
-    when (page) {
-        is ClockSheetPage.Color -> EditClockColorPage(uiState = params.uiState, role = page.role) {
-            onColorPicked(page.role, it)
+    // The page slides in over the tabs and back, as in Settings (clock-round-11 RF-07, D-06 A).
+    SheetPageSwitch(page = page, isOnTabs = { it == null }) { shown ->
+        when (shown) {
+            is ClockSheetPage.Color -> EditClockColorPage(uiState = params.uiState, role = shown.role) {
+                onColorPicked(shown.role, it)
+            }
+            ClockSheetPage.Font -> EditClockFontPage(
+                uiState = params.uiState,
+                actions = params.actions,
+                nowMillis = params.nowMillis
+            )
+            null -> EditClockPager(
+                pagerState = pagerState,
+                params = params,
+                sessionTallest = sessionTallest,
+                pageHeights = pageHeights
+            )
         }
-        ClockSheetPage.Font -> EditClockFontPage(
-            uiState = params.uiState,
-            actions = params.actions,
-            nowMillis = params.nowMillis
-        )
-        null -> EditClockPager(
-            pagerState = pagerState,
-            params = params,
-            sessionTallest = sessionTallest,
-            pageHeights = pageHeights
-        )
     }
 }
 

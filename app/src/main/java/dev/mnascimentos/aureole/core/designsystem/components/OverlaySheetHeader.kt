@@ -1,5 +1,6 @@
 package dev.mnascimentos.aureole.core.designsystem.components
 
+import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.EaseOut
 import androidx.compose.animation.core.FiniteAnimationSpec
 import androidx.compose.animation.core.Spring
@@ -41,6 +42,7 @@ import dev.mnascimentos.aureole.core.designsystem.icons.Logo
 import dev.mnascimentos.aureole.core.designsystem.model.HEADER_LOGO_PRESS_MS
 import dev.mnascimentos.aureole.core.designsystem.model.HEADER_LOGO_RELEASE_DAMPING
 import dev.mnascimentos.aureole.core.designsystem.model.OverlayHeaderTitle
+import dev.mnascimentos.aureole.core.designsystem.model.SHEET_PAGE_SLIDE_MS
 import dev.mnascimentos.aureole.core.designsystem.model.headerLogoPose
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleDS
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleLauncherTheme
@@ -124,15 +126,23 @@ private fun HeaderTitle(title: OverlayHeaderTitle) {
             modifier = Modifier.weight(1f, fill = false),
             horizontalAlignment = if (isCentered) Alignment.CenterHorizontally else Alignment.Start
         ) {
-            Text(
-                text = title.text,
-                style = AureoleDS.typography.titleLarge,
-                fontWeight = FontWeight.Bold,
-                color = AureoleDS.colors.onSurfaceHigh,
-                textAlign = textAlign,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
+            // A page coming in or going back changes the title: the old one fades into the new one in the time of
+            // the slide (clock-round-11 RF-07).
+            Crossfade(
+                targetState = title.text,
+                animationSpec = tween(SHEET_PAGE_SLIDE_MS),
+                label = "sheetTitle"
+            ) { text ->
+                Text(
+                    text = text,
+                    style = AureoleDS.typography.titleLarge,
+                    fontWeight = FontWeight.Bold,
+                    color = AureoleDS.colors.onSurfaceHigh,
+                    textAlign = textAlign,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
             if (subtitle != null) {
                 Text(
                     text = subtitle,

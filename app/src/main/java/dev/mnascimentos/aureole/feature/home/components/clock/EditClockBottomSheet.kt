@@ -29,6 +29,8 @@ import dev.mnascimentos.aureole.R
 import dev.mnascimentos.aureole.composable.clock.model.ClockHazeConfig
 import dev.mnascimentos.aureole.composable.clock.scaledLayout
 import dev.mnascimentos.aureole.composable.preview.model.previewFitScale
+import dev.mnascimentos.aureole.composable.sheets.isTabBarDrawn
+import dev.mnascimentos.aureole.composable.sheets.rememberSheetTabBarState
 import dev.mnascimentos.aureole.composable.showsHomeSheetLogo
 import dev.mnascimentos.aureole.core.designsystem.components.AureoleEditOverlay
 import dev.mnascimentos.aureole.core.designsystem.model.AureoleEditOverlayConfig
@@ -105,6 +107,7 @@ internal fun EditClockOverlay(
     )
 
     val page = openPage
+    val tabBar = rememberSheetTabBarState(isOnTabs = page == null)
     // The color pages and the "Clock font" page replace the tabs inside this sheet (RF-E4, D-02; clock-round-11 RF-05).
     Box(modifier = modifier.fillMaxSize()) {
         AureoleEditOverlay(
@@ -120,9 +123,12 @@ internal fun EditClockOverlay(
                     page = page,
                     onBack = { openPage = null },
                     onClose = { isVisible = false }
+                ).copy(
+                    // While the tab bar shrinks away it keeps its margins, so the sheet does not jump (RF-07).
+                    hasTabBottomBar = tabBar.isTabBarDrawn
                 ),
                 previewContent = preview,
-                bottomBarContent = clockBottomBar(page, clockState, actions, pagerState),
+                bottomBarContent = clockBottomBar(tabBar, clockState, actions, pagerState),
                 sheetContent = {
                     EditClockSheetBody(
                         page = page,
