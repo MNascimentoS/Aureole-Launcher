@@ -174,7 +174,6 @@
     <string name="overlay_sheet_saved_hint">Suas mudanças são salvas automaticamente ao fechar</string>
     <string name="home_clock_undo_updated">Relógio atualizado</string>
     <string name="home_clock_greeting_text">Texto da Saudação</string>
-    <string name="home_clock_greeting_placeholder">Ex: Bem-vindo(a) de volta!</string>
     <string name="home_clock_alignment">Alinhamento</string>
     <string name="home_clock_align_left">Esquerda</string>
     <string name="home_clock_align_center">Centro</string>

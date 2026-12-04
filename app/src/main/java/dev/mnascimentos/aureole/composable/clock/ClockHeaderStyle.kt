@@ -1,8 +1,11 @@
 package dev.mnascimentos.aureole.composable.clock
 
 import androidx.annotation.StringRes
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.HazeStyle
@@ -32,6 +35,14 @@ internal fun greetingRes(hour: Int): Int = when (hour) {
 /** Hour of the day (0–23) at [timeMillis] in the default time zone. */
 internal fun hourOfDay(timeMillis: Long = System.currentTimeMillis()): Int =
     Calendar.getInstance().apply { this.timeInMillis = timeMillis }.get(Calendar.HOUR_OF_DAY)
+
+/**
+ * The greeting the clock shows for the hour it is now (the message of a layout with one when no custom text is set);
+ * the clock editor shows it as the hint of the message field (clock-round-11 RF-03, D-08 C).
+ */
+@Composable
+@ReadOnlyComposable
+internal fun currentHourGreeting(): String = stringResource(greetingRes(hourOfDay()))
 
 /** Background behind the clock: transparent when off, [surfaceColor] unless a custom [bgColorInt] is set. */
 internal fun resolveClockBgColor(

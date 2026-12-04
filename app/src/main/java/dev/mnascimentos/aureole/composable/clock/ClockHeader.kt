@@ -72,7 +72,7 @@ fun ClockHeader(
     val hazeTintColor = AureoleDS.colors.surfaceVariant
     val hazeBlurRadius = glassBlurRadius(AureoleDS.dimens.large)
     val sidePadding = AureoleDS.dimens.large
-    val hourGreeting = stringResource(greetingRes(hourOfDay()))
+    val hourGreeting = currentHourGreeting()
     val fontScale = LocalDensity.current.fontScale
 
     // A style saved by an older version reads as its layout and message, so the look never changes.
