@@ -27,3 +27,14 @@ data class GestureZoneState(
     val canExpand: Boolean = true,
     val isDismissArmed: Boolean = false
 )
+
+/**
+ * What moves a stacked sheet and its preview while the overlay opens, closes or expands.
+ *
+ * @property hiddenFraction How much of the sheet is still below the screen (1 → 0 opening, 0 → 1 closing).
+ * @property previewAlpha Opacity of the preview above the sheet; at 0 the preview is not placed.
+ */
+internal data class StackedSheetMotion(
+    val hiddenFraction: () -> Float,
+    val previewAlpha: () -> Float
+)

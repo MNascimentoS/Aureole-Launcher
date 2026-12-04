@@ -24,13 +24,22 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.IntOffset
+import dev.mnascimentos.aureole.core.designsystem.model.SHEET_PAGE_EASING_X1
+import dev.mnascimentos.aureole.core.designsystem.model.SHEET_PAGE_EASING_X2
+import dev.mnascimentos.aureole.core.designsystem.model.SHEET_PAGE_EASING_Y1
+import dev.mnascimentos.aureole.core.designsystem.model.SHEET_PAGE_EASING_Y2
 import dev.mnascimentos.aureole.core.designsystem.model.SHEET_PAGE_FADE_OUT_MS
 import dev.mnascimentos.aureole.core.designsystem.model.SHEET_PAGE_SLIDE_FRACTION
 import dev.mnascimentos.aureole.core.designsystem.model.SHEET_PAGE_SLIDE_MS
 import kotlin.math.roundToInt
 
 /** Starts fast and settles softly, as the Material "emphasized decelerate" curve. */
-private val SheetPageEasing = CubicBezierEasing(0.05f, 0.7f, 0.1f, 1f)
+private val SheetPageEasing = CubicBezierEasing(
+    SHEET_PAGE_EASING_X1,
+    SHEET_PAGE_EASING_Y1,
+    SHEET_PAGE_EASING_X2,
+    SHEET_PAGE_EASING_Y2
+)
 
 /**
  * The slide of a page inside a sheet (the Settings pickers, the clock and group pages; clock-round-11 D-06 A, D-07 B),

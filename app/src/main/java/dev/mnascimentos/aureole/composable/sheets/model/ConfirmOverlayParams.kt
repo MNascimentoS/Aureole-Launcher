@@ -14,10 +14,6 @@ import dev.chrisbanes.haze.HazeState
  * @property hasSecondary False leaves only the filled button, full width (editors that apply on the spot).
  * @property onSettingsClick Opens the Aureole settings from the header logo; null hides the logo.
  * @property hazeState Blur state of the screen behind the overlay.
- * @property primaryHoldMs When set, the filled button becomes the error colored hold button (fires after this
- * many milliseconds of holding), for actions that cannot be undone.
- * @property isPrimaryAwayFromThumb Puts the filled button on the side opposite to the thumb, so a destructive
- * action is never the easiest one to hit.
  * @property onSecondary Called when the outlined button is tapped; the overlay then closes. Swiping down and tapping
  * outside do not call it.
  */
@@ -31,7 +27,5 @@ data class ConfirmOverlayParams(
     val hasSecondary: Boolean = true,
     val onSettingsClick: (() -> Unit)? = null,
     val hazeState: HazeState? = null,
-    val primaryHoldMs: Long? = null,
-    val isPrimaryAwayFromThumb: Boolean = false,
     val onSecondary: (() -> Unit)? = null
 )

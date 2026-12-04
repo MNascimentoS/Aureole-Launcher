@@ -19,6 +19,12 @@ const val SHEET_PAGE_FADE_OUT_MS = 120
 /** How far a page slides, as a fraction of the sheet width: a short shift, not the whole width. */
 const val SHEET_PAGE_SLIDE_FRACTION = 0.2f
 
+/** Control points of the page slide easing, the Material "emphasized decelerate" curve (x1, y1, x2, y2). */
+const val SHEET_PAGE_EASING_X1 = 0.05f
+const val SHEET_PAGE_EASING_Y1 = 0.7f
+const val SHEET_PAGE_EASING_X2 = 0.1f
+const val SHEET_PAGE_EASING_Y2 = 1f
+
 /**
  * Live height of the overlay sheet, in pixels.
  *

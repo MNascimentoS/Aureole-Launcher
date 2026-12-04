@@ -41,7 +41,9 @@ data class MenuSheetParams(
     val onSettingsClick: (() -> Unit)? = null,
     val bottomBar: (@Composable () -> Unit)? = null,
     val host: OverlayHostSpec = OverlayHostSpec(),
-    val showHeaderAction: Boolean = true
+    val showHeaderAction: Boolean = true,
+    /** What the sheet shows; when it changes the content scrolls back to the top and the sheet measures again. */
+    val contentKey: Any? = null
 )
 
 /** Fraction (0 to 1) of a hold that has elapsed. */

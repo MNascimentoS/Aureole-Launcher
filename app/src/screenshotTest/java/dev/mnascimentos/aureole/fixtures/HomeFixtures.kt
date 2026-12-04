@@ -50,6 +50,25 @@ internal val TidepoolOutfitTheme = PreviewTheme("Tidepool", "Outfit")
 internal val NavyMonoTheme = PreviewTheme("Navy", "JetBrains Mono")
 internal val NeonCityOrbitronTheme = PreviewTheme("Neon City", "Orbitron")
 
+/** Os 17 temas novos da tela "Home com temas", cada um com paleta e fonte próprias (themes RF-03). */
+internal val EmberTailBebasNeueTheme = PreviewTheme("Ember Tail", "Bebas Neue")
+internal val ForestLoraTheme = PreviewTheme("Forest", "Lora")
+internal val CherryBlossomQuicksandTheme = PreviewTheme("Cherry Blossom", "Quicksand")
+internal val GoldPlayfairDisplayTheme = PreviewTheme("Gold", "Playfair Display")
+internal val VioletRighteousTheme = PreviewTheme("Violet", "Righteous")
+internal val FjordManropeTheme = PreviewTheme("Fjord", "Manrope")
+internal val MidnightFogSpaceGroteskTheme = PreviewTheme("Midnight Fog", "Space Grotesk")
+internal val CrimsonAbrilFatfaceTheme = PreviewTheme("Crimson", "Abril Fatface")
+internal val MossNunitoTheme = PreviewTheme("Moss", "Nunito")
+internal val MonochromeVT323Theme = PreviewTheme("Monochrome", "VT323")
+internal val CopperJosefinSansTheme = PreviewTheme("Copper", "Josefin Sans")
+internal val SkyMichromaTheme = PreviewTheme("Sky", "Michroma")
+internal val SunsetPoppinsTheme = PreviewTheme("Sunset", "Poppins")
+internal val LavenderLexendTheme = PreviewTheme("Lavender", "Lexend")
+internal val AbyssAudiowideTheme = PreviewTheme("Abyss", "Audiowide")
+internal val VoltAmberSpecialEliteTheme = PreviewTheme("Volt Amber", "Special Elite")
+internal val MochaDMSerifDisplayTheme = PreviewTheme("Mocha", "DM Serif Display")
+
 /** O [AureoleThemeConfig] de [theme], com paleta e fonte do catálogo do app e [dimens]. */
 @Composable
 @ReadOnlyComposable

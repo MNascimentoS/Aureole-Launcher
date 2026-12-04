@@ -2,14 +2,15 @@
  * Confirmação.
  *
  * @en Confirmation
- * @area home
+ * @area ajustes
  * @paisagem
  */
 package dev.mnascimentos.aureole.telas.confirmacao
 
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.res.stringResource
 import com.android.tools.screenshot.PreviewTest
-import dev.mnascimentos.aureole.composable.actions.model.HOLD_CONFIRM_MS
+import dev.mnascimentos.aureole.R
 import dev.mnascimentos.aureole.composable.sheets.AureoleConfirmDialog
 import dev.mnascimentos.aureole.composable.sheets.model.ConfirmDialogParams
 import dev.mnascimentos.aureole.core.designsystem.utils.AureoleLandscapePreview
@@ -18,11 +19,11 @@ import dev.mnascimentos.aureole.feature.home.model.MainUiState
 import dev.mnascimentos.aureole.fixtures.HomeBehindCase
 
 /**
- * Padrão.
+ * Tela de bloqueio.
  *
- * Confirmação simples: restaurar o layout da home.
+ * Confirmação real de usar o fundo também na tela de bloqueio ("Use on lock screen?").
  *
- * @en Default
+ * @en Lock screen
  */
 @PreviewTest
 @AureolePreview
@@ -31,34 +32,12 @@ import dev.mnascimentos.aureole.fixtures.HomeBehindCase
 private fun PadraoScreenshotTest() = HomeBehindCase(MainUiState()) {
     AureoleConfirmDialog(
         params = ConfirmDialogParams(
-            title = "Reset layout?",
-            message = "Items go back to the starting position of the home screen.",
-            confirmLabel = "Restore",
-            onConfirm = {},
-            onDismiss = {}
-        )
-    )
-}
-
-/**
- * Segurar para resetar.
- *
- * Confirmação destrutiva: resetar o launcher segurando o botão.
- *
- * @en Hold to reset
- */
-@PreviewTest
-@AureolePreview
-@Composable
-private fun ResetarScreenshotTest() = HomeBehindCase(MainUiState()) {
-    AureoleConfirmDialog(
-        params = ConfirmDialogParams(
-            title = "Reset launcher?",
-            message = "Erases all your settings and starts over. This cannot be undone.",
-            confirmLabel = "Hold to reset",
+            title = stringResource(R.string.settings_lock_screen_notice_title),
+            message = stringResource(R.string.settings_lock_screen_notice_message),
+            confirmLabel = stringResource(R.string.settings_lock_screen_notice_confirm),
             onConfirm = {},
             onDismiss = {},
-            holdMs = HOLD_CONFIRM_MS
+            cancelLabel = stringResource(R.string.settings_lock_screen_notice_cancel)
         )
     )
 }
