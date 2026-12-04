@@ -75,6 +75,7 @@ fun EditContainerScreen(
         val removal = rememberGroupRemoval(state, effectiveUiState.isLeftHandedMode)
         // The tab bar shrinks and fades with the tabs when a color page slides in (clock-round-11 RF-08).
         val tabBar = rememberSheetTabBarState(isOnTabs = nav.page !is GroupSheetPage.Color)
+        val bar = GroupBottomBarParams(nav, state, removal.bar, tips, tabBar)
         val baseConfig = groupBaseConfig(
             params = params,
             frame = GroupSheetFrame(
@@ -90,12 +91,9 @@ fun EditContainerScreen(
             modifier = modifier,
             state = overlayState,
             params = AureoleEditOverlayParams(
-                config = baseConfig.forGroupPage(nav, state, onBack = goBack, onClose = closer::closeOnce).let {
-                    // While the tab bar shrinks away it keeps its margins, so the sheet does not jump.
-                    if (nav.page is GroupSheetPage.Color && tabBar.isTabBarDrawn) it.copy(hasTabBottomBar = true) else it
-                },
+                config = baseConfig.forGroupPage(nav, state, goBack, closer::closeOnce, tabBar.isTabBarDrawn),
                 previewContent = { GroupPreviewSlot(params, nav, state) },
-                bottomBarContent = groupBottomBar(GroupBottomBarParams(nav, state, removal.bar, tips, tabBar), selectTab),
+                bottomBarContent = groupBottomBar(bar, selectTab),
                 sheetContent = {
                     GroupSheetBody(
                         GroupSheetBodyParams(

@@ -23,7 +23,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 
-/** The greeting of the hour as the hint of the empty message field, and typing over it (clock-round-11 RF-03, RF-04). */
+/** The greeting of the hour as the hint of the empty message field, and typing over it (clock-round-11 RF-03). */
 @RunWith(RobolectricTestRunner::class)
 class EditClockMessageHintTest {
 

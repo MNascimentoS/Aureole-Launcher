@@ -9,17 +9,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.foundation.text.input.InputTransformation
-import androidx.compose.foundation.text.input.TextFieldLineLimits
-import androidx.compose.foundation.text.input.rememberTextFieldState
-import androidx.compose.material3.OutlinedTextFieldDefaults
-import androidx.compose.material3.TextFieldLabelPosition
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -27,7 +17,6 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import dev.mnascimentos.aureole.R
-import dev.mnascimentos.aureole.composable.clock.currentHourGreeting
 import dev.mnascimentos.aureole.composable.controls.AureoleSegmentedControl
 import dev.mnascimentos.aureole.composable.controls.model.SegmentStyle
 import dev.mnascimentos.aureole.composable.menu.AureoleMenuRow
@@ -89,8 +78,8 @@ internal fun EditClockStyleSection(
  * Style › Message: the "Custom text" switch (off = the greeting of the day) and, only with it on, the text field
  * (clock-round-10-2 RF-05): off, the field and the 8 dp above it leave the tab; turning it off keeps the saved text,
  * which comes back when it is on again. The field keeps its 56 dp and the "Greeting text" label on its border
- * (clock-round-10 D-02 A). Empty, its grey hint is the greeting of the hour the clock is showing (clock-round-11 RF-03).
- * No height animation, as the rest of the message section (see `EditClockPager`).
+ * (clock-round-10 D-02 A). Empty, its grey hint is the greeting of the hour the clock is showing
+ * (clock-round-11 RF-03). No height animation, as the rest of the message section (see `EditClockPager`).
  */
 @Composable
 private fun EditClockMessageControls(
@@ -111,33 +100,6 @@ private fun EditClockMessageControls(
         Spacer(modifier = Modifier.height(AureoleDS.dimens.xSmall))
         EditClockGreetingField(text = text, onTextChange = onTextChange)
     }
-}
-
-/**
- * The "Greeting text" field. Empty, its hint is the greeting the clock shows now, and nothing is saved until the user
- * types (clock-round-11 D-08 C); the label stays on the border, so the hint shows before the field is focused (D-09).
- * Every edit goes to [onTextChange], as before.
- */
-@Composable
-private fun EditClockGreetingField(text: String, onTextChange: (String) -> Unit) {
-    val state = rememberTextFieldState(text)
-    val latestOnChange by rememberUpdatedState(onTextChange)
-    // Reports every edit as it is made, as the old onValueChange did.
-    val reportsEdits = remember { InputTransformation { latestOnChange(asCharSequence().toString()) } }
-    OutlinedTextField(
-        state = state,
-        inputTransformation = reportsEdits,
-        labelPosition = TextFieldLabelPosition.Attached(alwaysMinimize = true),
-        label = { AureoleText(stringResource(R.string.home_clock_greeting_text)) },
-        placeholder = { AureoleText(currentHourGreeting()) },
-        lineLimits = TextFieldLineLimits.SingleLine,
-        shape = RoundedCornerShape(AureoleDS.dimens.radiusMedium),
-        colors = OutlinedTextFieldDefaults.colors(
-            focusedTextColor = AureoleDS.colors.onSurfaceHigh,
-            unfocusedTextColor = AureoleDS.colors.onSurfaceHigh
-        ),
-        modifier = Modifier.fillMaxWidth()
-    )
 }
 
 @Composable

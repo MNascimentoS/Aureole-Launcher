@@ -43,9 +43,9 @@ import kotlin.math.sqrt
 
 /**
  * A color row of a component's sheet (the clock's Colors tab, the group's Appearance tab): a 32 dp dot of the
- * current [color] (null: the "None" dot), centered in the 36 dp icon column (clock-round-11 RF-02), the [title], the color's
- * name ([value]) and a chevron; the texts and the row height are those of any menu row. [onClick] opens the color
- * page.
+ * current [color] (null: the "None" dot), centered in the 36 dp icon column (clock-round-11 RF-02), the [title], the
+ * color's name ([value]) and a chevron; the texts and the row height are those of any menu row. [onClick] opens the
+ * color page.
  */
 @Composable
 fun AureoleColorRow(

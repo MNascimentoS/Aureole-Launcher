@@ -7,10 +7,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import dev.mnascimentos.aureole.composable.sheets.FontPickerGrid
 import dev.mnascimentos.aureole.composable.sheets.PalettePickerGrid
-import dev.mnascimentos.aureole.composable.sheets.sheetPageSlide
 import dev.mnascimentos.aureole.composable.sheets.model.basePaletteName
 import dev.mnascimentos.aureole.composable.sheets.model.fontNameOf
 import dev.mnascimentos.aureole.composable.sheets.model.resolvePreviewConfig
+import dev.mnascimentos.aureole.composable.sheets.sheetPageSlide
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleDS
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleLauncherTheme
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleThemeConfig

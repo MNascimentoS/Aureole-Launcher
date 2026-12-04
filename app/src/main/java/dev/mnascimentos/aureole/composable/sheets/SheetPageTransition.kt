@@ -84,10 +84,12 @@ val MutableTransitionState<Boolean>.isTabBarDrawn: Boolean
 @Composable
 fun ColumnScope.SheetTabBarVisibility(
     state: MutableTransitionState<Boolean>,
+    modifier: Modifier = Modifier,
     content: @Composable ColumnScope.() -> Unit
 ) {
     AnimatedVisibility(
         visibleState = state,
+        modifier = modifier,
         enter = expandVertically(tween(SHEET_PAGE_SLIDE_MS)) + fadeIn(tween(SHEET_PAGE_SLIDE_MS)),
         exit = shrinkVertically(tween(SHEET_PAGE_SLIDE_MS)) + fadeOut(tween(SHEET_PAGE_SLIDE_MS))
     ) {

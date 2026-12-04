@@ -15,8 +15,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import dev.mnascimentos.aureole.composable.reorder.rememberReorderAutoScroll
-import dev.mnascimentos.aureole.composable.sheets.SheetPageSwitch
 import dev.mnascimentos.aureole.composable.reorder.reorderAutoScrollViewport
+import dev.mnascimentos.aureole.composable.sheets.SheetPageSwitch
 import dev.mnascimentos.aureole.core.data.model.QuickButtonModel
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleDS
 import dev.mnascimentos.aureole.core.designsystem.utils.fadingEdges
