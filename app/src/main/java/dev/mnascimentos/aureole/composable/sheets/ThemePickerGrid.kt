@@ -43,19 +43,7 @@ internal fun ThemePickerGrid(
     items: LazyGridScope.() -> Unit
 ) {
     Column(modifier = modifier.fillMaxWidth()) {
-        AureoleText(
-            text = params.label.uppercase(),
-            color = AureoleDS.colors.onSurfaceLow,
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(bottom = AureoleDS.dimens.xSmall),
-            format = AureoleTextFormatParams(
-                style = AureoleDS.typography.smallText,
-                fontWeight = FontWeight.Bold,
-                letterSpacing = SECTION_LABEL_SPACING_SP.sp,
-                textAlign = TextAlign.Start
-            )
-        )
+        if (params.showsLabel) ThemePickerGridLabel(text = params.label)
         val gridState = rememberLazyGridState()
         val inSheet = LocalSheetTitleBand.current != null
         LazyVerticalGrid(
@@ -76,6 +64,24 @@ internal fun ThemePickerGrid(
         )
         params.footer?.invoke()
     }
+}
+
+/** The small uppercase section label of a picker grid ("CLOCK FONT", "CARD COLOR"), on the left in both hands. */
+@Composable
+internal fun ThemePickerGridLabel(text: String, modifier: Modifier = Modifier) {
+    AureoleText(
+        text = text.uppercase(),
+        color = AureoleDS.colors.onSurfaceLow,
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(bottom = AureoleDS.dimens.xSmall),
+        format = AureoleTextFormatParams(
+            style = AureoleDS.typography.smallText,
+            fontWeight = FontWeight.Bold,
+            letterSpacing = SECTION_LABEL_SPACING_SP.sp,
+            textAlign = TextAlign.Start
+        )
+    )
 }
 
 private const val SECTION_LABEL_SPACING_SP = 0.8f

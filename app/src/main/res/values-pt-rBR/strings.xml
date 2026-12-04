@@ -182,6 +182,12 @@
     <string name="home_clock_font_title">Fonte do relógio</string>
     <string name="home_clock_font_weight">Peso do relógio</string>
     <string name="home_clock_font_summary_bold">%1$s · Negrito</string>
+    <string name="home_clock_font_summary_size">%1$s · %2$s</string>
+    <string name="home_clock_text_size">Tamanho do texto</string>
+    <string name="home_clock_text_size_small">Pequeno</string>
+    <string name="home_clock_text_size_medium">Médio</string>
+    <string name="home_clock_text_size_large">Grande</string>
+    <string name="home_clock_text_size_no_room">Sem espaço para crescer. Aumente o relógio na tela inicial.</string>
     <string name="home_clock_time_date_format">Formato de Hora e Data</string>
     <string name="home_clock_time_format">Hora</string>
     <string name="home_clock_time_system">Sistema</string>

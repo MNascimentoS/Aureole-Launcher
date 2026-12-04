@@ -58,6 +58,8 @@ fun holdProgress(elapsedMs: Long, holdMs: Long = MENU_HOLD_MS): Float =
  * @property icon Optional leading icon drawn centered in a fixed column; receives the modifier and the tint.
  * @property enabled False dims the row and ignores taps (the description then says why).
  * @property titleStyle How the title is written; the row style everywhere but the clock font sheet.
+ * @property hasSideInset Whether the row keeps its 4 dp inset on the sides; off only in the clock font sheet, where
+ * "Clock weight" and the switch line up with the divider (clock-round-10-2 RF-12, D-15 A).
  */
 data class SwitchRowParams(
     val title: String,
@@ -66,7 +68,8 @@ data class SwitchRowParams(
     val description: String? = null,
     val icon: (@Composable (Modifier, Color) -> Unit)? = null,
     val enabled: Boolean = true,
-    val titleStyle: SwitchTitleStyle = SwitchTitleStyle.ROW
+    val titleStyle: SwitchTitleStyle = SwitchTitleStyle.ROW,
+    val hasSideInset: Boolean = true
 )
 
 /** How an [dev.mnascimentos.aureole.composable.menu.AureoleSwitchRow] writes its title. */

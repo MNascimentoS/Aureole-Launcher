@@ -46,6 +46,13 @@ internal fun resolveClockBgColor(
     return if (isHazeEnabled) baseBgColor.copy(alpha = hazeOpacity) else baseBgColor
 }
 
+/**
+ * The clock has glass only with the glass on and a card: "None" (no card) draws no blur nor tint, on the home and
+ * in the editor preview alike (clock-round-10-2 RF-01, RF-02, D-08 A).
+ */
+internal fun hasClockGlass(isHazeEnabled: Boolean, isBackgroundEnabled: Boolean): Boolean =
+    isHazeEnabled && isBackgroundEnabled
+
 /** Glass of the clock; returns this modifier untouched when the glass is off or there is nothing to blur. */
 internal fun Modifier.clockHazeEffect(
     isHazeEnabled: Boolean,

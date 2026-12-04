@@ -43,4 +43,11 @@ class PagerMinHeightTest {
         assertEquals(2 to 0, clockSheetContentKey(2, listOf(900)))
         assertTrue(clockSheetContentKey(1, heights) != clockSheetContentKey(1, listOf(900, 480, 300)))
     }
+
+    @Test
+    fun `the sheet follows where the pager goes, except while a finger drags it`() {
+        assertEquals(1, clockFrontPage(settledPage = 0, targetPage = 1, isDragged = false))
+        assertEquals(0, clockFrontPage(settledPage = 0, targetPage = 1, isDragged = true))
+        assertEquals(2, clockFrontPage(settledPage = 2, targetPage = 2, isDragged = false))
+    }
 }

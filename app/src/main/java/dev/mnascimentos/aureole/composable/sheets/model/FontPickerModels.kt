@@ -21,6 +21,8 @@ import dev.mnascimentos.aureole.core.designsystem.theme.model.FONT_KEY_LAUNCHER
  * @property onSettingsClick Opens the Aureole settings from the header logo; null hides the logo.
  * @property startsExpanded Whether the sheet opens expanded; screenshots check the expanded height.
  * @property boldLabel Title of the bold switch ("Clock weight"); null for the generic "Bold".
+ * @property extraSection Drawn between the bold switch and the divider (the clock's "Text size",
+ * clock-round-10-2 RF-06, D-16 B); null for none, the sheet as before.
  */
 data class ComponentFontOptions(
     val title: String,
@@ -32,7 +34,8 @@ data class ComponentFontOptions(
     val preview: (@Composable BoxScope.() -> Unit)? = null,
     val onSettingsClick: (() -> Unit)? = null,
     val startsExpanded: Boolean = false,
-    val boldLabel: String? = null
+    val boldLabel: String? = null,
+    val extraSection: (@Composable () -> Unit)? = null
 )
 
 /**

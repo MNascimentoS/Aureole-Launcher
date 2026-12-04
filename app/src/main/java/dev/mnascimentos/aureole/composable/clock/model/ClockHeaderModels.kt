@@ -5,6 +5,7 @@ import androidx.compose.ui.graphics.Color
 import dev.chrisbanes.haze.HazeState
 import dev.mnascimentos.aureole.core.data.model.ClockConfig
 import dev.mnascimentos.aureole.core.data.model.ClockLayout
+import dev.mnascimentos.aureole.core.data.model.ClockTextSize
 
 data class ClockHazeConfig(
     val hazeState: HazeState? = null,
@@ -26,7 +27,8 @@ data class ClockHeaderConfig(
     val textColorRef: String? = null,
     val backgroundColorRef: String? = null,
     val isBackgroundEnabled: Boolean? = null,
-    val isFontBold: Boolean? = null
+    val isFontBold: Boolean? = null,
+    val textSize: String? = null
 )
 
 internal data class ClockHeaderContentParams(
@@ -62,5 +64,6 @@ data class ResolvedClockConfig(
     val dateFormat: String,
     val textColor: Int,
     val backgroundColor: Int,
-    val isFontBold: Boolean = ClockConfig.DEFAULT_FONT_BOLD
+    val isFontBold: Boolean = ClockConfig.DEFAULT_FONT_BOLD,
+    val textSize: ClockTextSize = ClockTextSize.MEDIUM
 )

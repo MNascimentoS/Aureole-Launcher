@@ -3,8 +3,12 @@ package dev.mnascimentos.aureole.feature.home.components.clock
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
@@ -58,21 +62,22 @@ class EditClockLayoutSectionsTest {
     }
 
     @Test
-    fun `when the layout has a message, the custom text switch is off and the field shows disabled (RF-02)`() {
+    fun `when the custom text switch is off, the field is not on screen (clock-round-10-2 RF-05)`() {
         var picked: String? = null
         val actions = createDefaultHomeScreenActions().copy(onUpdateClockMessage = { picked = it })
         setStyleSection(MainUiState(clockStyle = "MSG_ON_TOP"), actions)
 
         composeTestRule.onNodeWithText("MESSAGE").performScrollTo().assertIsDisplayed()
         composeTestRule.onNodeWithText("Custom text").assertIsOff()
-        composeTestRule.onNodeWithText("Greeting text").performScrollTo().assertIsDisplayed().assertIsNotEnabled()
+        assertEquals(0, countOf(hasText("Greeting text")))
+        assertEquals(0, countOf(hasSetTextAction()))
         composeTestRule.onNodeWithText("Custom text").performScrollTo().performClick()
 
         assertEquals("CUSTOM", picked)
     }
 
     @Test
-    fun `when the message is the custom text, the switch is on and the field is enabled (RF-02)`() {
+    fun `when the message is the custom text, the switch is on and the field is enabled (RF-05)`() {
         var picked: String? = null
         val actions = createDefaultHomeScreenActions().copy(onUpdateClockMessage = { picked = it })
         setStyleSection(MainUiState(clockStyle = "MSG_ON_BOTTOM", clockMessage = "CUSTOM"), actions)
@@ -81,6 +86,30 @@ class EditClockLayoutSectionsTest {
         composeTestRule.onNodeWithText("Custom text").assertIsOn().performClick()
 
         assertEquals("GREETING", picked)
+    }
+
+    @Test
+    fun `turning the custom text off and on again brings the saved text back (RF-05)`() {
+        var message by mutableStateOf("CUSTOM")
+        val actions = createDefaultHomeScreenActions().copy(onUpdateClockMessage = { message = it })
+        composeTestRule.setContent {
+            AureoleLauncherTheme {
+                Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
+                    EditClockStyleSection(
+                        uiState = MainUiState(clockStyle = "MSG_ON_BOTTOM", clockMessage = message),
+                        actions = actions,
+                        tempCustomGreeting = "Hello there",
+                        onGreetingChange = {}
+                    )
+                }
+            }
+        }
+
+        composeTestRule.onNodeWithText("Custom text").performScrollTo().performClick()
+        assertEquals(0, countOf(hasSetTextAction()))
+        composeTestRule.onNodeWithText("Custom text").performScrollTo().performClick()
+
+        composeTestRule.onNode(hasSetTextAction()).performScrollTo().assert(hasText("Hello there")).assertIsEnabled()
     }
 
     @Test

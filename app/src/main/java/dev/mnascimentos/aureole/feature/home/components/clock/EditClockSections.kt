@@ -28,6 +28,7 @@ import dev.mnascimentos.aureole.composable.menu.model.MenuRowParams
 import dev.mnascimentos.aureole.composable.menu.model.SwitchRowParams
 import dev.mnascimentos.aureole.core.data.model.ClockFontChoice
 import dev.mnascimentos.aureole.core.data.model.ClockMessage
+import dev.mnascimentos.aureole.core.data.model.ClockTextSize
 import dev.mnascimentos.aureole.core.data.model.resolveClockFont
 import dev.mnascimentos.aureole.core.data.model.resolveClockLayout
 import dev.mnascimentos.aureole.core.designsystem.components.AureoleText
@@ -39,6 +40,7 @@ import dev.mnascimentos.aureole.core.designsystem.theme.AureoleLauncherTheme
 import dev.mnascimentos.aureole.core.designsystem.theme.model.fontNameRes
 import dev.mnascimentos.aureole.core.designsystem.utils.AureolePreview
 import dev.mnascimentos.aureole.feature.home.components.clock.model.ClockAlignmentOption
+import dev.mnascimentos.aureole.feature.home.components.clock.model.ClockTextSizeOption
 import dev.mnascimentos.aureole.feature.home.components.clock.model.EditClockMetrics
 import dev.mnascimentos.aureole.feature.home.model.HomeScreenActions
 import dev.mnascimentos.aureole.feature.home.model.MainUiState
@@ -76,9 +78,10 @@ internal fun EditClockStyleSection(
 }
 
 /**
- * Style › Message (clock-round-10 RF-02): the "Custom text" switch (off = the greeting of the day) and the text
- * field, always on screen: enabled with the switch on, disabled and dimmed with it off, keeping the saved text.
- * The field keeps its 56 dp and the "Greeting text" label on its border (D-02 A).
+ * Style › Message: the "Custom text" switch (off = the greeting of the day) and, only with it on, the text field
+ * (clock-round-10-2 RF-05): off, the field and the 8 dp above it leave the tab; turning it off keeps the saved text,
+ * which comes back when it is on again. The field keeps its 56 dp and the "Greeting text" label on its border
+ * (clock-round-10 D-02 A). No height animation, as the rest of the message section (see `EditClockPager`).
  */
 @Composable
 private fun EditClockMessageControls(
@@ -95,11 +98,11 @@ private fun EditClockMessageControls(
                 onCheckedChange = onCustomChange
             )
         )
+        if (!isCustom) return@Column
         Spacer(modifier = Modifier.height(AureoleDS.dimens.xSmall))
         OutlinedTextField(
             value = text,
             onValueChange = onTextChange,
-            enabled = isCustom,
             label = { AureoleText(stringResource(R.string.home_clock_greeting_text)) },
             placeholder = { AureoleText(stringResource(R.string.home_clock_greeting_placeholder)) },
             singleLine = true,
@@ -137,7 +140,10 @@ internal fun EditClockFontSection(uiState: MainUiState, onOpenFontPicker: () -> 
     AureoleMenuRow(
         MenuRowParams(
             title = stringResource(R.string.settings_appearance_change_font),
-            subtitle = clockFontSummary(resolveClockFont(uiState.clockFontFamily, uiState.clockFontBold)),
+            subtitle = clockFontSummary(
+                font = resolveClockFont(uiState.clockFontFamily, uiState.clockFontBold),
+                textSize = ClockTextSize.fromKey(uiState.clockTextSize)
+            ),
             icon = { m, c -> AureoleDS.icons.Text(modifier = m, tint = c) },
             showChevron = true,
             onClick = onOpenFontPicker
@@ -145,12 +151,18 @@ internal fun EditClockFontSection(uiState: MainUiState, onOpenFontPicker: () -> 
     )
 }
 
-/** Name of the clock's font ("Launcher font", "Montserrat"), with "· Bold" when the bold switch is on. */
+/**
+ * Name of the clock's font ("Launcher font", "Montserrat"), with "· Bold" when the bold switch is on and the text
+ * size when it is not Medium ("Launcher font · Bold · Large", clock-round-10-2 RF-06).
+ */
 @Composable
 @ReadOnlyComposable
-private fun clockFontSummary(font: ClockFontChoice): String {
+private fun clockFontSummary(font: ClockFontChoice, textSize: ClockTextSize): String {
     val name = fontNameRes(font.fontKey)?.let { stringResource(it) } ?: font.fontKey
-    return if (font.isBold) stringResource(R.string.home_clock_font_summary_bold, name) else name
+    val withWeight = if (font.isBold) stringResource(R.string.home_clock_font_summary_bold, name) else name
+    if (textSize == ClockTextSize.MEDIUM) return withWeight
+    val sizeLabel = stringResource(ClockTextSizeOption.entries.first { it.size == textSize }.labelRes)
+    return stringResource(R.string.home_clock_font_summary_size, withWeight, sizeLabel)
 }
 
 @Composable
@@ -191,7 +203,12 @@ private fun EditClockDateSubsection(
     val dimmed = Modifier.alpha(if (showsDate) 1f else EditClockMetrics.DISABLED_ALPHA)
     Column {
         FormatSubtitle(text = stringResource(R.string.home_clock_date_format_label), modifier = dimmed)
-        if (!showsDate) EditClockNoDateNotice()
+        if (!showsDate) {
+            EditClockNotice(
+                text = stringResource(R.string.home_clock_format_no_date),
+                modifier = Modifier.padding(bottom = AureoleDS.dimens.small)
+            )
+        }
         EditClockDateTiles(
             selectedKey = selectedKey,
             nowMillis = nowMillis,
@@ -202,10 +219,14 @@ private fun EditClockDateSubsection(
     }
 }
 
+/**
+ * A notice of the clock editor: the info icon (16 dp) and [text], centered on each other ("This layout doesn't show
+ * the date.", and "No room to grow…" under "Text size", clock-round-10-2 RF-10).
+ */
 @Composable
-private fun EditClockNoDateNotice() {
+internal fun EditClockNotice(text: String, modifier: Modifier = Modifier) {
     Row(
-        modifier = Modifier.padding(bottom = AureoleDS.dimens.small),
+        modifier = modifier,
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(AureoleDS.dimens.xSmall)
     ) {
@@ -214,7 +235,7 @@ private fun EditClockNoDateNotice() {
             modifier = Modifier.size(AureoleDS.dimens.iconSmall)
         )
         AureoleText(
-            text = stringResource(R.string.home_clock_format_no_date),
+            text = text,
             color = AureoleDS.colors.onSurfaceMedium,
             format = AureoleTextFormatParams(style = AureoleDS.typography.bodySmall)
         )

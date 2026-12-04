@@ -29,6 +29,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import dev.mnascimentos.aureole.R
 import dev.mnascimentos.aureole.composable.clock.model.CLOCK_TIME_PATTERN_12H
+import dev.mnascimentos.aureole.composable.clock.model.ClockFit
 import dev.mnascimentos.aureole.composable.clock.model.ClockHazeConfig
 import dev.mnascimentos.aureole.composable.clock.model.ClockHeaderContentParams
 import dev.mnascimentos.aureole.composable.clock.model.ResolvedClockConfig
@@ -59,6 +60,7 @@ fun ClockHeader(
 ) {
     val hazeStateRef = hazeConfig.hazeState ?: LocalHazeState.current
     val isHazeEnabled = hazeConfig.isHazeEnabled
+    val hasGlass = hasClockGlass(isHazeEnabled, hazeConfig.isBackgroundEnabled)
     val hazeOpacity = hazeConfig.hazeOpacity
     val defaultTextColor = AureoleDS.colors.onSurfaceHigh
     val colorPrimaryInt = if (resolvedConfig.textColor != 0) resolvedConfig.textColor else defaultTextColor.toArgb()
@@ -90,8 +92,7 @@ fun ClockHeader(
             lines = layoutChoice.layout.lines,
             maxTextWidthDp = (maxWidth - sidePadding * 2).value,
             maxHeightDp = maxHeight.value,
-            fontScale = fontScale,
-            isTwelveHour = isTwelveHourClock(resolvedConfig.timeFormat)
+            fit = ClockFit(fontScale, isTwelveHourClock(resolvedConfig.timeFormat), resolvedConfig.textSize)
         )
         val top = sizing.topPaddingDp(layoutChoice.layout.lines, fontScale).dp
         Box(
@@ -100,7 +101,7 @@ fun ClockHeader(
                 .fillMaxWidth()
                 .then(if (isCentered && constraints.hasBoundedHeight) Modifier.fillMaxHeight() else Modifier)
                 .clip(RoundedCornerShape(sizing.metrics.radiusDp.dp))
-                .clockHazeEffect(isHazeEnabled, hazeStateRef, hazeOpacity, hazeBlurRadius, hazeTintColor)
+                .clockHazeEffect(hasGlass, hazeStateRef, hazeOpacity, hazeBlurRadius, hazeTintColor)
                 .background(containerBgColor)
                 .clockLongPressOf(onLongClick)
                 // Inner room: 24 dp on the sides; above and below the trimmed lines, the edge share of the time, plus

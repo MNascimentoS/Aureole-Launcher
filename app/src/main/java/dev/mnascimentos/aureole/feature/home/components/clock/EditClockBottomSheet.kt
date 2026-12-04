@@ -109,8 +109,9 @@ internal fun EditClockOverlay(
             state = options.overlayState,
             params = AureoleEditOverlayParams(
                 config = clockOverlayConfig(clockState, actions, effectiveHazeState, isVisible).copy(
-                    // The tab in front and its height (or the color page): it bounces when it fits at rest (RF-21).
-                    contentKey = colorRole ?: clockSheetContentKey(pagerState.settledPage, pageHeights),
+                    // The tab the sheet follows and its height (or the color page): it bounces when it fits at rest
+                    // (RF-21); an expanded sheet starts back to rest as the tab is tapped, with the page.
+                    contentKey = colorRole ?: clockSheetContentKey(rememberClockFrontPage(pagerState), pageHeights),
                     followsContentHeight = true
                 ).withColorPage(
                     role = colorRole,
@@ -231,12 +232,15 @@ internal fun EditClockPreviewCard(
             .padding(AureoleDS.dimens.medium),
         contentAlignment = Alignment.Center
     ) {
+        // The list header clock (no id) has a free height on the home: no cap, so a bigger text size grows the preview
+        // as it grows the home (clock-round-10-2 RF-07).
+        val hasFreeHeight = uiState.editingClockId == null
         val clockModifier = homeSize?.let { size ->
             val scale = previewFitScale(size.width.value, size.height.value, maxWidth.value, maxHeight.value)
             Modifier
                 .scaledLayout(scale)
                 .width(size.width)
-                .heightIn(max = size.height)
+                .then(if (hasFreeHeight) Modifier else Modifier.heightIn(max = size.height))
         } ?: Modifier
         HomeClockHeader(
             modifier = clockModifier,

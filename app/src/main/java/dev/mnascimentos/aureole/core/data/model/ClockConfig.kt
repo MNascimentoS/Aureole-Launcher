@@ -11,7 +11,8 @@ import dev.mnascimentos.aureole.core.designsystem.theme.model.FONT_KEY_LAUNCHER
  * older version reads as its catalog font ([withMigratedFont]). [isFontBold] draws the time in bold. The clock has a
  * card when it has a card color ([backgroundColorRef]); none is "None" (D-09). [legacyBackgroundEnabled] is the
  * removed card switch: read from an older JSON and folded into the card color by [withMigratedCard], then null, which
- * Gson leaves out, so it is never written again.
+ * Gson leaves out, so it is never written again. [textSize] is a [ClockTextSize] key; a JSON saved without it reads
+ * the default, Medium, so the clock keeps its look (clock-round-10-2 RF-08).
  */
 @Keep
 data class ClockConfig(
@@ -27,7 +28,8 @@ data class ClockConfig(
     val textColorRef: String? = null,
     val backgroundColorRef: String? = null,
     @SerializedName("isBackgroundEnabled") val legacyBackgroundEnabled: Boolean? = null,
-    val isFontBold: Boolean = DEFAULT_FONT_BOLD
+    val isFontBold: Boolean = DEFAULT_FONT_BOLD,
+    val textSize: String = DEFAULT_TEXT_SIZE
 ) {
     /** Whether the clock draws its card: it has a card color (an old ARGB one counts too). */
     val isBackgroundEnabled: Boolean
@@ -42,5 +44,6 @@ data class ClockConfig(
         const val DEFAULT_FONT_BOLD = true
         const val DEFAULT_TIME_FORMAT = "SYSTEM"
         const val DEFAULT_DATE_FORMAT = "DEFAULT"
+        const val DEFAULT_TEXT_SIZE = "MEDIUM"
     }
 }

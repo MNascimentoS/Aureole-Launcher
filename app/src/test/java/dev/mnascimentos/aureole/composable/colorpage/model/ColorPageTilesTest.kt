@@ -15,11 +15,11 @@ class ColorPageTilesTest {
     private val theme = ColorPageTile.Entry(ComponentColorEntry.Theme)
 
     @Test
-    fun `None should come first and stand for no color`() {
+    fun `None stays out of the grid, which starts with Theme, and stands for no color (clock-round-10-2 RF-14)`() {
         val tiles = cardColorTiles(saved = null, themeRef = themeRef, isDarkTheme = true)
 
-        assertEquals(ColorPageTile.None, tiles.first())
-        assertEquals(theme, tiles[1])
+        assertEquals(theme, tiles.first())
+        assertTrue(tiles.none { it.key == ColorPageTile.None.key })
         assertEquals(ColorPageTile.None, selectedCardColorTile(null, themeRef, isDarkTheme = true))
         assertNull(ColorPageTile.None.toCardColorRef(themeRef))
     }
@@ -29,7 +29,7 @@ class ColorPageTilesTest {
         val tiles = cardColorTiles(saved = themeRef, themeRef = themeRef, isDarkTheme = false)
 
         assertEquals(theme, selectedCardColorTile(themeRef, themeRef, isDarkTheme = false))
-        assertTrue(tiles.none { it is ColorPageTile.Entry && it.entry is ComponentColorEntry.Current })
+        assertTrue(tiles.none { it.entry is ComponentColorEntry.Current })
         assertEquals(themeRef, theme.toCardColorRef(themeRef))
     }
 

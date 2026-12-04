@@ -1,6 +1,5 @@
 package dev.mnascimentos.aureole.composable.colorpage.model
 
-import androidx.compose.ui.graphics.Color
 import dev.mnascimentos.aureole.composable.sheets.model.ComponentColorEntry
 import dev.mnascimentos.aureole.composable.sheets.model.ComponentColorRole
 import dev.mnascimentos.aureole.composable.sheets.model.componentColorEntries
@@ -30,12 +29,6 @@ sealed interface ColorPageTile {
 }
 
 /**
- * How a tile of a color page looks: its [background] (null: no card, the sheet's neutral surface) and its [strip]
- * (null: the "None" mark); [hasOutline] draws the thin outline of an unselected tile.
- */
-data class ColorTileLook(val background: Color?, val strip: Color?, val hasOutline: Boolean = true)
-
-/**
  * The tile that stands for the [saved] color of a card whose theme color is saved as [themeRef]: null is "None",
  * [themeRef] is "Theme", else the palette that has it, or "Current".
  */
@@ -51,20 +44,20 @@ fun selectedCardColorTile(
 }
 
 /**
- * Tiles of the color page of a card, in order: "None", "Theme" ([themeRef]), "Current" when the saved color is in
- * no palette, and every palette.
+ * Tiles of the grid of a card's color page, in order: "Theme" ([themeRef]), "Current" when the saved color is in no
+ * palette, and every palette, as on the text page, so a palette keeps its place (clock-round-10-2 RF-14). "None" is
+ * not in the grid: the page draws it on its own line above it (D-18 B).
  */
 fun cardColorTiles(
     saved: ThemeColorRef?,
     themeRef: ThemeColorRef,
     isDarkTheme: Boolean,
     palettes: List<ThemePalette> = allPalettes
-): List<ColorPageTile> {
+): List<ColorPageTile.Entry> {
     // The theme card is "Theme", not a "Current" color.
     val shownAsSaved = saved.takeUnless { it == themeRef }
-    val entries = componentColorEntries(shownAsSaved, ComponentColorRole.CARD, isDarkTheme, palettes)
+    return componentColorEntries(shownAsSaved, ComponentColorRole.CARD, isDarkTheme, palettes)
         .map { ColorPageTile.Entry(it) }
-    return listOf(ColorPageTile.None) + entries
 }
 
 /** What picking this tile saves for a card whose theme color is [themeRef]: null for "None", [themeRef] for "Theme". */

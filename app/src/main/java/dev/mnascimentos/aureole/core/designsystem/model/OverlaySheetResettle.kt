@@ -8,7 +8,11 @@ package dev.mnascimentos.aureole.core.designsystem.model
 internal fun OverlaySheetMotion.updateContentFullHeight(full: Float?, bounds: SheetBounds, resettles: Boolean) {
     val before = expandedHeight(bounds)
     contentFullHeight = full
-    if (resettles && before != null && expandedHeight(bounds) != before) pendingResettleFrom = before
+    if (resettles && before != null && expandedHeight(bounds) != before) {
+        // Held where it was until the settle starts, so the sheet never shows one frame at the new height first.
+        pinnedHeight = before
+        pendingResettleFrom = before
+    }
 }
 
 /**

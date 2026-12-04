@@ -9,6 +9,7 @@ import dev.mnascimentos.aureole.composable.sheets.model.ComponentFontOptions
 import dev.mnascimentos.aureole.composable.sheets.model.ThemePickerSheetOptions
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleLauncherTheme
 import dev.mnascimentos.aureole.core.designsystem.theme.model.FONT_KEY_LAUNCHER
+import dev.mnascimentos.aureole.feature.home.components.clock.EditClockTextSizeSection
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -25,7 +26,13 @@ class ComponentFontSheetTest {
     private val boldChanges = mutableListOf<Boolean>()
     private var dismissCount = 0
 
-    private fun renderComponent(selectedFontName: String = FONT_KEY_LAUNCHER, boldLabel: String? = null) {
+    private val sizes = mutableListOf<String>()
+
+    private fun renderComponent(
+        selectedFontName: String = FONT_KEY_LAUNCHER,
+        boldLabel: String? = null,
+        withTextSize: Boolean = false
+    ) {
         composeTestRule.setContent {
             AureoleLauncherTheme {
                 PickFontBottomSheet(
@@ -40,7 +47,18 @@ class ComponentFontSheetTest {
                             sample = "16:16",
                             isBold = true,
                             onBoldChange = { boldChanges += it },
-                            boldLabel = boldLabel
+                            boldLabel = boldLabel,
+                            extraSection = if (withTextSize) {
+                                {
+                                    EditClockTextSizeSection(
+                                        selectedKey = "MEDIUM",
+                                        onSelect = { sizes += it },
+                                        showsNoRoom = false
+                                    )
+                                }
+                            } else {
+                                null
+                            }
                         )
                     )
                 )
@@ -103,6 +121,28 @@ class ComponentFontSheetTest {
         composeTestRule.onNodeWithText("Launcher font").assertDoesNotExist()
         composeTestRule.onNodeWithText("Bold").assertDoesNotExist()
         composeTestRule.onNodeWithText("Istok Web").assertIsSelected()
+    }
+
+    @Test
+    fun `with the text size, picking a size applies at once and keeps the sheet open (clock-round-10-2 RF-06)`() {
+        renderComponent(boldLabel = "Clock weight", withTextSize = true)
+
+        composeTestRule.onNodeWithText("TEXT SIZE").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Medium").assertIsSelected()
+        composeTestRule.onNodeWithText("Large").performClick()
+        composeTestRule.mainClock.advanceTimeBy(CLOSE_MS)
+        composeTestRule.waitForIdle()
+
+        assertEquals(listOf("LARGE"), sizes)
+        assertEquals(0, dismissCount)
+        composeTestRule.onNodeWithText("CLOCK FONT").assertIsDisplayed()
+    }
+
+    @Test
+    fun `without the text size slot, the sheet has no text size`() {
+        renderComponent(boldLabel = "Clock weight")
+
+        composeTestRule.onNodeWithText("TEXT SIZE").assertDoesNotExist()
     }
 
     private companion object {

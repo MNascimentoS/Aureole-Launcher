@@ -8,14 +8,10 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
-import dev.mnascimentos.aureole.R
 import dev.mnascimentos.aureole.composable.sheets.model.ComponentColorEntry
 import dev.mnascimentos.aureole.composable.sheets.model.ComponentColorOptions
 import dev.mnascimentos.aureole.composable.sheets.model.ComponentColorRole
-import dev.mnascimentos.aureole.composable.sheets.model.PaletteChipLabel
 import dev.mnascimentos.aureole.composable.sheets.model.ThemePickerGridParams
-import dev.mnascimentos.aureole.composable.sheets.model.colorIn
 import dev.mnascimentos.aureole.composable.sheets.model.componentColorEntries
 import dev.mnascimentos.aureole.composable.sheets.model.selectedColorEntry
 import dev.mnascimentos.aureole.composable.sheets.model.toColorRef
@@ -25,7 +21,6 @@ import dev.mnascimentos.aureole.core.designsystem.model.AureoleEditOverlayParams
 import dev.mnascimentos.aureole.core.designsystem.model.LocalLeftHanded
 import dev.mnascimentos.aureole.core.designsystem.model.rememberAureoleEditOverlayState
 import dev.mnascimentos.aureole.core.designsystem.palette.ThemeColorRef
-import dev.mnascimentos.aureole.core.designsystem.palette.ThemePalette
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleDS
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleLauncherTheme
 import dev.mnascimentos.aureole.core.designsystem.utils.AureolePreview
@@ -78,32 +73,15 @@ private fun ColorPickerGrid(options: ComponentColorOptions, onSelect: (Component
         componentColorEntries(options.selected, options.role, isDarkTheme)
     }
     val marked = selectedColorEntry(options.selected, options.role, isDarkTheme).key
-    val theme = ThemePalette(name = options.title, colors = AureoleDS.colors)
     ThemePickerGrid(params = ThemePickerGridParams(label = options.title, columns = COLOR_COLUMNS)) {
         items(items = entries, key = { it.key }, contentType = { "color_chip" }) { entry ->
-            when (entry) {
-                ComponentColorEntry.Theme -> PaletteChip(
-                    palette = theme,
-                    label = PaletteChipLabel(stringResource(R.string.theme_color_swatch_default), options.themeColor),
-                    isSelected = entry.key == marked,
-                    onSelect = { onSelect(entry) }
-                )
-                is ComponentColorEntry.Current -> PaletteChip(
-                    palette = theme,
-                    label = PaletteChipLabel(
-                        stringResource(R.string.theme_color_option_current),
-                        entry.ref.resolve(AureoleDS.colors)
-                    ),
-                    isSelected = entry.key == marked,
-                    onSelect = { onSelect(entry) }
-                )
-                is ComponentColorEntry.Palette -> PaletteChip(
-                    palette = entry.palette,
-                    label = PaletteChipLabel(entry.name, options.role.colorIn(entry.palette)),
-                    isSelected = entry.key == marked,
-                    onSelect = { onSelect(entry) }
-                )
-            }
+            ComponentColorChip(
+                entry = entry,
+                role = options.role,
+                themeColor = options.themeColor,
+                isSelected = entry.key == marked,
+                onSelect = { onSelect(entry) }
+            )
         }
     }
 }

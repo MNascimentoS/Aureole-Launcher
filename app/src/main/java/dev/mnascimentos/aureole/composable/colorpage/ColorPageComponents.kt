@@ -7,8 +7,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.defaultMinSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -30,21 +28,20 @@ import androidx.compose.ui.text.font.FontWeight
 import dev.mnascimentos.aureole.R
 import dev.mnascimentos.aureole.composable.colorpage.model.ColorPageMetrics
 import dev.mnascimentos.aureole.composable.colorpage.model.ColorPageTile
-import dev.mnascimentos.aureole.composable.colorpage.model.ColorTileLook
 import dev.mnascimentos.aureole.composable.menu.AureoleMenuRow
 import dev.mnascimentos.aureole.composable.menu.model.MenuRowParams
 import dev.mnascimentos.aureole.composable.sheets.model.ComponentColorEntry
 import dev.mnascimentos.aureole.core.designsystem.components.AureoleText
 import dev.mnascimentos.aureole.core.designsystem.components.AureoleTextFormatParams
-import dev.mnascimentos.aureole.core.designsystem.palette.readableOn
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleDS
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleLauncherTheme
 import dev.mnascimentos.aureole.core.designsystem.utils.AureolePreview
 import kotlin.math.sqrt
 
 /**
- * A color row of a component's sheet (the clock's Colors tab, the group's Appearance tab): a dot of the current
- * [color] (null: the "None" dot), the [title], the color's name ([value]) and a chevron. [onClick] opens the color
+ * A color row of a component's sheet (the clock's Colors tab, the group's Appearance tab): a 36 dp dot of the
+ * current [color] (null: the "None" dot), filling the icon column (clock-round-10-2 RF-11), the [title], the color's
+ * name ([value]) and a chevron; the texts and the row height are those of any menu row. [onClick] opens the color
  * page.
  */
 @Composable
@@ -59,7 +56,16 @@ fun AureoleColorRow(
         MenuRowParams(
             title = title,
             subtitle = value,
-            icon = { m, _ -> if (color == null) NoneColorDot(modifier = m) else ColorDot(color = color, modifier = m) },
+            // The dot takes the whole 36 dp icon column, without the inset of the other dots (clock-round-10-2 RF-11,
+            // D-12 C): the given modifier is the 22 dp of the menu icons, so the row passes its own.
+            icon = { _, _ ->
+                val dot = Modifier.size(AureoleDS.dimens.iconXLarge)
+                if (color == null) {
+                    NoneColorDot(modifier = dot, hasInset = false)
+                } else {
+                    ColorDot(color = color, modifier = dot, hasInset = false)
+                }
+            },
             showChevron = true,
             onClick = onClick
         ),
@@ -80,54 +86,32 @@ fun colorPageTileName(tile: ColorPageTile): String = when (tile) {
 }
 
 /**
- * A tile of a color page: [look] gives its background (null: none, the sheet's neutral surface) and its strip.
- * [ColorTileLook.hasOutline] draws the thin outline of an unselected tile; the selected one always has the light
- * border.
+ * The "None" tile of a color page (clock-round-10-2 RF-13): the dashed dot over the background of the current theme,
+ * as the "Theme" tile, with no outline; the selected one has the light border.
  */
 @Composable
-fun ColorPageTileChip(
+fun NoneColorTile(
     name: String,
-    look: ColorTileLook,
     isSelected: Boolean,
     onSelect: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val colors = AureoleDS.colors
-    val background = look.background ?: colors.surface
     val shape = RoundedCornerShape(AureoleDS.dimens.radiusSmall)
     Column(
         modifier = modifier
             .defaultMinSize(minHeight = AureoleDS.dimens.sizeLarge)
             .clip(shape)
-            .background(background)
-            .border(
-                if (isSelected || !look.hasOutline) AureoleDS.dimens.borderMax else AureoleDS.dimens.borderMinimal,
-                when {
-                    isSelected -> colors.onSurfaceHigh
-                    look.hasOutline -> colors.outline
-                    else -> Color.Transparent
-                },
-                shape
-            )
+            .background(colors.background)
+            .border(AureoleDS.dimens.borderMax, if (isSelected) colors.onSurfaceHigh else Color.Transparent, shape)
             .selectable(selected = isSelected, role = Role.RadioButton, onClick = onSelect)
             .padding(AureoleDS.dimens.xSmall),
         verticalArrangement = Arrangement.spacedBy(AureoleDS.dimens.xSmall)
     ) {
-        val strip = look.strip
-        if (strip == null) {
-            NoneColorDot(modifier = Modifier.size(AureoleDS.dimens.iconMediumSmall))
-        } else {
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(AureoleDS.dimens.iconMediumSmall)
-                    .clip(RoundedCornerShape(AureoleDS.dimens.radiusMinimal))
-                    .background(strip)
-            )
-        }
+        NoneColorDot(modifier = Modifier.size(AureoleDS.dimens.iconMediumSmall))
         AureoleText(
             text = name,
-            color = readableOn(background, colors),
+            color = colors.onSurfaceHigh,
             format = AureoleTextFormatParams(
                 style = AureoleDS.typography.smallTitle,
                 fontWeight = FontWeight.Bold,
@@ -137,10 +121,10 @@ fun ColorPageTileChip(
     }
 }
 
-/** A dot of [color] with a thin outline. */
+/** A dot of [color] with a thin outline, 4 dp inside [modifier] unless not [hasInset]. */
 @Composable
-fun ColorDot(color: Color, modifier: Modifier = Modifier) {
-    Box(modifier = modifier.padding(AureoleDS.dimens.xxSmall)) {
+fun ColorDot(color: Color, modifier: Modifier = Modifier, hasInset: Boolean = true) {
+    Box(modifier = modifier.then(if (hasInset) Modifier.padding(AureoleDS.dimens.xxSmall) else Modifier)) {
         Box(
             modifier = Modifier
                 .matchParentSize()
@@ -151,14 +135,14 @@ fun ColorDot(color: Color, modifier: Modifier = Modifier) {
     }
 }
 
-/** The "None" color: a dashed circle crossed out by a diagonal line. */
+/** The "None" color: a dashed circle crossed out by a diagonal line, 4 dp inside [modifier] unless not [hasInset]. */
 @Composable
-fun NoneColorDot(modifier: Modifier = Modifier) {
+fun NoneColorDot(modifier: Modifier = Modifier, hasInset: Boolean = true) {
     val color = AureoleDS.colors.onSurfaceLow
     val strokeWidth = AureoleDS.dimens.borderMinimal
     Box(
         modifier = modifier
-            .padding(AureoleDS.dimens.xxSmall)
+            .then(if (hasInset) Modifier.padding(AureoleDS.dimens.xxSmall) else Modifier)
             .drawBehind {
                 val width = strokeWidth.toPx()
                 val dash = size.minDimension * ColorPageMetrics.NONE_DOT_DASH_FRACTION
@@ -188,9 +172,8 @@ private fun ColorPageComponentsPreview() {
             AureoleColorRow(title = "Group background", value = "Theme", color = AureoleDS.colors.surface, onClick = {})
             AureoleColorRow(title = "Item background", value = "None", color = null, onClick = {})
             Row {
-                ColorPageTileChip(
+                NoneColorTile(
                     name = "None",
-                    look = ColorTileLook(background = null, strip = null),
                     isSelected = true,
                     onSelect = {},
                     modifier = Modifier.width(AureoleDS.dimens.sizeExtraLarge)

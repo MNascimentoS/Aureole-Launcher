@@ -25,6 +25,7 @@ import dev.mnascimentos.aureole.feature.home.components.clock.extensions.updateC
 import dev.mnascimentos.aureole.feature.home.components.clock.extensions.updateClockMessage
 import dev.mnascimentos.aureole.feature.home.components.clock.extensions.updateClockStyle
 import dev.mnascimentos.aureole.feature.home.components.clock.extensions.updateClockTextColor
+import dev.mnascimentos.aureole.feature.home.components.clock.extensions.updateClockTextSize
 import dev.mnascimentos.aureole.feature.home.components.clock.extensions.updateClockTimeFormat
 import dev.mnascimentos.aureole.feature.home.components.containers.extensions.closeEditContainerDialog
 import dev.mnascimentos.aureole.feature.home.components.containers.extensions.deleteContainerInstance
@@ -245,6 +246,7 @@ class HomeActionsFactory(
             onUpdateClockAlignment = { alignment -> viewModel.updateClockAlignment(alignment) },
             onUpdateClockFontFamily = { fontFamily -> viewModel.updateClockFontFamily(fontFamily) },
             onUpdateClockFontBold = { isBold -> viewModel.updateClockFontBold(isBold) },
+            onUpdateClockTextSize = { size -> viewModel.updateClockTextSize(size) },
             onUpdateClockTimeFormat = { format -> viewModel.updateClockTimeFormat(format) },
             onUpdateClockDateFormat = { format -> viewModel.updateClockDateFormat(format) },
             onUpdateClockTextColor = { color -> viewModel.updateClockTextColor(color) },
