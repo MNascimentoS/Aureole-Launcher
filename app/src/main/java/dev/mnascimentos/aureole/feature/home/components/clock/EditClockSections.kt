@@ -157,7 +157,7 @@ internal fun EditClockAlignmentSection(
 
 /**
  * Style › "Change font": the same row as the settings, with the clock's font (and its bold) below the title.
- * [onOpenFontPicker] opens the font picker over the sheet.
+ * [onOpenFontPicker] opens the "Clock font" page in the sheet (clock-round-11 RF-05).
  */
 @Composable
 internal fun EditClockFontSection(uiState: MainUiState, onOpenFontPicker: () -> Unit) {
