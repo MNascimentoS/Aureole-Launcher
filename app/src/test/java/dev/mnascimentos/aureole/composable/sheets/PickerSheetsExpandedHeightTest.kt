@@ -1,16 +1,11 @@
 package dev.mnascimentos.aureole.composable.sheets
 
-import androidx.compose.foundation.layout.height
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.v2.createComposeRule
-import androidx.compose.ui.test.onAllNodesWithContentDescription
-import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
@@ -22,11 +17,12 @@ import androidx.compose.ui.test.swipeUp
 import androidx.compose.ui.unit.dp
 import dev.mnascimentos.aureole.composable.sheets.model.ComponentColorOptions
 import dev.mnascimentos.aureole.composable.sheets.model.ComponentColorRole
-import dev.mnascimentos.aureole.composable.sheets.model.ComponentFontOptions
-import dev.mnascimentos.aureole.composable.sheets.model.ThemePickerSheetOptions
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleLauncherTheme
 import dev.mnascimentos.aureole.core.designsystem.theme.model.FONT_KEY_LAUNCHER
 import dev.mnascimentos.aureole.feature.home.components.clock.EditClockBottomSheet
+import dev.mnascimentos.aureole.feature.home.components.clock.EditClockOverlay
+import dev.mnascimentos.aureole.feature.home.components.clock.model.ClockSheetPage
+import dev.mnascimentos.aureole.feature.home.components.clock.model.EditClockOverlayOptions
 import dev.mnascimentos.aureole.feature.home.model.MainUiState
 import dev.mnascimentos.aureole.feature.home.model.createDefaultHomeScreenActions
 import org.junit.Assert.assertEquals
@@ -66,28 +62,19 @@ class PickerSheetsExpandedHeightTest {
         return (root.bottom - sheetTop).value / (root.bottom - root.top).value
     }
 
+    /** The clock editor open on its "Clock font" page (clock-round-11 RF-05). */
     @Composable
     private fun ClockFontSheet() {
-        PickFontBottomSheet(
-            selectedFontName = FONT_KEY_LAUNCHER,
-            onFontSelected = {},
+        EditClockOverlay(
+            uiState = MainUiState(),
+            actions = createDefaultHomeScreenActions(),
             onDismissRequest = {},
-            options = ThemePickerSheetOptions(
-                componentFont = ComponentFontOptions(
-                    title = "Clock font",
-                    subtitle = null,
-                    sectionLabel = "Clock font",
-                    sample = "16:16",
-                    isBold = true,
-                    onBoldChange = {},
-                    preview = { Text("16:16", modifier = Modifier.height(PREVIEW_HEIGHT)) }
-                )
-            )
+            options = EditClockOverlayOptions(initialPage = ClockSheetPage.Font)
         )
     }
 
     @Test
-    fun `the font picker of a component reaches the ceiling`() {
+    fun `the clock font page reaches the ceiling`() {
         val fraction = expandAndMeasure { ClockFontSheet() }
 
         assertEquals(EXPANDED_FRACTION, fraction, FRACTION_TOLERANCE)
@@ -124,17 +111,16 @@ class PickerSheetsExpandedHeightTest {
     }
 
     @Test
-    fun `the font picker opened from the clock sheet reaches the ceiling`() {
+    fun `the font page opened from the clock sheet reaches the ceiling`() {
         val fraction = expandAndMeasure(
             expand = {
                 composeTestRule.onNodeWithText("Change font").performScrollTo().performClick()
                 composeTestRule.mainClock.advanceTimeBy(SETTLE_MS)
                 composeTestRule.waitForIdle()
-                // The picker is drawn over the clock sheet: its handle is the last one.
-                composeTestRule.onAllNodesWithContentDescription(HANDLE).onLast()
+                // The page is drawn inside the clock sheet: there is only its handle.
+                composeTestRule.onNodeWithContentDescription(HANDLE)
                     .performCustomAccessibilityActionWithLabel("Expand")
-            },
-            handle = { composeTestRule.onAllNodesWithContentDescription(HANDLE).onLast() }
+            }
         ) {
             EditClockBottomSheet(
                 uiState = MainUiState(),
@@ -189,7 +175,6 @@ class PickerSheetsExpandedHeightTest {
         const val EXPANDED_FRACTION = 0.9f
         const val FRACTION_TOLERANCE = 0.01f
         val SHEET_TOP_PADDING = 4.dp
-        val PREVIEW_HEIGHT = 96.dp
         const val SWIPE_PX = 900f
         const val SWIPE_MS = 400L
     }

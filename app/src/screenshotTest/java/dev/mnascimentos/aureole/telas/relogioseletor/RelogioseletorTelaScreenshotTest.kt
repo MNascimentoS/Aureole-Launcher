@@ -11,16 +11,16 @@ import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.runtime.Composable
 import com.android.tools.screenshot.PreviewTest
 import dev.mnascimentos.aureole.composable.sheets.ComponentColorSheet
-import dev.mnascimentos.aureole.composable.sheets.ComponentFontSheet
 import dev.mnascimentos.aureole.composable.sheets.model.ComponentColorOptions
 import dev.mnascimentos.aureole.composable.sheets.model.ComponentColorRole
-import dev.mnascimentos.aureole.composable.sheets.model.ComponentFontOptions
+import dev.mnascimentos.aureole.core.designsystem.model.AureoleEditOverlayState
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleDS
-import dev.mnascimentos.aureole.core.designsystem.theme.model.FONT_KEY_LAUNCHER
 import dev.mnascimentos.aureole.core.designsystem.utils.AureoleLandscapePreview
 import dev.mnascimentos.aureole.core.designsystem.utils.AureolePreview
+import dev.mnascimentos.aureole.feature.home.components.clock.EditClockOverlay
 import dev.mnascimentos.aureole.feature.home.components.clock.EditClockPreviewCard
-import dev.mnascimentos.aureole.feature.home.components.clock.EditClockTextSizeSection
+import dev.mnascimentos.aureole.feature.home.components.clock.model.ClockSheetPage
+import dev.mnascimentos.aureole.feature.home.components.clock.model.EditClockOverlayOptions
 import dev.mnascimentos.aureole.feature.home.model.MainUiState
 import dev.mnascimentos.aureole.fixtures.HomeBehindCase
 import dev.mnascimentos.aureole.fixtures.createSampleHomeData
@@ -31,37 +31,27 @@ private fun ClockPreview(uiState: MainUiState): @Composable BoxScope.() -> Unit 
     EditClockPreviewCard(uiState = uiState, tempCustomGreeting = "")
 }
 
+/** 2026-11-11 17:29 UTC, para as amostras de hora saírem iguais em toda execução. */
+private const val FIXED_NOW_MILLIS = 1_794_418_140_000L
+
 /**
- * Seletor de fonte do relógio sobre a home borrada, com a prévia e o logo dos ajustes (chock-refactor RF-02 a RF-04);
- * negrito ligado ou desligado é o mesmo layout (D-18). "Tamanho do texto" entre o peso e o divider
- * (clock-round-10-2 RF-06, RF-12); com [isLarge], "Grande" sem espaço para crescer mostra o aviso (RF-10).
+ * Página "Fonte do relógio" dentro da sheet "Personalizar relógio", sobre a home borrada (clock-round-11 RF-05): título
+ * sem seta e sem barra de abas; "Peso do relógio" e "Tamanho do texto" fixos, só a grade rola (D-05 A). Com [isLarge],
+ * "Grande" sem espaço para crescer mostra o aviso (clock-round-10-2 RF-10).
  */
 @Composable
 private fun FontCase(isExpanded: Boolean, isLarge: Boolean = false) {
-    val uiState = createSampleHomeData().uiState
+    val sampleData = createSampleHomeData()
+    val uiState = if (isLarge) sampleData.uiState.copy(clockTextSize = "LARGE") else sampleData.uiState
     HomeBehindCase(uiState) {
-        ComponentFontSheet(
-            selectedFontName = FONT_KEY_LAUNCHER,
-            onFontSelected = {},
+        EditClockOverlay(
+            uiState = uiState,
+            actions = sampleData.actions,
             onDismissRequest = {},
-            options = ComponentFontOptions(
-                title = "Clock font",
-                subtitle = null,
-                sectionLabel = "Clock font",
-                sample = "16:16",
-                isBold = false,
-                onBoldChange = {},
-                preview = ClockPreview(uiState),
-                onSettingsClick = {},
-                startsExpanded = isExpanded,
-                boldLabel = "Clock weight",
-                extraSection = {
-                    EditClockTextSizeSection(
-                        selectedKey = if (isLarge) "LARGE" else "MEDIUM",
-                        onSelect = {},
-                        showsNoRoom = isLarge
-                    )
-                }
+            options = EditClockOverlayOptions(
+                overlayState = AureoleEditOverlayState(initialExpanded = isExpanded),
+                nowMillis = FIXED_NOW_MILLIS,
+                initialPage = ClockSheetPage.Font
             )
         )
     }
@@ -81,8 +71,8 @@ private fun PadraoScreenshotTest() = FontCase(isExpanded = false)
 /**
  * Fonte expandida.
  *
- * RF-F2: o seletor de fonte expandido chega ao teto de 0,9 da tela; aqui com "Grande" escolhido e o aviso "Sem
- * espaço para crescer" (clock-round-10-2 RF-10).
+ * RF-F2: a página de fonte com a sheet expandida chega ao teto de 0,9 da tela; aqui com "Grande" escolhido e o aviso
+ * "Sem espaço para crescer" (clock-round-10-2 RF-10).
  *
  * @en Font expanded
  */

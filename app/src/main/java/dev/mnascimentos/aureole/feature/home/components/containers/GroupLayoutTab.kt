@@ -14,16 +14,18 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import dev.mnascimentos.aureole.R
 import dev.mnascimentos.aureole.composable.controls.AureoleSegmentedControl
 import dev.mnascimentos.aureole.composable.controls.model.SegmentStyle
 import dev.mnascimentos.aureole.composable.menu.AureoleSwitchRow
 import dev.mnascimentos.aureole.composable.menu.model.SwitchRowParams
-import dev.mnascimentos.aureole.composable.optiontile.AureoleOptionTile
+import dev.mnascimentos.aureole.composable.optiontile.AureoleCenteredOptionTile
 import dev.mnascimentos.aureole.composable.tips.TipPulse
 import dev.mnascimentos.aureole.core.data.model.ContainerItemSpacing
 import dev.mnascimentos.aureole.core.designsystem.components.AureoleText
@@ -112,7 +114,10 @@ internal fun GroupHelpText(text: String) {
     )
 }
 
-/** A position tile: three squares standing or lying, the title and what it means (RF-D1). */
+/**
+ * A position tile: three squares standing or lying, the title and what it means, all centered (RF-D1;
+ * `clock-round-11` D-02).
+ */
 @Composable
 private fun GroupPositionTile(
     isLyingDown: Boolean,
@@ -126,16 +131,20 @@ private fun GroupPositionTile(
     val line = stringResource(
         if (isLyingDown) R.string.home_container_group_lying_line else R.string.home_container_group_upright_line
     )
-    AureoleOptionTile(
+    AureoleCenteredOptionTile(
         sample = {
-            Column(verticalArrangement = Arrangement.spacedBy(AureoleDS.dimens.xxSmall)) {
+            Column(
+                verticalArrangement = Arrangement.spacedBy(AureoleDS.dimens.xxSmall),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
                 GroupPositionMiniature(isLyingDown = isLyingDown)
                 AureoleText(
                     text = title,
                     color = AureoleDS.colors.onSurfaceHigh,
                     format = AureoleTextFormatParams(
                         style = AureoleDS.typography.labelLarge,
-                        fontWeight = FontWeight.Medium
+                        fontWeight = FontWeight.Medium,
+                        textAlign = TextAlign.Center
                     )
                 )
             }

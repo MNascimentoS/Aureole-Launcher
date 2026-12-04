@@ -15,6 +15,7 @@ import dev.mnascimentos.aureole.core.designsystem.model.AureoleEditOverlayState
 import dev.mnascimentos.aureole.core.designsystem.utils.AureoleLandscapePreview
 import dev.mnascimentos.aureole.core.designsystem.utils.AureolePreview
 import dev.mnascimentos.aureole.feature.home.components.clock.EditClockOverlay
+import dev.mnascimentos.aureole.feature.home.components.clock.model.ClockSheetPage
 import dev.mnascimentos.aureole.feature.home.components.clock.model.ClockTab
 import dev.mnascimentos.aureole.feature.home.components.clock.model.EditClockOverlayOptions
 import dev.mnascimentos.aureole.fixtures.HomeBehindCase
@@ -23,9 +24,9 @@ import dev.mnascimentos.aureole.fixtures.createSampleHomeData
 /** 2026-11-11 17:29 UTC, para os tiles de formato saírem iguais em toda execução. */
 private const val FIXED_NOW_MILLIS = 1_794_418_140_000L
 
-/** Sheet "Personalizar relógio" em repouso (60%), na aba [tab] ou na página de cor [colorRole]. */
+/** Sheet "Personalizar relógio" em repouso (60%), na aba [tab] ou na página [page]. */
 @Composable
-private fun EditClockCase(tab: ClockTab = ClockTab.STYLE, colorRole: ComponentColorRole? = null) {
+private fun EditClockCase(tab: ClockTab = ClockTab.STYLE, page: ClockSheetPage? = null) {
     val sampleData = createSampleHomeData()
     HomeBehindCase(sampleData.uiState) {
         EditClockOverlay(
@@ -36,7 +37,7 @@ private fun EditClockCase(tab: ClockTab = ClockTab.STYLE, colorRole: ComponentCo
                 overlayState = AureoleEditOverlayState(initialExpanded = false),
                 initialTab = tab,
                 nowMillis = FIXED_NOW_MILLIS,
-                initialColorRole = colorRole
+                initialPage = page
             )
         )
     }
@@ -73,4 +74,4 @@ private fun CoresScreenshotTest() = EditClockCase(tab = ClockTab.COLORS)
 @PreviewTest
 @AureolePreview
 @Composable
-private fun PaginaCorScreenshotTest() = EditClockCase(colorRole = ComponentColorRole.TEXT)
+private fun PaginaCorScreenshotTest() = EditClockCase(page = ClockSheetPage.Color(ComponentColorRole.TEXT))

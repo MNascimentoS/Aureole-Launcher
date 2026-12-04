@@ -25,7 +25,7 @@ import dev.mnascimentos.aureole.composable.menu.AureoleSwitchRow
 import dev.mnascimentos.aureole.composable.menu.model.MenuRowParams
 import dev.mnascimentos.aureole.composable.menu.model.SwitchRowParams
 import dev.mnascimentos.aureole.composable.mirror.LeftHandMirror
-import dev.mnascimentos.aureole.composable.optiontile.AureoleOptionTile
+import dev.mnascimentos.aureole.composable.optiontile.AureoleCenteredOptionTile
 import dev.mnascimentos.aureole.composable.reorder.ReorderableColumn
 import dev.mnascimentos.aureole.composable.reorder.ReorderableRow
 import dev.mnascimentos.aureole.composable.reorder.model.ReorderableActions
@@ -84,7 +84,7 @@ private fun SwitchRowsCase(isLeftHanded: Boolean) = CatalogoHand(isLeftHanded) {
 
 @Composable
 private fun OptionTileCase(selected: Boolean) {
-    AureoleOptionTile(
+    AureoleCenteredOptionTile(
         sample = { AureoleText(text = "17:29", color = AureoleDS.colors.onSurfaceHigh) },
         label = "24 h",
         selected = selected,
@@ -190,7 +190,7 @@ private fun ControlesScreenshotTest() = CatalogoColumn {
         onSelect = {},
         modifier = padded
     )
-    CatalogoLabel("AureoleOptionTile: selecionado / não")
+    CatalogoLabel("AureoleCenteredOptionTile: selecionado / não")
     Row(modifier = padded) {
         Box(modifier = Modifier.weight(1f)) { OptionTileCase(selected = true) }
         Box(modifier = Modifier.weight(1f)) { OptionTileCase(selected = false) }

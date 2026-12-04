@@ -187,7 +187,7 @@ class EditClockBottomSheetTest {
     }
 
     @Test
-    fun `the clock font picker saves the font, the bold and the text size through the clock actions`() {
+    fun `the clock font page saves the font, the bold and the text size through the clock actions`() {
         var selectedFont = ""
         var bold: Boolean? = null
         var textSize = ""
@@ -198,17 +198,16 @@ class EditClockBottomSheetTest {
         }
         composeTestRule.setContent {
             AureoleLauncherTheme {
-                EditClockFontPicker(
+                EditClockFontPage(
                     uiState = MainUiState(clockFontFamily = "Montserrat", clockFontBold = true),
                     actions = actions,
-                    onDismissRequest = {},
                     nowMillis = PREVIEW_NOW_MILLIS
                 )
             }
         }
         advanceAnimation()
 
-        composeTestRule.onNodeWithText("Clock font").assertIsDisplayed()
+        composeTestRule.onNodeWithText("CLOCK FONT").assertIsDisplayed()
         composeTestRule.onNodeWithText("Clock weight").performClick()
         composeTestRule.onNodeWithText("Large").performClick()
         // The grid starts lower with "Text size" above it: the first tile may sit under the resting sheet's edge.

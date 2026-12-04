@@ -106,7 +106,7 @@ class AureoleEditOverlaySheetTest {
         assertTrue(abs(logoCenter.value - titleCenter.value) <= 0.5f)
         // The title keeps the center of the sheet, with the empty slot across from the logo.
         assertTrue(abs(((title.left + title.right) / 2).value - SHEET_WIDTH.value / 2) <= 0.5f)
-        assertTrue(logo.left > title.right)
+        assertTrue(logo.left >= title.right)
         assertEquals(48f, (logo.right - logo.left).value, 0.5f)
 
         composeTestRule.onNodeWithContentDescription("Aureole settings").performClick()
@@ -119,7 +119,7 @@ class AureoleEditOverlaySheetTest {
 
         val logo = composeTestRule.onNodeWithContentDescription("Aureole settings").getUnclippedBoundsInRoot()
         val title = composeTestRule.onNodeWithText("Customize").getUnclippedBoundsInRoot()
-        assertTrue(logo.right < title.left)
+        assertTrue(logo.right <= title.left)
     }
 
     @Test

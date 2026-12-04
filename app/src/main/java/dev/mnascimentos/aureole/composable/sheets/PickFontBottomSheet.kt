@@ -34,8 +34,8 @@ private const val FONT_COLUMNS = 2
  * Font picker with a live preview: tapping a font rewrites the mini-home and the sheet in it at once, and
  * nothing is persisted until the sheet closes. Closing with a different font calls [onFontSelected] and then
  * [onDismissRequest]; closing without a change only calls [onDismissRequest]. [options] adds a footer and the
- * Aureole logo in the header. With [ThemePickerSheetOptions.componentFont] the sheet is the one of a component with
- * its own font (the clock): see [ComponentFontSheet].
+ * Aureole logo in the header. A component with its own font (the clock) shows `ComponentFontPage` inside its own
+ * sheet instead.
  */
 @Composable
 fun PickFontBottomSheet(
@@ -45,17 +45,6 @@ fun PickFontBottomSheet(
     modifier: Modifier = Modifier,
     options: ThemePickerSheetOptions = ThemePickerSheetOptions()
 ) {
-    val componentFont = options.componentFont
-    if (componentFont != null) {
-        ComponentFontSheet(
-            selectedFontName = selectedFontName,
-            onFontSelected = onFontSelected,
-            onDismissRequest = onDismissRequest,
-            options = componentFont,
-            modifier = modifier
-        )
-        return
-    }
     var pending by remember { mutableStateOf(ThemePreviewState()) }
     val base = AureoleThemeConfig(
         darkTheme = isSystemInDarkTheme(),

@@ -1,5 +1,6 @@
 package dev.mnascimentos.aureole.feature.home.components.containers.model
 
+import androidx.compose.animation.core.MutableTransitionState
 import dev.mnascimentos.aureole.composable.reorder.model.ReorderAutoScroll
 import dev.mnascimentos.aureole.core.data.model.AppInfo
 import dev.mnascimentos.aureole.feature.home.components.containers.EditContainerState
@@ -42,4 +43,16 @@ internal class GroupSheetBodyParams(
     val tips: GroupTipFlow,
     val onRemove: (index: Int, name: String) -> Unit,
     val onSelectTab: (GroupTab) -> Unit
+)
+
+/**
+ * What sits under the content of the group sheet: where the sheet is ([nav]), the group, the removal snackbar, the tips
+ * and the visibility of the tab bar, which shrinks away while a color page slides in ([tabBar], clock-round-11 RF-08).
+ */
+internal class GroupBottomBarParams(
+    val nav: GroupSheetNav,
+    val state: EditContainerState,
+    val removal: GroupRemovalBar,
+    val tips: GroupTipFlow,
+    val tabBar: MutableTransitionState<Boolean>
 )

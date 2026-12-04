@@ -29,6 +29,8 @@ import dev.mnascimentos.aureole.R
 import dev.mnascimentos.aureole.composable.clock.model.ClockHazeConfig
 import dev.mnascimentos.aureole.composable.clock.scaledLayout
 import dev.mnascimentos.aureole.composable.preview.model.previewFitScale
+import dev.mnascimentos.aureole.composable.sheets.isTabBarDrawn
+import dev.mnascimentos.aureole.composable.sheets.rememberSheetTabBarState
 import dev.mnascimentos.aureole.composable.showsHomeSheetLogo
 import dev.mnascimentos.aureole.core.designsystem.components.AureoleEditOverlay
 import dev.mnascimentos.aureole.core.designsystem.model.AureoleEditOverlayConfig
@@ -42,6 +44,7 @@ import dev.mnascimentos.aureole.feature.home.components.clock.extensions.editing
 import dev.mnascimentos.aureole.feature.home.components.clock.extensions.forClockEditor
 import dev.mnascimentos.aureole.feature.home.components.clock.extensions.isClockBackgroundEnabled
 import dev.mnascimentos.aureole.feature.home.components.clock.extensions.toHeaderConfig
+import dev.mnascimentos.aureole.feature.home.components.clock.model.ClockSheetPage
 import dev.mnascimentos.aureole.feature.home.components.clock.model.ClockTab
 import dev.mnascimentos.aureole.feature.home.components.clock.model.EditClockGreeting
 import dev.mnascimentos.aureole.feature.home.components.clock.model.EditClockOverlayOptions
@@ -92,37 +95,43 @@ internal fun EditClockOverlay(
     val pagerState = rememberClockPagerState(options.initialTab)
     val pageHeights = rememberClockPageHeights()
     val effectiveHazeState = if (clockState.isHazeEnabled) options.hazeState else null
-    var isFontPickerOpen by remember { mutableStateOf(false) }
-    var colorPickerRole by remember { mutableStateOf(options.initialColorRole) }
+    var openPage by remember { mutableStateOf(options.initialPage) }
     val preview = clockPreview(clockState, tempCustomGreeting, effectiveHazeState)
     val greeting = EditClockGreeting(tempCustomGreeting) {
         tempCustomGreeting = it
         actions.onUpdateClockCustomGreeting(it)
     }
-    val pickers = EditClockPickerOpeners(onFont = { isFontPickerOpen = true }, onColor = { colorPickerRole = it })
+    val pickers = EditClockPickerOpeners(
+        onFont = { openPage = ClockSheetPage.Font },
+        onColor = { openPage = ClockSheetPage.Color(it) }
+    )
 
-    val colorRole = colorPickerRole
-    // The color page replaces the tabs inside this sheet (RF-E4, D-02); the font picker opens over it (RF-B2).
+    val page = openPage
+    val tabBar = rememberSheetTabBarState(isOnTabs = page == null)
+    // The color pages and the "Clock font" page replace the tabs inside this sheet (RF-E4, D-02; clock-round-11 RF-05).
     Box(modifier = modifier.fillMaxSize()) {
         AureoleEditOverlay(
             onDismissRequest = { isVisible = false },
             state = options.overlayState,
             params = AureoleEditOverlayParams(
                 config = clockOverlayConfig(clockState, actions, effectiveHazeState, isVisible).copy(
-                    // The tab the sheet follows and its height (or the color page): it bounces when it fits at rest
+                    // The tab the sheet follows and its height (or the page open): it bounces when it fits at rest
                     // (RF-21); an expanded sheet starts back to rest as the tab is tapped, with the page.
-                    contentKey = colorRole ?: clockSheetContentKey(rememberClockFrontPage(pagerState), pageHeights),
+                    contentKey = page ?: clockSheetContentKey(rememberClockFrontPage(pagerState), pageHeights),
                     followsContentHeight = true
-                ).withColorPage(
-                    role = colorRole,
-                    onBack = { colorPickerRole = null },
+                ).withPage(
+                    page = page,
+                    onBack = { openPage = null },
                     onClose = { isVisible = false }
+                ).copy(
+                    // While the tab bar shrinks away it keeps its margins, so the sheet does not jump (RF-07).
+                    hasTabBottomBar = tabBar.isTabBarDrawn
                 ),
                 previewContent = preview,
-                bottomBarContent = clockBottomBar(colorRole, clockState, actions, pagerState),
+                bottomBarContent = clockBottomBar(tabBar, clockState, actions, pagerState),
                 sheetContent = {
                     EditClockSheetBody(
-                        colorRole = colorRole,
+                        page = page,
                         pagerState = pagerState,
                         params = options.pagerParams(clockState, actions, greeting, pickers),
                         pageHeights = pageHeights,
@@ -134,15 +143,6 @@ internal fun EditClockOverlay(
                 }
             )
         )
-        if (isFontPickerOpen) {
-            EditClockFontPicker(
-                uiState = clockState,
-                actions = actions,
-                onDismissRequest = { isFontPickerOpen = false },
-                preview = preview,
-                nowMillis = options.nowMillis
-            )
-        }
     }
 }
 

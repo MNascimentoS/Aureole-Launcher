@@ -69,6 +69,9 @@ fun ColorPageTile.toCardColorRef(themeRef: ThemeColorRef): ThemeColorRef? = when
     }
 }
 
+/** Test tag of the dot of an `AureoleColorRow` (its size is checked in tests). */
+const val COLOR_ROW_DOT_TAG = "color_row_dot"
+
 /** Fixed values of the color pages that are not design system tokens. */
 object ColorPageMetrics {
     /** Length of each dash (and gap) of the "None" dot, as a share of the dot size. */

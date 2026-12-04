@@ -1,11 +1,15 @@
 package dev.mnascimentos.aureole.core.designsystem.components
 
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.EaseOut
 import androidx.compose.animation.core.FiniteAnimationSpec
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -41,6 +45,8 @@ import dev.mnascimentos.aureole.core.designsystem.icons.Logo
 import dev.mnascimentos.aureole.core.designsystem.model.HEADER_LOGO_PRESS_MS
 import dev.mnascimentos.aureole.core.designsystem.model.HEADER_LOGO_RELEASE_DAMPING
 import dev.mnascimentos.aureole.core.designsystem.model.OverlayHeaderTitle
+import dev.mnascimentos.aureole.core.designsystem.model.SHEET_PAGE_FADE_OUT_MS
+import dev.mnascimentos.aureole.core.designsystem.model.SHEET_PAGE_SLIDE_MS
 import dev.mnascimentos.aureole.core.designsystem.model.headerLogoPose
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleDS
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleLauncherTheme
@@ -124,15 +130,29 @@ private fun HeaderTitle(title: OverlayHeaderTitle) {
             modifier = Modifier.weight(1f, fill = false),
             horizontalAlignment = if (isCentered) Alignment.CenterHorizontally else Alignment.Start
         ) {
-            Text(
-                text = title.text,
-                style = AureoleDS.typography.titleLarge,
-                fontWeight = FontWeight.Bold,
-                color = AureoleDS.colors.onSurfaceHigh,
-                textAlign = textAlign,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
+            // A page coming in or going back changes the title with the slide (clock-round-11 RF-07): the old one
+            // fades out first and the new one fades in after it, never on top of each other. Both fill the width, so
+            // a shorter title is centered from the first frame and does not jump to the center once the other is gone.
+            AnimatedContent(
+                targetState = title.text,
+                modifier = Modifier.fillMaxWidth(),
+                transitionSpec = {
+                    fadeIn(tween(SHEET_PAGE_SLIDE_MS - SHEET_PAGE_FADE_OUT_MS, SHEET_PAGE_FADE_OUT_MS)) togetherWith
+                        fadeOut(tween(SHEET_PAGE_FADE_OUT_MS)) using null
+                },
+                label = "sheetTitle"
+            ) { text ->
+                Text(
+                    text = text,
+                    modifier = Modifier.fillMaxWidth(),
+                    style = AureoleDS.typography.titleLarge,
+                    fontWeight = FontWeight.Bold,
+                    color = AureoleDS.colors.onSurfaceHigh,
+                    textAlign = textAlign,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
             if (subtitle != null) {
                 Text(
                     text = subtitle,

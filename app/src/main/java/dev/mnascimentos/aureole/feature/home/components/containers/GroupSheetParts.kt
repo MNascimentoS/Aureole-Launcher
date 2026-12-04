@@ -43,14 +43,17 @@ import dev.mnascimentos.aureole.feature.home.model.LocalHomeActions
 
 /**
  * The header of the page open in [nav] (RF-B10): back arrow, title and subtitle, no tab bar; on the tabs, [this].
- * Back ([onBack]) returns to the tab; dragging down or tapping outside closes the sheet ([onClose]).
+ * Back ([onBack]) returns to the tab; dragging down or tapping outside closes the sheet ([onClose]). While the tab bar
+ * still shrinks away under a color page ([isTabBarDrawn], clock-round-11 RF-08) it keeps its margins, so the sheet does
+ * not jump.
  */
 @Composable
 internal fun AureoleEditOverlayConfig.forGroupPage(
     nav: GroupSheetNav,
     state: EditContainerState,
     onBack: () -> Unit,
-    onClose: () -> Unit
+    onClose: () -> Unit,
+    isTabBarDrawn: Boolean = false
 ): AureoleEditOverlayConfig {
     val (title, subtitle) = when (val page = nav.page) {
         GroupSheetPage.Tabs -> return this
@@ -77,7 +80,7 @@ internal fun AureoleEditOverlayConfig.forGroupPage(
         onBack = onBack,
         onClose = onClose,
         hasBackArrow = nav.page !is GroupSheetPage.Color
-    )
+    ).copy(hasTabBottomBar = nav.page is GroupSheetPage.Color && isTabBarDrawn)
 }
 
 /**

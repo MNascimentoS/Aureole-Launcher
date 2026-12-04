@@ -16,6 +16,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import dev.mnascimentos.aureole.composable.reorder.rememberReorderAutoScroll
 import dev.mnascimentos.aureole.composable.reorder.reorderAutoScrollViewport
+import dev.mnascimentos.aureole.composable.sheets.SheetPageSwitch
 import dev.mnascimentos.aureole.core.data.model.QuickButtonModel
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleDS
 import dev.mnascimentos.aureole.core.designsystem.utils.fadingEdges
@@ -33,36 +34,45 @@ internal fun ColumnScope.GroupSheetBody(params: GroupSheetBodyParams) {
     val state = params.state
     val nav = params.nav
     var query by remember(nav.page) { mutableStateOf("") }
-    when (val page = nav.page) {
-        GroupSheetPage.Tabs -> GroupTabs(params)
-        GroupSheetPage.AddApps -> GroupAddAppsPage(
-            GroupAppListParams(
-                allApps = params.allApps,
-                query = query,
-                onQueryChange = { query = it },
-                isMarked = state::hasApp,
-                onToggle = state::toggleApp
+    // The color pages slide in over the tabs and back, as in the clock (clock-round-11 RF-08, D-07 B); the other
+    // pages swap in the same frame, as before.
+    SheetPageSwitch(
+        page = nav.page,
+        isOnTabs = { it == GroupSheetPage.Tabs },
+        modifier = Modifier.weight(1f, fill = false),
+        slides = { from, to -> from is GroupSheetPage.Color || to is GroupSheetPage.Color }
+    ) { page ->
+        when (page) {
+            GroupSheetPage.Tabs -> GroupTabs(params)
+            GroupSheetPage.AddApps -> GroupAddAppsPage(
+                GroupAppListParams(
+                    allApps = params.allApps,
+                    query = query,
+                    onQueryChange = { query = it },
+                    isMarked = state::hasApp,
+                    onToggle = state::toggleApp
+                )
             )
-        )
-        GroupSheetPage.NewFolder -> GroupNewFolderPage(
-            draft = nav.newFolder,
-            onNameChange = { nav.newFolder = nav.newFolder.copy(name = it) },
-            allApps = params.allApps,
-            onAppsChange = { nav.newFolder = nav.newFolder.copy(apps = it) }
-        )
-        GroupSheetPage.QuickButton -> GroupScrollingPage {
-            QuickButtonShortcutPickerContent(model = QuickButtonModel(), apps = params.allApps, onPick = { action ->
-                state.addQuickButton(action)
-                nav.back()
-            })
+            GroupSheetPage.NewFolder -> GroupNewFolderPage(
+                draft = nav.newFolder,
+                onNameChange = { nav.newFolder = nav.newFolder.copy(name = it) },
+                allApps = params.allApps,
+                onAppsChange = { nav.newFolder = nav.newFolder.copy(apps = it) }
+            )
+            GroupSheetPage.QuickButton -> GroupScrollingPage {
+                QuickButtonShortcutPickerContent(model = QuickButtonModel(), apps = params.allApps, onPick = { action ->
+                    state.addQuickButton(action)
+                    nav.back()
+                })
+            }
+            is GroupSheetPage.Color -> GroupColorPage(state = state, target = page.target) { picked ->
+                // Applied at once; the page stays open, and the system back returns to the Appearance tab
+                // (clock-round-10 RF-03, D-03 B, D-18 B).
+                state.setColor(page.target, picked)
+            }
+            is GroupSheetPage.FolderEditor -> GroupFolderEditorPage(nav, state, page.folderId)
+            is GroupSheetPage.QuickButtonEditor -> GroupQuickButtonEditorPage(state, page.quickButtonId)
         }
-        is GroupSheetPage.Color -> GroupColorPage(state = state, target = page.target) { picked ->
-            // Applied at once; the page stays open, and the system back returns to the Appearance tab
-            // (clock-round-10 RF-03, D-03 B, D-18 B).
-            state.setColor(page.target, picked)
-        }
-        is GroupSheetPage.FolderEditor -> GroupFolderEditorPage(nav, state, page.folderId)
-        is GroupSheetPage.QuickButtonEditor -> GroupQuickButtonEditorPage(state, page.quickButtonId)
     }
 }
 
