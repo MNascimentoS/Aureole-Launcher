@@ -58,11 +58,17 @@ internal fun SideBySidePreviewLayout(
             gap = gapPx,
             maxSheetWidth = maxSheetWidthPx
         )
-        val sheetConstraints = constraints.copy(minWidth = 0, minHeight = 0, maxWidth = columns.sheetWidth)
+        val top = safe.getTop(density)
+        // Never taller than the screen below the status bar and the top cutout (general-changes RF-04).
+        val sheetConstraints = constraints.copy(
+            minWidth = 0,
+            minHeight = 0,
+            maxWidth = columns.sheetWidth,
+            maxHeight = (height - top).coerceAtLeast(0)
+        )
         val sheetPlaceables = sheetMeasurables.map { it.measure(sheetConstraints) }
         val sheetHeight = sheetPlaceables.maxOfOrNull { it.height } ?: 0
         if (motion.fixedHeight(state.isExpanded, bounds) == null) motion.restOuterHeight = sheetHeight
-        val top = safe.getTop(density)
         val previewConstraints = constraints.copy(
             minWidth = 0,
             minHeight = 0,

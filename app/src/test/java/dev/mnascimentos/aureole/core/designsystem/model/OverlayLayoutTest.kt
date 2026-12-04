@@ -74,4 +74,26 @@ class OverlayLayoutTest {
         val host = OverlayHostSpec(isTallInLandscape = true)
         assertEquals(0.6f, sheetRestFraction(OverlayLayout.STACKED, false, host, 0.6f to 0.9f), 0f)
     }
+
+    @Test
+    fun `a stacked sheet is centered in the safe area, at most the max width`() {
+        // Safe area: 2000 - 0 - 120 = 1880; the sheet takes 1000 and the rest is split on both sides.
+        assertEquals(SheetSpan(start = 440, width = 1000), stackedSheetSpan(2000, 0 to 120, maxSheetWidth = 1000))
+        // Cutout on the left: the sheet moves right with the safe area.
+        assertEquals(SheetSpan(start = 560, width = 1000), stackedSheetSpan(2000, 120 to 0, maxSheetWidth = 1000))
+    }
+
+    @Test
+    fun `a stacked sheet narrower safe area or no max width takes the whole safe area`() {
+        assertEquals(SheetSpan(start = 100, width = 700), stackedSheetSpan(900, 100 to 100, maxSheetWidth = 1000))
+        assertEquals(SheetSpan(start = 0, width = 1080), stackedSheetSpan(1080, 0 to 0, maxSheetWidth = null))
+        assertEquals(SheetSpan(start = 300, width = 0), stackedSheetSpan(500, 300 to 300, maxSheetWidth = 1000))
+    }
+
+    @Test
+    fun `the stacked max width is the host one, else the settings width in landscape only`() {
+        assertEquals(800, stackedMaxSheetWidth(800, landscapeMaxSheetWidth = 1200, isLandscape = false))
+        assertEquals(1200, stackedMaxSheetWidth(null, landscapeMaxSheetWidth = 1200, isLandscape = true))
+        assertEquals(null, stackedMaxSheetWidth(null, landscapeMaxSheetWidth = 1200, isLandscape = false))
+    }
 }

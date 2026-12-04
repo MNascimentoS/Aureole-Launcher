@@ -45,10 +45,9 @@ fun sideBySideColumns(
     gap: Int,
     maxSheetWidth: Int
 ): SideBySideColumns {
-    val (insetStart, insetEnd) = insets
-    val free = (width - insetStart - insetEnd - gap * GAPS_ACROSS).coerceAtLeast(0)
+    val free = (safeWidth(width, insets) - gap * GAPS_ACROSS).coerceAtLeast(0)
     val sheetWidth = minOf((free * SIDE_SHEET_SHARE).toInt(), maxSheetWidth.coerceAtLeast(0))
-    val previewStart = insetStart + gap
+    val previewStart = insets.first + gap
     val previewWidth = free - sheetWidth
     return SideBySideColumns(
         previewStart = previewStart,
@@ -72,3 +71,33 @@ fun sheetRestFraction(
     val isTall = layout == OverlayLayout.SIDE_BY_SIDE || (isLandscape && host.isTallInLandscape)
     return if (isTall) expanded else rest
 }
+
+/** Width left between the side insets ([insets]: left, right) of a screen [width] wide, never negative. */
+private fun safeWidth(width: Int, insets: Pair<Int, Int>): Int = (width - insets.first - insets.second).coerceAtLeast(0)
+
+/**
+ * Horizontal place of a stacked sheet, in pixels from the left edge.
+ *
+ * @property start Left edge of the sheet.
+ * @property width Width of the sheet.
+ */
+data class SheetSpan(val start: Int, val width: Int)
+
+/**
+ * Place of a sheet with no preview beside it: centered in the safe area left by [insets] (left, right: the side
+ * navigation bar and the camera cutout), at most [maxSheetWidth] wide; null, or a safe area narrower than that,
+ * takes the whole safe area (general-changes RF-03, D-03 C).
+ */
+fun stackedSheetSpan(width: Int, insets: Pair<Int, Int>, maxSheetWidth: Int?): SheetSpan {
+    val safe = safeWidth(width, insets)
+    val sheetWidth = maxSheetWidth?.let { minOf(safe, it.coerceAtLeast(0)) } ?: safe
+    return SheetSpan(start = insets.first + (safe - sheetWidth) / 2, width = sheetWidth)
+}
+
+/**
+ * Widest a sheet with no preview gets: the host's [hostMaxSheetWidth] when it sets one, otherwise
+ * [landscapeMaxSheetWidth] in landscape (the same width as the settings sheets, general-changes RF-07) and no limit
+ * in portrait.
+ */
+fun stackedMaxSheetWidth(hostMaxSheetWidth: Int?, landscapeMaxSheetWidth: Int, isLandscape: Boolean): Int? =
+    hostMaxSheetWidth ?: landscapeMaxSheetWidth.takeIf { isLandscape }
