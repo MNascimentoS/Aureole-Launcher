@@ -40,6 +40,7 @@ import dev.mnascimentos.aureole.core.designsystem.model.OverlayLayout
 import dev.mnascimentos.aureole.core.designsystem.model.OverlaySheetDecorations
 import dev.mnascimentos.aureole.core.designsystem.model.OverlaySheetMotion
 import dev.mnascimentos.aureole.core.designsystem.model.OverlaySheetStateData
+import dev.mnascimentos.aureole.core.designsystem.model.SheetBounds
 import dev.mnascimentos.aureole.core.designsystem.model.StackedSheetMotion
 import dev.mnascimentos.aureole.core.designsystem.model.hasHeaderAction
 import dev.mnascimentos.aureole.core.designsystem.model.isPreviewHidden
@@ -104,10 +105,7 @@ internal fun OverlayContentBox(
             host = params.config.host,
             fractions = params.config.restHeightFraction to params.config.expandedHeightFraction
         )
-        // Rest and expanded heights are shares of the screen below the status bar and the top cutout (RF-04).
-        val safeTopPx = WindowInsets.safeDrawing.getTop(density)
-        val safeHeightPx = (screenHeightPx - safeTopPx).coerceAtLeast(0f)
-        val bounds = sheetBoundsFor(density, safeHeightPx, restFraction, params.config.expandedHeightFraction)
+        val bounds = safeSheetBounds(screenHeightPx, restFraction, params.config.expandedHeightFraction)
         val motion = remember { OverlaySheetMotion() }
 
         val state = AnchoredSheetState(bounds, motion, stateData.isExpanded)
@@ -132,6 +130,17 @@ internal fun OverlayContentBox(
             OverlayLayout.SIDE_BY_SIDE -> SideBySidePreviewLayout(state, maxSheetWidth, hiddenFraction, preview, sheet)
         }
     }
+}
+
+/**
+ * Rest and expanded heights as shares of the screen below the status bar and the top cutout ([screenHeightPx] minus
+ * the top safe inset), so an expanded sheet never goes under them (general-changes RF-04).
+ */
+@Composable
+private fun safeSheetBounds(screenHeightPx: Float, restFraction: Float, expandedFraction: Float): SheetBounds {
+    val density = LocalDensity.current
+    val safeHeightPx = (screenHeightPx - WindowInsets.safeDrawing.getTop(density)).coerceAtLeast(0f)
+    return sheetBoundsFor(density, safeHeightPx, restFraction, expandedFraction)
 }
 
 /**
