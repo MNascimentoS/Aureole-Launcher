@@ -6,9 +6,7 @@ import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performTouchInput
 import dev.mnascimentos.aureole.composable.ProvideHomeUiState
-import dev.mnascimentos.aureole.composable.actions.model.HOLD_CONFIRM_MS
 import dev.mnascimentos.aureole.composable.sheets.model.ConfirmDialogParams
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleLauncherTheme
 import dev.mnascimentos.aureole.feature.home.model.MainUiState
@@ -29,7 +27,7 @@ class AureoleConfirmDialogTest {
 
     private val events = mutableListOf<String>()
 
-    private fun setDialog(holdMs: Long? = null, isLeftHanded: Boolean = false, cancelLabel: String? = null) {
+    private fun setDialog(isLeftHanded: Boolean = false, cancelLabel: String? = null) {
         composeTestRule.setContent {
             Themed(isLeftHanded) {
                 AureoleConfirmDialog(
@@ -39,8 +37,7 @@ class AureoleConfirmDialogTest {
                         confirmLabel = "Confirm",
                         onConfirm = { events += "confirm" },
                         onDismiss = { events += "dismiss" },
-                        cancelLabel = cancelLabel,
-                        holdMs = holdMs
+                        cancelLabel = cancelLabel
                     )
                 )
             }
@@ -96,36 +93,5 @@ class AureoleConfirmDialogTest {
     fun `confirm sits on the left for the left-handed mode`() {
         setDialog(isLeftHanded = true)
         assertTrue(left("Confirm") < left("Cancel"))
-    }
-
-    @Test
-    fun `the hold button sits opposite the thumb`() {
-        setDialog(holdMs = HOLD_CONFIRM_MS)
-        assertTrue(left("Confirm") < left("Cancel"))
-    }
-
-    @Test
-    fun `the hold button sits opposite the thumb in the left-handed mode`() {
-        setDialog(holdMs = HOLD_CONFIRM_MS, isLeftHanded = true)
-        assertTrue(left("Cancel") < left("Confirm"))
-    }
-
-    @Test
-    fun `hold confirm ignores a tap and a short press and fires after the hold time`() {
-        composeTestRule.mainClock.autoAdvance = false
-        setDialog(holdMs = HOLD_CONFIRM_MS)
-
-        composeTestRule.onNodeWithText("Confirm").performClick()
-        composeTestRule.onNodeWithText("Confirm").performTouchInput { down(center) }
-        composeTestRule.mainClock.advanceTimeBy(HOLD_CONFIRM_MS / 2)
-        composeTestRule.onNodeWithText("Confirm").performTouchInput { up() }
-        composeTestRule.mainClock.advanceTimeBy(HOLD_CONFIRM_MS)
-        assertTrue(events.isEmpty())
-
-        composeTestRule.onNodeWithText("Confirm").performTouchInput { down(center) }
-        composeTestRule.mainClock.advanceTimeBy(HOLD_CONFIRM_MS + 100L)
-        composeTestRule.mainClock.advanceTimeBy(DISMISS_ANIMATION_MS)
-
-        assertEquals(listOf("confirm", "dismiss"), events)
     }
 }

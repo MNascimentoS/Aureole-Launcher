@@ -63,10 +63,9 @@ fun AureoleConfirmOverlay(
                             onSecondary = {
                                 params.onSecondary?.invoke()
                                 overlayState.internalVisible = false
-                            },
-                            primaryHoldMs = params.primaryHoldMs
+                            }
                         ),
-                        isLeftHanded = params.isLeftHanded != params.isPrimaryAwayFromThumb
+                        isLeftHanded = params.isLeftHanded
                     )
                 } else {
                     AureolePrimaryActionButton(
