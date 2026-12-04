@@ -20,9 +20,7 @@ import dev.mnascimentos.aureole.R
 import dev.mnascimentos.aureole.composable.controls.AureoleSegmentedControl
 import dev.mnascimentos.aureole.composable.controls.model.SegmentStyle
 import dev.mnascimentos.aureole.composable.menu.AureoleMenuRow
-import dev.mnascimentos.aureole.composable.menu.AureoleSwitchRow
 import dev.mnascimentos.aureole.composable.menu.model.MenuRowParams
-import dev.mnascimentos.aureole.composable.menu.model.SwitchRowParams
 import dev.mnascimentos.aureole.core.data.model.ClockFontChoice
 import dev.mnascimentos.aureole.core.data.model.ClockMessage
 import dev.mnascimentos.aureole.core.data.model.ClockTextSize
@@ -61,44 +59,17 @@ internal fun EditClockStyleSection(
         if (choice.layout.showsMessage) {
             Spacer(modifier = Modifier.height(AureoleDS.dimens.medium))
             EditClockSectionHeader(title = stringResource(R.string.home_clock_message))
-            EditClockMessageControls(
-                isCustom = choice.message == ClockMessage.CUSTOM,
-                onCustomChange = { custom ->
-                    val message = if (custom) ClockMessage.CUSTOM else ClockMessage.GREETING
-                    actions.onUpdateClockMessage(message.key)
-                },
-                text = tempCustomGreeting,
-                onTextChange = onGreetingChange
+            // No "Custom text" switch: the field is always there; typing makes the message the text, clearing it
+            // brings the greeting back (clock-round-11 D-10).
+            EditClockGreetingField(
+                text = if (choice.message == ClockMessage.CUSTOM) tempCustomGreeting else "",
+                onTextChange = { text ->
+                    onGreetingChange(text)
+                    val message = if (text.isBlank()) ClockMessage.GREETING else ClockMessage.CUSTOM
+                    if (message != choice.message) actions.onUpdateClockMessage(message.key)
+                }
             )
         }
-    }
-}
-
-/**
- * Style › Message: the "Custom text" switch (off = the greeting of the day) and, only with it on, the text field
- * (clock-round-10-2 RF-05): off, the field and the 8 dp above it leave the tab; turning it off keeps the saved text,
- * which comes back when it is on again. The field keeps its 56 dp and the "Greeting text" label on its border
- * (clock-round-10 D-02 A). Empty, its grey hint is the greeting of the hour the clock is showing
- * (clock-round-11 RF-03). No height animation, as the rest of the message section (see `EditClockPager`).
- */
-@Composable
-private fun EditClockMessageControls(
-    isCustom: Boolean,
-    onCustomChange: (Boolean) -> Unit,
-    text: String,
-    onTextChange: (String) -> Unit
-) {
-    Column(modifier = Modifier.fillMaxWidth()) {
-        AureoleSwitchRow(
-            SwitchRowParams(
-                title = stringResource(R.string.home_clock_custom_text),
-                checked = isCustom,
-                onCheckedChange = onCustomChange
-            )
-        )
-        if (!isCustom) return@Column
-        Spacer(modifier = Modifier.height(AureoleDS.dimens.xSmall))
-        EditClockGreetingField(text = text, onTextChange = onTextChange)
     }
 }
 

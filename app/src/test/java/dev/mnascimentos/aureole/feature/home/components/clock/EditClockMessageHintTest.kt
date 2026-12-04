@@ -23,7 +23,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 
-/** The greeting of the hour as the hint of the empty message field, and typing over it (clock-round-11 RF-03). */
+/** The greeting of the hour as the hint of the empty message field, and typing over it (clock-round-11 RF-03, D-10). */
 @RunWith(RobolectricTestRunner::class)
 class EditClockMessageHintTest {
 
@@ -33,13 +33,13 @@ class EditClockMessageHintTest {
     private val greeting: String
         get() = ApplicationProvider.getApplicationContext<Context>().getString(greetingRes(hourOfDay()))
 
-    private fun setEditor(saved: String = "") {
+    private fun setEditor(saved: String = "", message: String = "CUSTOM") {
         composeTestRule.setContent {
             AureoleLauncherTheme {
                 EditClockOverlay(
                     uiState = MainUiState(
                         clockStyle = "MSG_ON_BOTTOM",
-                        clockMessage = "CUSTOM",
+                        clockMessage = message,
                         clockCustomGreeting = saved
                     ),
                     actions = createDefaultHomeScreenActions(),
@@ -87,6 +87,15 @@ class EditClockMessageHintTest {
         composeTestRule.onNode(hasSetTextAction()).performScrollTo()
         assertTrue(countOf(hasText("Hello")) >= 2)
         assertEquals(0, countOf(hasText(greeting)))
+    }
+
+    @Test
+    fun `with the greeting picked, the field is there and its hint is the greeting (D-10)`() {
+        setEditor(saved = "Old text", message = "GREETING")
+
+        composeTestRule.onNode(hasSetTextAction()).performScrollTo()
+        assertTrue(countOf(hasText(greeting)) >= 2)
+        assertEquals(0, countOf(hasText("Old text")))
     }
 
     private companion object {
