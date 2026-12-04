@@ -6,6 +6,9 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.ContentTransform
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.core.CubicBezierEasing
+import androidx.compose.animation.core.FastOutLinearInEasing
+import androidx.compose.animation.core.LinearOutSlowInEasing
 import androidx.compose.animation.core.MutableTransitionState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandVertically
@@ -20,20 +23,38 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.IntOffset
+import dev.mnascimentos.aureole.core.designsystem.model.SHEET_PAGE_FADE_OUT_MS
+import dev.mnascimentos.aureole.core.designsystem.model.SHEET_PAGE_SLIDE_FRACTION
 import dev.mnascimentos.aureole.core.designsystem.model.SHEET_PAGE_SLIDE_MS
+import kotlin.math.roundToInt
+
+/** Starts fast and settles softly, as the Material "emphasized decelerate" curve. */
+private val SheetPageEasing = CubicBezierEasing(0.05f, 0.7f, 0.1f, 1f)
 
 /**
- * The slide of a page inside a sheet (the Settings pickers, the clock and group pages; clock-round-11 D-06 A, D-07 B):
- * [isForward] (into a page) the content moves to the left, the new one coming in from the right; back, to the right.
- * Both fade, in [SHEET_PAGE_SLIDE_MS].
+ * The slide of a page inside a sheet (the Settings pickers, the clock and group pages; clock-round-11 D-06 A, D-07 B),
+ * as the Material shared axis: [isForward] (into a page) the content shifts a little to the left and the new one comes
+ * from a little to the right; back, the other way. The old page fades out in the first [SHEET_PAGE_FADE_OUT_MS] and
+ * the new one fades in over the rest of [SHEET_PAGE_SLIDE_MS], so the two never sit on each other.
  */
 fun <S> AnimatedContentTransitionScope<S>.sheetPageSlide(isForward: Boolean): ContentTransform {
-    val enter = slideInHorizontally(tween(SHEET_PAGE_SLIDE_MS)) { width -> if (isForward) width else -width } +
-        fadeIn(tween(SHEET_PAGE_SLIDE_MS))
-    val exit = slideOutHorizontally(tween(SHEET_PAGE_SLIDE_MS)) { width -> if (isForward) -width else width } +
-        fadeOut(tween(SHEET_PAGE_SLIDE_MS))
+    val slide = tween<IntOffset>(SHEET_PAGE_SLIDE_MS, easing = SheetPageEasing)
+    val direction = if (isForward) 1 else -1
+    val enter = slideInHorizontally(slide) { width -> direction * shift(width) } +
+        fadeIn(
+            tween(
+                durationMillis = SHEET_PAGE_SLIDE_MS - SHEET_PAGE_FADE_OUT_MS,
+                delayMillis = SHEET_PAGE_FADE_OUT_MS,
+                easing = LinearOutSlowInEasing
+            )
+        )
+    val exit = slideOutHorizontally(slide) { width -> -direction * shift(width) } +
+        fadeOut(tween(SHEET_PAGE_FADE_OUT_MS, easing = FastOutLinearInEasing))
     return enter togetherWith exit
 }
+
+private fun shift(width: Int): Int = (width * SHEET_PAGE_SLIDE_FRACTION).roundToInt()
 
 /** No animation: the content swaps in the same frame, and so does its size, as a sheet page did before. */
 fun <S> AnimatedContentTransitionScope<S>.sheetPageCut(): ContentTransform =
@@ -90,8 +111,10 @@ fun ColumnScope.SheetTabBarVisibility(
     AnimatedVisibility(
         visibleState = state,
         modifier = modifier,
-        enter = expandVertically(tween(SHEET_PAGE_SLIDE_MS)) + fadeIn(tween(SHEET_PAGE_SLIDE_MS)),
-        exit = shrinkVertically(tween(SHEET_PAGE_SLIDE_MS)) + fadeOut(tween(SHEET_PAGE_SLIDE_MS))
+        enter = expandVertically(tween(SHEET_PAGE_SLIDE_MS, easing = SheetPageEasing)) +
+            fadeIn(tween(SHEET_PAGE_SLIDE_MS)),
+        exit = shrinkVertically(tween(SHEET_PAGE_SLIDE_MS, easing = SheetPageEasing)) +
+            fadeOut(tween(SHEET_PAGE_FADE_OUT_MS))
     ) {
         Column(content = content)
     }

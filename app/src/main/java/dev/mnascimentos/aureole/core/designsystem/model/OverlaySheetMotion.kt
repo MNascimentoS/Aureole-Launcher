@@ -11,7 +11,13 @@ import kotlinx.coroutines.launch
  * Slide of a page of a sheet coming in or going back to the tabs (or to the list, in Settings), and fade of the sheet
  * title that changes with it (clock-round-11 RF-07, D-06 A).
  */
-const val SHEET_PAGE_SLIDE_MS = 280
+const val SHEET_PAGE_SLIDE_MS = 350
+
+/** The page going away is gone in the first part of the slide; the new one fades in over the rest of it. */
+const val SHEET_PAGE_FADE_OUT_MS = 120
+
+/** How far a page slides, as a fraction of the sheet width: a short shift, not the whole width. */
+const val SHEET_PAGE_SLIDE_FRACTION = 0.2f
 
 /**
  * Live height of the overlay sheet, in pixels.
