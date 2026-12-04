@@ -9,6 +9,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -64,11 +65,12 @@ fun AureoleMenuSheet(
                 titleIcon = params.titleIcon,
                 subtitle = params.subtitle,
                 host = params.host,
-                showHeaderAction = params.showHeaderAction
+                showHeaderAction = params.showHeaderAction,
+                contentKey = params.contentKey
             ),
             bottomBarContent = bottomBar?.let { bar -> { bar() } },
             sheetContent = {
-                val scrollState = rememberScrollState()
+                val scrollState = key(params.contentKey) { rememberScrollState() }
                 Column(modifier = Modifier.reportsSheetScroll(scrollState).verticalScroll(scrollState)) {
                     content { isVisible = false }
                     if (bottomBar == null) Spacer(Modifier.height(AureoleDS.dimens.large))
