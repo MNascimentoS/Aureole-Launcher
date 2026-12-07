@@ -3,12 +3,6 @@ package dev.mnascimentos.aureole.feature.home.components.clock
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.tween
-import androidx.compose.animation.expandVertically
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.shrinkVertically
-import androidx.compose.animation.slideInVertically
-import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -17,11 +11,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.unit.dp
 import dev.mnascimentos.aureole.R
 import dev.mnascimentos.aureole.composable.clock.lineGap
 import dev.mnascimentos.aureole.composable.controls.AureoleSegmentedControl
@@ -69,32 +61,29 @@ internal fun EditClockTextSizeSection(
  */
 @Composable
 private fun NoRoomNotice(isVisible: Boolean) {
-    val slidePx = with(LocalDensity.current) { EditClockMetrics.NOTICE_SLIDE_DP.dp.roundToPx() }
     val duration = EditClockMetrics.NOTICE_ANIMATION_MS
-    AnimatedVisibility(
-        visible = isVisible,
-        enter = slideInVertically(tween(duration)) { -slidePx } +
-            expandVertically(tween(duration)) +
-            fadeIn(tween(duration)),
-        exit = slideOutVertically(tween(duration)) { -slidePx } +
-            shrinkVertically(tween(duration)) +
-            fadeOut(tween(duration)),
-        modifier = Modifier.testTag(CLOCK_NO_ROOM_NOTICE_TAG)
-    ) {
-        Column {
-            EditClockNotice(
-                text = stringResource(R.string.home_clock_text_size_no_room),
-                modifier = Modifier.padding(top = AureoleDS.dimens.xSmall)
-            )
-            Spacer(modifier = Modifier.height(AureoleDS.dimens.xSmall))
+    Column {
+        AnimatedVisibility(
+            visible = isVisible,
+            enter = editClockPartEnter(),
+            exit = editClockPartExit(),
+            modifier = Modifier.testTag(CLOCK_NO_ROOM_NOTICE_TAG)
+        ) {
+            Column {
+                EditClockNotice(
+                    text = stringResource(R.string.home_clock_text_size_no_room),
+                    modifier = Modifier.padding(top = AureoleDS.dimens.xSmall)
+                )
+                Spacer(modifier = Modifier.height(AureoleDS.dimens.xSmall))
+            }
         }
+        val bottomGap by animateDpAsState(
+            targetValue = if (isVisible) AureoleDS.dimens.zero else AureoleDS.dimens.small,
+            animationSpec = tween(duration),
+            label = "noRoomGap"
+        )
+        Spacer(modifier = Modifier.height(bottomGap))
     }
-    val bottomGap by animateDpAsState(
-        targetValue = if (isVisible) AureoleDS.dimens.zero else AureoleDS.dimens.small,
-        animationSpec = tween(duration),
-        label = "noRoomGap"
-    )
-    Spacer(modifier = Modifier.height(bottomGap))
 }
 
 @AureolePreview

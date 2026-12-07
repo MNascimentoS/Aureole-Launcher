@@ -1,5 +1,6 @@
 package dev.mnascimentos.aureole.feature.home.components.clock
 
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -75,16 +76,19 @@ internal fun EditClockStyleSection(
 
 /**
  * Style › Message. With a layout that has no message the section stays, dimmed, with only the notice "This layout
- * doesn't show the message." in place of the field; the saved message is kept (clock-round-13 D-14).
+ * doesn't show the message." in place of the field, the two swapping animated; the saved message is kept
+ * (clock-round-13 D-14).
  */
 @Composable
 private fun EditClockMessageSubsection(showsMessage: Boolean, text: String, onTextChange: (String) -> Unit) {
     Column {
         val dimmed = Modifier.alpha(if (showsMessage) 1f else EditClockMetrics.DISABLED_ALPHA)
         Box(modifier = dimmed) { EditClockSectionHeader(title = stringResource(R.string.home_clock_message)) }
-        if (showsMessage) {
+        // The field and the notice swap with the motion of "No room to grow" (clock-round-13 D-07 C).
+        AnimatedVisibility(visible = showsMessage, enter = editClockPartEnter(), exit = editClockPartExit()) {
             EditClockGreetingField(text = text, onTextChange = onTextChange)
-        } else {
+        }
+        AnimatedVisibility(visible = !showsMessage, enter = editClockPartEnter(), exit = editClockPartExit()) {
             EditClockNotice(text = stringResource(R.string.home_clock_style_no_message))
         }
     }
