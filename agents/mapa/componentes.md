@@ -65,7 +65,7 @@ Antes de criar um composable, procure aqui. Regras em `agents/aureole_components
 ## Listas e itens
 | Nome | Arquivo | Para que serve |
 |---|---|---|
-| AppItemRow, AureoleAppIcon, AppListSkeletonComponent | composable/appitem/ | Linha de app, ícone, skeleton |
+| AppItemRow, AureoleAppIcon, AppListSkeletonComponent | composable/appitem/ | Linha de app, ícone, skeleton. Ícone temático: cartão `surfaceVariant` + glifo guardado do app tingido de `onSurfaceHigh` (`ThemedIconStyle`, `AppInfo.getThemedIconBitmap`) |
 | FavoriteAppRowInfo, FavoriteAppDragHandle, RemainingAppRow | composable/favorites/FavoriteAppsDialogComponents.kt | Peças da lista de favoritos |
 | AureoleSectionHeader | core/designsystem/components/AureoleSectionHeader.kt | Cabeçalho de seção |
 | AureoleDivider | core/designsystem/components/AureoleDivider.kt | Divisor do DS (8 dp acima e abaixo); usado nos menus e antes de "Aureole settings" no drawer |

@@ -124,7 +124,7 @@ private fun MiniHomeFavorites(
     modifier: Modifier = Modifier
 ) {
     val isLeftHanded = layout.isLeftHanded
-    val themed = themedIconStyleOf(AureoleDS.colors.surfaceVariant, AureoleDS.colors.onSurfaceMedium)
+    val themed = themedIconStyleOf(AureoleDS.colors.surfaceVariant, AureoleDS.colors.onSurfaceHigh)
     Column(
         modifier = modifier
             .fillMaxWidth()
