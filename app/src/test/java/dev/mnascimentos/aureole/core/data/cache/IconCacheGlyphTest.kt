@@ -64,12 +64,12 @@ class IconCacheGlyphTest {
     @Test
     fun `an app without a stored glyph gets it drawn from the system icon and stored`() {
         val cache = IconCache(context)
-        assertFalse(cache.hasGlyph(PACKAGE))
+        assertFalse(cache.glyphs.has(PACKAGE))
 
         val glyph = cache.glyphFor(PACKAGE, component())
 
         assertEquals(GLYPH_SIZE_PX, glyph.width)
-        assertTrue(cache.hasGlyph(PACKAGE))
+        assertTrue(cache.glyphs.has(PACKAGE))
     }
 
     @Test
@@ -90,7 +90,7 @@ class IconCacheGlyphTest {
         cache.removeIcon(PACKAGE)
 
         assertFalse(glyphFile().exists())
-        assertFalse(cache.hasGlyph(PACKAGE))
+        assertFalse(cache.glyphs.has(PACKAGE))
     }
 
     /** A white mark in the middle of a transparent foreground, over a blue background. */

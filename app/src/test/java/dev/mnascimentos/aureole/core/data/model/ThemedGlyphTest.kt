@@ -45,13 +45,55 @@ class ThemedGlyphTest {
         // A white plate with a dark mark, over a blue background: everything stands out from the blue, as a blob.
         val subject = image(CLEAR) {
             it.rect(2, 22, WHITE)
-            it.rect(9, 15, BLACK)
+            it.rect(7, 17, BLACK)
         }
 
         val alpha = ThemedGlyph.alphaOf(subject, SIZE, SIZE, image(BLUE))
 
         assertEquals(0, alpha.at(4, 4))
         assertEquals(FULL, alpha.at(12, 12))
+    }
+
+    @Test
+    fun `a plate with only a small mark stays whole, with the mark in a second tone`() {
+        // A card with its chip: taking the plate off would leave a dot nobody recognizes.
+        val subject = image(CLEAR) {
+            it.rect(2, 22, WHITE)
+            it.rect(10, 16, BLACK)
+        }
+
+        val alpha = ThemedGlyph.alphaOf(subject, SIZE, SIZE, image(BLUE))
+
+        assertEquals(FULL, alpha.at(4, 4))
+        assertTrue(alpha.at(12, 12) in SECOND_TONE)
+    }
+
+    @Test
+    fun `a closed shape of several tones keeps its outline whole, with the parts far from its main tone lighter`() {
+        // A round logo: a mid tone body with a light part, on a transparent layer over white.
+        val subject = image(CLEAR) {
+            it.rect(4, 20, MID)
+            it.rect(4, 10, LIGHT)
+        }
+
+        val alpha = ThemedGlyph.alphaOf(subject, SIZE, SIZE, image(BLACK))
+
+        assertEquals(FULL, alpha.at(15, 15))
+        assertTrue(alpha.at(6, 6) in SECOND_TONE)
+    }
+
+    @Test
+    fun `a light color beside a dark one, over white, is part of the drawing too`() {
+        // Background white, a light blue part and a dark blue part: the light one is not background.
+        val subject = image(CLEAR) {
+            it.rect(4, 20, DARK_BLUE)
+            for (y in 4 until 20) for (x in 4 until 10) it[y * SIZE + x] = LIGHT_BLUE
+        }
+
+        val alpha = ThemedGlyph.alphaOf(subject, SIZE, SIZE, image(WHITE))
+
+        assertTrue(alpha.at(6, 12) >= SECOND_TONE.first)
+        assertTrue(alpha.at(15, 12) >= SECOND_TONE.first)
     }
 
     @Test
@@ -115,5 +157,12 @@ class ThemedGlyphTest {
         const val BLACK = 0xFF000000.toInt()
         const val GREEN = 0xFF25D366.toInt()
         const val BLUE = 0xFF2255CC.toInt()
+        const val MID = 0xFF808080.toInt()
+        const val LIGHT = 0xFFF0F0F0.toInt()
+        const val DARK_BLUE = 0xFF1A56C4.toInt()
+        const val LIGHT_BLUE = 0xFFA8C7FA.toInt()
+
+        /** The lighter tone of a detail: about half, never the full tone nor gone. */
+        val SECOND_TONE = 110..150
     }
 }

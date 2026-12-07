@@ -91,8 +91,10 @@ class AppRepository(
         resolveInfoList.forEach { resolveInfo ->
             val packageName = resolveInfo.activityInfo.packageName
             when {
-                packageName in plan.changedIcons -> iconCache.cacheIcon(packageName, resolveInfo.loadIcon(packageManager))
-                !iconCache.hasGlyph(packageName) -> iconCache.cacheGlyph(packageName, resolveInfo.loadIcon(packageManager))
+                packageName in plan.changedIcons ->
+                    iconCache.cacheIcon(packageName, resolveInfo.loadIcon(packageManager))
+                !iconCache.glyphs.has(packageName) ->
+                    iconCache.glyphs.store(packageName, resolveInfo.loadIcon(packageManager))
             }
         }
         plan.removed.forEach(iconCache::removeIcon)
