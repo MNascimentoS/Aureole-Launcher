@@ -16,6 +16,7 @@ import dev.chrisbanes.haze.HazeState
  *
  * @property internalVisible Whether the overlay is internally visible for exit animations.
  * @property isExpanded Whether the sheet sits at its expanded height instead of its rest height.
+ * @property collapser What takes the sheet on screen back to rest, animated; the sheet sets it while it shows.
  */
 class AureoleEditOverlayState(
     initialInternalVisible: Boolean = true,
@@ -23,6 +24,16 @@ class AureoleEditOverlayState(
 ) {
     var internalVisible by mutableStateOf(initialInternalVisible)
     var isExpanded by mutableStateOf(initialExpanded)
+    internal var collapser: (() -> Unit)? = null
+
+    /**
+     * Takes an expanded sheet back to its rest height, animated while it is on screen; nothing at rest. For content
+     * that opens with the preview in sight (the "Clock font" page, clock-round-13 D-18).
+     */
+    fun collapse() {
+        if (!isExpanded) return
+        collapser?.invoke() ?: run { isExpanded = false }
+    }
 }
 
 /**

@@ -23,3 +23,14 @@ internal fun OverlaySheetController.resettleFrom(motion: OverlaySheetMotion, fro
     motion.pinnedHeight = from
     settleTo(expand = canExpand)
 }
+
+/**
+ * Back to rest from the expanded height, animated; nothing at rest. Held where it is until the settle starts, so a
+ * content swap in the same frame does not show the sheet at rest first (clock-round-13 D-18). [motion] is the one
+ * this controller moves.
+ */
+internal fun OverlaySheetController.collapseToRest(motion: OverlaySheetMotion) {
+    if (!isExpanded) return
+    motion.pinnedHeight = currentHeight()
+    settleTo(expand = false)
+}

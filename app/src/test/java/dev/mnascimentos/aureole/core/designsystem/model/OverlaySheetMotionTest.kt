@@ -343,4 +343,30 @@ class OverlaySheetMotionTest {
         assertEquals(500f, motion.settledHeight(isExpanded = false, bounds = BOUNDS))
         assertFalse(motion.canExpand(BOUNDS))
     }
+
+    @Test
+    fun `collapse takes an expanded sheet back to rest from where it is (D-18)`() {
+        val motion = OverlaySheetMotion().apply { restHeight = 500f }
+        val controller = controller(motion, isExpanded = true)
+
+        controller.collapseToRest(motion)
+
+        // Held at the expanded height until the settle starts: no frame at rest first.
+        assertEquals(900f, motion.pinnedHeight)
+        assertEquals(listOf(false), expandedChanges)
+        assertFalse(controller.isExpanded)
+        assertEquals(500f, motion.settledHeight(isExpanded = false, bounds = BOUNDS))
+    }
+
+    @Test
+    fun `collapse at rest does nothing`() {
+        val motion = OverlaySheetMotion().apply { restHeight = 500f }
+        val controller = controller(motion)
+
+        controller.collapseToRest(motion)
+
+        assertNull(motion.pinnedHeight)
+        assertTrue(expandedChanges.isEmpty())
+        assertEquals(0, tickCount)
+    }
 }

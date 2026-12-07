@@ -115,7 +115,11 @@ internal fun EditClockOverlay(
         actions.onUpdateClockCustomGreeting(it)
     }
     val pickers = EditClockPickerOpeners(
-        onFont = { openPage = ClockSheetPage.Font },
+        onFont = {
+            // Expanded, the font page comes at rest: the clock shows while a font is tried (clock-round-13 D-18).
+            options.overlayState.collapse()
+            openPage = ClockSheetPage.Font
+        },
         onColor = { openPage = ClockSheetPage.Color(it) }
     )
 

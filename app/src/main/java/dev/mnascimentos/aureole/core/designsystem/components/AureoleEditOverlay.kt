@@ -91,7 +91,8 @@ fun AureoleEditOverlay(
                     onExpandedChanged = { state.isExpanded = it },
                     effectiveAnimated = effectiveAnimated,
                     triggerDismiss = userDismiss,
-                    animScope = this
+                    animScope = this,
+                    onCollapserChanged = { state.collapser = it }
                 ),
                 params = params,
                 hazeState = config.hazeState
