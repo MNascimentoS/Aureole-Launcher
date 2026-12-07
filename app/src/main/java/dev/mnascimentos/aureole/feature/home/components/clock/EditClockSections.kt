@@ -14,6 +14,7 @@ import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import dev.mnascimentos.aureole.R
@@ -177,24 +178,30 @@ private fun EditClockDateSubsection(
 }
 
 /**
- * A notice of the clock editor: the info icon (16 dp) and [text], centered on each other ("This layout doesn't show
- * the date.", and "No room to grow…" under "Text size", clock-round-10-2 RF-10).
+ * A notice of the clock editor: the info icon (16 dp) and [text] ("This layout doesn't show the date.", and "No room
+ * to grow…" under "Text size", clock-round-10-2 RF-10). The icon sits on the first line, centered on its height, so a
+ * notice of two lines does not leave it floating between them (clock-round-13 RF-08, D-06 A).
  */
 @Composable
 internal fun EditClockNotice(text: String, modifier: Modifier = Modifier) {
+    val textStyle = AureoleDS.typography.bodySmall
+    val iconSize = AureoleDS.dimens.iconSmall
+    val firstLine = with(LocalDensity.current) { textStyle.lineHeight.toDp() }
     Row(
         modifier = modifier,
-        verticalAlignment = Alignment.CenterVertically,
+        verticalAlignment = Alignment.Top,
         horizontalArrangement = Arrangement.spacedBy(AureoleDS.dimens.xSmall)
     ) {
         AureoleDS.icons.Info(
             tint = AureoleDS.colors.onSurfaceMedium,
-            modifier = Modifier.size(AureoleDS.dimens.iconSmall)
+            modifier = Modifier
+                .padding(top = maxOf((firstLine - iconSize) / 2, AureoleDS.dimens.zero))
+                .size(iconSize)
         )
         AureoleText(
             text = text,
             color = AureoleDS.colors.onSurfaceMedium,
-            format = AureoleTextFormatParams(style = AureoleDS.typography.bodySmall)
+            format = AureoleTextFormatParams(style = textStyle)
         )
     }
 }
