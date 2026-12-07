@@ -6,7 +6,7 @@ Base: `app/src/main/java/dev/mnascimentos/aureole/core/designsystem/`. Acesso: `
 | Grupo | Tokens → valor |
 |---|---|
 | Espaço | zero 0, minimal 2, xxSmall 4, xSmall 8, smallCompact 10, small 12, medium 16, large 24, xLarge 32, xxLarge 40 |
-| Layout | minTouchTarget 48, sheetHeaderGap 12, fadingEdge 16, swatchLabelWidth 64, homeTopGrabZone 40, sideSheetMaxWidth 400 (sheet ao lado da prévia do relógio e do grupo) |
+| Layout | minTouchTarget 48, sheetHeaderGap 12, fadingEdge 16, swatchLabelWidth 64, homeTopGrabZone 40, homeSideGrabZone 64 (faixa do lado da home em paisagem, `clock-round-13` D-02 B), sideSheetMaxWidth 400 (sheet ao lado da prévia do relógio e do grupo) |
 | Tamanhos | itemHeightExtraLarge 52, menuRowHeight 56, avatarSize 64, quickActionIconSize 50, sizeLarge 68, sizeExtraLarge 120, controlHeight 44, dragHandleWidth 44, dragHandleHeight 38, clockLineHeightLarge 14, dashLength 6, floatingElevation 8, previewListMaxHeight 300, shortcutTileHeight 92, settingsContentMaxWidth 480, backgroundThumbHeight 84 |
 | Ícones | iconXSmall 12, iconSmallCompact 14, iconSmall 16, iconMediumSmall 18, sheetHeaderLogo 20, iconMedium 20, iconLargePlus 22, iconLarge 24, iconXLargeSmall 26, iconXLargeMedium 28, iconXLargeDot 32 (bolinha da linha de cor), iconXLarge 36, iconHuge 40 |
 | Bordas | borderMinimal 1, borderMax 3 |

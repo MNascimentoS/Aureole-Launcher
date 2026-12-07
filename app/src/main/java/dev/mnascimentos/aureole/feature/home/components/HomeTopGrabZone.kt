@@ -100,6 +100,7 @@ private fun homeEdgeSizes(): Pair<HomeSide, HomeEdgeSizes> {
     val cameraCutout = with(density) { (if (side == HomeSide.Left) left else right).toDp() }
     val sizes = HomeEdgeSizes(
         grabZone = AureoleDS.dimens.homeTopGrabZone,
+        sideZone = AureoleDS.dimens.homeSideGrabZone,
         gap = AureoleDS.dimens.xSmall,
         cameraCutout = cameraCutout
     )

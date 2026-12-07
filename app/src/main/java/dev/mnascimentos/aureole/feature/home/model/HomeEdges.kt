@@ -18,13 +18,17 @@ data class HomeEdgePadding(val top: Dp, val left: Dp, val right: Dp)
 /** The landscape side strip of the home: which side and how wide (`clock-round-13` RF-02, D-03 A). */
 data class HomeSideZone(val side: HomeSide, val width: Dp)
 
-/** Sizes the home edge rule works with: the empty top space, the small gap and the cutout inset of the camera side. */
-data class HomeEdgeSizes(val grabZone: Dp, val gap: Dp, val cameraCutout: Dp)
+/**
+ * Sizes the home edge rule works with: the empty top space of portrait ([grabZone]), the side strip of landscape
+ * ([sideZone]), the small gap and the cutout inset of the camera side.
+ */
+data class HomeEdgeSizes(val grabZone: Dp, val sideZone: Dp, val gap: Dp, val cameraCutout: Dp)
 
 /**
  * Home grid padding (`clock-round-13` RF-01). Portrait: the empty [HomeEdgeSizes.grabZone] on top and the small gap on
- * both sides, as before. Landscape: the gap on top (D-01 B) and the grab zone on the camera side (D-02 A), taking the
- * larger of the zone and the cutout inset instead of adding them.
+ * both sides, as before. Landscape: the gap on top (D-01 B) and the side strip on the camera side, 64 dp, the status
+ * bar plus the top space of portrait (D-02 B), taking the larger of the strip and the cutout inset instead of adding
+ * them.
  */
 fun homeEdgePadding(isLandscape: Boolean, side: HomeSide, sizes: HomeEdgeSizes): HomeEdgePadding {
     if (!isLandscape) return HomeEdgePadding(top = sizes.grabZone, left = sizes.gap, right = sizes.gap)
@@ -36,9 +40,9 @@ fun homeEdgePadding(isLandscape: Boolean, side: HomeSide, sizes: HomeEdgeSizes):
     )
 }
 
-/** Side strip in landscape: as wide as the grab zone, or the cutout inset when that is larger. */
+/** Side strip in landscape: [HomeEdgeSizes.sideZone] wide, or the cutout inset when that is larger. */
 fun homeSideZone(side: HomeSide, sizes: HomeEdgeSizes): HomeSideZone =
-    HomeSideZone(side = side, width = maxOf(sizes.grabZone, sizes.cameraCutout))
+    HomeSideZone(side = side, width = maxOf(sizes.sideZone, sizes.cameraCutout))
 
 /** The home grid padding and, in landscape, the side strip that holds the empty space (clock-round-13 RF-01, RF-02). */
 data class HomeEdgeLayout(val padding: HomeEdgePadding, val sideZone: HomeSideZone?)

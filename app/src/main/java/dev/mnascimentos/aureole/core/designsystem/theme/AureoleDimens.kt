@@ -27,6 +27,7 @@ data class AureoleDimens(
     val fadingEdge: Dp = 16.dp,
     val swatchLabelWidth: Dp = 64.dp,
     val homeTopGrabZone: Dp = 40.dp,
+    val homeSideGrabZone: Dp = 64.dp,
 
     // Specific Sizes
     val itemHeightExtraLarge: Dp = 52.dp,

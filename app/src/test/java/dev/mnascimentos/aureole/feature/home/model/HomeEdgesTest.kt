@@ -6,7 +6,7 @@ import org.junit.Test
 
 class HomeEdgesTest {
 
-    private val sizes = HomeEdgeSizes(grabZone = 40.dp, gap = 8.dp, cameraCutout = 0.dp)
+    private val sizes = HomeEdgeSizes(grabZone = 40.dp, sideZone = 64.dp, gap = 8.dp, cameraCutout = 0.dp)
 
     @Test
     fun `when the cutout is on the left, should pick the left side`() {
@@ -31,30 +31,30 @@ class HomeEdgesTest {
     }
 
     @Test
-    fun `when in landscape, should move the top space to the camera side`() {
+    fun `when in landscape, should leave 64 dp on the camera side (clock-round-13 D-02 B)`() {
         assertEquals(
-            HomeEdgePadding(top = 8.dp, left = 40.dp, right = 8.dp),
+            HomeEdgePadding(top = 8.dp, left = 64.dp, right = 8.dp),
             homeEdgePadding(isLandscape = true, side = HomeSide.Left, sizes = sizes)
         )
         assertEquals(
-            HomeEdgePadding(top = 8.dp, left = 8.dp, right = 40.dp),
+            HomeEdgePadding(top = 8.dp, left = 8.dp, right = 64.dp),
             homeEdgePadding(isLandscape = true, side = HomeSide.Right, sizes = sizes)
         )
     }
 
     @Test
     fun `when the cutout is wider than the zone, should use the cutout instead of adding them`() {
-        val wide = sizes.copy(cameraCutout = 56.dp)
+        val wide = sizes.copy(cameraCutout = 72.dp)
 
-        assertEquals(56.dp, homeSideZone(HomeSide.Left, wide).width)
-        assertEquals(40.dp, homeSideZone(HomeSide.Left, sizes.copy(cameraCutout = 24.dp)).width)
+        assertEquals(72.dp, homeSideZone(HomeSide.Left, wide).width)
+        assertEquals(64.dp, homeSideZone(HomeSide.Left, sizes.copy(cameraCutout = 24.dp)).width)
     }
 
     @Test
     fun `the side strip exists only in landscape`() {
         assertEquals(null, homeEdgeLayout(isLandscape = false, side = HomeSide.Left, sizes = sizes).sideZone)
         assertEquals(
-            HomeSideZone(HomeSide.Right, 40.dp),
+            HomeSideZone(HomeSide.Right, 64.dp),
             homeEdgeLayout(isLandscape = true, side = HomeSide.Right, sizes = sizes).sideZone
         )
     }
