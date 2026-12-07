@@ -3,6 +3,7 @@ package dev.mnascimentos.aureole.feature.home.components.appsdrawer.extensions
 import androidx.lifecycle.viewModelScope
 import dev.mnascimentos.aureole.core.data.model.AppInfo
 import dev.mnascimentos.aureole.feature.home.HomeViewModel
+import dev.mnascimentos.aureole.feature.home.model.MainUiState
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.text.Normalizer
@@ -109,25 +110,27 @@ private fun filterAppsByQuery(allApps: List<AppInfo>, query: String): List<AppIn
 }
 
 fun HomeViewModel.updateAppsState(apps: List<AppInfo>) {
-    val (alphabet, indexMap) = computeAlphabetAndIndexMap(apps)
+    updateUiState { it.withAppsList(apps) }
+}
 
-    val favoritePackages = uiState.value.favoriteAppPackages
-    val favApps = apps.filter { favoritePackages.contains(it.packageName) }
-        .sortedBy { favoritePackages.indexOf(it.packageName) }
-
-    val shouldKeepLoading = apps.isEmpty() && uiState.value.isLoading
-
-    updateUiState {
-        it.copy(
-            apps = apps,
-            filteredApps = apps,
-            appliedSearchQuery = "",
-            favoriteApps = favApps,
-            alphabet = alphabet,
-            letterIndexMap = indexMap,
-            isLoading = shouldKeepLoading,
-        )
-    }
+/**
+ * [this] state with a new list of [apps] (a sync, a new icon, an app installed or updated): the favorites follow it,
+ * and the list keeps the search typed in it ([MainUiState.searchQuery]). Showing every app again here dropped the
+ * results under a query that was still in the field, so the person had to search again.
+ */
+internal fun MainUiState.withAppsList(apps: List<AppInfo>): MainUiState {
+    val favApps = apps.filter { favoriteAppPackages.contains(it.packageName) }
+        .sortedBy { favoriteAppPackages.indexOf(it.packageName) }
+    val search = searchResultFor(apps, searchQuery)
+    return copy(
+        apps = apps,
+        filteredApps = search.filteredApps,
+        appliedSearchQuery = search.appliedQuery,
+        favoriteApps = favApps,
+        alphabet = search.alphabet,
+        letterIndexMap = search.letterIndexMap,
+        isLoading = apps.isEmpty() && isLoading,
+    )
 }
 
 private fun computeAlphabetAndIndexMap(apps: List<AppInfo>): Pair<List<Char>, Map<Char, Int>> {
