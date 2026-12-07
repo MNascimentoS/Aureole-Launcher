@@ -18,6 +18,7 @@
     <string name="home_clock_layout">Layout</string>
     <string name="home_clock_message">Message</string>
     <string name="home_clock_format_no_date">This layout doesn\'t show the date.</string>
+    <string name="home_clock_style_no_message">This layout doesn\'t show the message.</string>
 
     <string name="home_clock_date_default">Full</string>
     <string name="home_clock_date_short">Short</string>

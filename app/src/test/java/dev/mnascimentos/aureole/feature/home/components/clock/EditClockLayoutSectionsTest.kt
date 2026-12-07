@@ -13,6 +13,7 @@ import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isNotEnabled
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -53,11 +54,22 @@ class EditClockLayoutSectionsTest {
     }
 
     @Test
-    fun `when the layout has no message, should hide the message section`() {
+    fun `when the layout has no message, the message stays but disabled, with a notice (clock-round-13 D-14)`() {
         setStyleSection(MainUiState(clockStyle = "TIME_ON_TOP"))
 
         composeTestRule.onNodeWithText("LAYOUT").assertIsDisplayed()
-        assertEquals(0, countOf(hasText("MESSAGE")))
+        assertEquals(1, countOf(hasText("MESSAGE")))
+        composeTestRule.onNodeWithText("This layout doesn't show the message.").performScrollTo().assertIsDisplayed()
+        // Disabled, the field takes no input: it has no set-text action, and is read as disabled.
+        assertEquals(0, countOf(hasSetTextAction()))
+        assertEquals(1, countOf(hasText("Greeting text") and isNotEnabled()))
+    }
+
+    @Test
+    fun `with a message in the layout, there is no notice`() {
+        setStyleSection(MainUiState(clockStyle = "MSG_ON_TOP"))
+
+        assertEquals(0, countOf(hasText("This layout doesn't show the message.")))
     }
 
     @Test

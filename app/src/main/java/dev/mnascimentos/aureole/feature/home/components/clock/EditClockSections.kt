@@ -2,6 +2,7 @@ package dev.mnascimentos.aureole.feature.home.components.clock
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -57,20 +58,37 @@ internal fun EditClockStyleSection(
             onSelect = { actions.onUpdateClockStyle(it.key) },
             alignment = uiState.clockAlignment
         )
-        if (choice.layout.showsMessage) {
-            Spacer(modifier = Modifier.height(AureoleDS.dimens.medium))
-            EditClockSectionHeader(title = stringResource(R.string.home_clock_message))
+        Spacer(modifier = Modifier.height(AureoleDS.dimens.medium))
+        EditClockMessageSubsection(
+            showsMessage = choice.layout.showsMessage,
             // No "Custom text" switch: the field is always there; typing makes the message the text, clearing it
             // brings the greeting back (clock-round-11 D-10).
-            EditClockGreetingField(
-                text = if (choice.message == ClockMessage.CUSTOM) tempCustomGreeting else "",
-                onTextChange = { text ->
-                    onGreetingChange(text)
-                    val message = if (text.isBlank()) ClockMessage.GREETING else ClockMessage.CUSTOM
-                    if (message != choice.message) actions.onUpdateClockMessage(message.key)
-                }
+            text = if (choice.message == ClockMessage.CUSTOM) tempCustomGreeting else "",
+            onTextChange = { text ->
+                onGreetingChange(text)
+                val message = if (text.isBlank()) ClockMessage.GREETING else ClockMessage.CUSTOM
+                if (message != choice.message) actions.onUpdateClockMessage(message.key)
+            }
+        )
+    }
+}
+
+/**
+ * Style › Message. With a layout that has no message it stays on screen but disabled, as Format › Date (D-14): dimmed,
+ * not editable, with a notice on top; the saved message is kept (clock-round-13 D-14).
+ */
+@Composable
+private fun EditClockMessageSubsection(showsMessage: Boolean, text: String, onTextChange: (String) -> Unit) {
+    val dimmed = Modifier.alpha(if (showsMessage) 1f else EditClockMetrics.DISABLED_ALPHA)
+    Column {
+        Box(modifier = dimmed) { EditClockSectionHeader(title = stringResource(R.string.home_clock_message)) }
+        if (!showsMessage) {
+            EditClockNotice(
+                text = stringResource(R.string.home_clock_style_no_message),
+                modifier = Modifier.padding(bottom = AureoleDS.dimens.small)
             )
         }
+        EditClockGreetingField(text = text, onTextChange = onTextChange, enabled = showsMessage, modifier = dimmed)
     }
 }
 

@@ -24,10 +24,16 @@ import dev.mnascimentos.aureole.core.designsystem.utils.AureolePreview
 /**
  * The "Greeting text" field. Empty, its hint is the greeting the clock shows now, and nothing is saved until the user
  * types (clock-round-11 D-08 C); the label stays on the border, so the hint shows before the field is focused (D-09).
- * Every edit goes to [onTextChange], as before.
+ * Every edit goes to [onTextChange], as before. Not [enabled] (a layout without a message), it shows but takes no
+ * input.
  */
 @Composable
-internal fun EditClockGreetingField(text: String, onTextChange: (String) -> Unit) {
+internal fun EditClockGreetingField(
+    text: String,
+    onTextChange: (String) -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true
+) {
     val state = rememberTextFieldState(text)
     val latestOnChange by rememberUpdatedState(onTextChange)
     // Reports every edit as it is made, as the old onValueChange did.
@@ -38,13 +44,14 @@ internal fun EditClockGreetingField(text: String, onTextChange: (String) -> Unit
         labelPosition = TextFieldLabelPosition.Attached(alwaysMinimize = true),
         label = { AureoleText(stringResource(R.string.home_clock_greeting_text)) },
         placeholder = { AureoleText(currentHourGreeting()) },
+        enabled = enabled,
         lineLimits = TextFieldLineLimits.SingleLine,
         shape = RoundedCornerShape(AureoleDS.dimens.radiusMedium),
         colors = OutlinedTextFieldDefaults.colors(
             focusedTextColor = AureoleDS.colors.onSurfaceHigh,
             unfocusedTextColor = AureoleDS.colors.onSurfaceHigh
         ),
-        modifier = Modifier.fillMaxWidth()
+        modifier = modifier.fillMaxWidth()
     )
 }
 
