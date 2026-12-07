@@ -31,6 +31,7 @@ class AppRepository(
                 packageName = entity.packageName,
                 componentName = componentName,
                 icon = icon,
+                glyphSource = iconCache,
             )
         }
     }.flowOn(Dispatchers.IO)
@@ -45,6 +46,7 @@ class AppRepository(
                     packageName = entity.packageName,
                     componentName = component,
                     icon = iconCache.getIcon(entity.packageName, component),
+                    glyphSource = iconCache,
                 )
             }
         }
@@ -56,20 +58,16 @@ class AppRepository(
                 packageName = entity.packageName,
                 componentName = component,
                 icon = iconCache.getIcon(entity.packageName, component),
+                glyphSource = iconCache,
             )
         }
     }
 
-    /** Icons of every app were loaded from the system once in this process (see [syncApps]). */
-    @Volatile
-    private var hasLoadedIcons = false
-
     /**
-     * Brings the stored apps in line with the installed ones. The first sync of the process loads every icon from the
-     * system, so the icons in memory carry what the disk copy lacks (the monochrome layer of themed icons), and
-     * writes the list so it is emitted with them. After that only what changed is touched: an app installed,
-     * updated, renamed or removed. Coming back to the home with nothing changed writes nothing, so the list is not
-     * emitted again and its icons are not drawn again; before, every return reloaded, saved and re-emitted them all.
+     * Brings the stored apps in line with the installed ones, touching only what changed: an app installed, updated,
+     * renamed or removed. Its icon and its themed glyph are stored again then; an app whose glyph is missing (the
+     * first sync after the launcher is updated) gets it drawn. Coming back to the home with nothing changed writes
+     * nothing, so the list is not emitted again and its icons are not drawn again.
      */
     suspend fun syncApps() = withContext(Dispatchers.IO) {
         val packageManager = context.packageManager
@@ -90,20 +88,15 @@ class AppRepository(
             )
         }
         val plan = planAppSync(dao.getAllApps(), installed)
-        val loadsEveryIcon = !hasLoadedIcons
         resolveInfoList.forEach { resolveInfo ->
             val packageName = resolveInfo.activityInfo.packageName
             when {
-                packageName in plan.changedIcons -> iconCache.cacheIcon(
-                    packageName,
-                    resolveInfo.loadIcon(packageManager)
-                )
-                loadsEveryIcon -> iconCache.keepInMemory(packageName, resolveInfo.loadIcon(packageManager))
+                packageName in plan.changedIcons -> iconCache.cacheIcon(packageName, resolveInfo.loadIcon(packageManager))
+                !iconCache.hasGlyph(packageName) -> iconCache.cacheGlyph(packageName, resolveInfo.loadIcon(packageManager))
             }
         }
-        hasLoadedIcons = true
         plan.removed.forEach(iconCache::removeIcon)
-        if (plan.isChanged || loadsEveryIcon) writeApps(plan.entities)
+        if (plan.isChanged) writeApps(plan.entities)
     }
 
     private suspend fun writeApps(entities: List<AppInfoEntity>) {

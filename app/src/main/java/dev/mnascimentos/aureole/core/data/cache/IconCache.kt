@@ -14,6 +14,8 @@ import androidx.core.graphics.drawable.toDrawable
 import dev.mnascimentos.aureole.core.data.model.AppIconHelper
 import dev.mnascimentos.aureole.core.data.model.FullBleedIconDrawable
 import dev.mnascimentos.aureole.core.data.model.IconCacheNaming
+import dev.mnascimentos.aureole.core.data.model.ThemedGlyphRenderer
+import dev.mnascimentos.aureole.core.data.model.ThemedGlyphSource
 import java.io.File
 import java.io.FileOutputStream
 
@@ -21,10 +23,14 @@ private const val DEFAULT_ICON_SIZE = 96
 private const val MEMORY_CACHE_SIZE = 100
 private const val PNG_QUALITY = 100
 
-class IconCache(private val context: Context) {
+/** Glyphs are small (a 96 px mask each): enough room for every app of a full phone. */
+private const val GLYPH_MEMORY_CACHE_SIZE = 600
+
+class IconCache(private val context: Context) : ThemedGlyphSource {
 
     private val packageManager = context.packageManager
     private val memoryCache = LruCache<String, Drawable>(MEMORY_CACHE_SIZE)
+    private val glyphCache = LruCache<String, Bitmap>(GLYPH_MEMORY_CACHE_SIZE)
     private val cacheDir = File(context.cacheDir, IconCacheNaming.DIR_NAME).apply {
         File(context.cacheDir, IconCacheNaming.LEGACY_DIR_NAME).deleteRecursively()
         if (!exists()) {
@@ -64,21 +70,59 @@ class IconCache(private val context: Context) {
         }
     }
 
+    /** Stores the icon of an app that was installed or updated, and the themed glyph drawn from it. */
     fun cacheIcon(packageName: String, drawable: Drawable) {
         memoryCache.put(packageName, drawable)
         saveIconToDisk(packageName, drawable)
+        cacheGlyph(packageName, drawable)
     }
 
-    /** Holds [drawable] in memory only: the disk copy of an app that did not change is already there. */
-    fun keepInMemory(packageName: String, drawable: Drawable) {
-        memoryCache.put(packageName, drawable)
+    /** Whether the themed glyph of [packageName] is already stored. */
+    fun hasGlyph(packageName: String): Boolean = getGlyphFile(packageName).exists()
+
+    /**
+     * Draws and stores the themed glyph of [packageName] from its system icon [drawable], which still has its
+     * layers (the monochrome one, when the app has it). The glyph is drawn once here and only read afterwards, so
+     * an app looks the same whether its icon is in memory or came back from the disk.
+     */
+    fun cacheGlyph(packageName: String, drawable: Drawable): Bitmap {
+        val glyph = ThemedGlyphRenderer.render(drawable)
+        glyphCache.put(packageName, glyph)
+        try {
+            FileOutputStream(getGlyphFile(packageName)).use { glyph.compress(Bitmap.CompressFormat.PNG, PNG_QUALITY, it) }
+        } catch (_: Exception) {
+            // Ignore disk write errors: the glyph stays in memory and is drawn again next time.
+        }
+        return glyph
+    }
+
+    /** The stored glyph: from memory, else from the disk, else drawn now from the system icon and stored. */
+    override fun glyphFor(packageName: String, componentName: ComponentName): Bitmap {
+        glyphCache[packageName]?.let { return it }
+        val stored = getGlyphFile(packageName).takeIf { it.exists() }?.let { file ->
+            try {
+                BitmapFactory.decodeFile(file.absolutePath)
+            } catch (_: Exception) {
+                file.delete()
+                null
+            }
+        }
+        if (stored != null) {
+            glyphCache.put(packageName, stored)
+            return stored
+        }
+        return cacheGlyph(packageName, loadFromPackageManager(packageName, componentName))
     }
 
     fun removeIcon(packageName: String) {
         memoryCache.remove(packageName)
+        glyphCache.remove(packageName)
         getIconFile(packageName, fullBleed = true).delete()
         getIconFile(packageName, fullBleed = false).delete()
+        getGlyphFile(packageName).delete()
     }
+
+    private fun getGlyphFile(packageName: String): File = File(cacheDir, IconCacheNaming.glyphFileName(packageName))
 
     private fun getIconFile(packageName: String, fullBleed: Boolean): File {
         return File(cacheDir, IconCacheNaming.fileName(packageName, fullBleed))

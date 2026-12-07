@@ -5,7 +5,7 @@ Caminhos relativos a `app/src/main/java/dev/mnascimentos/aureole/` (`M/`). Não 
 ## Repositórios (`core/data/repository/`)
 | Arquivo | Guarda / faz |
 |---|---|
-| AppRepository | Apps instalados (Room `app_info`, DAO e `IconCache` injetados pelo Koin; defaults só para testes); `appsFlow`, `syncApps` (só grava e recarrega ícone do que mudou, por `planAppSync` em `core/data/model/AppSyncPlan.kt`; a 1ª do processo recarrega todos os ícones em memória), `syncPackage`, `launchApp`; `app_info.lastUpdated` guarda o `lastUpdateTime` do pacote |
+| AppRepository | Apps instalados (Room `app_info`, DAO e `IconCache` injetados pelo Koin; defaults só para testes); `appsFlow`, `syncApps` (só grava e recarrega ícone e glifo temático do que mudou, por `planAppSync` em `core/data/model/AppSyncPlan.kt`; cria o glifo que faltar), `syncPackage`, `launchApp`; `app_info.lastUpdated` guarda o `lastUpdateTime` do pacote |
 | ContainerRepository | Containers ("Grupo de apps e pastas" na UI) e itens (apps, pastas, quick buttons) no Room; mapeamento entidade ↔ modelo em `ContainerEntityMapping.kt`; grupo novo nasce com `newContainerColors` |
 | FavoriteContainerRepository | Favoritos por container no Room |
 | FolderRepository | Pastas no Room; migra o JSON legado das prefs |
@@ -64,7 +64,7 @@ Caminhos relativos a `app/src/main/java/dev/mnascimentos/aureole/` (`M/`). Não 
 | Onde | O que |
 |---|---|
 | core/data/receiver/PackageReceiver | Receiver (manifest) de PACKAGE_ADDED/REMOVED/CHANGED/REPLACED; chama `syncPackage`/`removePackage` |
-| core/data/cache/IconCache | LruCache de 100 + PNG em `cacheDir`; criado pelo `AppRepository` |
+| core/data/cache/IconCache | LruCache de 100 + PNG em `cacheDir`; guarda também o glifo temático de cada app (`<pacote>.glyph1.png`, `ThemedGlyphSource`), desenhado uma vez do ícone do sistema por `ThemedGlyphRenderer` (regra pura em `core/data/model/ThemedGlyph.kt`) |
 | core/image/ | `BlurredWallpaperCache`, `StackBlur`, `WallpaperPreviewBlur`, `PreviewBlurMath`, `WallpaperRenderer` |
 | core/network/ | `ApiClient` (TLS pinning), `SpkiPinValidator`, `model/TlsPinConfig.kt` |
 | core/telemetry/TelemetryLogger | Interface + `DefaultTelemetryLogger` |
