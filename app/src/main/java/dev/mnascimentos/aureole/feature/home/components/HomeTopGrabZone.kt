@@ -4,33 +4,88 @@ import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.displayCutout
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.unit.LayoutDirection
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleDS
+import dev.mnascimentos.aureole.feature.home.model.HomeEdgeSizes
+import dev.mnascimentos.aureole.feature.home.model.HomeSide
+import dev.mnascimentos.aureole.feature.home.model.HomeSideZone
+import dev.mnascimentos.aureole.feature.home.model.cameraSide
 
 const val HOME_TOP_GRAB_ZONE_TAG = "home_top_grab_zone"
+const val HOME_SIDE_GRAB_ZONE_TAG = "home_side_grab_zone"
 
 /**
- * Empty strip over the status bar and the top margin of the home: holding it calls [onLongPress] (opens Customize).
- * Only long presses are handled, so swipes (notifications) pass through. Inactive in edit mode.
+ * Empty strips of the home where holding calls [onLongPress] (opens Customize). Portrait: the strip over the status bar
+ * and the empty top margin. Landscape ([sideZone] given, `clock-round-13` RF-02, D-03 A): the top strip covers only
+ * the status bar and the small gap, and a vertical strip as wide as [sideZone] runs down the camera side, below it.
+ * Only long presses are handled, so swipes (notifications) and the edge back gesture pass through. Inactive in edit
+ * mode.
  */
 @Composable
-fun HomeTopGrabZone(enabled: Boolean, onLongPress: () -> Unit, modifier: Modifier = Modifier) {
+fun HomeTopGrabZone(
+    enabled: Boolean,
+    onLongPress: () -> Unit,
+    modifier: Modifier = Modifier,
+    sideZone: HomeSideZone? = null
+) {
     if (!enabled) return
     val statusBarHeight = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
+    val topHeight = statusBarHeight +
+        if (sideZone == null) AureoleDS.dimens.homeTopGrabZone else AureoleDS.dimens.xSmall
     val currentOnLongPress by rememberUpdatedState(onLongPress)
-    Box(
-        modifier = modifier
-            .fillMaxWidth()
-            .height(statusBarHeight + AureoleDS.dimens.homeTopGrabZone)
-            .testTag(HOME_TOP_GRAB_ZONE_TAG)
-            .pointerInput(Unit) { detectTapGestures(onLongPress = { currentOnLongPress() }) }
+    val holdOnly = Modifier.pointerInput(Unit) { detectTapGestures(onLongPress = { currentOnLongPress() }) }
+    Box(modifier = modifier.fillMaxSize()) {
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(topHeight)
+                .testTag(HOME_TOP_GRAB_ZONE_TAG)
+                .then(holdOnly)
+        )
+        if (sideZone != null) {
+            val alignment = if (sideZone.side == HomeSide.Left) Alignment.TopStart else Alignment.TopEnd
+            Box(
+                modifier = Modifier
+                    .align(alignment)
+                    .padding(top = topHeight)
+                    .width(sideZone.width)
+                    .fillMaxHeight()
+                    .testTag(HOME_SIDE_GRAB_ZONE_TAG)
+                    .then(holdOnly)
+            )
+        }
+    }
+}
+
+/** Camera side and its cutout inset, from the display cutout insets (`clock-round-13` D-04 B). */
+@Composable
+fun homeEdgeSizes(): Pair<HomeSide, HomeEdgeSizes> {
+    val density = LocalDensity.current
+    val cutout = WindowInsets.displayCutout
+    val left = cutout.getLeft(density, LayoutDirection.Ltr)
+    val right = cutout.getRight(density, LayoutDirection.Ltr)
+    val side = cameraSide(left.toFloat(), right.toFloat())
+    val cameraCutout = with(density) { (if (side == HomeSide.Left) left else right).toDp() }
+    val sizes = HomeEdgeSizes(
+        grabZone = AureoleDS.dimens.homeTopGrabZone,
+        gap = AureoleDS.dimens.xSmall,
+        cameraCutout = cameraCutout
     )
+    return side to sizes
 }

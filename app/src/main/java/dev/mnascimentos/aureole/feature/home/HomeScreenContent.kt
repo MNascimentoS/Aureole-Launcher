@@ -3,6 +3,7 @@ package dev.mnascimentos.aureole.feature.home
 import android.appwidget.AppWidgetHost
 import android.content.res.Configuration
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.absolutePadding
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
@@ -20,6 +21,7 @@ import dev.mnascimentos.aureole.composable.LocalHomeUiState
 import dev.mnascimentos.aureole.core.data.model.LauncherItemState
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleDS
 import dev.mnascimentos.aureole.feature.home.components.HomeTopGrabZone
+import dev.mnascimentos.aureole.feature.home.components.homeEdgeSizes
 import dev.mnascimentos.aureole.feature.home.components.content.GridItemContent
 import dev.mnascimentos.aureole.feature.home.components.favorites.model.FavoritesListConfig
 import dev.mnascimentos.aureole.feature.home.components.onboarding.OnboardingNewItemChip
@@ -34,6 +36,8 @@ import dev.mnascimentos.aureole.feature.home.grid.model.GridLimits
 import dev.mnascimentos.aureole.feature.home.model.GridItemContentParams
 import dev.mnascimentos.aureole.feature.home.model.LocalHomeActions
 import dev.mnascimentos.aureole.feature.home.model.MainUiState
+import dev.mnascimentos.aureole.feature.home.model.homeEdgePadding
+import dev.mnascimentos.aureole.feature.home.model.homeSideZone
 
 internal fun getGridLimits(orientation: Int): GridLimits {
     val maxCols = if (orientation == Configuration.ORIENTATION_LANDSCAPE) {
@@ -93,6 +97,10 @@ internal fun MainHomeLayout(
     val isLandscape = configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
     val currentLimits = getGridLimits(configuration.orientation)
     val currentItems = getGridItemsForOrientation(isLandscape, uiState)
+    // Landscape: the empty top space moves to the camera side (clock-round-13 RF-01).
+    val (cameraSide, edgeSizes) = homeEdgeSizes()
+    val edges = homeEdgePadding(isLandscape, cameraSide, edgeSizes)
+    val sideZone = if (isLandscape) homeSideZone(cameraSide, edgeSizes) else null
 
     Box(modifier = Modifier.fillMaxSize()) {
         DynamicGridContainer(
@@ -103,8 +111,8 @@ internal fun MainHomeLayout(
                 .fillMaxSize()
                 .statusBarsPadding()
                 .navigationBarsPadding()
-                .padding(horizontal = AureoleDS.dimens.xSmall)
-                .padding(top = AureoleDS.dimens.homeTopGrabZone, bottom = AureoleDS.dimens.xSmall)
+                .absolutePadding(left = edges.left, right = edges.right)
+                .padding(top = edges.top, bottom = AureoleDS.dimens.xSmall)
         ) { item ->
             // Only the item a step just added gets the dashed highlight and its chip, until the next step or the
             // list opens (onboarding-redesenho RF-D1, RF-D3).
@@ -129,6 +137,10 @@ internal fun MainHomeLayout(
                 }
             }
         }
-        HomeTopGrabZone(enabled = !uiState.isGridEditMode, onLongPress = actions.onOpenCustomizeBottomSheet)
+        HomeTopGrabZone(
+            enabled = !uiState.isGridEditMode,
+            onLongPress = actions.onOpenCustomizeBottomSheet,
+            sideZone = sideZone
+        )
     }
 }
