@@ -39,3 +39,12 @@ fun homeEdgePadding(isLandscape: Boolean, side: HomeSide, sizes: HomeEdgeSizes):
 /** Side strip in landscape: as wide as the grab zone, or the cutout inset when that is larger. */
 fun homeSideZone(side: HomeSide, sizes: HomeEdgeSizes): HomeSideZone =
     HomeSideZone(side = side, width = maxOf(sizes.grabZone, sizes.cameraCutout))
+
+/** The home grid padding and, in landscape, the side strip that holds the empty space (clock-round-13 RF-01, RF-02). */
+data class HomeEdgeLayout(val padding: HomeEdgePadding, val sideZone: HomeSideZone?)
+
+/** [homeEdgePadding] and [homeSideZone] together; the side strip only in landscape. */
+fun homeEdgeLayout(isLandscape: Boolean, side: HomeSide, sizes: HomeEdgeSizes): HomeEdgeLayout = HomeEdgeLayout(
+    padding = homeEdgePadding(isLandscape, side, sizes),
+    sideZone = if (isLandscape) homeSideZone(side, sizes) else null
+)

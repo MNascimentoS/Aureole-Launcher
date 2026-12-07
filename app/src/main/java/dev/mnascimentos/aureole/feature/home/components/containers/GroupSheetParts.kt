@@ -24,14 +24,14 @@ import dev.mnascimentos.aureole.composable.preview.AureolePreviewFrame
 import dev.mnascimentos.aureole.composable.preview.aureoleDashedBorder
 import dev.mnascimentos.aureole.composable.preview.fitInRoom
 import dev.mnascimentos.aureole.composable.preview.model.previewScale
-import dev.mnascimentos.aureole.core.designsystem.model.LocalOverlayLayout
-import dev.mnascimentos.aureole.core.designsystem.model.OverlayLayout
 import dev.mnascimentos.aureole.composable.sheets.AureoleSheetSavedHint
 import dev.mnascimentos.aureole.composable.sheets.asSheetPage
 import dev.mnascimentos.aureole.composable.tips.TipPulse
 import dev.mnascimentos.aureole.composable.undo.AureoleUndoSnackbar
 import dev.mnascimentos.aureole.composable.undo.model.UndoSnackbarState
 import dev.mnascimentos.aureole.core.designsystem.model.AureoleEditOverlayConfig
+import dev.mnascimentos.aureole.core.designsystem.model.LocalOverlayLayout
+import dev.mnascimentos.aureole.core.designsystem.model.OverlayLayout
 import dev.mnascimentos.aureole.core.designsystem.model.TextResource
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleDS
 import dev.mnascimentos.aureole.feature.home.components.clock.model.showsClockSaveHint
@@ -104,7 +104,8 @@ internal fun GroupSheetPreview(state: EditContainerState, homeSize: DpSize?, onA
             val isSideBySide = LocalOverlayLayout.current == OverlayLayout.SIDE_BY_SIDE
             val sizeModifier = homeSize?.takeIf { state.isExpandCell && it.width.value >= 1f && it.height.value >= 1f }
                 ?.let { size ->
-                    val scale = previewScale(isSideBySide, size.width.value, size.height.value, maxWidth.value, maxHeight.value)
+                    val scale =
+                        previewScale(isSideBySide, size.width.value, size.height.value, maxWidth.value, maxHeight.value)
                     Modifier.scaledLayout(scale).size(size)
                 } ?: Modifier.fitInRoom(grows = isSideBySide)
             Container(

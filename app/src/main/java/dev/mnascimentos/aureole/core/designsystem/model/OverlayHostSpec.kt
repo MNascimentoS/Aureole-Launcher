@@ -24,4 +24,8 @@ data class OverlayHostSpec(
     val isTallInLandscape: Boolean = false,
     val showHeaderAction: Boolean = true,
     val sideBySideMaxSheetWidth: Dp = Dp.Unspecified
-)
+) {
+    /** Widest the sheet gets next to its preview: [sideBySideMaxSheetWidth], or else [maxSheetWidth]. */
+    val sideSheetMaxWidth: Dp
+        get() = if (sideBySideMaxSheetWidth != Dp.Unspecified) sideBySideMaxSheetWidth else maxSheetWidth
+}

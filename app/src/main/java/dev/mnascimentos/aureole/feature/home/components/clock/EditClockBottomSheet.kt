@@ -34,6 +34,7 @@ import dev.mnascimentos.aureole.R
 import dev.mnascimentos.aureole.composable.clock.fillLayout
 import dev.mnascimentos.aureole.composable.clock.model.ClockHazeConfig
 import dev.mnascimentos.aureole.composable.clock.model.ClockHeaderConfig
+import dev.mnascimentos.aureole.composable.clock.model.ClockTextSpan
 import dev.mnascimentos.aureole.composable.clock.model.clockTextSpan
 import dev.mnascimentos.aureole.composable.clock.rememberClockTextWidthDp
 import dev.mnascimentos.aureole.composable.clock.scaledLayout
@@ -256,7 +257,11 @@ internal fun EditClockPreviewCard(
         val hasFreeHeight = uiState.editingClockId == null
         val clockModifier = homeSize?.let { size ->
             val fit = if (isSideBySide) {
-                previewFillModifier(uiState, config, size, hasFreeHeight)
+                val focus = previewFocus(uiState, config, size, hasFreeHeight)
+                Modifier.fillLayout(
+                    focusStart = focus?.startDp?.dp ?: AureoleDS.dimens.zero,
+                    focusWidth = focus?.widthDp?.dp ?: Dp.Unspecified
+                )
             } else {
                 val scale = previewFitScale(size.width.value, size.height.value, maxWidth.value, maxHeight.value)
                 Modifier.scaledLayout(scale)
@@ -278,25 +283,28 @@ internal fun EditClockPreviewCard(
     }
 }
 
-/** The clock grown to its column next to the sheet: its card, or without a card the span of its text (RF-12). */
+/**
+ * What of the clock fills its column next to the sheet (RF-12): null for the whole card, or without a card the span
+ * of its text, the only part that shows.
+ */
 @Composable
-private fun previewFillModifier(
+private fun previewFocus(
     uiState: MainUiState,
     config: ClockHeaderConfig,
     size: DpSize,
     hasFreeHeight: Boolean
-): Modifier {
+): ClockTextSpan? {
     val resolved = resolveClockConfig(config, uiState, AureoleDS.colors)
     val textWidth = rememberClockTextWidthDp(resolved, size, hasFreeHeight)
-    if (uiState.isClockBackgroundEnabled) return Modifier.fillLayout(AureoleDS.dimens.zero, Dp.Unspecified)
-    val span = clockTextSpan(
+    val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+    if (uiState.isClockBackgroundEnabled) return null
+    return clockTextSpan(
         cardWidthDp = size.width.value,
         sidePaddingDp = AureoleDS.dimens.large.value,
         textWidthDp = textWidth,
         alignment = resolved.alignment,
-        isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+        isRtl = isRtl
     )
-    return Modifier.fillLayout(span.startDp.dp, span.widthDp.dp)
 }
 
 @AureolePreview

@@ -8,7 +8,10 @@ class ClockTextSpanTest {
 
     @Test
     fun `centered text sits in the middle of the card`() {
-        assertEquals(ClockTextSpan(startDp = 24f + 176f, widthDp = 100f), clockTextSpan(500f, 24f, 100f, "CENTER", false))
+        assertEquals(
+            ClockTextSpan(startDp = 24f + 176f, widthDp = 100f),
+            clockTextSpan(500f, 24f, 100f, "CENTER", false)
+        )
     }
 
     @Test

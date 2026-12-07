@@ -36,6 +36,7 @@ import androidx.compose.ui.unit.dp
 import dev.chrisbanes.haze.HazeState
 import dev.mnascimentos.aureole.core.designsystem.model.AnchoredSheetState
 import dev.mnascimentos.aureole.core.designsystem.model.AureoleEditOverlayParams
+import dev.mnascimentos.aureole.core.designsystem.model.LocalOverlayLayout
 import dev.mnascimentos.aureole.core.designsystem.model.OverlayHeaderTitle
 import dev.mnascimentos.aureole.core.designsystem.model.OverlayLayout
 import dev.mnascimentos.aureole.core.designsystem.model.OverlaySheetDecorations
@@ -46,7 +47,6 @@ import dev.mnascimentos.aureole.core.designsystem.model.StackedSheetMotion
 import dev.mnascimentos.aureole.core.designsystem.model.hasHeaderAction
 import dev.mnascimentos.aureole.core.designsystem.model.isPreviewHidden
 import dev.mnascimentos.aureole.core.designsystem.model.overlayLayoutFor
-import dev.mnascimentos.aureole.core.designsystem.model.LocalOverlayLayout
 import dev.mnascimentos.aureole.core.designsystem.model.previewAlphaFor
 import dev.mnascimentos.aureole.core.designsystem.model.sheetRestFraction
 import dev.mnascimentos.aureole.core.designsystem.model.stackedMaxSheetWidth
@@ -113,23 +113,14 @@ internal fun OverlayContentBox(
         val state = AnchoredSheetState(bounds, motion, stateData.isExpanded)
         val maxSheetWidth = params.config.host.maxSheetWidth
         val hiddenFraction = rememberSheetHiddenFraction(stateData)
-        // As the sheet expands the preview only fades (D-04): same width, scale and corners, never cut.
-        // Next to the sheet (landscape) the preview never fades: the sheet does not cover it (clock-round-13 RF-11).
+        // Above the sheet the preview only fades as it expands (D-04); next to it, never (clock-round-13 RF-11).
         val alpha: () -> Float = {
             previewAlphaFor(overlayLayout, expandFractionOf(motion, stateData.isExpanded, bounds))
         }
         val preview: @Composable () -> Unit = {
-            CompositionLocalProvider(LocalOverlayLayout provides overlayLayout) {
-                PreviewSlot(
-                    previewContent = params.previewContent,
-                    alpha = alpha,
-                    modifier = Modifier.fadeWith(stateData)
-                )
-            }
+            PreviewSlot(params.previewContent, alpha, overlayLayout, Modifier.fadeWith(stateData))
         }
-        val sheet: @Composable () -> Unit = {
-            SheetSurface(stateData = stateData, params = params, bounds = bounds, motion = motion)
-        }
+        val sheet: @Composable () -> Unit = { SheetSurface(stateData, params, bounds, motion) }
         when (overlayLayout) {
             OverlayLayout.STACKED -> AnchoredPreviewLayout(
                 state = state,
@@ -138,14 +129,8 @@ internal fun OverlayContentBox(
                 preview = preview,
                 sheet = sheet
             )
-            OverlayLayout.SIDE_BY_SIDE -> SideBySidePreviewLayout(
-                state = state,
-                hostMaxSheetWidth = params.config.host.sideBySideMaxSheetWidth.takeIf { it != Dp.Unspecified }
-                    ?: maxSheetWidth,
-                hiddenFraction = hiddenFraction,
-                preview = preview,
-                sheet = sheet
-            )
+            OverlayLayout.SIDE_BY_SIDE ->
+                SideBySidePreviewLayout(state, params.config.host.sideSheetMaxWidth, hiddenFraction, preview, sheet)
         }
     }
 }
@@ -293,15 +278,19 @@ private fun AnchoredPreviewLayout(
 private fun PreviewSlot(
     previewContent: (@Composable BoxScope.() -> Unit)?,
     alpha: () -> Float,
+    layout: OverlayLayout,
     modifier: Modifier = Modifier
 ) {
-    Box(
-        modifier = modifier
-            .fillMaxWidth()
-            .graphicsLayer { this.alpha = alpha() },
-        contentAlignment = Alignment.BottomCenter
-    ) {
-        previewContent?.invoke(this)
+    // The preview knows how the overlay is laid out: next to the sheet it grows to its column (clock-round-13 RF-12).
+    CompositionLocalProvider(LocalOverlayLayout provides layout) {
+        Box(
+            modifier = modifier
+                .fillMaxWidth()
+                .graphicsLayer { this.alpha = alpha() },
+            contentAlignment = Alignment.BottomCenter
+        ) {
+            previewContent?.invoke(this)
+        }
     }
 }
 

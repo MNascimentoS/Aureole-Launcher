@@ -12,10 +12,10 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import dev.mnascimentos.aureole.R
 import dev.mnascimentos.aureole.composable.clock.ClockHeaderUtils
-import dev.mnascimentos.aureole.composable.clock.rememberWidestTimeDp
-import dev.mnascimentos.aureole.composable.clock.timeTypeface
 import dev.mnascimentos.aureole.composable.clock.model.CLOCK_TIME_PATTERN_12H
 import dev.mnascimentos.aureole.composable.clock.model.formatClockSample
+import dev.mnascimentos.aureole.composable.clock.rememberWidestTimeDp
+import dev.mnascimentos.aureole.composable.clock.timeTypeface
 import dev.mnascimentos.aureole.composable.sheets.ComponentFontPage
 import dev.mnascimentos.aureole.composable.sheets.model.ComponentFontOptions
 import dev.mnascimentos.aureole.core.data.model.resolveClockFont

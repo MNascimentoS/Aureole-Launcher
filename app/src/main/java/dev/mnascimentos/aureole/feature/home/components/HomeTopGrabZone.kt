@@ -3,6 +3,7 @@ package dev.mnascimentos.aureole.feature.home.components
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.absolutePadding
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -20,12 +21,16 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleDS
+import dev.mnascimentos.aureole.feature.home.model.HomeEdgeLayout
+import dev.mnascimentos.aureole.feature.home.model.HomeEdgePadding
 import dev.mnascimentos.aureole.feature.home.model.HomeEdgeSizes
 import dev.mnascimentos.aureole.feature.home.model.HomeSide
 import dev.mnascimentos.aureole.feature.home.model.HomeSideZone
 import dev.mnascimentos.aureole.feature.home.model.cameraSide
+import dev.mnascimentos.aureole.feature.home.model.homeEdgeLayout
 
 const val HOME_TOP_GRAB_ZONE_TAG = "home_top_grab_zone"
 const val HOME_SIDE_GRAB_ZONE_TAG = "home_side_grab_zone"
@@ -73,9 +78,20 @@ fun HomeTopGrabZone(
     }
 }
 
+/** The grid padding of [edges] on each physical edge, plus [bottom] (`clock-round-13` RF-01). */
+fun Modifier.homeGridPadding(edges: HomeEdgePadding, bottom: Dp): Modifier =
+    absolutePadding(left = edges.left, right = edges.right).padding(top = edges.top, bottom = bottom)
+
+/** The home edges for the current orientation and camera side (`clock-round-13` RF-01, D-04 B). */
+@Composable
+fun homeEdges(isLandscape: Boolean): HomeEdgeLayout {
+    val (side, sizes) = homeEdgeSizes()
+    return homeEdgeLayout(isLandscape, side, sizes)
+}
+
 /** Camera side and its cutout inset, from the display cutout insets (`clock-round-13` D-04 B). */
 @Composable
-fun homeEdgeSizes(): Pair<HomeSide, HomeEdgeSizes> {
+private fun homeEdgeSizes(): Pair<HomeSide, HomeEdgeSizes> {
     val density = LocalDensity.current
     val cutout = WindowInsets.displayCutout
     val left = cutout.getLeft(density, LayoutDirection.Ltr)

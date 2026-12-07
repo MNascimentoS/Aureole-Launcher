@@ -26,7 +26,13 @@ fun previewFillScale(widthDp: Float, heightDp: Float, roomWidthDp: Float, roomHe
 }
 
 /** The preview scale for its layout: filling the column next to the sheet ([isSideBySide]), the real size above it. */
-fun previewScale(isSideBySide: Boolean, widthDp: Float, heightDp: Float, roomWidthDp: Float, roomHeightDp: Float): Float =
+fun previewScale(
+    isSideBySide: Boolean,
+    widthDp: Float,
+    heightDp: Float,
+    roomWidthDp: Float,
+    roomHeightDp: Float
+): Float =
     if (isSideBySide) {
         previewFillScale(widthDp, heightDp, roomWidthDp, roomHeightDp)
     } else {

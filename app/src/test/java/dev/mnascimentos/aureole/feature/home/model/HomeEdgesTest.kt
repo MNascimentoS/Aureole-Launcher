@@ -49,4 +49,13 @@ class HomeEdgesTest {
         assertEquals(56.dp, homeSideZone(HomeSide.Left, wide).width)
         assertEquals(40.dp, homeSideZone(HomeSide.Left, sizes.copy(cameraCutout = 24.dp)).width)
     }
+
+    @Test
+    fun `the side strip exists only in landscape`() {
+        assertEquals(null, homeEdgeLayout(isLandscape = false, side = HomeSide.Left, sizes = sizes).sideZone)
+        assertEquals(
+            HomeSideZone(HomeSide.Right, 40.dp),
+            homeEdgeLayout(isLandscape = true, side = HomeSide.Right, sizes = sizes).sideZone
+        )
+    }
 }

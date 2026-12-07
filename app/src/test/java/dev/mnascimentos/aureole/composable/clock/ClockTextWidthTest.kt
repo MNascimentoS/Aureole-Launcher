@@ -58,28 +58,29 @@ class ClockTextWidthTest {
         composeTestRule.waitForIdle()
         val roomPx = with(composeTestRule.density) { (CARD_WIDTH - sidePadding * 2).toPx() }
         val cuts = mutableListOf<String>()
-        for (font in listOf(FONT_KEY_LAUNCHER) + AvailableFonts.keys) {
-            for (bold in listOf(false, true)) {
-                for (size in ClockTextSize.entries) {
-                    for (format in listOf("12H", "24H")) {
-                        config = configOf(font, bold, size, format)
-                        composeTestRule.waitForIdle()
-                        composeTestRule.runOnIdle { root!!.draw(Canvas(DRAW_TARGET)) }
-                        val clocks = clocksIn(root!!)
-                        if (clocks.size != TIME_AND_DATE) cuts += "$font bold=$bold $size $format: ${clocks.size} lines"
-                        clocks.forEach { clock ->
-                            val widest = widestOf(clock)
-                            if (widest > roomPx || clock.scrollX != 0) {
-                                cuts += "$font bold=$bold $size $format '${clock.text}': $widest > $roomPx " +
-                                    "(scrollX ${clock.scrollX})"
-                            }
-                        }
-                    }
-                }
+        val cases = (listOf(FONT_KEY_LAUNCHER) + AvailableFonts.keys).flatMap { font ->
+            listOf(false, true).flatMap { bold ->
+                ClockTextSize.entries.flatMap { size -> listOf("12H", "24H").map { configOf(font, bold, size, it) } }
             }
+        }
+        for (case in cases) {
+            config = case
+            composeTestRule.waitForIdle()
+            composeTestRule.runOnIdle { root!!.draw(Canvas(DRAW_TARGET)) }
+            val label = "${case.fontFamily} bold=${case.isFontBold} ${case.textSize} ${case.timeFormat}"
+            cuts += cutsIn(clocksIn(root!!), roomPx, label)
         }
 
         assertEquals(emptyList<String>(), cuts)
+    }
+
+    private fun cutsIn(clocks: List<TextClock>, roomPx: Float, label: String): List<String> {
+        if (clocks.size != TIME_AND_DATE) return listOf("$label: ${clocks.size} lines")
+        return clocks.mapNotNull { clock ->
+            val widest = widestOf(clock)
+            "$label '${clock.text}': $widest > $roomPx (scrollX ${clock.scrollX})"
+                .takeIf { widest > roomPx || clock.scrollX != 0 }
+        }
     }
 
     private fun widestOf(clock: TextClock): Float {
@@ -113,6 +114,7 @@ class ClockTextWidthTest {
 
     private companion object {
         const val TIME_AND_DATE = 2
+
         // A narrow card (a 3-column clock on a small phone), so Large has to shrink the wide fonts.
         val CARD_WIDTH = 260.dp
         val DRAW_TARGET: Bitmap = Bitmap.createBitmap(1, 1, Bitmap.Config.ARGB_8888)
