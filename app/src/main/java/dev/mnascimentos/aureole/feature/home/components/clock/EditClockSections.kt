@@ -75,22 +75,23 @@ internal fun EditClockStyleSection(
 }
 
 /**
- * Style › Message. With a layout that has no message the section stays, dimmed, with only the notice "This layout
- * doesn't show the message." in place of the field, the two swapping animated; the saved message is kept
- * (clock-round-13 D-14).
+ * Style › Message. With a layout that has no message the section stays on screen but disabled, as Format › Date: the
+ * title and the field dimmed, the field not editable, and the notice "This layout doesn't show the message." above
+ * it; the saved message is kept and shows in the field (clock-round-13 D-14, D-17 B).
  */
 @Composable
 private fun EditClockMessageSubsection(showsMessage: Boolean, text: String, onTextChange: (String) -> Unit) {
+    val dimmed = Modifier.alpha(if (showsMessage) 1f else EditClockMetrics.DISABLED_ALPHA)
     Column {
-        val dimmed = Modifier.alpha(if (showsMessage) 1f else EditClockMetrics.DISABLED_ALPHA)
         Box(modifier = dimmed) { EditClockSectionHeader(title = stringResource(R.string.home_clock_message)) }
-        // The field and the notice swap with the motion of "No room to grow" (clock-round-13 D-07 C).
-        AnimatedVisibility(visible = showsMessage, enter = editClockPartEnter(), exit = editClockPartExit()) {
-            EditClockGreetingField(text = text, onTextChange = onTextChange)
-        }
+        // The notice comes in and goes out with the motion of "No room to grow" (clock-round-13 D-07 C).
         AnimatedVisibility(visible = !showsMessage, enter = editClockPartEnter(), exit = editClockPartExit()) {
-            EditClockNotice(text = stringResource(R.string.home_clock_style_no_message))
+            EditClockNotice(
+                text = stringResource(R.string.home_clock_style_no_message),
+                modifier = Modifier.padding(bottom = AureoleDS.dimens.small)
+            )
         }
+        EditClockGreetingField(text = text, onTextChange = onTextChange, enabled = showsMessage, modifier = dimmed)
     }
 }
 
