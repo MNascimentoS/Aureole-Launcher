@@ -8,7 +8,11 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.text.Normalizer
 
-private const val SEARCH_DEBOUNCE_MS = 300L
+/**
+ * How long the search waits for the next letter before filtering. Filtering a few hundred apps takes a few
+ * milliseconds, so the wait is almost all the delay the person sees: short, so results follow the typing.
+ */
+private const val SEARCH_DEBOUNCE_MS = 100L
 
 fun HomeViewModel.onSearchQueryChanged(query: String) {
     updateUiState { it.copy(searchQuery = query) }
@@ -19,10 +23,10 @@ fun HomeViewModel.onSearchQueryChanged(query: String) {
     }
 }
 
-private fun String.removeAccents(): String {
-    val normalized = Normalizer.normalize(this, Normalizer.Form.NFD)
-    return normalized.replace(Regex("\\p{InCombiningDiacriticalMarks}+"), "")
-}
+private val COMBINING_MARKS = Regex("\\p{InCombiningDiacriticalMarks}+")
+
+private fun String.removeAccents(): String =
+    Normalizer.normalize(this, Normalizer.Form.NFD).replace(COMBINING_MARKS, "")
 
 private val APP_SEARCH_SYNONYMS = mapOf(
     "browser" to listOf("chrome", "edge", "firefox", "brave", "opera", "navegador", "internet"),
@@ -90,20 +94,16 @@ private fun filterAppsByQuery(allApps: List<AppInfo>, query: String): List<AppIn
     }
 
     val filtered = allApps.filter { app ->
-        val normalizedLabel = app.label.removeAccents().lowercase()
-        val normalizedPackage = app.packageName.lowercase()
-
-        val matchesLabel = expandedTerms.any { term -> normalizedLabel.contains(term) }
-        val matchesPackage = expandedTerms.any { term -> normalizedPackage.contains(term) }
+        val matchesLabel = expandedTerms.any { term -> app.searchLabel.contains(term) }
+        val matchesPackage = expandedTerms.any { term -> app.searchPackage.contains(term) }
 
         matchesLabel || matchesPackage
     }
 
     return filtered.sortedBy { app ->
-        val normalizedLabel = app.label.removeAccents().lowercase()
         when {
-            normalizedLabel == normalizedQuery -> 0
-            normalizedLabel.startsWith(normalizedQuery) -> 1
+            app.searchLabel == normalizedQuery -> 0
+            app.searchLabel.startsWith(normalizedQuery) -> 1
             else -> 2
         }
     }

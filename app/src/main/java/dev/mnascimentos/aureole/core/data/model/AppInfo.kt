@@ -17,10 +17,14 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.toArgb
 import androidx.core.graphics.createBitmap
 import androidx.core.graphics.drawable.toBitmap
+import java.text.Normalizer
 import kotlin.math.sqrt
 import androidx.compose.ui.graphics.Color as ComposeColor
 
 private const val DEFAULT_TINT_COLOR_INT = 0xFFE2E2E2.toInt()
+
+/** Accents left as separate marks by NFD: dropping them leaves the plain letter. */
+private val COMBINING_MARKS = Regex("\\p{InCombiningDiacriticalMarks}+")
 
 data class AppInfo(
     val label: String,
@@ -36,6 +40,19 @@ data class AppInfo(
 
     @Transient
     private var cachedThemedColor: Int? = null
+
+    /**
+     * The label as the search compares it, without accents and in lower case; worked out once per app instead of on
+     * every letter typed.
+     */
+    @delegate:Transient
+    val searchLabel: String by lazy {
+        Normalizer.normalize(label, Normalizer.Form.NFD).replace(COMBINING_MARKS, "").lowercase()
+    }
+
+    /** The package name in lower case, for the search; worked out once per app. */
+    @delegate:Transient
+    val searchPackage: String by lazy { packageName.lowercase() }
 
     val firstLetter: Char
         get() = label.trimStart().firstOrNull()?.uppercaseChar() ?: '#'
