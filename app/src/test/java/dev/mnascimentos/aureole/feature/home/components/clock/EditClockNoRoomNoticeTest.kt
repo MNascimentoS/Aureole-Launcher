@@ -76,6 +76,6 @@ class EditClockNoRoomNoticeTest {
     private companion object {
         const val HALFWAY_MS = EditClockMetrics.NOTICE_ANIMATION_MS / 2L
         const val PAST_END_MS = EditClockMetrics.NOTICE_ANIMATION_MS * 2L
-        const val NOTICE_START = "No room to grow"
+        const val NOTICE_START = "No room"
     }
 }
