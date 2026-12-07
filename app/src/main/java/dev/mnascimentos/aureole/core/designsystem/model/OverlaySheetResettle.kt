@@ -34,3 +34,7 @@ internal fun OverlaySheetController.collapseToRest(motion: OverlaySheetMotion) {
     motion.pinnedHeight = currentHeight()
     settleTo(expand = false)
 }
+
+/** How much taller the sheet gets from rest to expanded; zero when its content already fits. */
+internal fun OverlaySheetMotion.expandGrowth(bounds: SheetBounds): Float =
+    expandedHeight(bounds)?.let { it - restOrFallback(bounds) }?.coerceAtLeast(0f) ?: 0f

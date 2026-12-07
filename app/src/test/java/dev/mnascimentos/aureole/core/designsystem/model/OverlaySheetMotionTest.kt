@@ -369,4 +369,28 @@ class OverlaySheetMotionTest {
         assertTrue(expandedChanges.isEmpty())
         assertEquals(0, tickCount)
     }
+
+    @Test
+    fun `how much the sheet grows is its expanded height less the rest height (D-19)`() {
+        val motion = OverlaySheetMotion().apply { restHeight = 600f }
+        motion.updateContentFullHeight(630f, BOUNDS, resettles = false)
+        assertEquals(30f, motion.expandGrowth(BOUNDS), 0.001f)
+
+        motion.updateContentFullHeight(600f, BOUNDS, resettles = false)
+        assertEquals(0f, motion.expandGrowth(BOUNDS), 0f)
+    }
+
+    @Test
+    fun `content that passes rest only by its end margin does not expand the sheet (D-19)`() {
+        // Slack of 8 plus an end margin of 16.
+        val bounds = BOUNDS.copy(fitSlackPx = 24f)
+        val motion = OverlaySheetMotion().apply { restHeight = 600f }
+
+        motion.updateContentFullHeight(617f, bounds, resettles = false)
+        assertFalse(motion.canExpand(bounds))
+        assertEquals(0f, expandFractionOf(motion, isExpanded = true, bounds = bounds))
+
+        motion.updateContentFullHeight(630f, bounds, resettles = false)
+        assertTrue(motion.canExpand(bounds))
+    }
 }

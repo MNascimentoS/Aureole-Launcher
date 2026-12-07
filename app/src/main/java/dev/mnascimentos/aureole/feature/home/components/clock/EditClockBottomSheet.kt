@@ -181,7 +181,9 @@ private fun clockOverlayConfig(
     // No save button (D-06): the sheet closes by dragging, so the handle shows when a release would close it.
     showsDismissFeedback = true,
     // Next to the preview the sheet stays narrow, so the clock grows in its column (clock-round-13 D-11 B).
-    host = OverlayHostSpec(sideBySideMaxSheetWidth = AureoleDS.dimens.sideSheetMaxWidth)
+    host = OverlayHostSpec(sideBySideMaxSheetWidth = AureoleDS.dimens.sideSheetMaxWidth),
+    // The pages end with this margin before the tab bar: alone it does not make the sheet expand (D-19).
+    contentEndMargin = AureoleDS.dimens.fadingEdge
 )
 
 /** The clock being edited above the sheet, with the message being typed. */

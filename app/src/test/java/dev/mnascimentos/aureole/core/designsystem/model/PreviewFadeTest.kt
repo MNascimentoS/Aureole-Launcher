@@ -43,4 +43,20 @@ class PreviewFadeTest {
         assertEquals(0f, previewAlphaFor(OverlayLayout.STACKED, 1f), 0f)
         assertEquals(0.5f, previewAlphaFor(OverlayLayout.STACKED, 0.5f), 0f)
     }
+
+    @Test
+    fun `a preview that still fits with the sheet expanded does not fade (clock-round-13 D-19)`() {
+        assertEquals(1f, previewAlphaFor(OverlayLayout.STACKED, 1f, fitsExpanded = true), 0f)
+        assertEquals(0f, previewAlphaFor(OverlayLayout.STACKED, 1f, fitsExpanded = false), 0f)
+    }
+
+    @Test
+    fun `the preview fits expanded while the growth of the sheet leaves it below the status bar`() {
+        // Top at 300 px, status bar 80 px: 220 px of room above it.
+        assertTrue(previewFitsExpanded(previewTopAtRest = 300, growth = 45f, topLimit = 80))
+        assertTrue(previewFitsExpanded(previewTopAtRest = 300, growth = 220f, topLimit = 80))
+        assertFalse(previewFitsExpanded(previewTopAtRest = 300, growth = 221f, topLimit = 80))
+        // A sheet that does not grow has nothing to keep the preview from.
+        assertFalse(previewFitsExpanded(previewTopAtRest = 300, growth = 0f, topLimit = 80))
+    }
 }

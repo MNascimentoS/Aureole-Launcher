@@ -3,8 +3,10 @@ package dev.mnascimentos.aureole.core.designsystem.utils
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.pointerInput
+import dev.mnascimentos.aureole.core.designsystem.model.OverlayLayout
 import dev.mnascimentos.aureole.core.designsystem.model.OverlaySheetMotion
 import dev.mnascimentos.aureole.core.designsystem.model.SheetBounds
+import dev.mnascimentos.aureole.core.designsystem.model.previewAlphaFor
 
 /**
  * Closes the overlay on a tap outside the sheet. A plain tap detector instead of `clickable`, so the
@@ -25,3 +27,14 @@ internal fun expandFractionOf(motion: OverlaySheetMotion, isExpanded: Boolean, b
     if (expandedHeight == null || expandedHeight <= restHeight) return 0f
     return ((currentHeight - restHeight) / (expandedHeight - restHeight)).coerceIn(0f, 1f)
 }
+
+/**
+ * Opacity of the preview of an overlay laid out as [layout] right now: see [previewAlphaFor]. Read while drawing, so a
+ * drag does not recompose.
+ */
+internal fun previewAlphaOf(
+    layout: OverlayLayout,
+    motion: OverlaySheetMotion,
+    isExpanded: Boolean,
+    bounds: SheetBounds
+): Float = previewAlphaFor(layout, expandFractionOf(motion, isExpanded, bounds), motion.previewFitsExpanded)

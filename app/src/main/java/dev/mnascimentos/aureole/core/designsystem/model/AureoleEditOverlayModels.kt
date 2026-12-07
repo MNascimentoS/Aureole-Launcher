@@ -9,6 +9,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import dev.chrisbanes.haze.HazeState
 
 /**
@@ -89,6 +91,9 @@ fun rememberAureoleEditOverlayState(
  * @property followsContentHeight Expanded, a swap of [contentKey] to content that fits at rest takes the sheet back
  * to rest by itself, and one of another height resizes it, both animated (the clock editor, clock-round-10 D-21,
  * D-25).
+ * @property contentEndMargin Empty margin the scrollable content ends with (the clock pages keep 16 dp before the tab
+ * bar). Content that passes the rest height by no more than it does not make the sheet expand: the sheet bounces and
+ * the content scrolls inside (clock-round-13 D-19).
  */
 data class AureoleEditOverlayConfig(
     val title: String? = null,
@@ -122,6 +127,7 @@ data class AureoleEditOverlayConfig(
     val headerLeadingAction: (@Composable () -> Unit)? = null,
     val contentKey: Any? = null,
     val followsContentHeight: Boolean = false,
+    val contentEndMargin: Dp = 0.dp,
 )
 
 /**
