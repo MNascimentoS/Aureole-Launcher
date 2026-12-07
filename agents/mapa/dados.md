@@ -5,7 +5,7 @@ Caminhos relativos a `app/src/main/java/dev/mnascimentos/aureole/` (`M/`). Não 
 ## Repositórios (`core/data/repository/`)
 | Arquivo | Guarda / faz |
 |---|---|
-| AppRepository | Apps instalados (Room `app_info`, DAO e `IconCache` injetados pelo Koin; defaults só para testes); `appsFlow`, `syncApps`, `syncPackage`, `launchApp` |
+| AppRepository | Apps instalados (Room `app_info`, DAO e `IconCache` injetados pelo Koin; defaults só para testes); `appsFlow`, `syncApps` (só grava e recarrega ícone do que mudou, por `planAppSync` em `core/data/model/AppSyncPlan.kt`; a 1ª do processo recarrega todos os ícones em memória), `syncPackage`, `launchApp`; `app_info.lastUpdated` guarda o `lastUpdateTime` do pacote |
 | ContainerRepository | Containers ("Grupo de apps e pastas" na UI) e itens (apps, pastas, quick buttons) no Room; mapeamento entidade ↔ modelo em `ContainerEntityMapping.kt`; grupo novo nasce com `newContainerColors` |
 | FavoriteContainerRepository | Favoritos por container no Room |
 | FolderRepository | Pastas no Room; migra o JSON legado das prefs |

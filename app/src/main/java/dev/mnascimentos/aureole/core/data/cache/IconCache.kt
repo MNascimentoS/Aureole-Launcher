@@ -69,6 +69,11 @@ class IconCache(private val context: Context) {
         saveIconToDisk(packageName, drawable)
     }
 
+    /** Holds [drawable] in memory only: the disk copy of an app that did not change is already there. */
+    fun keepInMemory(packageName: String, drawable: Drawable) {
+        memoryCache.put(packageName, drawable)
+    }
+
     fun removeIcon(packageName: String) {
         memoryCache.remove(packageName)
         getIconFile(packageName, fullBleed = true).delete()
