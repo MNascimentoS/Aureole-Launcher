@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -34,7 +35,9 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import dev.chrisbanes.haze.HazeState
 import dev.mnascimentos.aureole.core.designsystem.model.AnchoredSheetState
+import dev.mnascimentos.aureole.core.designsystem.model.AureoleEditOverlayConfig
 import dev.mnascimentos.aureole.core.designsystem.model.AureoleEditOverlayParams
+import dev.mnascimentos.aureole.core.designsystem.model.LocalOverlayLayout
 import dev.mnascimentos.aureole.core.designsystem.model.OverlayHeaderTitle
 import dev.mnascimentos.aureole.core.designsystem.model.OverlayLayout
 import dev.mnascimentos.aureole.core.designsystem.model.OverlaySheetDecorations
@@ -42,10 +45,11 @@ import dev.mnascimentos.aureole.core.designsystem.model.OverlaySheetMotion
 import dev.mnascimentos.aureole.core.designsystem.model.OverlaySheetStateData
 import dev.mnascimentos.aureole.core.designsystem.model.SheetBounds
 import dev.mnascimentos.aureole.core.designsystem.model.StackedSheetMotion
+import dev.mnascimentos.aureole.core.designsystem.model.expandGrowth
 import dev.mnascimentos.aureole.core.designsystem.model.hasHeaderAction
 import dev.mnascimentos.aureole.core.designsystem.model.isPreviewHidden
 import dev.mnascimentos.aureole.core.designsystem.model.overlayLayoutFor
-import dev.mnascimentos.aureole.core.designsystem.model.previewAlpha
+import dev.mnascimentos.aureole.core.designsystem.model.previewFitsExpanded
 import dev.mnascimentos.aureole.core.designsystem.model.sheetRestFraction
 import dev.mnascimentos.aureole.core.designsystem.model.stackedMaxSheetWidth
 import dev.mnascimentos.aureole.core.designsystem.model.stackedSheetSpan
@@ -53,7 +57,7 @@ import dev.mnascimentos.aureole.core.designsystem.theme.AureoleDS
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleLauncherTheme
 import dev.mnascimentos.aureole.core.designsystem.utils.AureolePreview
 import dev.mnascimentos.aureole.core.designsystem.utils.LocalHazeState
-import dev.mnascimentos.aureole.core.designsystem.utils.expandFractionOf
+import dev.mnascimentos.aureole.core.designsystem.utils.previewAlphaOf
 import dev.mnascimentos.aureole.core.designsystem.utils.scrimTapToDismiss
 import kotlin.math.roundToInt
 
@@ -105,20 +109,18 @@ internal fun OverlayContentBox(
             host = params.config.host,
             fractions = params.config.restHeightFraction to params.config.expandedHeightFraction
         )
-        val bounds = safeSheetBounds(screenHeightPx, restFraction, params.config.expandedHeightFraction)
+        val bounds = safeSheetBounds(screenHeightPx, restFraction, params.config)
         val motion = remember { OverlaySheetMotion() }
 
         val state = AnchoredSheetState(bounds, motion, stateData.isExpanded)
         val maxSheetWidth = params.config.host.maxSheetWidth
         val hiddenFraction = rememberSheetHiddenFraction(stateData)
-        // As the sheet expands the preview only fades (D-04): same width, scale and corners, never cut.
-        val alpha: () -> Float = { previewAlpha(expandFractionOf(motion, stateData.isExpanded, bounds)) }
+        // Above the sheet the preview only fades as it expands (D-04); next to it, never (clock-round-13 RF-11).
+        val alpha: () -> Float = { previewAlphaOf(overlayLayout, motion, stateData.isExpanded, bounds) }
         val preview: @Composable () -> Unit = {
-            PreviewSlot(previewContent = params.previewContent, alpha = alpha, modifier = Modifier.fadeWith(stateData))
+            PreviewSlot(params.previewContent, alpha, overlayLayout, Modifier.fadeWith(stateData))
         }
-        val sheet: @Composable () -> Unit = {
-            SheetSurface(stateData = stateData, params = params, bounds = bounds, motion = motion)
-        }
+        val sheet: @Composable () -> Unit = { SheetSurface(stateData, params, bounds, motion) }
         when (overlayLayout) {
             OverlayLayout.STACKED -> AnchoredPreviewLayout(
                 state = state,
@@ -127,7 +129,8 @@ internal fun OverlayContentBox(
                 preview = preview,
                 sheet = sheet
             )
-            OverlayLayout.SIDE_BY_SIDE -> SideBySidePreviewLayout(state, maxSheetWidth, hiddenFraction, preview, sheet)
+            OverlayLayout.SIDE_BY_SIDE ->
+                SideBySidePreviewLayout(state, params.config.host.sideSheetMaxWidth, hiddenFraction, preview, sheet)
         }
     }
 }
@@ -137,10 +140,10 @@ internal fun OverlayContentBox(
  * the top safe inset), so an expanded sheet never goes under them (general-changes RF-04).
  */
 @Composable
-private fun safeSheetBounds(screenHeightPx: Float, restFraction: Float, expandedFraction: Float): SheetBounds {
+private fun safeSheetBounds(screenHeightPx: Float, restFraction: Float, config: AureoleEditOverlayConfig): SheetBounds {
     val density = LocalDensity.current
     val safeHeightPx = (screenHeightPx - WindowInsets.safeDrawing.getTop(density)).coerceAtLeast(0f)
-    return sheetBoundsFor(density, safeHeightPx, restFraction, expandedFraction)
+    return sheetBoundsFor(density, safeHeightPx, restFraction, config.expandedHeightFraction, config.contentEndMargin)
 }
 
 /**
@@ -248,12 +251,18 @@ private fun AnchoredPreviewLayout(
             Constraints.Infinity
         }
         val previewPlaceables = previewMeasurables.map { it.measure(loose.copy(maxHeight = previewMaxHeight)) }
+        val previewHeight = previewPlaceables.maxOfOrNull { it.height } ?: 0
         val layoutHeight = if (constraints.hasBoundedHeight) {
             constraints.maxHeight
         } else {
-            val previewHeight = previewPlaceables.maxOfOrNull { it.height } ?: 0
             previewTopPaddingPx + previewHeight + previewGapPx + sheetHeight
         }
+        // A sheet that grows little leaves room for the preview: it then stays in sight (clock-round-13 D-19).
+        sheetMotion.previewFitsExpanded = constraints.hasBoundedHeight && previewFitsExpanded(
+            previewTopAtRest = layoutHeight - restSheetHeight - previewGapPx - previewHeight,
+            growth = sheetMotion.expandGrowth(bounds),
+            topLimit = safe.getTop(density)
+        )
 
         layout(constraints.maxWidth, layoutHeight) {
             val slide = (hiddenFraction() * sheetHeight).roundToInt()
@@ -275,15 +284,19 @@ private fun AnchoredPreviewLayout(
 private fun PreviewSlot(
     previewContent: (@Composable BoxScope.() -> Unit)?,
     alpha: () -> Float,
+    layout: OverlayLayout,
     modifier: Modifier = Modifier
 ) {
-    Box(
-        modifier = modifier
-            .fillMaxWidth()
-            .graphicsLayer { this.alpha = alpha() },
-        contentAlignment = Alignment.BottomCenter
-    ) {
-        previewContent?.invoke(this)
+    // The preview knows how the overlay is laid out: next to the sheet it grows to its column (clock-round-13 RF-12).
+    CompositionLocalProvider(LocalOverlayLayout provides layout) {
+        Box(
+            modifier = modifier
+                .fillMaxWidth()
+                .graphicsLayer { this.alpha = alpha() },
+            contentAlignment = Alignment.BottomCenter
+        ) {
+            previewContent?.invoke(this)
+        }
     }
 }
 

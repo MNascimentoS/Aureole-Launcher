@@ -1,5 +1,6 @@
 package dev.mnascimentos.aureole.feature.home.components.clock
 
+import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasText
@@ -7,6 +8,7 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performCustomAccessibilityActionWithLabel
 import androidx.compose.ui.test.performScrollTo
 import dev.mnascimentos.aureole.core.designsystem.model.AureoleEditOverlayState
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleLauncherTheme
@@ -25,6 +27,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 /** "Change font" opens the "Clock font" page inside the clock editor (clock-round-11 RF-05, RF-06). */
+@OptIn(ExperimentalTestApi::class)
 @RunWith(RobolectricTestRunner::class)
 class EditClockFontPageTest {
 
@@ -56,14 +59,21 @@ class EditClockFontPageTest {
         composeTestRule.waitForIdle()
     }
 
+    /** Opens the font page (it comes at rest, D-18) and expands it again, so the whole page is on screen. */
+    private fun openFontPageExpanded() {
+        composeTestRule.onNodeWithText("Change font").performScrollTo().performClick()
+        advance()
+        composeTestRule.onNodeWithContentDescription(HANDLE).performCustomAccessibilityActionWithLabel("Expand")
+        advance()
+    }
+
     private fun countOf(text: String) = composeTestRule.onAllNodes(hasText(text)).fetchSemanticsNodes().size
 
     @Test
     fun `Change font opens the Clock font page in the sheet, without the tab bar and without a back arrow`() {
         setSheet()
 
-        composeTestRule.onNodeWithText("Change font").performScrollTo().performClick()
-        advance()
+        openFontPageExpanded()
 
         composeTestRule.onNodeWithText("Clock font").assertIsDisplayed()
         composeTestRule.onNodeWithText("CLOCK FONT").assertIsDisplayed()
@@ -83,8 +93,7 @@ class EditClockFontPageTest {
             onUpdateClockTextSize = { sizes += it }
         )
         setSheet(actions)
-        composeTestRule.onNodeWithText("Change font").performScrollTo().performClick()
-        advance()
+        openFontPageExpanded()
 
         composeTestRule.onNodeWithText("Roboto").performClick()
         composeTestRule.onNodeWithText("Large").performClick()
@@ -110,5 +119,6 @@ class EditClockFontPageTest {
 
     private companion object {
         const val SETTLE_MS = 500L
+        const val HANDLE = "Close"
     }
 }

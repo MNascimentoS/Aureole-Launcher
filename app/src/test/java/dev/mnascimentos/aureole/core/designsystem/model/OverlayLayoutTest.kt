@@ -47,6 +47,19 @@ class OverlayLayoutTest {
     }
 
     @Test
+    fun `a 914 dp phone gives the clock sheet 400 dp and the preview the rest (clock-round-13 D-11 B)`() {
+        val columns = sideBySideColumns(width = 914, insets = 0 to 0, gap = 16, maxSheetWidth = 400)
+        assertEquals(400, columns.sheetWidth)
+        assertEquals(914 - 3 * 16 - 400, columns.previewWidth)
+    }
+
+    @Test
+    fun `a screen where the share is under 400 dp keeps today's split`() {
+        val columns = sideBySideColumns(width = 700, insets = 0 to 0, gap = 16, maxSheetWidth = 400)
+        assertEquals(((700 - 3 * 16) * 1.15f / 2.15f).toInt(), columns.sheetWidth)
+    }
+
+    @Test
     fun `a screen too narrow for the gaps leaves empty columns instead of negative ones`() {
         val columns = sideBySideColumns(width = 10, insets = 0 to 0, gap = 20, maxSheetWidth = 1000)
         assertEquals(0, columns.sheetWidth)

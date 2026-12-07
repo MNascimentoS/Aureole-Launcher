@@ -13,6 +13,11 @@ class IconCacheNamingTest {
     }
 
     @Test
+    fun `the themed glyph is stored next to the icon, under its own versioned name`() {
+        assertEquals("com.app.glyph1.png", IconCacheNaming.glyphFileName("com.app"))
+    }
+
+    @Test
     fun `the current cache folder differs from the one that held masked icons`() {
         assertNotEquals(IconCacheNaming.LEGACY_DIR_NAME, IconCacheNaming.DIR_NAME)
     }

@@ -7,10 +7,12 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -25,6 +27,7 @@ import dev.mnascimentos.aureole.feature.home.model.MainUiState
 import dev.mnascimentos.aureole.feature.home.model.createDefaultHomeScreenActions
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -53,11 +56,27 @@ class EditClockLayoutSectionsTest {
     }
 
     @Test
-    fun `when the layout has no message, should hide the message section`() {
+    fun `when the layout has no message, the notice shows above the field, which is disabled (D-14, D-17 B)`() {
         setStyleSection(MainUiState(clockStyle = "TIME_ON_TOP"))
 
         composeTestRule.onNodeWithText("LAYOUT").assertIsDisplayed()
-        assertEquals(0, countOf(hasText("MESSAGE")))
+        assertEquals(1, countOf(hasText("MESSAGE")))
+        val notice = composeTestRule.onNodeWithText("This layout doesn't show the message.")
+            .performScrollTo().assertIsDisplayed()
+        val field = composeTestRule.onNode(SemanticsMatcher.keyIsDefined(SemanticsProperties.EditableText))
+            .performScrollTo().assertIsDisplayed()
+        // Disabled: it takes no text, and TalkBack reads it as disabled.
+        field.assertIsNotEnabled()
+        assertEquals(0, countOf(hasSetTextAction()))
+        assertEquals(1, countOf(hasText("Greeting text")))
+        assertTrue(notice.getUnclippedBoundsInRoot().bottom <= field.getUnclippedBoundsInRoot().top)
+    }
+
+    @Test
+    fun `with a message in the layout, there is no notice`() {
+        setStyleSection(MainUiState(clockStyle = "MSG_ON_TOP"))
+
+        assertEquals(0, countOf(hasText("This layout doesn't show the message.")))
     }
 
     @Test

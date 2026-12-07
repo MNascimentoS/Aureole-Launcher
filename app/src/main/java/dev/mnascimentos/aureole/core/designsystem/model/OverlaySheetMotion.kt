@@ -58,6 +58,12 @@ internal class OverlaySheetMotion {
      */
     var pendingResettleFrom by mutableStateOf<Float?>(null)
 
+    /**
+     * The preview above the sheet still fits on the screen with the sheet expanded (`previewFitsExpanded`), so it
+     * does not fade; measured by the layout that anchors it (clock-round-13 D-19).
+     */
+    var previewFitsExpanded by mutableStateOf(false)
+
     var settleJob: Job? = null
 
     /** Finger height behind the elastic stretch, and the stretched height it produced. */

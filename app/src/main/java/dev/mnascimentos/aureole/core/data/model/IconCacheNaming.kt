@@ -7,6 +7,11 @@ internal object IconCacheNaming {
     private const val FULL_BLEED_SUFFIX = ".fb.png"
     private const val LEGACY_SUFFIX = ".png"
 
+    /** The stored themed glyph; the number changes when the rule that draws it does, so old glyphs are redone. */
+    private const val GLYPH_SUFFIX = ".glyph1.png"
+
     fun fileName(packageName: String, fullBleed: Boolean): String =
         packageName + if (fullBleed) FULL_BLEED_SUFFIX else LEGACY_SUFFIX
+
+    fun glyphFileName(packageName: String): String = packageName + GLYPH_SUFFIX
 }

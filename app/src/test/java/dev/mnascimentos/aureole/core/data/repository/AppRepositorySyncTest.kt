@@ -9,6 +9,7 @@ import android.content.pm.ApplicationInfo
 import android.content.pm.ResolveInfo
 import android.net.Uri
 import android.os.Looper
+import dev.mnascimentos.aureole.core.data.model.IconCacheNaming
 import dev.mnascimentos.aureole.core.data.receiver.PackageReceiver
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
@@ -22,6 +23,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
+import java.io.File
 
 @RunWith(RobolectricTestRunner::class)
 class AppRepositorySyncTest {
@@ -52,6 +54,21 @@ class AppRepositorySyncTest {
         val apps = repository.getInstalledApps()
         assertEquals(listOf(MAIL), apps.map { it.packageName })
         assertEquals("Mail", apps.single().label)
+    }
+
+    @Test
+    fun `when syncing, should store the themed glyph of each app, and draw again one that is missing`() = runBlocking {
+        installLauncherApp(MAIL, "Mail")
+        repository.syncApps()
+        val glyph = File(File(context.cacheDir, IconCacheNaming.DIR_NAME), IconCacheNaming.glyphFileName(MAIL))
+        assertTrue(glyph.exists())
+
+        // Nothing installed or updated: only the missing glyph is drawn, the list stays as it is.
+        glyph.delete()
+        repository.syncApps()
+
+        assertTrue(glyph.exists())
+        assertEquals(listOf(MAIL), repository.getInstalledApps().map { it.packageName })
     }
 
     @Test

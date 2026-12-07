@@ -14,10 +14,18 @@ import androidx.compose.ui.unit.Dp
  * preview (it still hugs its content when shorter), so a long list is not squeezed into a short sheet.
  * @property showHeaderAction False leaves the logo (the shortcut to the settings) out of every overlay it hosts: inside
  * the settings it would only lead back to where the person already is.
+ * @property sideBySideMaxSheetWidth Widest the sheet gets next to its preview (landscape); the preview takes the
+ * rest. Unspecified: [maxSheetWidth], or the settings width. The clock and the group set it so their preview column
+ * grows (clock-round-13 RF-12, D-11 B).
  */
 data class OverlayHostSpec(
     val maxSheetWidth: Dp = Dp.Unspecified,
     val hasExternalBackdrop: Boolean = false,
     val isTallInLandscape: Boolean = false,
-    val showHeaderAction: Boolean = true
-)
+    val showHeaderAction: Boolean = true,
+    val sideBySideMaxSheetWidth: Dp = Dp.Unspecified
+) {
+    /** Widest the sheet gets next to its preview: [sideBySideMaxSheetWidth], or else [maxSheetWidth]. */
+    val sideSheetMaxWidth: Dp
+        get() = if (sideBySideMaxSheetWidth != Dp.Unspecified) sideBySideMaxSheetWidth else maxSheetWidth
+}

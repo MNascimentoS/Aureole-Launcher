@@ -3,7 +3,10 @@ package dev.mnascimentos.aureole.feature.home.components.clock.model
 import androidx.annotation.StringRes
 import androidx.compose.ui.unit.DpSize
 import dev.mnascimentos.aureole.R
+import dev.mnascimentos.aureole.composable.clock.model.ClockFit
 import dev.mnascimentos.aureole.composable.clock.model.clockLargeLacksRoom
+import dev.mnascimentos.aureole.composable.clock.model.resolveClockSizing
+import dev.mnascimentos.aureole.composable.clock.model.timeIsShrunk
 import dev.mnascimentos.aureole.core.data.model.ClockLine
 import dev.mnascimentos.aureole.core.data.model.ClockTextSize
 
@@ -34,23 +37,48 @@ data class ClockRoom(
 )
 
 /**
+ * How the edited clock writes its time, for the "No room to grow" notice.
+ *
+ * @property fontScale The system font scale.
+ * @property isTwelveHour The time shows the AM/PM.
+ * @property widestDpAt Width, in dp, of the widest time the clock can show, in its font and weight, at a size in sp;
+ * zero when unknown (nothing measured: only the Large rule counts).
+ */
+data class ClockTimeText(
+    val fontScale: Float,
+    val isTwelveHour: Boolean,
+    val widestDpAt: (Float) -> Float = { 0f }
+)
+
+/**
  * Whether the editor shows "No room to grow" under "Text size": Large is picked and the clock, in [room], cannot
- * reach 120% of the ceiling (D-10 B). Never without a measured size.
+ * reach 120% of the ceiling (clock-round-10-2 D-10 B); or, at any size, the time in its font does not fit the card
+ * at the size picked and the card shrinks it to fit (clock-round-13 RF-05, D-05 B), by the same rule the card uses
+ * ([timeIsShrunk]). Never without a measured size.
  */
 fun showsNoRoomToGrow(
     textSizeKey: String,
     room: ClockRoom,
     lines: List<ClockLine>,
-    fontScale: Float,
-    isTwelveHour: Boolean
+    text: ClockTimeText
 ): Boolean {
     val size = room.size ?: return false
-    if (ClockTextSize.fromKey(textSizeKey) != ClockTextSize.LARGE) return false
-    return clockLargeLacksRoom(
+    val textSize = ClockTextSize.fromKey(textSizeKey)
+    val maxTextWidthDp = size.width.value - room.sidePaddingDp * 2
+    val maxHeightDp = if (room.hasFreeHeight) Float.POSITIVE_INFINITY else size.height.value
+    val lacksRoom = textSize == ClockTextSize.LARGE && clockLargeLacksRoom(
         lines = lines,
-        maxTextWidthDp = size.width.value - room.sidePaddingDp * 2,
-        maxHeightDp = if (room.hasFreeHeight) Float.POSITIVE_INFINITY else size.height.value,
-        fontScale = fontScale,
-        isTwelveHour = isTwelveHour
+        maxTextWidthDp = maxTextWidthDp,
+        maxHeightDp = maxHeightDp,
+        fontScale = text.fontScale,
+        isTwelveHour = text.isTwelveHour
     )
+    if (lacksRoom) return true
+    val timeSp = resolveClockSizing(
+        lines,
+        maxTextWidthDp,
+        maxHeightDp,
+        ClockFit(text.fontScale, text.isTwelveHour, textSize)
+    ).textSizePx
+    return timeIsShrunk(timeSp, text.widestDpAt(timeSp), maxTextWidthDp)
 }

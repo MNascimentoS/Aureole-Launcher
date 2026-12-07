@@ -18,6 +18,7 @@
     <string name="home_clock_layout">Layout</string>
     <string name="home_clock_message">Message</string>
     <string name="home_clock_format_no_date">This layout doesn\'t show the date.</string>
+    <string name="home_clock_style_no_message">This layout doesn\'t show the message.</string>
 
     <string name="home_clock_date_default">Full</string>
     <string name="home_clock_date_short">Short</string>
@@ -185,7 +186,7 @@
     <string name="home_clock_text_size_small">Small</string>
     <string name="home_clock_text_size_medium">Medium</string>
     <string name="home_clock_text_size_large">Large</string>
-    <string name="home_clock_text_size_no_room">No room to grow. Make the clock bigger on the home.</string>
+    <string name="home_clock_text_size_no_room">No room. Enlarge the clock on the home.</string>
     <string name="home_clock_time_date_format">Time and Date Format</string>
     <string name="home_clock_time_format">Time</string>
     <string name="home_clock_time_system">System</string>

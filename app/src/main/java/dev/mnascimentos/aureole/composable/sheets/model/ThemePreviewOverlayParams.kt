@@ -17,6 +17,7 @@ import dev.mnascimentos.aureole.core.designsystem.theme.AureoleThemeConfig
  * @property hasExternalBackdrop True when the screen around draws the backdrop itself.
  * @property miniHome What the mini-home above the sheet shows; null draws the sample (fixed time and date).
  * @property hasTabBottomBar The bottom bar is a tab bar (the Visual sheet of the onboarding): tight margins.
+ * @property themedIcons The mini-home draws its apps with the themed icon look (the switch of the Visual sheet).
  */
 data class ThemePreviewOverlayParams(
     val title: String,
@@ -28,5 +29,6 @@ data class ThemePreviewOverlayParams(
     val onSettingsClick: (() -> Unit)? = null,
     val hasExternalBackdrop: Boolean = false,
     val miniHome: MiniHomeContent? = null,
-    val hasTabBottomBar: Boolean = false
+    val hasTabBottomBar: Boolean = false,
+    val themedIcons: Boolean = false
 )
