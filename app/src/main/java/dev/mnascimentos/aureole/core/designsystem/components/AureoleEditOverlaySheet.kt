@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -45,7 +46,8 @@ import dev.mnascimentos.aureole.core.designsystem.model.StackedSheetMotion
 import dev.mnascimentos.aureole.core.designsystem.model.hasHeaderAction
 import dev.mnascimentos.aureole.core.designsystem.model.isPreviewHidden
 import dev.mnascimentos.aureole.core.designsystem.model.overlayLayoutFor
-import dev.mnascimentos.aureole.core.designsystem.model.previewAlpha
+import dev.mnascimentos.aureole.core.designsystem.model.LocalOverlayLayout
+import dev.mnascimentos.aureole.core.designsystem.model.previewAlphaFor
 import dev.mnascimentos.aureole.core.designsystem.model.sheetRestFraction
 import dev.mnascimentos.aureole.core.designsystem.model.stackedMaxSheetWidth
 import dev.mnascimentos.aureole.core.designsystem.model.stackedSheetSpan
@@ -112,9 +114,18 @@ internal fun OverlayContentBox(
         val maxSheetWidth = params.config.host.maxSheetWidth
         val hiddenFraction = rememberSheetHiddenFraction(stateData)
         // As the sheet expands the preview only fades (D-04): same width, scale and corners, never cut.
-        val alpha: () -> Float = { previewAlpha(expandFractionOf(motion, stateData.isExpanded, bounds)) }
+        // Next to the sheet (landscape) the preview never fades: the sheet does not cover it (clock-round-13 RF-11).
+        val alpha: () -> Float = {
+            previewAlphaFor(overlayLayout, expandFractionOf(motion, stateData.isExpanded, bounds))
+        }
         val preview: @Composable () -> Unit = {
-            PreviewSlot(previewContent = params.previewContent, alpha = alpha, modifier = Modifier.fadeWith(stateData))
+            CompositionLocalProvider(LocalOverlayLayout provides overlayLayout) {
+                PreviewSlot(
+                    previewContent = params.previewContent,
+                    alpha = alpha,
+                    modifier = Modifier.fadeWith(stateData)
+                )
+            }
         }
         val sheet: @Composable () -> Unit = {
             SheetSurface(stateData = stateData, params = params, bounds = bounds, motion = motion)
@@ -127,7 +138,14 @@ internal fun OverlayContentBox(
                 preview = preview,
                 sheet = sheet
             )
-            OverlayLayout.SIDE_BY_SIDE -> SideBySidePreviewLayout(state, maxSheetWidth, hiddenFraction, preview, sheet)
+            OverlayLayout.SIDE_BY_SIDE -> SideBySidePreviewLayout(
+                state = state,
+                hostMaxSheetWidth = params.config.host.sideBySideMaxSheetWidth.takeIf { it != Dp.Unspecified }
+                    ?: maxSheetWidth,
+                hiddenFraction = hiddenFraction,
+                preview = preview,
+                sheet = sheet
+            )
         }
     }
 }

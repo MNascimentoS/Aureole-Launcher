@@ -7,5 +7,13 @@ package dev.mnascimentos.aureole.core.designsystem.model
  */
 fun previewAlpha(expandFraction: Float): Float = (1f - expandFraction).coerceIn(0f, 1f)
 
+/**
+ * Opacity of the preview of an overlay laid out as [layout]: it fades with the sheet ([previewAlpha]) only when the
+ * sheet can cover it (stacked, portrait); next to the sheet (landscape) the sheet never covers it, so it stays fully
+ * shown while the sheet scrolls, expands or is dragged (clock-round-13 RF-11). Closing still takes it along.
+ */
+fun previewAlphaFor(layout: OverlayLayout, expandFraction: Float): Float =
+    if (layout == OverlayLayout.SIDE_BY_SIDE) 1f else previewAlpha(expandFraction)
+
 /** At this opacity the preview is gone: it is not placed, so it takes no touch. */
 fun isPreviewHidden(alpha: Float): Boolean = alpha <= 0f

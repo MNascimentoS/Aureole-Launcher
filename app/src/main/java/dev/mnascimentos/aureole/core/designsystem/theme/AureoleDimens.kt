@@ -46,6 +46,7 @@ data class AureoleDimens(
     val previewListMaxHeight: Dp = 300.dp,
     val shortcutTileHeight: Dp = 92.dp,
     val settingsContentMaxWidth: Dp = 480.dp,
+    val sideSheetMaxWidth: Dp = 400.dp,
     val backgroundThumbHeight: Dp = 84.dp,
 
     // 02. Ícones

@@ -35,4 +35,12 @@ class PreviewFadeTest {
         assertFalse(isPreviewHidden(previewAlpha(0.99f)))
         assertFalse(isPreviewHidden(previewAlpha(0f)))
     }
+
+    @Test
+    fun `next to the sheet the preview never fades, above it it does (clock-round-13 RF-11)`() {
+        assertEquals(1f, previewAlphaFor(OverlayLayout.SIDE_BY_SIDE, 1f), 0f)
+        assertEquals(1f, previewAlphaFor(OverlayLayout.SIDE_BY_SIDE, 0.5f), 0f)
+        assertEquals(0f, previewAlphaFor(OverlayLayout.STACKED, 1f), 0f)
+        assertEquals(0.5f, previewAlphaFor(OverlayLayout.STACKED, 0.5f), 0f)
+    }
 }

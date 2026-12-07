@@ -10,7 +10,9 @@ import dev.mnascimentos.aureole.R
 import dev.mnascimentos.aureole.composable.showsHomeSheetLogo
 import dev.mnascimentos.aureole.core.designsystem.model.AureoleEditOverlayConfig
 import dev.mnascimentos.aureole.core.designsystem.model.AureoleEditOverlayState
+import dev.mnascimentos.aureole.core.designsystem.model.OverlayHostSpec
 import dev.mnascimentos.aureole.core.designsystem.model.rememberAureoleEditOverlayState
+import dev.mnascimentos.aureole.core.designsystem.theme.AureoleDS
 import dev.mnascimentos.aureole.feature.home.components.containers.model.EditContainerScreenParams
 import dev.mnascimentos.aureole.feature.home.components.containers.model.GroupSheetFrame
 import dev.mnascimentos.aureole.feature.home.components.containers.model.GroupSheetNav
@@ -55,7 +57,9 @@ internal fun groupBaseConfig(
         onDismiss = onDismiss,
         hasTabBottomBar = true,
         showsDismissFeedback = true,
-        contentKey = frame.contentKey
+        contentKey = frame.contentKey,
+        // Next to the preview the sheet stays narrow, so the group grows in its column (clock-round-13 D-11 B).
+        host = OverlayHostSpec(sideBySideMaxSheetWidth = AureoleDS.dimens.sideSheetMaxWidth)
     )
 }
 
