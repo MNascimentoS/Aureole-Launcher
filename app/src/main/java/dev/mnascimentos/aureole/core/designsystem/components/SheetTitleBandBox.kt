@@ -18,7 +18,6 @@ import androidx.compose.ui.layout.positionInWindow
 import dev.mnascimentos.aureole.core.designsystem.model.LocalSheetTitleBand
 import dev.mnascimentos.aureole.core.designsystem.model.OverlaySheetController
 import dev.mnascimentos.aureole.core.designsystem.model.OverlaySheetMotion
-import dev.mnascimentos.aureole.core.designsystem.model.SheetBounds
 import dev.mnascimentos.aureole.core.designsystem.model.SheetTitleBand
 import dev.mnascimentos.aureole.core.designsystem.model.TITLE_BAND_TRANSITION_MS
 import dev.mnascimentos.aureole.core.designsystem.model.resettleFrom
@@ -67,17 +66,13 @@ internal fun SheetTitleBandBox(content: @Composable () -> Unit) {
  * a finger holds the sheet.
  */
 @Composable
-internal fun FollowContentHeight(
-    controller: OverlaySheetController,
-    motion: OverlaySheetMotion,
-    bounds: SheetBounds
-) {
-    LaunchedEffect(controller, motion, bounds) {
+internal fun FollowContentHeight(controller: OverlaySheetController, motion: OverlaySheetMotion) {
+    LaunchedEffect(controller, motion) {
         snapshotFlow { motion.pendingResettleFrom }.filterNotNull().collect { from ->
             motion.pendingResettleFrom = null
             // The swap already held the sheet at [from] (no finger moves it then), so it settles from there.
             if (controller.isExpanded) {
-                controller.resettleFrom(motion, from, bounds)
+                controller.resettleFrom(motion, from)
             } else if (motion.pinnedHeight == from) {
                 motion.pinnedHeight = null
             }

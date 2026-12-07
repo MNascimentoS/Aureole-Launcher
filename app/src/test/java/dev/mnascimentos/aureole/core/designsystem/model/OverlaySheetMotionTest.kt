@@ -323,19 +323,24 @@ class OverlaySheetMotionTest {
         motion.updateContentFullHeight(450f, BOUNDS, resettles = false)
         val controller = controller(motion, isExpanded = true)
 
-        controller.resettleFrom(motion, from = 800f, bounds = BOUNDS)
+        controller.resettleFrom(motion, from = 800f)
 
         assertEquals(800f, motion.pinnedHeight)
         assertEquals(listOf(false), expandedChanges)
         assertFalse(controller.isExpanded)
-        // It heads for the new content's height, not the rest height of the old one (clock-round-13 RF-13).
-        assertEquals(450f, motion.settledHeight(isExpanded = false, bounds = BOUNDS))
     }
 
     @Test
-    fun `after a swap the rest height is the new content's, capped at the rest maximum`() {
-        assertEquals(450f, restHeightAfterSwap(contentFullHeight = 450f, old = 500f, restMaxPx = 600f))
-        assertEquals(600f, restHeightAfterSwap(contentFullHeight = 900f, old = 500f, restMaxPx = 600f))
-        assertEquals(500f, restHeightAfterSwap(contentFullHeight = null, old = 500f, restMaxPx = 600f))
+    fun `resettle keeps the measured rest height, so the preview stays and the sheet still bounces`() {
+        // The clock sheet rests taller than its content (the tallest tab of the session): the rest height is the
+        // measured one, not the content's, or the sheet at rest reads as expanded (clock-round-13 RF-13).
+        val motion = OverlaySheetMotion().apply { restHeight = 500f }
+        motion.updateContentFullHeight(450f, BOUNDS, resettles = false)
+        val controller = controller(motion, isExpanded = true)
+
+        controller.resettleFrom(motion, from = 800f)
+
+        assertEquals(500f, motion.settledHeight(isExpanded = false, bounds = BOUNDS))
+        assertFalse(motion.canExpand(BOUNDS))
     }
 }

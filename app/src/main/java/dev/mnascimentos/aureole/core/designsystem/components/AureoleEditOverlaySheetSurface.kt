@@ -75,7 +75,7 @@ internal fun SheetSurface(
     val nestedScrollConnection = remember(controller) { sheetNestedScrollConnection(controller) }
     val draggableState = rememberDraggableState { delta -> controller.onDrag(delta) }
     val isExpanded = stateData.isExpanded
-    FollowContentHeight(controller, motion, bounds)
+    FollowContentHeight(controller, motion)
     // Flips only when the drag crosses the close height, so the handle does not recompose every frame.
     val isDismissArmed by remember(motion, bounds) { derivedStateOf { motion.isDismissArmed(bounds) } }
     val showsArmed = config.showsDismissFeedback && isDismissArmed
