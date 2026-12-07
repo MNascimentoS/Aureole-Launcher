@@ -151,12 +151,12 @@ fun ClockSizing.topPaddingDp(lines: List<ClockLine>, fontScale: Float = 1f): Flo
     (metrics.edgeDp + clockTopBalanceDp(shownLines(lines), metrics, fontScale)).coerceAtLeast(0f)
 
 /**
- * Height of a clock card drawing [lines] with the time at [timeSp]: edges, trimmed lines, the spaces and the room
- * added on top so the visible margins match (`clockTopBalanceDp`, clock-round-10 RF-07).
+ * Height of a clock card drawing [lines] with the time at [timeSp]: edges, trimmed lines, the gaps between them
+ * (`clockLineGapDp`) and the room added on top so the visible margins match (`clockTopBalanceDp`, clock-round-10
+ * RF-07).
  */
 fun clockCardHeightDp(lines: List<ClockLine>, timeSp: Float, fontScale: Float = 1f): Float {
     val metrics = clockMetrics(timeSp)
-    val spacing = clockSpacing(lines)
     val text = lines.sumOf { line ->
         when (line) {
             ClockLine.TIME -> timeSp * TIME_LINE_EM
@@ -164,8 +164,8 @@ fun clockCardHeightDp(lines: List<ClockLine>, timeSp: Float, fontScale: Float = 
             ClockLine.MESSAGE -> metrics.greetingSp * GREETING_LINE_EM
         }.toDouble()
     }.toFloat() * fontScale
-    val spaces = (spacing.between + spacing.above + spacing.below).sumOf { metrics.gapDp(it).toDouble() }.toFloat()
-    return text + spaces + clockTopBalanceDp(lines, metrics, fontScale)
+    val gaps = lines.zipWithNext { upper, lower -> clockLineGapDp(upper, lower, metrics, fontScale) }.sum()
+    return text + gaps + metrics.edgeDp * 2 + clockTopBalanceDp(lines, metrics, fontScale)
 }
 
 /** Biggest time size up to [ceiling] whose card fits [maxHeightDp]; the floor when not even it fits. */
