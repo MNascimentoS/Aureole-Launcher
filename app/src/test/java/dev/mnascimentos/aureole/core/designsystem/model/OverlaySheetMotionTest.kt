@@ -323,10 +323,19 @@ class OverlaySheetMotionTest {
         motion.updateContentFullHeight(450f, BOUNDS, resettles = false)
         val controller = controller(motion, isExpanded = true)
 
-        controller.resettleFrom(motion, from = 800f)
+        controller.resettleFrom(motion, from = 800f, bounds = BOUNDS)
 
         assertEquals(800f, motion.pinnedHeight)
         assertEquals(listOf(false), expandedChanges)
         assertFalse(controller.isExpanded)
+        // It heads for the new content's height, not the rest height of the old one (clock-round-13 RF-13).
+        assertEquals(450f, motion.settledHeight(isExpanded = false, bounds = BOUNDS))
+    }
+
+    @Test
+    fun `after a swap the rest height is the new content's, capped at the rest maximum`() {
+        assertEquals(450f, restHeightAfterSwap(contentFullHeight = 450f, old = 500f, restMaxPx = 600f))
+        assertEquals(600f, restHeightAfterSwap(contentFullHeight = 900f, old = 500f, restMaxPx = 600f))
+        assertEquals(500f, restHeightAfterSwap(contentFullHeight = null, old = 500f, restMaxPx = 600f))
     }
 }
