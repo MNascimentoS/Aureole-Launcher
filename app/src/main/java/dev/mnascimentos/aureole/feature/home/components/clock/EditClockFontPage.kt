@@ -12,6 +12,8 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import dev.mnascimentos.aureole.R
 import dev.mnascimentos.aureole.composable.clock.ClockHeaderUtils
+import dev.mnascimentos.aureole.composable.clock.rememberWidestTimeDp
+import dev.mnascimentos.aureole.composable.clock.timeTypeface
 import dev.mnascimentos.aureole.composable.clock.model.CLOCK_TIME_PATTERN_12H
 import dev.mnascimentos.aureole.composable.clock.model.formatClockSample
 import dev.mnascimentos.aureole.composable.sheets.ComponentFontPage
@@ -23,6 +25,7 @@ import dev.mnascimentos.aureole.core.designsystem.theme.AureoleLauncherTheme
 import dev.mnascimentos.aureole.core.designsystem.utils.AureolePreview
 import dev.mnascimentos.aureole.feature.home.components.clock.extensions.editingClockSize
 import dev.mnascimentos.aureole.feature.home.components.clock.model.ClockRoom
+import dev.mnascimentos.aureole.feature.home.components.clock.model.ClockTimeText
 import dev.mnascimentos.aureole.feature.home.components.clock.model.showsNoRoomToGrow
 import dev.mnascimentos.aureole.feature.home.model.HomeScreenActions
 import dev.mnascimentos.aureole.feature.home.model.MainUiState
@@ -54,8 +57,12 @@ internal fun EditClockFontPage(
             sidePaddingDp = AureoleDS.dimens.large.value
         ),
         lines = resolveClockLayout(uiState.clockStyle, uiState.clockMessage).layout.lines,
-        fontScale = LocalDensity.current.fontScale,
-        isTwelveHour = pattern == CLOCK_TIME_PATTERN_12H
+        text = ClockTimeText(
+            fontScale = LocalDensity.current.fontScale,
+            isTwelveHour = pattern == CLOCK_TIME_PATTERN_12H,
+            // The time in the picked font and weight: a wide one shrunk to fit shows the notice too (D-05 B).
+            widestDpAt = rememberWidestTimeDp(font.timeTypeface(), pattern)
+        )
     )
     ComponentFontPage(
         selectedFontName = font.fontKey,

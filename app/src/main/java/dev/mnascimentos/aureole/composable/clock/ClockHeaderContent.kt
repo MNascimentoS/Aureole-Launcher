@@ -1,6 +1,5 @@
 package dev.mnascimentos.aureole.composable.clock
 
-import android.graphics.Paint
 import android.graphics.Typeface
 import android.text.format.DateFormat
 import android.view.View
@@ -37,7 +36,6 @@ import dev.mnascimentos.aureole.composable.clock.model.TIME_TRIM_TOP
 import dev.mnascimentos.aureole.composable.clock.model.clockDateSamples
 import dev.mnascimentos.aureole.composable.clock.model.clockSpacing
 import dev.mnascimentos.aureole.composable.clock.model.clockTimeSamples
-import dev.mnascimentos.aureole.composable.clock.model.fittedLineSizeSp
 import dev.mnascimentos.aureole.composable.clock.model.gapDp
 import dev.mnascimentos.aureole.composable.clock.model.resolveClockSizing
 import dev.mnascimentos.aureole.composable.clock.model.shownLines
@@ -161,7 +159,7 @@ private fun ClockDateDisplay(
         modifier = Modifier.trimVerticalBands(DATE_TRIM_TOP, DATE_TRIM_BOTTOM),
         factory = { ctx ->
             TextClock(ctx).apply {
-                isSingleLine = true
+                keepOnOneLine()
                 format12Hour = datePattern
                 format24Hour = datePattern
                 textSize = fittedSp
@@ -213,7 +211,7 @@ private fun ClockTimeTextClock(params: ClockTimeDisplayParams, sizeSp: Float, te
         modifier = Modifier.trimVerticalBands(TIME_TRIM_TOP, TIME_TRIM_BOTTOM),
         factory = { ctx ->
             TextClock(ctx).apply {
-                isSingleLine = true
+                keepOnOneLine()
                 format12Hour = params.format12
                 format24Hour = params.format24
                 textSize = sizeSp
@@ -234,8 +232,20 @@ private fun ClockTimeTextClock(params: ClockTimeDisplayParams, sizeSp: Float, te
 }
 
 /**
+ * One line, laid out at the view's own width. A plain single-line TextView scrolls horizontally: it lays the text out
+ * about a million pixels wide and centers or ends it through a huge `scrollX`, set at its last pre-draw. When the
+ * width changes (another font, size or weight) or the view is drawn in a scaled layer (the editor preview), that
+ * offset lands off and the end of the time is cut ("00:5", clock-round-13 RF-05). Without horizontal scrolling the
+ * alignment comes from the layout itself and `scrollX` stays 0; the text always fits, sized by [rememberFittedLineSp].
+ */
+private fun TextClock.keepOnOneLine() {
+    isSingleLine = true
+    setHorizontallyScrolling(false)
+}
+
+/**
  * [sizeSp] shrunk so the widest of [samples] (measured in [typeface]) fits [maxWidthPx] on one line
- * ([fittedLineSizeSp]); measured again only when one of them changes.
+ * ([fittedSizeSp]); measured again only when one of them changes.
  */
 @Composable
 private fun rememberFittedLineSp(
@@ -244,14 +254,9 @@ private fun rememberFittedLineSp(
     maxWidthPx: Int,
     samples: List<String>
 ): Float {
-    val textSizePx = with(LocalDensity.current) { sizeSp.sp.toPx() }
-    return remember(samples, textSizePx, typeface, maxWidthPx) {
-        val paint = Paint().apply {
-            this.typeface = typeface
-            textSize = textSizePx
-        }
-        val widest = samples.maxOfOrNull { paint.measureText(it) } ?: 0f
-        fittedLineSizeSp(sizeSp, widest, maxWidthPx.toFloat())
+    val density = LocalDensity.current
+    return remember(samples, sizeSp, density, typeface, maxWidthPx) {
+        fittedSizeSp(sizeSp, samples, typeface, maxWidthPx.toFloat()) { with(density) { it.sp.toPx() } }
     }
 }
 
