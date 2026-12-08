@@ -9,6 +9,7 @@ import dev.mnascimentos.aureole.feature.home.components.onboarding.extensions.ke
 import dev.mnascimentos.aureole.feature.home.grid.GridEngineUtils
 import dev.mnascimentos.aureole.feature.home.grid.model.GridLimits
 import dev.mnascimentos.aureole.feature.home.grid.model.LoadedGrid
+import dev.mnascimentos.aureole.feature.home.grid.model.enteringGridEdit
 import dev.mnascimentos.aureole.feature.home.grid.model.isMeasureChange
 import dev.mnascimentos.aureole.feature.home.grid.model.withLoadedGrid
 import dev.mnascimentos.aureole.feature.home.grid.model.withMeasuredLimits
@@ -54,14 +55,18 @@ private fun HomeViewModel.applyLoadedGrid(loaded: LoadedGrid, isLandscape: Boole
     if (hasMissingContainer) loadContainers()
 }
 
-fun HomeViewModel.enterGridEditMode() {
+/** Opens the Layout mode; with [focusItemId], for that item only (widgets-refactor RF-06, [enteringGridEdit]). */
+fun HomeViewModel.enterGridEditMode(focusItemId: String? = null) {
+    updateUiState { it.enteringGridEdit(focusItemId) }
+}
+
+/**
+ * Resizes the item [itemId] on the home: its editor closes and the Layout mode opens with it in front, its handles
+ * shown (widgets-refactor RF-06, D-05 C). Leaving the Layout goes back to the home.
+ */
+fun HomeViewModel.resizeOnHome(itemId: String) {
     updateUiState {
-        it.copy(
-            isGridEditMode = true,
-            cachedPortraitGridItems = it.portraitGridItems,
-            cachedLandscapeGridItems = it.landscapeGridItems,
-            cachedGridItems = it.gridItems
-        )
+        it.copy(editingGridItem = null, activeWidgetStackBottomSheet = null).enteringGridEdit(focusItemId = itemId)
     }
 }
 
@@ -78,6 +83,7 @@ fun HomeViewModel.cancelGridEditMode() {
         val restoredGridItems = if (state.isLandscape) restoredLandscape else restoredPortrait
         state.copy(
             isGridEditMode = false,
+            gridEditFocusId = null,
             portraitGridItems = restoredPortrait,
             landscapeGridItems = restoredLandscape,
             gridItems = restoredGridItems,
@@ -123,6 +129,7 @@ fun HomeViewModel.resetGridItems() {
     updateUiState {
         it.copy(
             isGridEditMode = false,
+            gridEditFocusId = null,
             cachedPortraitGridItems = null,
             cachedLandscapeGridItems = null,
             cachedGridItems = null

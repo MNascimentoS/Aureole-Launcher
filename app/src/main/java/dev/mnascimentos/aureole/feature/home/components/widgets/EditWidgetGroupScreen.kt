@@ -17,13 +17,16 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import dev.mnascimentos.aureole.R
 import dev.mnascimentos.aureole.composable.LocalHomeUiState
+import dev.mnascimentos.aureole.composable.menu.AureoleMenuRow
 import dev.mnascimentos.aureole.composable.menu.AureoleSwitchRow
+import dev.mnascimentos.aureole.composable.menu.model.MenuRowParams
 import dev.mnascimentos.aureole.composable.menu.model.SwitchRowParams
 import dev.mnascimentos.aureole.composable.preview.AureolePreviewFrame
 import dev.mnascimentos.aureole.composable.showsHomeSheetLogo
 import dev.mnascimentos.aureole.core.data.model.LauncherItemState
 import dev.mnascimentos.aureole.core.designsystem.components.AureoleEditOverlay
 import dev.mnascimentos.aureole.core.designsystem.icons.Dots
+import dev.mnascimentos.aureole.core.designsystem.icons.Layout
 import dev.mnascimentos.aureole.core.designsystem.model.AureoleEditOverlayConfig
 import dev.mnascimentos.aureole.core.designsystem.model.AureoleEditOverlayParams
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleDS
@@ -47,6 +50,7 @@ fun EditWidgetGroupScreen(
     modifier: Modifier = Modifier
 ) {
     var isVisible by remember { mutableStateOf(true) }
+    var resizesOnHome by remember { mutableStateOf(false) }
     val draft = remember { WidgetStackDraft(params.widgets) }
     var syncedWidgets by remember { mutableStateOf(params.widgets) }
     if (syncedWidgets != params.widgets) {
@@ -68,7 +72,7 @@ fun EditWidgetGroupScreen(
     if (!isVisible) {
         LaunchedEffect(isVisible) {
             delay(ANIMATION_DURATION_MS.toLong())
-            actions.onDismissRequest()
+            if (resizesOnHome) actions.onResizeOnHome() else actions.onDismissRequest()
         }
     }
 
@@ -95,7 +99,11 @@ fun EditWidgetGroupScreen(
                         isIndicatorEnabled = params.isIndicatorEnabled
                     ),
                     onToggleIndicator = actions.onToggleIndicator,
-                    onStep = step
+                    onStep = step,
+                    onResizeOnHome = {
+                        resizesOnHome = true
+                        isVisible = false
+                    }
                 )
             }
         )
@@ -132,14 +140,24 @@ private fun StackPreview(
     )
 }
 
-/** The move row of the selected widget and the position indicator switch. */
+/** "Resize on home", the move row of the selected widget and the position indicator switch. */
 @Composable
 private fun EditWidgetGroupSheetContent(
     params: EditWidgetSheetParams,
     onToggleIndicator: () -> Unit,
-    onStep: (id: Int, towardsStart: Boolean) -> Unit
+    onStep: (id: Int, towardsStart: Boolean) -> Unit,
+    onResizeOnHome: () -> Unit
 ) {
     Column(modifier = Modifier.padding(bottom = AureoleDS.dimens.xLarge)) {
+        // The group is resized on the home, in the Layout mode, with its handles shown (RF-06, D-05 C).
+        AureoleMenuRow(
+            MenuRowParams(
+                title = stringResource(R.string.home_widget_resize_on_home),
+                onClick = onResizeOnHome,
+                icon = { m, c -> AureoleDS.icons.Layout(modifier = m, tint = c) },
+                showChevron = true
+            )
+        )
         params.selected?.let { id ->
             // The row follows the ‹ › of the card: both move the selected widget one step (RF-05, D-04 F).
             WidgetMoveRow(params = widgetMoveParams(params.widgets, id) { start -> onStep(id, start) })

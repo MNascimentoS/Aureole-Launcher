@@ -19,6 +19,7 @@ internal fun HomeViewModel.persistGridEditMode() {
     updateUiState {
         it.copy(
             isGridEditMode = false,
+            gridEditFocusId = null,
             cachedPortraitGridItems = null,
             cachedLandscapeGridItems = null,
             cachedGridItems = null

@@ -175,4 +175,31 @@ class EditWidgetGroupScreenTest {
         composeTestRule.onNodeWithContentDescription("Move Widget earlier").assertIsNotEnabled()
         composeTestRule.onNodeWithContentDescription("Move Widget later").assertIsNotEnabled()
     }
+
+    @Test
+    fun `when tapping Resize on home, should close the editor and then ask for the Layout mode, not a plain close`() {
+        var resized = 0
+        var dismissed = 0
+        composeTestRule.setContent {
+            AureoleLauncherTheme {
+                EditWidgetGroupScreen(
+                    params = EditWidgetGroupParams(item = LauncherItemState(id = "g"), widgets = listOf(1)),
+                    actions = EditWidgetGroupActions(
+                        onToggleIndicator = {},
+                        onRemoveWidget = {},
+                        onAddWidgetClick = {},
+                        onDismissRequest = { dismissed++ },
+                        onResizeOnHome = { resized++ }
+                    )
+                )
+            }
+        }
+        advanceAnimation()
+
+        composeTestRule.onNodeWithText("Resize on home").performClick()
+        advanceAnimation()
+
+        assertEquals(1, resized)
+        assertEquals(0, dismissed)
+    }
 }

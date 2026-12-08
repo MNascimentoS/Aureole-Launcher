@@ -61,6 +61,8 @@ data class HomeScreenActions(
 
     // Grid Actions
     val onEnterGridEditMode: () -> Unit = {},
+    /** Closes the editor of the item and opens the Layout mode focused on it (widgets-refactor RF-06). */
+    val onResizeOnHome: (String) -> Unit = {},
     val onCancelGridEditMode: () -> Unit = {},
     val onSaveGridEditMode: () -> Unit = {},
     val onUpdateGridOrientation: (Int, Int) -> Unit = { _, _ -> },

@@ -66,7 +66,9 @@ data class EditWidgetGroupActions(
     /** The new order, once per drag (or accessibility move) that changed it. */
     val onReorderWidgets: (List<Int>) -> Unit = {},
     /** Opens the Aureole settings from the sheet's header logo; null hides the logo. */
-    val onSettingsClick: (() -> Unit)? = null
+    val onSettingsClick: (() -> Unit)? = null,
+    /** "Resize on home": after the editor slides out, the Layout mode opens on this group (RF-06, D-05 C). */
+    val onResizeOnHome: () -> Unit = {}
 )
 
 data class StackedWidgetConfig(

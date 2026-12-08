@@ -351,7 +351,8 @@ private fun HomeEditGridItemOverlay(config: HomeOverlaysConfig) {
                     onAddWidgetClick = { config.actions.onAddWidgetClick(editingItem.id) },
                     onDismissRequest = config.actions.onCloseEditGridItemDialog,
                     onReorderWidgets = { config.actions.onReorderWidgets(it, editingItem.id) },
-                    onSettingsClick = config.actions.onSettingsClick
+                    onSettingsClick = config.actions.onSettingsClick,
+                    onResizeOnHome = { config.actions.onResizeOnHome(editingItem.id) }
                 )
             )
         } else {

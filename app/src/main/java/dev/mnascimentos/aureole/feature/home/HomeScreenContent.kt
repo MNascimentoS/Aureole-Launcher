@@ -99,7 +99,11 @@ internal fun MainHomeLayout(
     Box(modifier = Modifier.fillMaxSize()) {
         DynamicGridContainer(
             items = currentItems,
-            config = GridEditConfig(isEditMode = uiState.isGridEditMode, limits = currentLimits),
+            config = GridEditConfig(
+                isEditMode = uiState.isGridEditMode,
+                limits = currentLimits,
+                focusItemId = uiState.gridEditFocusId
+            ),
             actions = actions,
             modifier = Modifier
                 .fillMaxSize()

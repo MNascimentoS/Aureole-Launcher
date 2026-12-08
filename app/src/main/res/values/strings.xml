@@ -222,6 +222,7 @@
     <string name="home_widget_add">Add widget</string>
     <string name="home_widget_app_settings">App settings</string>
     <string name="home_widget_resize_group">Resize group</string>
+    <string name="home_widget_resize_on_home">Resize on home</string>
     <string name="home_widget_toggle_indicator">Toggle position indicator</string>
     <string name="home_widget_move_label">Move</string>
     <string name="home_widget_move_position">%1$d of %2$s</string>

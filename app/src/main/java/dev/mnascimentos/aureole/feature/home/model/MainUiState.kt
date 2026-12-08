@@ -154,6 +154,12 @@ data class MainUiState(
      * new group, in the scroll group of [targetParentContainerId] when set, and its editor opens.
      */
     val isAddingWidgetGroup: Boolean = false,
+    /**
+     * The item the Layout mode was opened for ("Resize on home" of the "Widgets" editor, widgets-refactor RF-06,
+     * D-05 C): it stands out with its handles while the others step back. Null outside the Layout mode and when it
+     * was opened for the whole home.
+     */
+    val gridEditFocusId: String? = null,
 
     // Side Panels
     val containers: Map<String, ContainerModel> = emptyMap(),
