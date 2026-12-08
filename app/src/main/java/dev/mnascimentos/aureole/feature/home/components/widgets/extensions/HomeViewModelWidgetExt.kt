@@ -133,6 +133,7 @@ private fun HomeViewModel.addWidgetToStack(
             )
         }
         widgetRepository.saveWidgetIdsForStack(stackId, newList)
+        applyDotsRule(stackId, before = currentList.size, after = newList.size)
     }
 }
 
@@ -188,6 +189,7 @@ fun HomeViewModel.removeWidgetId(
         )
     }
     widgetRepository.saveWidgetIdsForStack(stackId, newList)
+    applyDotsRule(stackId, before = currentList.size, after = newList.size)
 }
 
 fun HomeViewModel.reorderWidgets(

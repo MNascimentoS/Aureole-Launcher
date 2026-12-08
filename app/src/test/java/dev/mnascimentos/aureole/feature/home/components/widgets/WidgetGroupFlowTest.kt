@@ -4,6 +4,7 @@ import android.app.Application
 import androidx.lifecycle.viewModelScope
 import dev.mnascimentos.aureole.core.data.model.LauncherItemState
 import dev.mnascimentos.aureole.core.data.model.LauncherItemType
+import dev.mnascimentos.aureole.core.data.model.OnboardingStage
 import dev.mnascimentos.aureole.core.data.repository.AppRepository
 import dev.mnascimentos.aureole.core.data.repository.ClockConfigRepository
 import dev.mnascimentos.aureole.core.data.repository.ContainerRepository
@@ -14,10 +15,16 @@ import dev.mnascimentos.aureole.core.data.repository.SettingsRepository
 import dev.mnascimentos.aureole.core.data.repository.WidgetRepository
 import dev.mnascimentos.aureole.core.data.repository.areSingleWidgetsMigrated
 import dev.mnascimentos.aureole.feature.home.HomeViewModel
+import dev.mnascimentos.aureole.feature.home.components.onboarding.model.OnboardingUiState
+import dev.mnascimentos.aureole.feature.home.components.overlays.extensions.toggleWidgetStackDots
 import dev.mnascimentos.aureole.feature.home.components.widgets.extensions.addWidgetId
 import dev.mnascimentos.aureole.feature.home.components.widgets.extensions.cancelAddingWidgetGroup
+import dev.mnascimentos.aureole.feature.home.components.widgets.extensions.removeWidgetId
+import dev.mnascimentos.aureole.feature.home.components.widgets.extensions.removeWidgetWithUndo
 import dev.mnascimentos.aureole.feature.home.components.widgets.extensions.startAddingWidgetGroup
+import dev.mnascimentos.aureole.feature.home.components.widgets.model.isWidgetDotsEnabled
 import dev.mnascimentos.aureole.feature.home.components.widgets.model.widgetDotsKey
+import dev.mnascimentos.aureole.feature.home.extensions.onUndo
 import dev.mnascimentos.aureole.feature.home.grid.GridEngineUtils
 import dev.mnascimentos.aureole.feature.home.grid.model.GridLimits
 import dev.mnascimentos.aureole.feature.home.model.HomeRepositories
@@ -164,7 +171,63 @@ class WidgetGroupFlowTest {
         assertEquals(LauncherItemType.SINGLE_APP_WIDGET, gridRepository.getGridItems(isLandscape = false).single().type)
     }
 
+    private fun HomeViewModel.dotsOn(groupId: String, isLandscape: Boolean = false): Boolean =
+        uiState.value.widgetStackDots[widgetDotsKey(groupId, isLandscape)] ?: true
+
+    @Test
+    fun `the second widget turns the dots on and going back to one turns them off, in both orientations`() {
+        val vm = emptyHome()
+        vm.startAddingWidgetGroup()
+        vm.addWidgetId(WIDGET)
+        val groupId = vm.uiState.value.gridItems.single().id
+
+        vm.addWidgetId(SECOND, targetStackId = groupId)
+        assertTrue(vm.dotsOn(groupId))
+        assertTrue(vm.dotsOn(groupId, isLandscape = true))
+        assertTrue(widgetRepository.getWidgetDotsState(widgetDotsKey(groupId, isLandscape = false)))
+
+        vm.removeWidgetId(SECOND, targetStackId = groupId)
+        assertFalse(vm.dotsOn(groupId))
+        assertFalse(vm.dotsOn(groupId, isLandscape = true))
+    }
+
+    @Test
+    fun `the user's choice holds from two to three widgets and back, until the next turn`() {
+        val vm = emptyHome()
+        val group = LauncherItemState(id = "g", type = LauncherItemType.WIDGET_LIST)
+        vm.updateUiState { it.copy(gridItems = listOf(group), widgetStacks = mapOf("g" to listOf(1, 2))) }
+        vm.addWidgetId(SECOND, targetStackId = "g")
+        assertTrue(vm.uiState.value.isWidgetDotsEnabled("g"))
+
+        vm.toggleWidgetStackDots("g")
+        vm.addWidgetId(THIRD, targetStackId = "g")
+        vm.removeWidgetId(THIRD, targetStackId = "g")
+        assertFalse(vm.uiState.value.isWidgetDotsEnabled("g"))
+    }
+
+    @Test
+    fun `undoing the removal of the second widget puts the dots back as they were`() {
+        val vm = emptyHome()
+        val group = LauncherItemState(id = "g", type = LauncherItemType.WIDGET_LIST)
+        vm.updateUiState {
+            it.copy(
+                gridItems = listOf(group),
+                widgetStacks = mapOf("g" to listOf(1, 2)),
+                onboarding = OnboardingUiState(stage = OnboardingStage.COMPLETED)
+            )
+        }
+
+        vm.removeWidgetWithUndo(2, targetStackId = "g")
+        assertFalse(vm.dotsOn("g"))
+        vm.onUndo()
+
+        assertEquals(listOf(1, 2), vm.uiState.value.widgetStacks["g"])
+        assertTrue(vm.dotsOn("g"))
+    }
+
     private companion object {
+        const val SECOND = 78
+        const val THIRD = 79
         const val WIDGET = 77
     }
 }
