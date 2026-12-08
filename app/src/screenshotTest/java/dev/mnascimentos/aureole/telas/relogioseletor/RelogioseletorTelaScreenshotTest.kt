@@ -85,8 +85,9 @@ private fun PadraoScreenshotTest() = FontCase(isExpanded = false)
 /**
  * Fonte expandida.
  *
- * RF-F2: a página de fonte com a sheet expandida chega ao teto de 0,9 da tela; aqui com uma fonte larga em "Grande" e
- * o aviso "Sem espaço para crescer" (clock-round-10-2 RF-10, clock-round-13 D-05 B).
+ * RF-F2: a página de fonte com a sheet expandida para 16 dp abaixo do relógio, preso no topo (teto ≤ 0,9,
+ * clock-round-14 RF-03); aqui com uma fonte larga em "Grande" e o aviso "Sem espaço para crescer" (clock-round-10-2
+ * RF-10, clock-round-13 D-05 B).
  *
  * @en Font expanded
  */
