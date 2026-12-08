@@ -115,11 +115,8 @@ internal fun EditClockOverlay(
         actions.onUpdateClockCustomGreeting(it)
     }
     val pickers = EditClockPickerOpeners(
-        onFont = {
-            // Expanded, the font page comes at rest: the clock shows while a font is tried (clock-round-13 D-18).
-            options.overlayState.collapse()
-            openPage = ClockSheetPage.Font
-        },
+        // The font page opens as the sheet is: expanded, the pinned clock still shows above it (clock-round-14 RF-04).
+        onFont = { openPage = ClockSheetPage.Font },
         onColor = { openPage = ClockSheetPage.Color(it) }
     )
 
@@ -183,7 +180,9 @@ private fun clockOverlayConfig(
     // Next to the preview the sheet stays narrow, so the clock grows in its column (clock-round-13 D-11 B).
     host = OverlayHostSpec(sideBySideMaxSheetWidth = AureoleDS.dimens.sideSheetMaxWidth),
     // The pages end with this margin before the tab bar: alone it does not make the sheet expand (D-19).
-    contentEndMargin = AureoleDS.dimens.fadingEdge
+    contentEndMargin = AureoleDS.dimens.fadingEdge,
+    // The clock stays in sight while it is edited, pinned at the top above the expanded sheet (clock-round-14 RF-02).
+    pinsPreview = true
 )
 
 /** The clock being edited above the sheet, with the message being typed. */

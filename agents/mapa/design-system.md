@@ -41,7 +41,7 @@ Base: `app/src/main/java/dev/mnascimentos/aureole/core/designsystem/`. Acesso: `
 ## Strings e helpers
 - **Não existe `AureoleDS.strings`.** Texto vem de `stringResource(R.string.x)` ou `@StringRes` em models.
 - `model/TextResource.kt`: `Res(id, args)` ou `Raw(text)`, para texto que vem de resource ou literal.
-- `model/PreviewFade.kt`: `previewAlpha(expandFraction)` (1 → 0, linear) e `isPreviewHidden(alpha)`: a prévia acima da sheet só some em fade ao expandir, sem escala (substitui `previewFit`/`PreviewFit`, removidos).
+- `model/PreviewFade.kt`: `previewAlpha(expandFraction)` (1 → 0, linear) e `isPreviewHidden(alpha)`: a prévia acima da sheet só some em fade ao expandir, sem escala (substitui `previewFit`/`PreviewFit`, removidos). `previewAlphaFor(…, pinsPreview)` devolve 1 para a prévia presa. `model/PreviewPin.kt` (`clock-round-14`): `pinnedPreviewTop`, `pinnedExpandedCeiling` (`PreviewPinSpace`), `expandedCeilingOrNull` e `previewRoomAtRest`, puros e testados em `PreviewPinTest`.
 - `LocalLeftHanded` (model/), `LocalHazeState` (`utils/HazeUtils.kt`).
 
 ## Ícones (`icons/`)

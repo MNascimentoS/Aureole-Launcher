@@ -59,4 +59,15 @@ class PreviewFadeTest {
         // A sheet that does not grow has nothing to keep the preview from.
         assertFalse(previewFitsExpanded(previewTopAtRest = 300, growth = 0f, topLimit = 80))
     }
+
+    @Test
+    fun `a pinned preview stays opaque above an expanded stacked sheet (clock-round-14 RF-01)`() {
+        assertEquals(1f, previewAlphaFor(OverlayLayout.STACKED, expandFraction = 1f, pinsPreview = true), 0f)
+        assertEquals(1f, previewAlphaFor(OverlayLayout.STACKED, expandFraction = 0.5f, pinsPreview = true), 0f)
+    }
+
+    @Test
+    fun `without the pin the preview still fades above the sheet`() {
+        assertEquals(0f, previewAlphaFor(OverlayLayout.STACKED, expandFraction = 1f, pinsPreview = false), 0f)
+    }
 }

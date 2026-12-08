@@ -30,6 +30,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -39,17 +40,22 @@ import dev.mnascimentos.aureole.core.designsystem.model.AureoleEditOverlayConfig
 import dev.mnascimentos.aureole.core.designsystem.model.AureoleEditOverlayParams
 import dev.mnascimentos.aureole.core.designsystem.model.LocalOverlayLayout
 import dev.mnascimentos.aureole.core.designsystem.model.OverlayHeaderTitle
+import dev.mnascimentos.aureole.core.designsystem.model.OVERLAY_PREVIEW_TAG
 import dev.mnascimentos.aureole.core.designsystem.model.OverlayLayout
 import dev.mnascimentos.aureole.core.designsystem.model.OverlaySheetDecorations
 import dev.mnascimentos.aureole.core.designsystem.model.OverlaySheetMotion
 import dev.mnascimentos.aureole.core.designsystem.model.OverlaySheetStateData
+import dev.mnascimentos.aureole.core.designsystem.model.PreviewPinSpace
 import dev.mnascimentos.aureole.core.designsystem.model.SheetBounds
 import dev.mnascimentos.aureole.core.designsystem.model.StackedSheetMotion
 import dev.mnascimentos.aureole.core.designsystem.model.expandGrowth
 import dev.mnascimentos.aureole.core.designsystem.model.hasHeaderAction
 import dev.mnascimentos.aureole.core.designsystem.model.isPreviewHidden
 import dev.mnascimentos.aureole.core.designsystem.model.overlayLayoutFor
+import dev.mnascimentos.aureole.core.designsystem.model.pinnedExpandedCeiling
+import dev.mnascimentos.aureole.core.designsystem.model.pinnedPreviewTop
 import dev.mnascimentos.aureole.core.designsystem.model.previewFitsExpanded
+import dev.mnascimentos.aureole.core.designsystem.model.previewRoomAtRest
 import dev.mnascimentos.aureole.core.designsystem.model.sheetRestFraction
 import dev.mnascimentos.aureole.core.designsystem.model.stackedMaxSheetWidth
 import dev.mnascimentos.aureole.core.designsystem.model.stackedSheetSpan
@@ -115,8 +121,10 @@ internal fun OverlayContentBox(
         val state = AnchoredSheetState(bounds, motion, stateData.isExpanded)
         val maxSheetWidth = params.config.host.maxSheetWidth
         val hiddenFraction = rememberSheetHiddenFraction(stateData)
-        // Above the sheet the preview only fades as it expands (D-04); next to it, never (clock-round-13 RF-11).
-        val alpha: () -> Float = { previewAlphaOf(overlayLayout, motion, stateData.isExpanded, bounds) }
+        // Above the sheet the preview only fades as it expands (D-04); next to it (clock-round-13 RF-11) or pinned
+        // (clock-round-14 RF-01), never.
+        val pins = params.config.pinsPreview && params.previewContent != null
+        val alpha: () -> Float = { previewAlphaOf(overlayLayout, motion, stateData.isExpanded, bounds, pins) }
         val preview: @Composable () -> Unit = {
             PreviewSlot(params.previewContent, alpha, overlayLayout, Modifier.fadeWith(stateData))
         }
@@ -125,7 +133,7 @@ internal fun OverlayContentBox(
             OverlayLayout.STACKED -> AnchoredPreviewLayout(
                 state = state,
                 maxSheetWidth = stackedMaxSheetWidthPx(maxSheetWidth, isLandscape = maxWidth > maxHeight),
-                motion = StackedSheetMotion(hiddenFraction, alpha),
+                motion = StackedSheetMotion(hiddenFraction, alpha, pins),
                 preview = preview,
                 sheet = sheet
             )
@@ -206,6 +214,10 @@ private fun rememberSheetHiddenFraction(stateData: OverlaySheetStateData): () ->
  * sides (a scaled layer also threw off the clock's Haze glass, RF-G1). Fully faded (preview alpha 0) it is not
  * placed, so it takes no touch. The sheet is centered in the safe area, at most [maxSheetWidth] wide (null: the whole
  * safe area), and never taller than the screen below the status bar (general-changes RF-03, RF-04).
+ *
+ * A pinned preview ([StackedSheetMotion.pinsPreview], clock-round-14) rises with the sheet only up to the top of the
+ * safe area and stays there, and sets how tall the sheet may get ([OverlaySheetMotion.previewCeilingPx]): the sheet
+ * stops 16 dp below it and its content scrolls in the room left, so the preview is never covered.
  */
 @Composable
 private fun AnchoredPreviewLayout(
@@ -216,7 +228,7 @@ private fun AnchoredPreviewLayout(
     sheet: @Composable () -> Unit
 ) {
     val (bounds, sheetMotion, isExpanded) = state
-    val (hiddenFraction, currentPreviewAlpha) = motion
+    val (hiddenFraction, currentPreviewAlpha, pinsPreview) = motion
     val density = LocalDensity.current
     val layoutDirection = LocalLayoutDirection.current
     val safe = WindowInsets.safeDrawing
@@ -227,13 +239,36 @@ private fun AnchoredPreviewLayout(
         modifier = Modifier.fillMaxSize()
     ) { (previewMeasurables, sheetMeasurables), constraints ->
         val loose = constraints.copy(minWidth = 0, minHeight = 0)
+        val isBounded = constraints.hasBoundedHeight
+        val topLimit = safe.getTop(density)
+        // The preview is measured first, from the rest height the sheet had: a pinned preview sets how tall the sheet
+        // may get, so the sheet never shows a frame above it (clock-round-14 RF-03). An unbounded parent (e.g. inside
+        // a scroll) has no height to subtract from: keep it unbounded, since Infinity minus anything is not a height
+        // Constraints can represent.
+        val restBefore = sheetMotion.restOuterHeight.takeIf { it > 0 } ?: bounds.restMaxPx.roundToInt()
+        val previewMaxHeight = if (isBounded) {
+            previewRoomAtRest(constraints.maxHeight, restBefore, previewGapPx, previewTopPaddingPx)
+        } else {
+            Constraints.Infinity
+        }
+        val previewPlaceables = previewMeasurables.map { it.measure(loose.copy(maxHeight = previewMaxHeight)) }
+        val previewHeight = previewPlaceables.maxOfOrNull { it.height } ?: 0
+        val isPinned = pinsPreview && isBounded
+        val ceiling = if (isPinned) {
+            val space = PreviewPinSpace(topLimit, previewHeight, previewGapPx, safe.getBottom(density))
+            pinnedExpandedCeiling(bounds.expandedPx, constraints.maxHeight, space)
+        } else {
+            null
+        }
+        if (sheetMotion.previewCeilingPx != ceiling) sheetMotion.previewCeilingPx = ceiling
+
         val span = stackedSheetSpan(
             width = constraints.maxWidth,
             insets = safe.getLeft(density, layoutDirection) to safe.getRight(density, layoutDirection),
             maxSheetWidth = maxSheetWidth
         )
-        val sheetMaxHeight = if (constraints.hasBoundedHeight) {
-            (constraints.maxHeight - safe.getTop(density)).coerceAtLeast(0)
+        val sheetMaxHeight = if (isBounded) {
+            (constraints.maxHeight - topLimit).coerceAtLeast(0)
         } else {
             Constraints.Infinity
         }
@@ -241,34 +276,34 @@ private fun AnchoredPreviewLayout(
             it.measure(loose.copy(maxWidth = span.width, maxHeight = sheetMaxHeight))
         }
         val sheetHeight = sheetPlaceables.maxOfOrNull { it.height } ?: 0
-        if (sheetMotion.fixedHeight(isExpanded, bounds) == null) sheetMotion.restOuterHeight = sheetHeight
-        val restSheetHeight = sheetMotion.restOuterHeight.takeIf { it > 0 } ?: bounds.restMaxPx.roundToInt()
-        // An unbounded parent (e.g. inside a scroll) has no height to subtract from: keep it unbounded, since
-        // Infinity minus anything is not a height Constraints can represent.
-        val previewMaxHeight = if (constraints.hasBoundedHeight) {
-            (constraints.maxHeight - restSheetHeight - previewGapPx - previewTopPaddingPx).coerceAtLeast(0)
-        } else {
-            Constraints.Infinity
+        if (sheetMotion.fixedHeight(isExpanded, bounds) == null && sheetMotion.restOuterHeight != sheetHeight) {
+            sheetMotion.restOuterHeight = sheetHeight
         }
-        val previewPlaceables = previewMeasurables.map { it.measure(loose.copy(maxHeight = previewMaxHeight)) }
-        val previewHeight = previewPlaceables.maxOfOrNull { it.height } ?: 0
-        val layoutHeight = if (constraints.hasBoundedHeight) {
+        val restSheetHeight = sheetMotion.restOuterHeight.takeIf { it > 0 } ?: bounds.restMaxPx.roundToInt()
+        val layoutHeight = if (isBounded) {
             constraints.maxHeight
         } else {
             previewTopPaddingPx + previewHeight + previewGapPx + sheetHeight
         }
         // A sheet that grows little leaves room for the preview: it then stays in sight (clock-round-13 D-19).
-        sheetMotion.previewFitsExpanded = constraints.hasBoundedHeight && previewFitsExpanded(
+        sheetMotion.previewFitsExpanded = isBounded && previewFitsExpanded(
             previewTopAtRest = layoutHeight - restSheetHeight - previewGapPx - previewHeight,
             growth = sheetMotion.expandGrowth(bounds),
-            topLimit = safe.getTop(density)
+            topLimit = topLimit
         )
 
         layout(constraints.maxWidth, layoutHeight) {
             val slide = (hiddenFraction() * sheetHeight).roundToInt()
             val sheetTop = layoutHeight - sheetHeight + sheetMotion.translation(bounds).roundToInt() + slide
             if (!isPreviewHidden(currentPreviewAlpha())) {
-                previewPlaceables.forEach { it.placeRelative(0, sheetTop - previewGapPx - it.height) }
+                previewPlaceables.forEach {
+                    val top = if (isPinned) {
+                        pinnedPreviewTop(sheetTop, previewGapPx, it.height, topLimit)
+                    } else {
+                        sheetTop - previewGapPx - it.height
+                    }
+                    it.placeRelative(0, top)
+                }
             }
             // Centered in the safe area: absolute place, since the side insets are left and right, not start/end.
             sheetPlaceables.forEach { it.place(span.start + (span.width - it.width) / 2, sheetTop) }
@@ -292,6 +327,7 @@ private fun PreviewSlot(
         Box(
             modifier = modifier
                 .fillMaxWidth()
+                .testTag(OVERLAY_PREVIEW_TAG)
                 .graphicsLayer { this.alpha = alpha() },
             contentAlignment = Alignment.BottomCenter
         ) {

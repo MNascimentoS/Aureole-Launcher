@@ -33,8 +33,11 @@ data class GestureZoneState(
  *
  * @property hiddenFraction How much of the sheet is still below the screen (1 → 0 opening, 0 → 1 closing).
  * @property previewAlpha Opacity of the preview above the sheet; at 0 the preview is not placed.
+ * @property pinsPreview The preview rises with the sheet up to the top of the safe area and stays there, and the
+ * sheet stops below it (clock-round-14 RF-02, RF-03).
  */
 internal data class StackedSheetMotion(
     val hiddenFraction: () -> Float,
-    val previewAlpha: () -> Float
+    val previewAlpha: () -> Float,
+    val pinsPreview: Boolean = false
 )

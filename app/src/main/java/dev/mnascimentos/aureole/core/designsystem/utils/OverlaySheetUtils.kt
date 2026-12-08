@@ -36,5 +36,11 @@ internal fun previewAlphaOf(
     layout: OverlayLayout,
     motion: OverlaySheetMotion,
     isExpanded: Boolean,
-    bounds: SheetBounds
-): Float = previewAlphaFor(layout, expandFractionOf(motion, isExpanded, bounds), motion.previewFitsExpanded)
+    bounds: SheetBounds,
+    pinsPreview: Boolean = false
+): Float = previewAlphaFor(
+    layout = layout,
+    expandFraction = expandFractionOf(motion, isExpanded, bounds),
+    fitsExpanded = motion.previewFitsExpanded,
+    pinsPreview = pinsPreview
+)

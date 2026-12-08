@@ -14,7 +14,6 @@ import dev.mnascimentos.aureole.feature.home.model.MainUiState
 import dev.mnascimentos.aureole.feature.home.model.createDefaultHomeScreenActions
 import dev.mnascimentos.aureole.testing.pressSystemBack
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -103,20 +102,18 @@ class EditClockPageSlideTest {
     }
 
     @Test
-    fun `expanded, Change font opens the font page with the sheet back at rest (D-18)`() {
+    fun `expanded, Change font opens the font page with the sheet still expanded (clock-round-14 RF-04)`() {
         setSheet()
         assertTrue(overlayState.isExpanded)
 
         composeTestRule.onNodeWithText("Change font").performScrollTo().performClick()
         advance(SETTLE_MS)
 
-        assertFalse(overlayState.isExpanded)
+        assertTrue(overlayState.isExpanded)
         assertTrue(countOf("CLOCK FONT") > 0)
 
-        // Back to the tabs, the sheet stays at rest.
         composeTestRule.pressSystemBack()
         advance(SETTLE_MS)
-        assertFalse(overlayState.isExpanded)
         assertTrue(countOf("Change font") > 0)
     }
 

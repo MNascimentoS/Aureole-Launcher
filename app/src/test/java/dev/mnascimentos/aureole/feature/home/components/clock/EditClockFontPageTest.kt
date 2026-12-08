@@ -8,7 +8,6 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performCustomAccessibilityActionWithLabel
 import androidx.compose.ui.test.performScrollTo
 import dev.mnascimentos.aureole.core.designsystem.model.AureoleEditOverlayState
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleLauncherTheme
@@ -59,11 +58,9 @@ class EditClockFontPageTest {
         composeTestRule.waitForIdle()
     }
 
-    /** Opens the font page (it comes at rest, D-18) and expands it again, so the whole page is on screen. */
+    /** Opens the font page from the expanded sheet: it stays expanded (clock-round-14 RF-04, D-05 A). */
     private fun openFontPageExpanded() {
         composeTestRule.onNodeWithText("Change font").performScrollTo().performClick()
-        advance()
-        composeTestRule.onNodeWithContentDescription(HANDLE).performCustomAccessibilityActionWithLabel("Expand")
         advance()
     }
 
@@ -85,6 +82,8 @@ class EditClockFontPageTest {
     }
 
     @Test
+    // A phone-sized screen: the sheet now stops below the pinned clock (clock-round-14 RF-03).
+    @Config(qualifiers = "w411dp-h891dp")
     fun `picking a font and a size applies at once and stays on the page, and back returns to Style`() {
         val fonts = mutableListOf<String>()
         val sizes = mutableListOf<String>()
@@ -119,6 +118,5 @@ class EditClockFontPageTest {
 
     private companion object {
         const val SETTLE_MS = 500L
-        const val HANDLE = "Close"
     }
 }

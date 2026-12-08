@@ -94,6 +94,9 @@ fun rememberAureoleEditOverlayState(
  * @property contentEndMargin Empty margin the scrollable content ends with (the clock pages keep 16 dp before the tab
  * bar). Content that passes the rest height by no more than it does not make the sheet expand: the sheet bounces and
  * the content scrolls inside (clock-round-13 D-19).
+ * @property pinsPreview The preview above the sheet stays in sight: fully opaque while the sheet scrolls, expands or
+ * is dragged, rising with the sheet up to the top of the safe area and pinned there, and the expanded sheet stops
+ * 16 dp below it (clock-round-14 RF-01 to RF-03). False keeps the fade of the preview as the sheet expands.
  */
 data class AureoleEditOverlayConfig(
     val title: String? = null,
@@ -128,6 +131,7 @@ data class AureoleEditOverlayConfig(
     val contentKey: Any? = null,
     val followsContentHeight: Boolean = false,
     val contentEndMargin: Dp = 0.dp,
+    val pinsPreview: Boolean = false,
 )
 
 /**
