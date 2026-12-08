@@ -27,15 +27,17 @@ import dev.mnascimentos.aureole.feature.home.components.clock.model.EditClockMet
 /**
  * The "Greeting text" field. Empty, its hint is the greeting the clock shows now, and nothing is saved until the user
  * types (clock-round-11 D-08 C); the label stays on the border, so the hint shows before the field is focused (D-09).
- * Every edit goes to [onTextChange], as before. Not [enabled] (a layout without message, clock-round-13 D-17 B) it
- * takes no focus and no text, and keeps its colors: the caller dims it through [modifier], as the rest of the section.
+ * The hint follows the hour of [nowMillis]. Every edit goes to [onTextChange], as before. Not [enabled] (a layout
+ * without message, clock-round-13 D-17 B) it takes no focus and no text, and keeps its colors: the caller dims it
+ * through [modifier], as the rest of the section.
  */
 @Composable
 internal fun EditClockGreetingField(
     text: String,
     onTextChange: (String) -> Unit,
     modifier: Modifier = Modifier,
-    enabled: Boolean = true
+    enabled: Boolean = true,
+    nowMillis: Long = System.currentTimeMillis()
 ) {
     val state = rememberTextFieldState(text)
     val latestOnChange by rememberUpdatedState(onTextChange)
@@ -51,7 +53,7 @@ internal fun EditClockGreetingField(
         inputTransformation = reportsEdits,
         labelPosition = TextFieldLabelPosition.Attached(alwaysMinimize = true),
         label = { AureoleText(stringResource(R.string.home_clock_greeting_text)) },
-        placeholder = { AureoleText(currentHourGreeting()) },
+        placeholder = { AureoleText(currentHourGreeting(nowMillis)) },
         lineLimits = TextFieldLineLimits.SingleLine,
         shape = RoundedCornerShape(AureoleDS.dimens.radiusMedium),
         colors = colors.copy(

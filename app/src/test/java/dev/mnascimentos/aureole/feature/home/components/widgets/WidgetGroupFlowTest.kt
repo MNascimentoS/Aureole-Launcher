@@ -225,6 +225,19 @@ class WidgetGroupFlowTest {
         assertTrue(vm.dotsOn("g"))
     }
 
+    @Test
+    fun `an empty group that gets its first widget, as in the onboarding, has its dots off`() {
+        val vm = emptyHome()
+        val group = LauncherItemState(id = "onboarding", type = LauncherItemType.WIDGET_LIST)
+        vm.updateUiState { it.copy(gridItems = listOf(group), widgetStacks = mapOf("onboarding" to emptyList())) }
+
+        vm.addWidgetId(WIDGET, targetStackId = "onboarding")
+
+        assertFalse(vm.dotsOn("onboarding"))
+        assertFalse(vm.dotsOn("onboarding", isLandscape = true))
+        assertFalse(vm.uiState.value.isWidgetDotsEnabled("onboarding"))
+    }
+
     private companion object {
         const val SECOND = 78
         const val THIRD = 79

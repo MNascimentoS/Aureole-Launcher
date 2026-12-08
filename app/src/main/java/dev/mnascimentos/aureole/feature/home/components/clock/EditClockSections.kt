@@ -49,7 +49,8 @@ internal fun EditClockStyleSection(
     uiState: MainUiState,
     actions: HomeScreenActions,
     tempCustomGreeting: String,
-    onGreetingChange: (String) -> Unit
+    onGreetingChange: (String) -> Unit,
+    nowMillis: Long = System.currentTimeMillis()
 ) {
     val choice = resolveClockLayout(uiState.clockStyle, uiState.clockMessage)
     Column(modifier = Modifier.fillMaxWidth()) {
@@ -62,6 +63,7 @@ internal fun EditClockStyleSection(
         Spacer(modifier = Modifier.height(AureoleDS.dimens.medium))
         EditClockMessageSubsection(
             showsMessage = choice.layout.showsMessage,
+            nowMillis = nowMillis,
             // No "Custom text" switch: the field is always there; typing makes the message the text, clearing it
             // brings the greeting back (clock-round-11 D-10).
             text = if (choice.message == ClockMessage.CUSTOM) tempCustomGreeting else "",
@@ -80,7 +82,12 @@ internal fun EditClockStyleSection(
  * it; the saved message is kept and shows in the field (clock-round-13 D-14, D-17 B).
  */
 @Composable
-private fun EditClockMessageSubsection(showsMessage: Boolean, text: String, onTextChange: (String) -> Unit) {
+private fun EditClockMessageSubsection(
+    showsMessage: Boolean,
+    nowMillis: Long,
+    text: String,
+    onTextChange: (String) -> Unit
+) {
     val dimmed = Modifier.alpha(if (showsMessage) 1f else EditClockMetrics.DISABLED_ALPHA)
     Column {
         Box(modifier = dimmed) { EditClockSectionHeader(title = stringResource(R.string.home_clock_message)) }
@@ -91,7 +98,13 @@ private fun EditClockMessageSubsection(showsMessage: Boolean, text: String, onTe
                 modifier = Modifier.padding(bottom = AureoleDS.dimens.small)
             )
         }
-        EditClockGreetingField(text = text, onTextChange = onTextChange, enabled = showsMessage, modifier = dimmed)
+        EditClockGreetingField(
+            text = text,
+            onTextChange = onTextChange,
+            enabled = showsMessage,
+            modifier = dimmed,
+            nowMillis = nowMillis
+        )
     }
 }
 

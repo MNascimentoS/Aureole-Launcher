@@ -37,12 +37,14 @@ internal fun hourOfDay(timeMillis: Long = System.currentTimeMillis()): Int =
     Calendar.getInstance().apply { this.timeInMillis = timeMillis }.get(Calendar.HOUR_OF_DAY)
 
 /**
- * The greeting the clock shows for the hour it is now (the message of a layout with one when no custom text is set);
- * the clock editor shows it as the hint of the message field (clock-round-11 RF-03, D-08 C).
+ * The greeting the clock shows for the hour of [nowMillis], now by default (the message of a layout with one when no
+ * custom text is set); the clock editor shows it as the hint of the message field (clock-round-11 RF-03, D-08 C),
+ * with the instant the editor was given, so tests and screenshots do not depend on the hour they run.
  */
 @Composable
 @ReadOnlyComposable
-internal fun currentHourGreeting(): String = stringResource(greetingRes(hourOfDay()))
+internal fun currentHourGreeting(nowMillis: Long = System.currentTimeMillis()): String =
+    stringResource(greetingRes(hourOfDay(nowMillis)))
 
 /** Background behind the clock: transparent when off, [surfaceColor] unless a custom [bgColorInt] is set. */
 internal fun resolveClockBgColor(

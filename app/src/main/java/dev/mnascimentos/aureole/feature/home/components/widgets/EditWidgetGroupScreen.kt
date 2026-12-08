@@ -2,6 +2,7 @@ package dev.mnascimentos.aureole.feature.home.components.widgets
 
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -152,10 +153,12 @@ private fun EditWidgetGroupSheetContent(
     actions: EditWidgetGroupActions,
     onStep: (id: Int, towardsStart: Boolean) -> Unit
 ) {
-    // It scrolls inside the sheet when it is taller than the room it gets.
+    // At rest it fills the sheet's rest height, so the "Widgets" sheet is as tall as the clock's (widgets-refactor
+    // D-12); it scrolls inside when it is taller than that.
     val sheetScroll = rememberScrollState()
     Column(
         modifier = Modifier
+            .fillMaxHeight()
             .reportsSheetScroll(sheetScroll)
             .verticalScroll(sheetScroll)
             .padding(bottom = AureoleDS.dimens.xLarge)

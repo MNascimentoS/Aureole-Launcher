@@ -19,11 +19,15 @@ class WidgetDotsRuleTest {
     }
 
     @Test
+    fun `an empty group getting its first widget is born with the dots off, as in the onboarding`() {
+        assertEquals(false, dotsAfterChange(before = 0, after = 1, current = true))
+    }
+
+    @Test
     fun `changes that cross no turn keep the user's choice`() {
         listOf(true, false).forEach { manual ->
             assertEquals(manual, dotsAfterChange(before = 2, after = 3, current = manual))
             assertEquals(manual, dotsAfterChange(before = 3, after = 2, current = manual))
-            assertEquals(manual, dotsAfterChange(before = 0, after = 1, current = manual))
             assertEquals(manual, dotsAfterChange(before = 2, after = 2, current = manual))
         }
     }
