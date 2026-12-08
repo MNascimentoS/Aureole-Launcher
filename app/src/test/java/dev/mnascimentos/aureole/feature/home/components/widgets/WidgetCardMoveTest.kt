@@ -13,7 +13,6 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
-import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
@@ -28,7 +27,6 @@ import dev.mnascimentos.aureole.feature.home.components.widgets.model.EditWidget
 import dev.mnascimentos.aureole.feature.home.components.widgets.model.EditWidgetGroupParams
 import dev.mnascimentos.aureole.feature.home.components.widgets.model.WIDGET_CARD_ARROW_NEXT_TAG
 import dev.mnascimentos.aureole.feature.home.components.widgets.model.WIDGET_CARD_ARROW_PREVIOUS_TAG
-import dev.mnascimentos.aureole.feature.home.components.widgets.model.WidgetFit
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -110,36 +108,6 @@ class WidgetCardMoveTest {
         composeTestRule.waitForIdle()
 
         assertEquals(listOf(listOf(20, 10, 30)), saved)
-    }
-
-    @Test
-    fun `picking a fit changes only the selected widget`() {
-        val fits = mutableListOf<Pair<Int, WidgetFit>>()
-        composeTestRule.setContent {
-            AureoleLauncherTheme {
-                EditWidgetGroupScreen(
-                    params = EditWidgetGroupParams(
-                        item = LauncherItemState(id = "g"),
-                        widgets = listOf(10, 20),
-                        fits = mapOf(20 to WidgetFit.ORIGINAL)
-                    ),
-                    actions = EditWidgetGroupActions(
-                        onToggleIndicator = {},
-                        onRemoveWidget = {},
-                        onAddWidgetClick = {},
-                        onDismissRequest = {},
-                        onFitChange = { id, fit -> fits += id to fit }
-                    )
-                )
-            }
-        }
-        composeTestRule.mainClock.advanceTimeBy(SETTLE_MS)
-        composeTestRule.waitForIdle()
-
-        composeTestRule.onNodeWithText("Stretch").assertIsSelected()
-        composeTestRule.onNodeWithText("Original").performScrollTo().performClick()
-
-        assertEquals(listOf(10 to WidgetFit.ORIGINAL), fits)
     }
 
     private fun setReconfigurable(widgets: List<Int>, onReconfigure: (Int) -> Unit) {

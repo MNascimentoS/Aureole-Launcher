@@ -1,28 +1,12 @@
 package dev.mnascimentos.aureole.feature.home.components.widgets
 
 import android.appwidget.AppWidgetManager
-import android.appwidget.AppWidgetProviderInfo
 import android.os.Build
 import android.os.Bundle
 import android.util.SizeF
-import dev.mnascimentos.aureole.feature.home.components.widgets.model.WidgetProviderSize
 import dev.mnascimentos.aureole.feature.home.components.widgets.model.WidgetSizeDp
 import timber.log.Timber
 import kotlin.math.roundToInt
-
-/**
- * What this provider says about its widget's size, as [WidgetProviderSize] in dp. The info gives its sizes in
- * pixels, so they are divided by the screen [density]: read as dp, "Original" and "Fit" overflowed the card and
- * looked like "Stretch" on the phone.
- */
-internal fun AppWidgetProviderInfo.providerSize(density: Float): WidgetProviderSize = WidgetProviderSize(
-    minWidth = minWidth / density,
-    minHeight = minHeight / density,
-    resizesHorizontally = resizeMode and AppWidgetProviderInfo.RESIZE_HORIZONTAL != 0,
-    resizesVertically = resizeMode and AppWidgetProviderInfo.RESIZE_VERTICAL != 0,
-    minResizeWidth = minResizeWidth / density,
-    minResizeHeight = minResizeHeight / density
-)
 
 /**
  * The options that tell a provider the size its widget is shown at (widgets-refactor RF-07): the same width and

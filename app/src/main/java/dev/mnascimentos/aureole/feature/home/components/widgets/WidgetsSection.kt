@@ -39,7 +39,6 @@ import dev.mnascimentos.aureole.core.designsystem.utils.LocalSharedTransitionSco
 import dev.mnascimentos.aureole.feature.home.components.widgets.model.PagerContentParams
 import dev.mnascimentos.aureole.feature.home.components.widgets.model.StackedWidgetConfig
 import dev.mnascimentos.aureole.feature.home.components.widgets.model.StackedWidgetPagerParams
-import dev.mnascimentos.aureole.feature.home.components.widgets.model.WidgetFit
 import dev.mnascimentos.aureole.feature.home.components.widgets.model.isWidgetDotsEnabled
 import dev.mnascimentos.aureole.feature.home.model.LocalHomeActions
 import dev.mnascimentos.aureole.feature.home.model.MainUiState
@@ -191,10 +190,9 @@ private fun WidgetHostItem(
                 }
             }
     ) {
-        FittedWidgetView(
+        SizedWidgetView(
             widgetId = widgetId,
             appWidgetHost = appWidgetHost,
-            fit = LocalHomeUiState.current.widgetFits[widgetId] ?: WidgetFit.DEFAULT,
             viewModifier = Modifier.nestedScroll(rememberNestedScrollInteropConnection())
         )
     }

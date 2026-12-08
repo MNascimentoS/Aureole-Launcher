@@ -16,7 +16,6 @@ import dev.mnascimentos.aureole.core.designsystem.model.GlassLevel
 import dev.mnascimentos.aureole.core.designsystem.model.TextResource
 import dev.mnascimentos.aureole.feature.home.components.onboarding.model.OnboardingUiState
 import dev.mnascimentos.aureole.feature.home.components.onboarding.model.blocksHome
-import dev.mnascimentos.aureole.feature.home.components.widgets.model.WidgetFit
 import dev.mnascimentos.aureole.feature.home.grid.model.GridLimits
 
 data class MainUiState(
@@ -174,8 +173,6 @@ data class MainUiState(
     val activeFolderAppBottomSheet: FolderAppBottomSheetState? = null,
     val activeWidgetStackBottomSheet: WidgetStackBottomSheetState? = null,
     val widgetStackDots: Map<String, Boolean> = emptyMap(),
-    /** How each widget sits in its card, by widget id; a widget missing here uses `WidgetFit.DEFAULT` (RF-07). */
-    val widgetFits: Map<Int, WidgetFit> = emptyMap(),
 
     // First user experience
     val onboarding: OnboardingUiState = OnboardingUiState()

@@ -13,7 +13,6 @@ import dev.mnascimentos.aureole.core.data.model.ScrollOrientation
 import dev.mnascimentos.aureole.core.designsystem.palette.ThemeColorRef
 import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.FolderViewIntent
 import dev.mnascimentos.aureole.feature.home.components.onboarding.model.OnboardingActions
-import dev.mnascimentos.aureole.feature.home.components.widgets.model.WidgetFit
 import dev.mnascimentos.aureole.feature.home.grid.model.GridGestureTracker
 
 data class HomeScreenActions(
@@ -62,8 +61,6 @@ data class HomeScreenActions(
 
     // Grid Actions
     val onEnterGridEditMode: () -> Unit = {},
-    /** How one widget sits in its card (widgets-refactor RF-07). */
-    val onSetWidgetFit: (Int, WidgetFit) -> Unit = { _, _ -> },
     /** Opens the configuration screen of a widget again (widgets-refactor RF-08). */
     val onReconfigureWidget: (Int) -> Unit = {},
     val onCancelGridEditMode: () -> Unit = {},

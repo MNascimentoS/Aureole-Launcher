@@ -74,7 +74,6 @@ import dev.mnascimentos.aureole.feature.home.components.widgets.extensions.reord
 import dev.mnascimentos.aureole.feature.home.components.widgets.extensions.setShowWidgetPicker
 import dev.mnascimentos.aureole.feature.home.components.widgets.extensions.setShowWidgetResizeDialog
 import dev.mnascimentos.aureole.feature.home.components.widgets.extensions.setTargetWidgetStackId
-import dev.mnascimentos.aureole.feature.home.components.widgets.extensions.setWidgetFit
 import dev.mnascimentos.aureole.feature.home.components.widgets.extensions.setWidgetRowHeight
 import dev.mnascimentos.aureole.feature.home.components.widgets.extensions.startAddingWidgetGroup
 import dev.mnascimentos.aureole.feature.home.extensions.changeFont
@@ -180,7 +179,6 @@ class HomeActionsFactory(
     private fun attachGridActions(base: HomeScreenActions): HomeScreenActions {
         val gridBase = base.copy(
             onEnterGridEditMode = { viewModel.enterGridEditMode() },
-            onSetWidgetFit = { id, fit -> viewModel.setWidgetFit(id, fit) },
             onCancelGridEditMode = { viewModel.cancelGridEditMode() },
             onSaveGridEditMode = { viewModel.saveGridEditMode() },
             onUpdateGridOrientation = { cols, rows -> viewModel.updateGridItemsOrientation(cols, rows) },

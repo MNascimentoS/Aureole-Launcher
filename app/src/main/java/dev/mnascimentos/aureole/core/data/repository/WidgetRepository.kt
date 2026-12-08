@@ -2,7 +2,6 @@ package dev.mnascimentos.aureole.core.data.repository
 
 import android.appwidget.AppWidgetManager
 import android.content.Context
-import android.content.SharedPreferences
 import android.content.pm.PackageManager
 import android.os.Build
 import androidx.core.content.edit
@@ -70,10 +69,6 @@ class WidgetRepository(private val context: Context) {
             putBoolean("${KEY_WIDGET_DOTS_PREFIX}_$key", showDots)
         }
     }
-
-    /** The preferences of the widgets, for the extensions next to this class (`WidgetFitPrefs.kt`). */
-    internal val prefs: SharedPreferences
-        get() = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
 
     /** Saves the dots off, portrait and landscape, of every group in [stackIds] (migration of the old switch). */
     fun turnDotsOff(stackIds: Collection<String>) {

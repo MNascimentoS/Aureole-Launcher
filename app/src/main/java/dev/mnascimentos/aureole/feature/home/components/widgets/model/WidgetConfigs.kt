@@ -35,9 +35,7 @@ data class EditWidgetCarouselParams(
     val onMoveWidget: (Int, Int) -> Unit = { _, _ -> },
     val onMoveEnd: () -> Unit = {},
     /** The ‹ › of the selected card (or TalkBack) moved a widget one step: towards the start when true (RF-05). */
-    val onStepWidget: (id: Int, towardsStart: Boolean) -> Unit = { _, _ -> },
-    /** How each widget sits in its card (RF-07). */
-    val fits: Map<Int, WidgetFit> = emptyMap()
+    val onStepWidget: (id: Int, towardsStart: Boolean) -> Unit = { _, _ -> }
 )
 
 /**
@@ -57,9 +55,7 @@ data class EditWidgetGroupParams(
     val widgets: List<Int>,
     val appWidgetHost: AppWidgetHost? = null,
     val isIndicatorEnabled: Boolean = true,
-    val hazeState: HazeState? = null,
-    /** How each widget sits in its card (widgets-refactor RF-07); missing ones use [WidgetFit.DEFAULT]. */
-    val fits: Map<Int, WidgetFit> = emptyMap()
+    val hazeState: HazeState? = null
 )
 
 data class EditWidgetGroupActions(
@@ -71,8 +67,6 @@ data class EditWidgetGroupActions(
     val onReorderWidgets: (List<Int>) -> Unit = {},
     /** Opens the Aureole settings from the sheet's header logo; null hides the logo. */
     val onSettingsClick: (() -> Unit)? = null,
-    /** A new fit for one widget; the others keep theirs (RF-07, D-06 A). */
-    val onFitChange: (widgetId: Int, fit: WidgetFit) -> Unit = { _, _ -> },
     /** "Reconfigure": opens the provider's configuration screen of this widget again (RF-08). */
     val onReconfigure: (widgetId: Int) -> Unit = {}
 )
@@ -112,7 +106,7 @@ data class WidgetStackBottomSheetParams(
     val onRemoveStack: () -> Unit,
     val showIndicator: Boolean = true,
     /** Package that owns the widget; looked up from [widgetId] when null. */
-    val appPackage: String? = null,
+    val appPackage: String? = null
 )
 
 data class StackedWidgetPagerParams(
@@ -127,7 +121,5 @@ data class StackedWidgetPagerParams(
 data class EditWidgetSheetParams(
     val widgets: List<Int>,
     val selected: Int?,
-    val isIndicatorEnabled: Boolean,
-    /** The fit of the selected widget (RF-07). */
-    val selectedFit: WidgetFit = WidgetFit.DEFAULT
+    val isIndicatorEnabled: Boolean
 )

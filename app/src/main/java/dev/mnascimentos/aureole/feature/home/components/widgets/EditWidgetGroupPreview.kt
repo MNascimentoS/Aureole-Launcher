@@ -56,7 +56,6 @@ import dev.mnascimentos.aureole.core.designsystem.utils.LocalAnimatedVisibilityS
 import dev.mnascimentos.aureole.core.designsystem.utils.LocalSharedTransitionScope
 import dev.mnascimentos.aureole.feature.home.components.widgets.model.EditWidgetCarouselParams
 import dev.mnascimentos.aureole.feature.home.components.widgets.model.RevealScrollParams
-import dev.mnascimentos.aureole.feature.home.components.widgets.model.WidgetFit
 import dev.mnascimentos.aureole.feature.home.components.widgets.model.revealScrollTarget
 import dev.mnascimentos.aureole.feature.home.components.widgets.model.widgetCardHeight
 import dev.mnascimentos.aureole.feature.home.components.widgets.model.widgetCardWidth
@@ -184,7 +183,6 @@ internal fun WidgetPreviewCard(
     params: EditWidgetCarouselParams
 ) {
     val appWidgetHost = params.appWidgetHost
-    val fit = params.fits[widgetId] ?: WidgetFit.DEFAULT
     val onSelect = { params.onSelectWidget(widgetId) }
     val sharedTransitionScope = LocalSharedTransitionScope.current
     val animatedVisibilityScope = LocalAnimatedVisibilityScope.current
@@ -213,8 +211,8 @@ internal fun WidgetPreviewCard(
         contentAlignment = Alignment.Center
     ) {
         if (appWidgetHost != null) {
-            // As on the home: sized by its fit, the provider told the size (widgets-refactor RF-07).
-            FittedWidgetView(widgetId = widgetId, appWidgetHost = appWidgetHost, fit = fit)
+            // As on the home: the card's size goes to the provider (widgets-refactor RF-07).
+            SizedWidgetView(widgetId = widgetId, appWidgetHost = appWidgetHost)
             TouchShield()
         } else {
             Text(

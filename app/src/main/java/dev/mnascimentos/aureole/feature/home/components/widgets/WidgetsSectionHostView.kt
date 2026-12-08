@@ -26,7 +26,7 @@ internal fun createWidgetHostView(
     val appWidgetInfo = appWidgetManager.getAppWidgetInfo(widgetId)
     return if (appWidgetInfo != null) {
         try {
-            // The size goes to the provider once the view knows it (FittedWidgetView, widgets-refactor RF-07).
+            // The size goes to the provider once the view knows it (SizedWidgetView, widgets-refactor RF-07).
             val hostView = appWidgetHost.createView(context, widgetId, appWidgetInfo)
             hostView.layoutParams = FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,

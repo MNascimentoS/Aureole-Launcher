@@ -38,7 +38,6 @@ import dev.mnascimentos.aureole.feature.home.components.widgets.model.EditWidget
 import dev.mnascimentos.aureole.feature.home.components.widgets.model.EditWidgetGroupActions
 import dev.mnascimentos.aureole.feature.home.components.widgets.model.EditWidgetGroupParams
 import dev.mnascimentos.aureole.feature.home.components.widgets.model.EditWidgetSheetParams
-import dev.mnascimentos.aureole.feature.home.components.widgets.model.WidgetFit
 import dev.mnascimentos.aureole.feature.home.components.widgets.model.WidgetStackDraft
 import dev.mnascimentos.aureole.feature.home.components.widgets.model.widgetStepTarget
 import kotlinx.coroutines.delay
@@ -90,8 +89,7 @@ fun EditWidgetGroupScreen(
                     params = EditWidgetSheetParams(
                         widgets = draft.widgets,
                         selected = draft.selected,
-                        isIndicatorEnabled = params.isIndicatorEnabled,
-                        selectedFit = draft.selected?.let { params.fits[it] } ?: WidgetFit.DEFAULT
+                        isIndicatorEnabled = params.isIndicatorEnabled
                     ),
                     actions = actions,
                     onStep = step
@@ -142,20 +140,19 @@ private fun StackPreview(
             onSelectWidget = draft::select,
             onMoveWidget = draft::drag,
             onMoveEnd = { if (draft.widgets != params.widgets) actions.onReorderWidgets(draft.widgets) },
-            onStepWidget = onStep,
-            fits = params.fits
+            onStepWidget = onStep
         )
     )
 }
 
-/** The move row, fit and "Reconfigure" of the selected widget, and the position indicator switch. */
+/** The move row and "Reconfigure" of the selected widget, and the position indicator switch. */
 @Composable
 private fun EditWidgetGroupSheetContent(
     params: EditWidgetSheetParams,
     actions: EditWidgetGroupActions,
     onStep: (id: Int, towardsStart: Boolean) -> Unit
 ) {
-    // It scrolls inside the sheet now that the selected widget has its fit too (widgets-refactor RF-07).
+    // It scrolls inside the sheet when it is taller than the room it gets.
     val sheetScroll = rememberScrollState()
     Column(
         modifier = Modifier
@@ -166,8 +163,6 @@ private fun EditWidgetGroupSheetContent(
         params.selected?.let { id ->
             // The row follows the ‹ › of the card: both move the selected widget one step (RF-05, D-04 F).
             WidgetMoveRow(params = widgetMoveParams(params.widgets, id) { start -> onStep(id, start) })
-            // How the selected widget sits in its card; each widget keeps its own (RF-07, RF-08, D-06 A).
-            WidgetFitSection(selected = params.selectedFit, onSelect = { fit -> actions.onFitChange(id, fit) })
             // Only for a widget whose provider can be configured again (RF-08, D-07 A).
             if (rememberCanReconfigure(id)) {
                 AureoleMenuRow(
