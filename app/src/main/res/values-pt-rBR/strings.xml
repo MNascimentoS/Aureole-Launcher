@@ -18,6 +18,7 @@
     <string name="home_clock_layout">Layout</string>
     <string name="home_clock_message">Mensagem</string>
     <string name="home_clock_format_no_date">Este layout não mostra a data.</string>
+    <string name="home_clock_style_no_message">Este layout não mostra a mensagem.</string>
 
     <string name="home_clock_date_default">Completo</string>
     <string name="home_clock_date_short">Curto</string>
@@ -185,7 +186,7 @@
     <string name="home_clock_text_size_small">Pequeno</string>
     <string name="home_clock_text_size_medium">Médio</string>
     <string name="home_clock_text_size_large">Grande</string>
-    <string name="home_clock_text_size_no_room">Sem espaço para crescer. Aumente o relógio na tela inicial.</string>
+    <string name="home_clock_text_size_no_room">Sem espaço. Aumente o relógio na home.</string>
     <string name="home_clock_time_date_format">Formato de Hora e Data</string>
     <string name="home_clock_time_format">Hora</string>
     <string name="home_clock_time_system">Sistema</string>

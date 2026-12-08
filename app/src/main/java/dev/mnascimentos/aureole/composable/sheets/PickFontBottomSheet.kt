@@ -1,6 +1,7 @@
 package dev.mnascimentos.aureole.composable.sheets
 
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -29,6 +30,8 @@ import dev.mnascimentos.aureole.core.designsystem.theme.AureoleThemeConfig
 import dev.mnascimentos.aureole.core.designsystem.utils.AureolePreview
 
 private const val FONT_COLUMNS = 2
+private const val FONT_GRID_HEADER_KEY = "font_grid_header"
+private const val FONT_GRID_LABEL_KEY = "font_grid_label"
 
 /**
  * Font picker with a live preview: tapping a font rewrites the mini-home and the sheet in it at once, and
@@ -103,15 +106,23 @@ internal fun FontPickerGrid(
     )
     val keys = fontPickerKeys(withLauncherFont = component != null)
     val marked = markedFontKey(shownFont, keys)
+    val label = component?.sectionLabel ?: stringResource(R.string.settings_appearance_font_section_label)
     ThemePickerGrid(
         params = ThemePickerGridParams(
-            label = component?.sectionLabel ?: stringResource(R.string.settings_appearance_font_section_label),
+            label = label,
             columns = FONT_COLUMNS,
             footer = extras.footer,
-            fadesEdges = extras.fadesEdges
+            fadesEdges = extras.fadesEdges,
+            showsLabel = extras.header == null
         ),
         modifier = modifier
     ) {
+        extras.header?.let { header ->
+            item(key = FONT_GRID_HEADER_KEY, span = { GridItemSpan(maxLineSpan) }, contentType = "header") { header() }
+            item(key = FONT_GRID_LABEL_KEY, span = { GridItemSpan(maxLineSpan) }, contentType = "label") {
+                ThemePickerGridLabel(text = label)
+            }
+        }
         items(items = keys, key = { it }, contentType = { "font_chip" }) { fontName ->
             FontChip(
                 fontName = fontName,

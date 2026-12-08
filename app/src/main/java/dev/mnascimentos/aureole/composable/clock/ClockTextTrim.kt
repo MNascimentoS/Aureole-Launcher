@@ -7,6 +7,8 @@ import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.constrainHeight
 import androidx.compose.ui.unit.constrainWidth
+import androidx.compose.ui.unit.isSpecified
+import dev.mnascimentos.aureole.composable.preview.model.previewFillScale
 import kotlin.math.roundToInt
 
 /**
@@ -44,6 +46,29 @@ fun Modifier.scaledLayout(scale: Float): Modifier = layout { measurable, constra
     val height = constraints.constrainHeight((placeable.height * scale).roundToInt())
     layout(width, height) {
         placeable.placeWithLayer(0, 0) {
+            scaleX = scale
+            scaleY = scale
+            transformOrigin = TransformOrigin(0f, 0f)
+        }
+    }
+}
+
+/**
+ * Draws the content at its own size, grown or shrunk so its part from [focusStart], [focusWidth] wide (the whole
+ * content when unspecified), fills the incoming width, never taller than the incoming height ([previewFillScale]);
+ * the layout is that part, scaled. The clock preview next to its sheet uses it: the card, or the text of a clock
+ * without a card, fills the preview column (clock-round-13 RF-12).
+ */
+fun Modifier.fillLayout(focusStart: Dp, focusWidth: Dp): Modifier = layout { measurable, constraints ->
+    val placeable = measurable.measure(Constraints())
+    val start = focusStart.toPx()
+    val width = if (focusWidth.isSpecified) focusWidth.toPx() else placeable.width.toFloat()
+    val roomWidth = if (constraints.hasBoundedWidth) constraints.maxWidth.toFloat() else Float.POSITIVE_INFINITY
+    val roomHeight = if (constraints.hasBoundedHeight) constraints.maxHeight.toFloat() else Float.POSITIVE_INFINITY
+    val scale = previewFillScale(width, placeable.height.toFloat(), roomWidth, roomHeight)
+    val layoutWidth = constraints.constrainWidth((width * scale).roundToInt())
+    layout(layoutWidth, constraints.constrainHeight((placeable.height * scale).roundToInt())) {
+        placeable.placeWithLayer((-start * scale).roundToInt(), 0) {
             scaleX = scale
             scaleY = scale
             transformOrigin = TransformOrigin(0f, 0f)

@@ -20,6 +20,8 @@ import dev.mnascimentos.aureole.core.designsystem.model.OverlayHostSpec
  * @property dismissOnTapOutside Whether a tap outside the sheet closes (and saves) it.
  * @property overlayState State of the sheet, for a caller that follows it while it opens and closes; null keeps
  * one inside.
+ * @property pinsPreview The preview stays in sight, pinned at the top above the expanded sheet (see
+ * `AureoleEditOverlayConfig.pinsPreview`).
  */
 data class AutoSaveOverlayParams(
     val title: String,
@@ -33,7 +35,8 @@ data class AutoSaveOverlayParams(
     val host: OverlayHostSpec = OverlayHostSpec(),
     val dismissOnTapOutside: Boolean = true,
     val overlayState: AureoleEditOverlayState? = null,
-    val hasTabBottomBar: Boolean = false
+    val hasTabBottomBar: Boolean = false,
+    val pinsPreview: Boolean = true
 )
 
 /** What closing an auto-save sheet has to do. */

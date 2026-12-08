@@ -69,6 +69,8 @@ internal fun SideBySidePreviewLayout(
         val sheetPlaceables = sheetMeasurables.map { it.measure(sheetConstraints) }
         val sheetHeight = sheetPlaceables.maxOfOrNull { it.height } ?: 0
         if (motion.fixedHeight(state.isExpanded, bounds) == null) motion.restOuterHeight = sheetHeight
+        // Next to the sheet the preview sets no ceiling: the pinned top is only for a stacked sheet (clock-round-14).
+        if (motion.previewCeilingPx != null) motion.previewCeilingPx = null
         val previewConstraints = constraints.copy(
             minWidth = 0,
             minHeight = 0,

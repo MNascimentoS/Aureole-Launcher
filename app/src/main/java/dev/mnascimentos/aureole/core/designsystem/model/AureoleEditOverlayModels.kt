@@ -9,6 +9,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import dev.chrisbanes.haze.HazeState
 
 /**
@@ -16,6 +18,7 @@ import dev.chrisbanes.haze.HazeState
  *
  * @property internalVisible Whether the overlay is internally visible for exit animations.
  * @property isExpanded Whether the sheet sits at its expanded height instead of its rest height.
+ * @property collapser What takes the sheet on screen back to rest, animated; the sheet sets it while it shows.
  */
 class AureoleEditOverlayState(
     initialInternalVisible: Boolean = true,
@@ -23,6 +26,16 @@ class AureoleEditOverlayState(
 ) {
     var internalVisible by mutableStateOf(initialInternalVisible)
     var isExpanded by mutableStateOf(initialExpanded)
+    internal var collapser: (() -> Unit)? = null
+
+    /**
+     * Takes an expanded sheet back to its rest height, animated while it is on screen; nothing at rest. For content
+     * that opens with the preview in sight (the "Clock font" page, clock-round-13 D-18).
+     */
+    fun collapse() {
+        if (!isExpanded) return
+        collapser?.invoke() ?: run { isExpanded = false }
+    }
 }
 
 /**
@@ -78,6 +91,13 @@ fun rememberAureoleEditOverlayState(
  * @property followsContentHeight Expanded, a swap of [contentKey] to content that fits at rest takes the sheet back
  * to rest by itself, and one of another height resizes it, both animated (the clock editor, clock-round-10 D-21,
  * D-25).
+ * @property contentEndMargin Empty margin the scrollable content ends with (the clock pages keep 16 dp before the tab
+ * bar). Content that passes the rest height by no more than it does not make the sheet expand: the sheet bounces and
+ * the content scrolls inside (clock-round-13 D-19).
+ * @property pinsPreview The preview above the sheet stays in sight: fully opaque while the sheet scrolls, expands or
+ * is dragged, rising with the sheet up to the top of the safe area and pinned there, and the expanded sheet stops
+ * 16 dp below it (clock-round-14 RF-01 to RF-03). On by default for every sheet with a preview (D-01 C); false keeps
+ * the fade of the preview as the sheet expands (confirmations, D-09). No effect on a sheet with no preview.
  */
 data class AureoleEditOverlayConfig(
     val title: String? = null,
@@ -111,6 +131,8 @@ data class AureoleEditOverlayConfig(
     val headerLeadingAction: (@Composable () -> Unit)? = null,
     val contentKey: Any? = null,
     val followsContentHeight: Boolean = false,
+    val contentEndMargin: Dp = 0.dp,
+    val pinsPreview: Boolean = true,
 )
 
 /**

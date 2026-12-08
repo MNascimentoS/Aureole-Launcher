@@ -1,7 +1,9 @@
 package dev.mnascimentos.aureole.feature.home.components.clock
 
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -14,6 +16,7 @@ import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import dev.mnascimentos.aureole.R
@@ -56,20 +59,39 @@ internal fun EditClockStyleSection(
             onSelect = { actions.onUpdateClockStyle(it.key) },
             alignment = uiState.clockAlignment
         )
-        if (choice.layout.showsMessage) {
-            Spacer(modifier = Modifier.height(AureoleDS.dimens.medium))
-            EditClockSectionHeader(title = stringResource(R.string.home_clock_message))
+        Spacer(modifier = Modifier.height(AureoleDS.dimens.medium))
+        EditClockMessageSubsection(
+            showsMessage = choice.layout.showsMessage,
             // No "Custom text" switch: the field is always there; typing makes the message the text, clearing it
             // brings the greeting back (clock-round-11 D-10).
-            EditClockGreetingField(
-                text = if (choice.message == ClockMessage.CUSTOM) tempCustomGreeting else "",
-                onTextChange = { text ->
-                    onGreetingChange(text)
-                    val message = if (text.isBlank()) ClockMessage.GREETING else ClockMessage.CUSTOM
-                    if (message != choice.message) actions.onUpdateClockMessage(message.key)
-                }
+            text = if (choice.message == ClockMessage.CUSTOM) tempCustomGreeting else "",
+            onTextChange = { text ->
+                onGreetingChange(text)
+                val message = if (text.isBlank()) ClockMessage.GREETING else ClockMessage.CUSTOM
+                if (message != choice.message) actions.onUpdateClockMessage(message.key)
+            }
+        )
+    }
+}
+
+/**
+ * Style › Message. With a layout that has no message the section stays on screen but disabled, as Format › Date: the
+ * title and the field dimmed, the field not editable, and the notice "This layout doesn't show the message." above
+ * it; the saved message is kept and shows in the field (clock-round-13 D-14, D-17 B).
+ */
+@Composable
+private fun EditClockMessageSubsection(showsMessage: Boolean, text: String, onTextChange: (String) -> Unit) {
+    val dimmed = Modifier.alpha(if (showsMessage) 1f else EditClockMetrics.DISABLED_ALPHA)
+    Column {
+        Box(modifier = dimmed) { EditClockSectionHeader(title = stringResource(R.string.home_clock_message)) }
+        // The notice comes in and goes out with the motion of "No room to grow" (clock-round-13 D-07 C).
+        AnimatedVisibility(visible = !showsMessage, enter = editClockPartEnter(), exit = editClockPartExit()) {
+            EditClockNotice(
+                text = stringResource(R.string.home_clock_style_no_message),
+                modifier = Modifier.padding(bottom = AureoleDS.dimens.small)
             )
         }
+        EditClockGreetingField(text = text, onTextChange = onTextChange, enabled = showsMessage, modifier = dimmed)
     }
 }
 
@@ -177,24 +199,30 @@ private fun EditClockDateSubsection(
 }
 
 /**
- * A notice of the clock editor: the info icon (16 dp) and [text], centered on each other ("This layout doesn't show
- * the date.", and "No room to grow…" under "Text size", clock-round-10-2 RF-10).
+ * A notice of the clock editor: the info icon (16 dp) and [text] ("This layout doesn't show the date.", and "No room
+ * to grow…" under "Text size", clock-round-10-2 RF-10). The icon sits on the first line, centered on its height, so a
+ * notice of two lines does not leave it floating between them (clock-round-13 RF-08, D-06 A).
  */
 @Composable
 internal fun EditClockNotice(text: String, modifier: Modifier = Modifier) {
+    val textStyle = AureoleDS.typography.bodySmall
+    val iconSize = AureoleDS.dimens.iconSmall
+    val firstLine = with(LocalDensity.current) { textStyle.lineHeight.toDp() }
     Row(
         modifier = modifier,
-        verticalAlignment = Alignment.CenterVertically,
+        verticalAlignment = Alignment.Top,
         horizontalArrangement = Arrangement.spacedBy(AureoleDS.dimens.xSmall)
     ) {
         AureoleDS.icons.Info(
             tint = AureoleDS.colors.onSurfaceMedium,
-            modifier = Modifier.size(AureoleDS.dimens.iconSmall)
+            modifier = Modifier
+                .padding(top = maxOf((firstLine - iconSize) / 2, AureoleDS.dimens.zero))
+                .size(iconSize)
         )
         AureoleText(
             text = text,
             color = AureoleDS.colors.onSurfaceMedium,
-            format = AureoleTextFormatParams(style = AureoleDS.typography.bodySmall)
+            format = AureoleTextFormatParams(style = textStyle)
         )
     }
 }

@@ -46,7 +46,10 @@ fun AureoleConfirmOverlay(
                 title = params.title,
                 hazeState = params.hazeState,
                 isLeftHanded = params.isLeftHanded,
-                onSettingsClick = params.onSettingsClick
+                onSettingsClick = params.onSettingsClick,
+                // A confirmation keeps the fade of its preview: dialogs and confirmations are out of the pinned
+                // preview (clock-round-14 RF-07, D-09).
+                pinsPreview = false
             ),
             previewContent = preview,
             bottomBarContent = {

@@ -27,6 +27,8 @@ class EditClockPageSlideTest {
     @get:Rule
     val composeTestRule = createComposeRule()
 
+    private val overlayState = AureoleEditOverlayState(initialExpanded = true)
+
     private fun setSheet(tab: ClockTab = ClockTab.STYLE) {
         composeTestRule.setContent {
             AureoleLauncherTheme {
@@ -34,10 +36,7 @@ class EditClockPageSlideTest {
                     uiState = MainUiState(),
                     actions = createDefaultHomeScreenActions(),
                     onDismissRequest = {},
-                    options = EditClockOverlayOptions(
-                        overlayState = AureoleEditOverlayState(initialExpanded = true),
-                        initialTab = tab
-                    )
+                    options = EditClockOverlayOptions(overlayState = overlayState, initialTab = tab)
                 )
             }
         }
@@ -100,6 +99,33 @@ class EditClockPageSlideTest {
         assertEquals(0, countOf("CLOCK FONT"))
         assertTrue(countOf("Change font") > 0)
         assertTrue(countOf("Format") > 0)
+    }
+
+    @Test
+    fun `expanded, Change font opens the font page with the sheet still expanded (clock-round-14 RF-04)`() {
+        setSheet()
+        assertTrue(overlayState.isExpanded)
+
+        composeTestRule.onNodeWithText("Change font").performScrollTo().performClick()
+        advance(SETTLE_MS)
+
+        assertTrue(overlayState.isExpanded)
+        assertTrue(countOf("CLOCK FONT") > 0)
+
+        composeTestRule.pressSystemBack()
+        advance(SETTLE_MS)
+        assertTrue(countOf("Change font") > 0)
+    }
+
+    @Test
+    fun `expanded, a color page keeps the sheet expanded`() {
+        setSheet(tab = ClockTab.COLORS)
+
+        composeTestRule.onNodeWithText("Text color").performClick()
+        advance(SETTLE_MS)
+
+        assertTrue(overlayState.isExpanded)
+        assertTrue(countOf("CLOCK TEXT COLOR") > 0)
     }
 
     private companion object {

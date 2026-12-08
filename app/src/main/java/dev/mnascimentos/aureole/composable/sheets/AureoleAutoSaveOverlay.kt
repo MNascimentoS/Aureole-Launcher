@@ -59,7 +59,8 @@ fun AureoleAutoSaveOverlay(
                 hasExternalBackdrop = params.hasExternalBackdrop,
                 host = params.host,
                 dismissOnTapOutside = params.dismissOnTapOutside,
-                hasTabBottomBar = params.hasTabBottomBar
+                hasTabBottomBar = params.hasTabBottomBar,
+                pinsPreview = params.pinsPreview
             ),
             previewContent = preview,
             bottomBarContent = bottomExtra,
