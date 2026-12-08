@@ -51,12 +51,13 @@ import dev.mnascimentos.aureole.core.designsystem.model.StackedSheetMotion
 import dev.mnascimentos.aureole.core.designsystem.model.expandGrowth
 import dev.mnascimentos.aureole.core.designsystem.model.hasHeaderAction
 import dev.mnascimentos.aureole.core.designsystem.model.isPreviewHidden
+import dev.mnascimentos.aureole.core.designsystem.model.isTallSheet
+import dev.mnascimentos.aureole.core.designsystem.model.landscapeSheetFraction
 import dev.mnascimentos.aureole.core.designsystem.model.overlayLayoutFor
 import dev.mnascimentos.aureole.core.designsystem.model.pinnedExpandedCeiling
 import dev.mnascimentos.aureole.core.designsystem.model.pinnedPreviewTop
 import dev.mnascimentos.aureole.core.designsystem.model.previewFitsExpanded
 import dev.mnascimentos.aureole.core.designsystem.model.previewRoomAtRest
-import dev.mnascimentos.aureole.core.designsystem.model.sheetRestFraction
 import dev.mnascimentos.aureole.core.designsystem.model.stackedMaxSheetWidth
 import dev.mnascimentos.aureole.core.designsystem.model.stackedSheetSpan
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleDS
@@ -109,13 +110,8 @@ internal fun OverlayContentBox(
             height = screenHeightPx,
             hasPreview = params.previewContent != null
         )
-        val restFraction = sheetRestFraction(
-            layout = overlayLayout,
-            isLandscape = maxWidth > maxHeight,
-            host = params.config.host,
-            fractions = params.config.restHeightFraction to params.config.expandedHeightFraction
-        )
-        val bounds = safeSheetBounds(screenHeightPx, restFraction, params.config)
+        val isTall = isTallSheet(overlayLayout, isLandscape = maxWidth > maxHeight, host = params.config.host)
+        val bounds = safeSheetBounds(screenHeightPx, isTall, params.config)
         val motion = remember { OverlaySheetMotion() }
 
         val state = AnchoredSheetState(bounds, motion, stateData.isExpanded)
@@ -145,13 +141,20 @@ internal fun OverlayContentBox(
 
 /**
  * Rest and expanded heights as shares of the screen below the status bar and the top cutout ([screenHeightPx] minus
- * the top safe inset), so an expanded sheet never goes under them (general-changes RF-04).
+ * the top safe inset), so an expanded sheet never goes under them (general-changes RF-04). A tall sheet in landscape
+ * ([isTall]) takes all of it but 12 dp, at rest and expanded (clock-round-14 RF-10).
  */
 @Composable
-private fun safeSheetBounds(screenHeightPx: Float, restFraction: Float, config: AureoleEditOverlayConfig): SheetBounds {
+private fun safeSheetBounds(screenHeightPx: Float, isTall: Boolean, config: AureoleEditOverlayConfig): SheetBounds {
     val density = LocalDensity.current
     val safeHeightPx = (screenHeightPx - WindowInsets.safeDrawing.getTop(density)).coerceAtLeast(0f)
-    return sheetBoundsFor(density, safeHeightPx, restFraction, config.expandedHeightFraction, config.contentEndMargin)
+    val (rest, expanded) = if (isTall) {
+        val tall = landscapeSheetFraction(safeHeightPx, with(density) { AureoleDS.dimens.small.toPx() })
+        tall to tall
+    } else {
+        config.restHeightFraction to config.expandedHeightFraction
+    }
+    return sheetBoundsFor(density, safeHeightPx, rest, expanded, config.contentEndMargin)
 }
 
 /**
