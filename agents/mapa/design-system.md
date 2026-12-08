@@ -41,7 +41,7 @@ Base: `app/src/main/java/dev/mnascimentos/aureole/core/designsystem/`. Acesso: `
 ## Strings e helpers
 - **Não existe `AureoleDS.strings`.** Texto vem de `stringResource(R.string.x)` ou `@StringRes` em models.
 - `model/TextResource.kt`: `Res(id, args)` ou `Raw(text)`, para texto que vem de resource ou literal.
-- `model/PreviewFade.kt`: `previewAlpha(expandFraction)` (1 → 0, linear) e `isPreviewHidden(alpha)`: a prévia acima da sheet só some em fade ao expandir, sem escala (substitui `previewFit`/`PreviewFit`, removidos). `previewAlphaFor(…, pinsPreview)` devolve 1 para a prévia presa. `model/PreviewPin.kt` (`clock-round-14`): `pinnedPreviewTop`, `pinnedExpandedCeiling` (`PreviewPinSpace`), `expandedCeilingOrNull` e `previewRoomAtRest`, puros e testados em `PreviewPinTest`.
+- `model/PreviewFade.kt`: `previewAlpha(expandFraction)` (1 → 0, linear) e `isPreviewHidden(alpha)`: a prévia acima da sheet só some em fade ao expandir, sem escala (substitui `previewFit`/`PreviewFit`, removidos). `previewAlphaFor(…, pinsPreview)` devolve 1 para a prévia presa. `model/PreviewPin.kt` (`clock-round-14`): `pinnedPreviewTop`, `pinnedExpandedCeiling` (`PreviewPinSpace`), `expandedCeilingOrNull`, `previewRoomAtRest` e `reservedPreviewHeight` (`clock-round-15`: a prévia presa ocupa `max(medida, reserva)` acima da sheet expandida), puros e testados em `PreviewPinTest`.
 - `model/OverlayLayout.kt`: `isTallSheet` (lado a lado com prévia ou `isTallInLandscape`) e `landscapeSheetFraction(safeHeight, margem)`: em paisagem toda sheet alta fica 12 dp (`small`) abaixo da status bar, em repouso e expandida (`clock-round-14` RF-10, D-07 B, D-08 B).
 - `LocalLeftHanded` (model/), `LocalHazeState` (`utils/HazeUtils.kt`).
 

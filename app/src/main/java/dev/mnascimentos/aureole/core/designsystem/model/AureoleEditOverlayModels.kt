@@ -140,12 +140,17 @@ data class AureoleEditOverlayConfig(
  *
  * @param config Configuration options provided via [AureoleEditOverlayConfig].
  * @param previewContent Optional preview slot displayed in the main screen area above the bottom sheet.
+ * @param previewReserveContent Optional: the tallest looks the preview can take (e.g. the clock in every font), stacked
+ * in a box. Measured above the sheet but never shown; a pinned preview keeps at least its height above the expanded
+ * sheet, so the sheet does not move as the preview changes between them (clock-round-15 RF-01). Not used next to the
+ * sheet (landscape).
  * @param bottomBarContent Optional action bottom bar slot anchored below the sheet.
  * @param sheetContent Main sheet content slot.
  */
 class AureoleEditOverlayParams(
     val config: AureoleEditOverlayConfig = AureoleEditOverlayConfig(),
     val previewContent: (@Composable BoxScope.() -> Unit)? = null,
+    val previewReserveContent: (@Composable BoxScope.() -> Unit)? = null,
     val bottomBarContent: (@Composable ColumnScope.() -> Unit)? = null,
     val sheetContent: (@Composable ColumnScope.() -> Unit)? = null,
 )

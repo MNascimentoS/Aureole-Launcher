@@ -29,9 +29,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import dev.chrisbanes.haze.HazeState
+import dev.mnascimentos.aureole.core.designsystem.model.AnchoredPreview
 import dev.mnascimentos.aureole.core.designsystem.model.AnchoredSheetState
 import dev.mnascimentos.aureole.core.designsystem.model.AureoleEditOverlayConfig
 import dev.mnascimentos.aureole.core.designsystem.model.AureoleEditOverlayParams
@@ -118,7 +120,7 @@ internal fun OverlayContentBox(
                 state = state,
                 maxSheetWidth = stackedMaxSheetWidthPx(maxSheetWidth, isLandscape = maxWidth > maxHeight),
                 motion = StackedSheetMotion(hiddenFraction, alpha, pins),
-                preview = preview,
+                preview = AnchoredPreview(preview, params.previewReserveContent?.let { previewReserveSlot(it) }),
                 sheet = sheet
             )
             OverlayLayout.SIDE_BY_SIDE ->
@@ -218,6 +220,23 @@ private fun PreviewSlot(
             contentAlignment = Alignment.BottomCenter
         ) {
             previewContent?.invoke(this)
+        }
+    }
+}
+
+/**
+ * The reserve of the preview above the sheet (clock-round-15 RF-01): laid out like [PreviewSlot] so it measures the
+ * same, and out of TalkBack, since it is never placed.
+ */
+private fun previewReserveSlot(reserveContent: @Composable BoxScope.() -> Unit): @Composable () -> Unit = {
+    CompositionLocalProvider(LocalOverlayLayout provides OverlayLayout.STACKED) {
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clearAndSetSemantics {},
+            contentAlignment = Alignment.BottomCenter
+        ) {
+            reserveContent()
         }
     }
 }

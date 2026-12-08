@@ -1,5 +1,7 @@
 package dev.mnascimentos.aureole.core.designsystem.model
 
+import androidx.compose.runtime.Composable
+
 /**
  * What the layout that anchors the preview above the sheet reads.
  *
@@ -40,4 +42,18 @@ internal data class StackedSheetMotion(
     val hiddenFraction: () -> Float,
     val previewAlpha: () -> Float,
     val pinsPreview: Boolean = false
+)
+
+/**
+ * The preview above a stacked sheet.
+ *
+ * @property content The preview shown above the sheet.
+ * @property reserve Measured with the same constraints but never placed, drawn or read by TalkBack: the tallest look
+ * the preview can take (e.g. the clock in every font). A pinned preview keeps at least its height above the expanded
+ * sheet, so the sheet does not move as the preview changes between those looks (clock-round-15 RF-01). Null: the
+ * measured preview alone.
+ */
+internal class AnchoredPreview(
+    val content: @Composable () -> Unit,
+    val reserve: (@Composable () -> Unit)? = null
 )

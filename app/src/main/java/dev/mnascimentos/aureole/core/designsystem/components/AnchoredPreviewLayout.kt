@@ -10,6 +10,7 @@ import androidx.compose.ui.layout.Placeable
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.Constraints
+import dev.mnascimentos.aureole.core.designsystem.model.AnchoredPreview
 import dev.mnascimentos.aureole.core.designsystem.model.AnchoredSheetState
 import dev.mnascimentos.aureole.core.designsystem.model.OverlaySheetMotion
 import dev.mnascimentos.aureole.core.designsystem.model.PreviewPinSpace
@@ -21,6 +22,7 @@ import dev.mnascimentos.aureole.core.designsystem.model.pinnedExpandedCeiling
 import dev.mnascimentos.aureole.core.designsystem.model.pinnedPreviewTop
 import dev.mnascimentos.aureole.core.designsystem.model.previewFitsExpanded
 import dev.mnascimentos.aureole.core.designsystem.model.previewRoomAtRest
+import dev.mnascimentos.aureole.core.designsystem.model.reservedPreviewHeight
 import dev.mnascimentos.aureole.core.designsystem.model.stackedSheetSpan
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleDS
 import kotlin.math.roundToInt
@@ -36,14 +38,17 @@ import kotlin.math.roundToInt
  *
  * A pinned preview ([StackedSheetMotion.pinsPreview], clock-round-14) rises with the sheet only up to the top of the
  * safe area and stays there, and sets how tall the sheet may get ([OverlaySheetMotion.previewCeilingPx]): the sheet
- * stops 16 dp below it and its content scrolls in the room left, so the preview is never covered.
+ * stops 16 dp below it and its content scrolls in the room left, so the preview is never covered. With a
+ * [AnchoredPreview.reserve] the sheet stops below the reserved height instead, when it is taller than the preview
+ * (`reservedPreviewHeight`, clock-round-15 RF-01): the preview stays 16 dp above the sheet, the spare room above it
+ * (D-02 A), and the sheet does not move as the preview changes between the looks the reserve holds.
  */
 @Composable
 internal fun AnchoredPreviewLayout(
     state: AnchoredSheetState,
     maxSheetWidth: Int?,
     motion: StackedSheetMotion,
-    preview: @Composable () -> Unit,
+    preview: AnchoredPreview,
     sheet: @Composable () -> Unit
 ) {
     val (bounds, sheetMotion, isExpanded) = state
@@ -54,9 +59,9 @@ internal fun AnchoredPreviewLayout(
     val previewGapPx = with(density) { AureoleDS.dimens.medium.roundToPx() }
     val previewTopPaddingPx = with(density) { AureoleDS.dimens.large.roundToPx() }
     Layout(
-        contents = listOf(preview, sheet),
+        contents = listOf(preview.content, sheet, preview.reserve ?: NoReserve),
         modifier = Modifier.fillMaxSize()
-    ) { (previewMeasurables, sheetMeasurables), constraints ->
+    ) { (previewMeasurables, sheetMeasurables, reserveMeasurables), constraints ->
         val loose = constraints.copy(minWidth = 0, minHeight = 0)
         val isBounded = constraints.hasBoundedHeight
         val topLimit = safe.getTop(density)
@@ -67,10 +72,15 @@ internal fun AnchoredPreviewLayout(
         val previewMaxHeight = constraints.boundedOrInfinity {
             previewRoomAtRest(it, sheetMotion.restOrMax(bounds), previewGapPx, previewTopPaddingPx)
         }
-        val previewPlaceables = previewMeasurables.map { it.measure(loose.copy(maxHeight = previewMaxHeight)) }
+        val previewConstraints = loose.copy(maxHeight = previewMaxHeight)
+        val previewPlaceables = previewMeasurables.map { it.measure(previewConstraints) }
         val previewHeight = previewPlaceables.maxOfOrNull { it.height } ?: 0
         val isPinned = pinsPreview && isBounded
-        val space = PreviewPinSpace(topLimit, previewHeight, previewGapPx, safe.getBottom(density))
+        // The reserve is only measured, for the room the pinned preview takes; it is never placed.
+        val reserveHeight = reserveMeasurables.takeIf { isPinned }
+            ?.maxOfOrNull { it.measure(previewConstraints).height }
+        val pinnedHeight = reservedPreviewHeight(previewHeight, reserveHeight)
+        val space = PreviewPinSpace(topLimit, pinnedHeight, previewGapPx, safe.getBottom(density))
         sheetMotion.updatePreviewCeiling(isPinned, bounds, constraints.maxHeight, space)
 
         val span = stackedSheetSpan(
@@ -107,6 +117,9 @@ internal fun AnchoredPreviewLayout(
         }
     }
 }
+
+/** Reserve slot of a preview with no reserve: nothing to measure. */
+private val NoReserve: @Composable () -> Unit = {}
 
 /** Height of the sheet slot at rest, or the most it takes at rest while it has not been measured yet. */
 private fun OverlaySheetMotion.restOrMax(bounds: SheetBounds): Int =
