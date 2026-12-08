@@ -44,10 +44,7 @@ internal fun ThemePreviewOverlay(
                 isLeftHanded = isLeftHanded,
                 onSettingsClick = params.onSettingsClick,
                 hasExternalBackdrop = params.hasExternalBackdrop,
-                hasTabBottomBar = params.hasTabBottomBar,
-                // The mini-home of the font and palette pickers keeps its fade and the sheet its 0.9 ceiling
-                // (clock-round-14 D-10).
-                pinsPreview = false
+                hasTabBottomBar = params.hasTabBottomBar
             ),
             modifier = modifier,
             preview = {

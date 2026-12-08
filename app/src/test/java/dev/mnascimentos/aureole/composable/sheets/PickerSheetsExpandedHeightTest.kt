@@ -38,8 +38,8 @@ import org.robolectric.annotation.Config
 
 /**
  * Expanded, the font and palette pickers reach the ceiling of the overlay (RF-F1 to RF-F3, D-03), on a phone-sized
- * screen where the catalog is shorter than the ceiling. The clock pages stop below their pinned preview instead
- * (clock-round-14 RF-03).
+ * screen where the catalog is shorter than the ceiling. The clock pages and the pickers with the mini-home stop below
+ * their pinned preview instead (clock-round-14 RF-03, D-10 B); the color mode, with no preview, still reaches 0.9.
  */
 @OptIn(ExperimentalTestApi::class)
 @RunWith(RobolectricTestRunner::class)
@@ -68,8 +68,8 @@ class PickerSheetsExpandedHeightTest {
     }
 
     /**
-     * The clock sheet pins its preview (clock-round-14 RF-03): expanded, it stops 16 dp below the clock, never above
-     * the 0.9 ceiling, and the clock is still on screen.
+     * A sheet with a preview pins it (clock-round-14 RF-03, D-10 B): expanded, it stops 16 dp below the preview (the
+     * clock, the mini-home), never above the 0.9 ceiling, and the preview is still on screen.
      */
     private fun assertStopsBelowThePreview(fraction: Float) {
         val previewBottom = composeTestRule.onNodeWithTag(OVERLAY_PREVIEW_TAG).getUnclippedBoundsInRoot().bottom
@@ -151,21 +151,21 @@ class PickerSheetsExpandedHeightTest {
     }
 
     @Test
-    fun `the launcher font picker reaches the ceiling`() {
+    fun `the launcher font picker stops below its pinned mini-home`() {
         val fraction = expandAndMeasure {
             PickFontBottomSheet(selectedFontName = FONT_KEY_LAUNCHER, onFontSelected = {}, onDismissRequest = {})
         }
 
-        assertEquals(EXPANDED_FRACTION, fraction, FRACTION_TOLERANCE)
+        assertStopsBelowThePreview(fraction)
     }
 
     @Test
-    fun `the palette picker reaches the ceiling`() {
+    fun `the palette picker stops below its pinned mini-home`() {
         val fraction = expandAndMeasure {
             PickPaletteBottomSheet(selectedPaletteName = "", onPaletteSelected = {}, onDismissRequest = {})
         }
 
-        assertEquals(EXPANDED_FRACTION, fraction, FRACTION_TOLERANCE)
+        assertStopsBelowThePreview(fraction)
     }
 
     @Test
