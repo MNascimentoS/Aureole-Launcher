@@ -71,11 +71,12 @@ import dev.mnascimentos.aureole.feature.home.components.widgets.extensions.close
 import dev.mnascimentos.aureole.feature.home.components.widgets.extensions.openWidgetPopup
 import dev.mnascimentos.aureole.feature.home.components.widgets.extensions.removeWidgetWithUndo
 import dev.mnascimentos.aureole.feature.home.components.widgets.extensions.reorderWidgetsWithUndo
-import dev.mnascimentos.aureole.feature.home.components.widgets.extensions.startAddingWidgetGroup
 import dev.mnascimentos.aureole.feature.home.components.widgets.extensions.setShowWidgetPicker
 import dev.mnascimentos.aureole.feature.home.components.widgets.extensions.setShowWidgetResizeDialog
 import dev.mnascimentos.aureole.feature.home.components.widgets.extensions.setTargetWidgetStackId
+import dev.mnascimentos.aureole.feature.home.components.widgets.extensions.setWidgetFit
 import dev.mnascimentos.aureole.feature.home.components.widgets.extensions.setWidgetRowHeight
+import dev.mnascimentos.aureole.feature.home.components.widgets.extensions.startAddingWidgetGroup
 import dev.mnascimentos.aureole.feature.home.extensions.changeFont
 import dev.mnascimentos.aureole.feature.home.extensions.changePalette
 import dev.mnascimentos.aureole.feature.home.extensions.onUndo
@@ -87,7 +88,6 @@ import dev.mnascimentos.aureole.feature.home.grid.extensions.cancelGridEditMode
 import dev.mnascimentos.aureole.feature.home.grid.extensions.deleteGridItem
 import dev.mnascimentos.aureole.feature.home.grid.extensions.dismissGridError
 import dev.mnascimentos.aureole.feature.home.grid.extensions.enterGridEditMode
-import dev.mnascimentos.aureole.feature.home.grid.extensions.resizeOnHome
 import dev.mnascimentos.aureole.feature.home.grid.extensions.moveChildInScrollView
 import dev.mnascimentos.aureole.feature.home.grid.extensions.moveGridItem
 import dev.mnascimentos.aureole.feature.home.grid.extensions.openAddContainerForParent
@@ -96,6 +96,7 @@ import dev.mnascimentos.aureole.feature.home.grid.extensions.removeGridItemWithU
 import dev.mnascimentos.aureole.feature.home.grid.extensions.resetGridItems
 import dev.mnascimentos.aureole.feature.home.grid.extensions.resizeChildInScrollView
 import dev.mnascimentos.aureole.feature.home.grid.extensions.resizeGridItem
+import dev.mnascimentos.aureole.feature.home.grid.extensions.resizeOnHome
 import dev.mnascimentos.aureole.feature.home.grid.extensions.saveGridEditMode
 import dev.mnascimentos.aureole.feature.home.grid.extensions.setEditingGridItem
 import dev.mnascimentos.aureole.feature.home.grid.extensions.setShowAddContainerDialog
@@ -181,6 +182,7 @@ class HomeActionsFactory(
         val gridBase = base.copy(
             onEnterGridEditMode = { viewModel.enterGridEditMode() },
             onResizeOnHome = { viewModel.resizeOnHome(it) },
+            onSetWidgetFit = { id, fit -> viewModel.setWidgetFit(id, fit) },
             onCancelGridEditMode = { viewModel.cancelGridEditMode() },
             onSaveGridEditMode = { viewModel.saveGridEditMode() },
             onUpdateGridOrientation = { cols, rows -> viewModel.updateGridItemsOrientation(cols, rows) },

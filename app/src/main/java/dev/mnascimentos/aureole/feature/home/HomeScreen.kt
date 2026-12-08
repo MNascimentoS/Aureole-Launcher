@@ -343,7 +343,8 @@ private fun HomeEditGridItemOverlay(config: HomeOverlaysConfig) {
                     widgets = config.uiState.getWidgetIdsForStack(editingItem.id),
                     appWidgetHost = config.appWidgetHost,
                     isIndicatorEnabled = config.uiState.isWidgetDotsEnabled(editingItem.id),
-                    hazeState = if (config.uiState.isHazeEnabled) config.hazeState else null
+                    hazeState = if (config.uiState.isHazeEnabled) config.hazeState else null,
+                    fits = config.uiState.widgetFits
                 ),
                 actions = EditWidgetGroupActions(
                     onToggleIndicator = { config.actions.onToggleWidgetStackDots(editingItem.id) },
@@ -352,7 +353,8 @@ private fun HomeEditGridItemOverlay(config: HomeOverlaysConfig) {
                     onDismissRequest = config.actions.onCloseEditGridItemDialog,
                     onReorderWidgets = { config.actions.onReorderWidgets(it, editingItem.id) },
                     onSettingsClick = config.actions.onSettingsClick,
-                    onResizeOnHome = { config.actions.onResizeOnHome(editingItem.id) }
+                    onResizeOnHome = { config.actions.onResizeOnHome(editingItem.id) },
+                    onFitChange = config.actions.onSetWidgetFit
                 )
             )
         } else {

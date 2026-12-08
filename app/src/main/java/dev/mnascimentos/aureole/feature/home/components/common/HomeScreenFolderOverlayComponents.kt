@@ -132,7 +132,8 @@ private fun WidgetStackOverlay(
                 widgets = uiState.getWidgetIdsForStack(state.stackId),
                 appWidgetHost = appWidgetHost,
                 isIndicatorEnabled = uiState.isWidgetDotsEnabled(state.stackId),
-                hazeState = if (uiState.isHazeEnabled) hazeState else null
+                hazeState = if (uiState.isHazeEnabled) hazeState else null,
+                fits = uiState.widgetFits
             ),
             actions = EditWidgetGroupActions(
                 onToggleIndicator = { actions.onToggleWidgetStackDots(state.stackId) },
@@ -141,7 +142,8 @@ private fun WidgetStackOverlay(
                 onDismissRequest = actions.onCloseWidgetStackBottomSheet,
                 onReorderWidgets = { actions.onReorderWidgets(it, state.stackId) },
                 onSettingsClick = actions.onSettingsClick,
-                onResizeOnHome = { actions.onResizeOnHome(state.stackId) }
+                onResizeOnHome = { actions.onResizeOnHome(state.stackId) },
+                onFitChange = actions.onSetWidgetFit
             )
         )
     }

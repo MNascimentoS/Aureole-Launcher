@@ -4,6 +4,7 @@ import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -32,10 +33,12 @@ import dev.mnascimentos.aureole.core.designsystem.model.AureoleEditOverlayParams
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleDS
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleLauncherTheme
 import dev.mnascimentos.aureole.core.designsystem.utils.AureolePreview
+import dev.mnascimentos.aureole.core.designsystem.utils.reportsSheetScroll
 import dev.mnascimentos.aureole.feature.home.components.widgets.model.EditWidgetCarouselParams
 import dev.mnascimentos.aureole.feature.home.components.widgets.model.EditWidgetGroupActions
 import dev.mnascimentos.aureole.feature.home.components.widgets.model.EditWidgetGroupParams
 import dev.mnascimentos.aureole.feature.home.components.widgets.model.EditWidgetSheetParams
+import dev.mnascimentos.aureole.feature.home.components.widgets.model.WidgetFit
 import dev.mnascimentos.aureole.feature.home.components.widgets.model.WidgetStackDraft
 import dev.mnascimentos.aureole.feature.home.components.widgets.model.widgetStepTarget
 import kotlinx.coroutines.delay
@@ -96,10 +99,12 @@ fun EditWidgetGroupScreen(
                     params = EditWidgetSheetParams(
                         widgets = draft.widgets,
                         selected = draft.selected,
-                        isIndicatorEnabled = params.isIndicatorEnabled
+                        isIndicatorEnabled = params.isIndicatorEnabled,
+                        selectedFit = draft.selected?.let { params.fits[it] } ?: WidgetFit.DEFAULT
                     ),
                     onToggleIndicator = actions.onToggleIndicator,
                     onStep = step,
+                    onFitChange = actions.onFitChange,
                     onResizeOnHome = {
                         resizesOnHome = true
                         isVisible = false
@@ -135,7 +140,8 @@ private fun StackPreview(
             onSelectWidget = draft::select,
             onMoveWidget = draft::drag,
             onMoveEnd = { if (draft.widgets != params.widgets) actions.onReorderWidgets(draft.widgets) },
-            onStepWidget = onStep
+            onStepWidget = onStep,
+            fits = params.fits
         )
     )
 }
@@ -146,9 +152,17 @@ private fun EditWidgetGroupSheetContent(
     params: EditWidgetSheetParams,
     onToggleIndicator: () -> Unit,
     onStep: (id: Int, towardsStart: Boolean) -> Unit,
+    onFitChange: (Int, WidgetFit) -> Unit,
     onResizeOnHome: () -> Unit
 ) {
-    Column(modifier = Modifier.padding(bottom = AureoleDS.dimens.xLarge)) {
+    // It scrolls inside the sheet now that the selected widget has its fit too (widgets-refactor RF-07).
+    val sheetScroll = rememberScrollState()
+    Column(
+        modifier = Modifier
+            .reportsSheetScroll(sheetScroll)
+            .verticalScroll(sheetScroll)
+            .padding(bottom = AureoleDS.dimens.xLarge)
+    ) {
         // The group is resized on the home, in the Layout mode, with its handles shown (RF-06, D-05 C).
         AureoleMenuRow(
             MenuRowParams(
@@ -161,6 +175,8 @@ private fun EditWidgetGroupSheetContent(
         params.selected?.let { id ->
             // The row follows the ‹ › of the card: both move the selected widget one step (RF-05, D-04 F).
             WidgetMoveRow(params = widgetMoveParams(params.widgets, id) { start -> onStep(id, start) })
+            // How the selected widget sits in its card; each widget keeps its own (RF-07, RF-08, D-06 A).
+            WidgetFitSection(selected = params.selectedFit, onSelect = { fit -> onFitChange(id, fit) })
         }
         AureoleSwitchRow(
             SwitchRowParams(

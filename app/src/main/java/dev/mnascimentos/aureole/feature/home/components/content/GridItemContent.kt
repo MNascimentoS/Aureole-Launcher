@@ -27,7 +27,6 @@ import dev.mnascimentos.aureole.feature.home.model.GridItemContentParams
 import dev.mnascimentos.aureole.feature.home.model.LocalHomeActions
 import dev.mnascimentos.aureole.feature.home.model.MainUiState
 
-private const val DEFAULT_WIDGET_MAX_HEIGHT = 360
 
 /** The clock [item] of the grid, drawn with the config saved for its id. */
 @Composable

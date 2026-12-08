@@ -35,7 +35,9 @@ data class EditWidgetCarouselParams(
     val onMoveWidget: (Int, Int) -> Unit = { _, _ -> },
     val onMoveEnd: () -> Unit = {},
     /** The ‹ › of the selected card (or TalkBack) moved a widget one step: towards the start when true (RF-05). */
-    val onStepWidget: (id: Int, towardsStart: Boolean) -> Unit = { _, _ -> }
+    val onStepWidget: (id: Int, towardsStart: Boolean) -> Unit = { _, _ -> },
+    /** How each widget sits in its card (RF-07). */
+    val fits: Map<Int, WidgetFit> = emptyMap()
 )
 
 /**
@@ -55,7 +57,9 @@ data class EditWidgetGroupParams(
     val widgets: List<Int>,
     val appWidgetHost: AppWidgetHost? = null,
     val isIndicatorEnabled: Boolean = true,
-    val hazeState: HazeState? = null
+    val hazeState: HazeState? = null,
+    /** How each widget sits in its card (widgets-refactor RF-07); missing ones use [WidgetFit.DEFAULT]. */
+    val fits: Map<Int, WidgetFit> = emptyMap()
 )
 
 data class EditWidgetGroupActions(
@@ -68,7 +72,9 @@ data class EditWidgetGroupActions(
     /** Opens the Aureole settings from the sheet's header logo; null hides the logo. */
     val onSettingsClick: (() -> Unit)? = null,
     /** "Resize on home": after the editor slides out, the Layout mode opens on this group (RF-06, D-05 C). */
-    val onResizeOnHome: () -> Unit = {}
+    val onResizeOnHome: () -> Unit = {},
+    /** A new fit for one widget; the others keep theirs (RF-07, D-06 A). */
+    val onFitChange: (widgetId: Int, fit: WidgetFit) -> Unit = { _, _ -> }
 )
 
 data class StackedWidgetConfig(
@@ -121,5 +127,7 @@ data class StackedWidgetPagerParams(
 data class EditWidgetSheetParams(
     val widgets: List<Int>,
     val selected: Int?,
-    val isIndicatorEnabled: Boolean
+    val isIndicatorEnabled: Boolean,
+    /** The fit of the selected widget (RF-07). */
+    val selectedFit: WidgetFit = WidgetFit.DEFAULT
 )

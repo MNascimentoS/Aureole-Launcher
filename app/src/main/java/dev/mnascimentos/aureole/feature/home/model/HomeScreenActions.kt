@@ -14,6 +14,7 @@ import dev.mnascimentos.aureole.core.designsystem.palette.ThemeColorRef
 import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.FolderViewIntent
 import dev.mnascimentos.aureole.feature.home.components.onboarding.model.OnboardingActions
 import dev.mnascimentos.aureole.feature.home.grid.model.GridGestureTracker
+import dev.mnascimentos.aureole.feature.home.components.widgets.model.WidgetFit
 
 data class HomeScreenActions(
     val onWidgetRowHeightChanged: (Dp) -> Unit,
@@ -63,6 +64,8 @@ data class HomeScreenActions(
     val onEnterGridEditMode: () -> Unit = {},
     /** Closes the editor of the item and opens the Layout mode focused on it (widgets-refactor RF-06). */
     val onResizeOnHome: (String) -> Unit = {},
+    /** How one widget sits in its card (widgets-refactor RF-07). */
+    val onSetWidgetFit: (Int, WidgetFit) -> Unit = { _, _ -> },
     val onCancelGridEditMode: () -> Unit = {},
     val onSaveGridEditMode: () -> Unit = {},
     val onUpdateGridOrientation: (Int, Int) -> Unit = { _, _ -> },

@@ -43,7 +43,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.viewinterop.AndroidView
 import dev.mnascimentos.aureole.R
 import dev.mnascimentos.aureole.composable.reorder.ReorderableRow
 import dev.mnascimentos.aureole.composable.reorder.model.ReorderableActions
@@ -58,6 +57,7 @@ import dev.mnascimentos.aureole.core.designsystem.utils.LocalAnimatedVisibilityS
 import dev.mnascimentos.aureole.core.designsystem.utils.LocalSharedTransitionScope
 import dev.mnascimentos.aureole.feature.home.components.widgets.model.EditWidgetCarouselParams
 import dev.mnascimentos.aureole.feature.home.components.widgets.model.RevealScrollParams
+import dev.mnascimentos.aureole.feature.home.components.widgets.model.WidgetFit
 import dev.mnascimentos.aureole.feature.home.components.widgets.model.revealScrollTarget
 import dev.mnascimentos.aureole.feature.home.components.widgets.model.widgetCardHeight
 import dev.mnascimentos.aureole.feature.home.components.widgets.model.widgetCardWidth
@@ -146,7 +146,8 @@ internal fun MovableWidgetCard(widgetId: Int, isCurrent: Boolean, size: DpSize, 
             appWidgetHost = params.appWidgetHost,
             isCurrent = isCurrent,
             size = size,
-            onSelect = { params.onSelectWidget(widgetId) }
+            onSelect = { params.onSelectWidget(widgetId) },
+            fit = params.fits[widgetId] ?: WidgetFit.DEFAULT
         )
         if (isCurrent && params.currentWidgets.size > 1) WidgetCardMoveOverlay(params = move)
     }
@@ -189,7 +190,8 @@ internal fun WidgetPreviewCard(
     appWidgetHost: AppWidgetHost?,
     isCurrent: Boolean,
     size: DpSize,
-    onSelect: () -> Unit
+    onSelect: () -> Unit,
+    fit: WidgetFit = WidgetFit.DEFAULT
 ) {
     val sharedTransitionScope = LocalSharedTransitionScope.current
     val animatedVisibilityScope = LocalAnimatedVisibilityScope.current
@@ -218,10 +220,8 @@ internal fun WidgetPreviewCard(
         contentAlignment = Alignment.Center
     ) {
         if (appWidgetHost != null) {
-            AndroidView(
-                factory = { ctx -> createWidgetHostView(ctx, appWidgetHost, widgetId) },
-                modifier = Modifier.fillMaxSize()
-            )
+            // As on the home: sized by its fit, the provider told the size (widgets-refactor RF-07).
+            FittedWidgetView(widgetId = widgetId, appWidgetHost = appWidgetHost, fit = fit)
             TouchShield()
         } else {
             Text(

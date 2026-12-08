@@ -1,9 +1,6 @@
 package dev.mnascimentos.aureole.feature.home.components.widgets
 
 import android.appwidget.AppWidgetHost
-import android.appwidget.AppWidgetHostView
-import android.appwidget.AppWidgetManager
-import android.view.View
 import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
@@ -30,8 +27,8 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.rememberNestedScrollInteropConnection
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.viewinterop.AndroidView
 import dev.mnascimentos.aureole.composable.LocalHomeUiState
+import dev.mnascimentos.aureole.feature.home.components.widgets.model.WidgetFit
 import dev.mnascimentos.aureole.composable.widgets.AddWidgetButton
 import dev.mnascimentos.aureole.composable.widgets.WidgetPositionIndicatorBar
 import dev.mnascimentos.aureole.core.designsystem.model.LocalLeftHanded
@@ -194,21 +191,12 @@ private fun WidgetHostItem(
                 }
             }
     ) {
-        AndroidView(
-            factory = { context -> createWidgetHostView(context, appWidgetHost, widgetId) },
-            update = { view -> updateWidgetHostView(view, widgetId) },
-            modifier = Modifier.fillMaxSize().nestedScroll(rememberNestedScrollInteropConnection())
+        FittedWidgetView(
+            widgetId = widgetId,
+            appWidgetHost = appWidgetHost,
+            fit = LocalHomeUiState.current.widgetFits[widgetId] ?: WidgetFit.DEFAULT,
+            viewModifier = Modifier.nestedScroll(rememberNestedScrollInteropConnection())
         )
-    }
-}
-
-private fun updateWidgetHostView(view: View, widgetId: Int) {
-    if (view is AppWidgetHostView) {
-        val appWidgetManager = AppWidgetManager.getInstance(view.context)
-        val appWidgetInfo = appWidgetManager.getAppWidgetInfo(widgetId)
-        if (appWidgetInfo != null) {
-            applyWidgetOptionsIfNeeded(view, widgetId, appWidgetManager, appWidgetInfo)
-        }
     }
 }
 

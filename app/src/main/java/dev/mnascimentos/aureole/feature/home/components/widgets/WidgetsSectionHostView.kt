@@ -1,12 +1,10 @@
 package dev.mnascimentos.aureole.feature.home.components.widgets
 
 import android.appwidget.AppWidgetHost
-import android.appwidget.AppWidgetHostView
 import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProviderInfo
 import android.content.Context
 import android.graphics.Color
-import android.os.Bundle
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
@@ -16,42 +14,6 @@ import dev.mnascimentos.aureole.R
 import timber.log.Timber
 
 private const val WIDGET_NOT_AVAILABLE_TEXT = "Widget indisponível"
-
-internal fun applyWidgetOptionsIfNeeded(
-    view: AppWidgetHostView,
-    widgetId: Int,
-    appWidgetManager: AppWidgetManager,
-    appWidgetInfo: AppWidgetProviderInfo
-) {
-    val density = view.context.resources.displayMetrics.density
-    val measuredWidthDp = if (view.width > 0) {
-        (view.width / density).toInt()
-    } else {
-        view.context.resources.configuration.screenWidthDp
-    }
-    val measuredHeightDp = if (view.height > 0) {
-        (view.height / density).toInt()
-    } else {
-        appWidgetInfo.minHeight
-    }
-    val tagKey = "${measuredWidthDp}x$measuredHeightDp"
-    if (view.tag != tagKey) {
-        view.tag = tagKey
-        val options = Bundle().apply {
-            putInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, appWidgetInfo.minWidth)
-            putInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, appWidgetInfo.minHeight)
-            putInt(
-                AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH,
-                measuredWidthDp.coerceAtLeast(appWidgetInfo.minWidth)
-            )
-            putInt(
-                AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT,
-                measuredHeightDp.coerceAtLeast(appWidgetInfo.minHeight)
-            )
-        }
-        appWidgetManager.updateAppWidgetOptions(widgetId, options)
-    }
-}
 
 internal fun createWidgetHostView(
     context: Context,
@@ -65,20 +27,7 @@ internal fun createWidgetHostView(
     val appWidgetInfo = appWidgetManager.getAppWidgetInfo(widgetId)
     return if (appWidgetInfo != null) {
         try {
-            val displayMetrics = context.resources.displayMetrics
-            val widthDp = (displayMetrics.widthPixels / displayMetrics.density).toInt().coerceAtLeast(
-                appWidgetInfo.minWidth
-            )
-            val heightDp = (displayMetrics.heightPixels / displayMetrics.density).toInt().coerceAtLeast(
-                appWidgetInfo.minHeight
-            )
-            val options = Bundle().apply {
-                putInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, appWidgetInfo.minWidth)
-                putInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, appWidgetInfo.minHeight)
-                putInt(AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH, widthDp)
-                putInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, heightDp)
-            }
-            appWidgetManager.updateAppWidgetOptions(widgetId, options)
+            // The size goes to the provider once the view knows it (FittedWidgetView, widgets-refactor RF-07).
             val hostView = appWidgetHost.createView(context, widgetId, appWidgetInfo)
             hostView.layoutParams = FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,

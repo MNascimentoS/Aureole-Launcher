@@ -43,7 +43,8 @@ fun HomeViewModel.loadWidgetSettings() {
             topWidgetIds = topIds,
             widgetStacks = widgetMap,
             widgetRowHeight = savedHeight.dp,
-            widgetStackDots = dotsMap
+            widgetStackDots = dotsMap,
+            widgetFits = readWidgetFits(widgetMap.values.flatten())
         )
     }
 }
@@ -190,6 +191,7 @@ fun HomeViewModel.removeWidgetId(
     }
     widgetRepository.saveWidgetIdsForStack(stackId, newList)
     applyDotsRule(stackId, before = currentList.size, after = newList.size)
+    dropWidgetFit(widgetId)
 }
 
 fun HomeViewModel.reorderWidgets(

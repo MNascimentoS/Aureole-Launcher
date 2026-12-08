@@ -223,6 +223,10 @@
     <string name="home_widget_add">Adicionar widget</string>
     <string name="home_widget_app_settings">Configurações do App</string>
     <string name="home_widget_resize_on_home">Redimensionar na home</string>
+    <string name="home_widget_fit_title">Encaixe do widget</string>
+    <string name="home_widget_fit_fit">Ajustar</string>
+    <string name="home_widget_fit_stretch">Esticar</string>
+    <string name="home_widget_fit_original">Original</string>
     <string name="home_widget_resize_group">Redimensionar grupo</string>
     <string name="home_widget_toggle_indicator">Alternar Indicador de Posição</string>
     <string name="home_widget_move_label">Mover</string>

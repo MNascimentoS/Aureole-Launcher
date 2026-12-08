@@ -11,6 +11,7 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import dev.mnascimentos.aureole.core.data.model.LauncherItemState
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleLauncherTheme
 import dev.mnascimentos.aureole.feature.home.components.widgets.model.EditWidgetGroupActions
@@ -56,7 +57,7 @@ class EditWidgetGroupScreenTest {
         composeTestRule.waitForIdle()
 
         composeTestRule.onNodeWithText("Widgets").assertIsDisplayed()
-        composeTestRule.onNodeWithText("Show widget indicator").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Show widget indicator").performScrollTo().assertIsDisplayed()
     }
 
     @Test
@@ -108,7 +109,7 @@ class EditWidgetGroupScreenTest {
         setScreen(isIndicatorEnabled = true, onToggle = {}, onAdd = {})
 
         composeTestRule.onNodeWithText("LIVE PREVIEW").assertDoesNotExist()
-        composeTestRule.onNodeWithText("Show widget indicator").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Show widget indicator").performScrollTo().assertIsDisplayed()
         composeTestRule.onNodeWithText("•••").assertDoesNotExist()
     }
 
@@ -117,7 +118,7 @@ class EditWidgetGroupScreenTest {
         var toggled = 0
         setScreen(isIndicatorEnabled = false, onToggle = { toggled++ }, onAdd = {})
 
-        composeTestRule.onNodeWithText("Show widget indicator").performClick()
+        composeTestRule.onNodeWithText("Show widget indicator").performScrollTo().performClick()
 
         assertEquals(1, toggled)
     }

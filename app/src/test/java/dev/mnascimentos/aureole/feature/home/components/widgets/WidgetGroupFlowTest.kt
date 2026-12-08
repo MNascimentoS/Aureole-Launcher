@@ -21,7 +21,9 @@ import dev.mnascimentos.aureole.feature.home.components.widgets.extensions.addWi
 import dev.mnascimentos.aureole.feature.home.components.widgets.extensions.cancelAddingWidgetGroup
 import dev.mnascimentos.aureole.feature.home.components.widgets.extensions.removeWidgetId
 import dev.mnascimentos.aureole.feature.home.components.widgets.extensions.removeWidgetWithUndo
+import dev.mnascimentos.aureole.feature.home.components.widgets.extensions.setWidgetFit
 import dev.mnascimentos.aureole.feature.home.components.widgets.extensions.startAddingWidgetGroup
+import dev.mnascimentos.aureole.feature.home.components.widgets.model.WidgetFit
 import dev.mnascimentos.aureole.feature.home.components.widgets.model.isWidgetDotsEnabled
 import dev.mnascimentos.aureole.feature.home.components.widgets.model.widgetDotsKey
 import dev.mnascimentos.aureole.feature.home.extensions.onUndo
@@ -243,6 +245,30 @@ class WidgetGroupFlowTest {
         vm.saveGridEditMode()
         assertEquals(null, vm.uiState.value.gridEditFocusId)
         assertFalse(vm.uiState.value.isGridEditMode)
+    }
+
+    @Test
+    fun `each widget keeps its own fit, and removing one erases its fit, back with undo`() {
+        val vm = emptyHome()
+        val group = LauncherItemState(id = "g", type = LauncherItemType.WIDGET_LIST)
+        vm.updateUiState {
+            it.copy(
+                gridItems = listOf(group),
+                widgetStacks = mapOf("g" to listOf(1, 2)),
+                onboarding = OnboardingUiState(stage = OnboardingStage.COMPLETED)
+            )
+        }
+
+        vm.setWidgetFit(1, WidgetFit.FIT)
+        assertEquals(WidgetFit.FIT, vm.uiState.value.widgetFits[1])
+        assertEquals(null, vm.uiState.value.widgetFits[2])
+        assertEquals("fit", widgetRepository.getWidgetFitKey(1))
+
+        vm.removeWidgetWithUndo(1, targetStackId = "g")
+        assertEquals(null, widgetRepository.getWidgetFitKey(1))
+        vm.onUndo()
+        assertEquals(WidgetFit.FIT, vm.uiState.value.widgetFits[1])
+        assertEquals("fit", widgetRepository.getWidgetFitKey(1))
     }
 
     private companion object {

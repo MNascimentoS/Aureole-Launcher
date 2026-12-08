@@ -5,11 +5,11 @@ import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProviderInfo
 import android.content.ActivityNotFoundException
 import android.content.Intent
-import android.os.Bundle
 import dev.mnascimentos.aureole.feature.home.HomeViewModel
 import dev.mnascimentos.aureole.feature.home.components.widgets.extensions.addWidgetId
 import dev.mnascimentos.aureole.feature.home.components.widgets.extensions.removeWidgetId
 import dev.mnascimentos.aureole.feature.home.components.widgets.extensions.setPendingWidgetId
+import dev.mnascimentos.aureole.feature.home.components.widgets.model.WidgetSizeDp
 import timber.log.Timber
 
 class WidgetHostManager(
@@ -104,23 +104,10 @@ class WidgetHostManager(
         viewModel.setPendingWidgetId(-1)
     }
 
+    /** Until it is shown, the provider gets the size it asks for (widgets-refactor RF-07). */
     private fun updateWidgetOptions(widgetId: Int, provider: AppWidgetProviderInfo?) {
-        if (provider == null || widgetId == AppWidgetManager.INVALID_APPWIDGET_ID) return
-        try {
-            val options = Bundle().apply {
-                putInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, provider.minWidth)
-                putInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, provider.minHeight)
-                putInt(AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH, provider.minWidth * 2)
-                putInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, provider.minHeight * 2)
-            }
-            appWidgetManager.updateAppWidgetOptions(widgetId, options)
-        } catch (e: IllegalArgumentException) {
-            Timber.tag(TAG).e(e, "Failed to update widget options for id $widgetId")
-        } catch (e: IllegalStateException) {
-            Timber.tag(TAG).e(e, "Failed to update widget options for id $widgetId")
-        } catch (e: SecurityException) {
-            Timber.tag(TAG).e(e, "Failed to update widget options for id $widgetId")
-        }
+        if (provider == null) return
+        appWidgetManager.sendWidgetSize(widgetId, WidgetSizeDp(provider.minWidth.toFloat(), provider.minHeight.toFloat()))
     }
 
     fun removeWidget(widgetId: Int, targetStackId: String? = null) {
