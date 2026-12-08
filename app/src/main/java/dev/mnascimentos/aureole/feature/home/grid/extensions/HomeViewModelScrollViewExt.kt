@@ -80,7 +80,7 @@ fun HomeViewModel.addChildToScrollView(
             editingGridItem = updatedEditingItem,
             showAddContainerDialog = false,
             targetParentContainerId = null,
-            isAddingSingleWidget = false,
+            isAddingWidgetGroup = false,
             gridErrorMessage = null,
         )
     }

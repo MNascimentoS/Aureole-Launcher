@@ -142,10 +142,9 @@
     <string name="home_customize_item_clock">Relógio</string>
     <string name="home_customize_item_apps_list">Lista de apps</string>
     <string name="home_customize_item_container">Grupo de apps e pastas</string>
-    <string name="home_customize_item_widget_group">Grupo de widgets</string>
+    <string name="home_customize_item_widgets">Widgets</string>
     <string name="home_customize_item_scrollview">Grupo rolável</string>
     <string name="home_customize_item_quick_button">Botão rápido</string>
-    <string name="home_customize_item_widget">Widget</string>
     <string name="home_customize_item_settings">Configurações</string>
     <string name="home_customize_aureole_settings">Configurações do Aureole</string>
     <string name="settings_advanced_update_new_available">Nova atualização disponível</string>
@@ -209,7 +208,7 @@
     <string name="home_favorites_remove">Remover dos favoritos</string>
 
     <!-- Widgets -->
-    <string name="home_widget_stack_title">Pilha de Widgets</string>
+    <string name="home_widget_stack_title">Widgets</string>
     <string name="home_widget_show_indicator">Mostrar indicador de posição</string>
     <string name="home_widget_picker_search_placeholder">Pesquisar widgets&#8230;</string>
     <string name="home_widget_picker_none_found">Nenhum widget encontrado.</string>
@@ -218,7 +217,7 @@
         <item quantity="many">%1$d Widgets</item>
         <item quantity="other">%1$d Widgets</item>
     </plurals>
-    <string name="home_widget_group">Grupo de Widgets</string>
+    <string name="home_widget_group">Widgets</string>
     <string name="home_widget_unavailable">Widget indisponível</string>
     <string name="home_widget_tap_to_configure">Toque para reconfigurar widget</string>
     <string name="home_widget_add">Adicionar widget</string>
@@ -254,7 +253,7 @@
     <string name="home_container_add_nested_title">Adicionar ao grupo rolável</string>
     <string name="home_container_add_clock">Relógio</string>
     <string name="home_container_add_shortcuts_container">Grupo de apps e pastas</string>
-    <string name="home_container_add_widget_list">Grupo de Widgets do Android</string>
+    <string name="home_container_add_widget_list">Widgets</string>
     <string name="home_container_add_quick_button">Botão rápido</string>
     <string name="home_container_add_scroll_view">Grupo rolável</string>
 
@@ -263,8 +262,6 @@
 
     <string name="home_folder_opened_empty">Nenhum app na pasta</string>
 
-    <string name="home_grid_widget_label">Widget</string>
-    <string name="home_grid_widget_unconfigured">Widget não configurado</string>
 
     <!-- New Strings for Task 1 -->
     <string name="settings_appearance_blur_opacity_low">Baixa</string>
@@ -305,8 +302,7 @@
     <string name="home_apps_list_section_favorites">Favoritos</string>
     <string name="home_apps_list_section_all">Todos os apps</string>
     <string name="home_grid_item_shortcuts">Atalhos</string>
-    <string name="home_grid_item_widget">Widget</string>
-    <string name="home_grid_item_widget_group">Grupo de Widgets</string>
+    <string name="home_grid_item_widget_group">Widgets</string>
     <string name="home_grid_item_scroll_view">Grupo rolável</string>
     <string name="home_grid_item_quick_button">Botão rápido</string>
     <string name="home_grid_item_container">Grupo de apps e pastas</string>
@@ -651,7 +647,7 @@
     <string name="home_container_add_clock_subtitle">Hora, data e uma mensagem</string>
     <string name="home_container_add_apps_list_subtitle">Todos os apps, em ordem alfabética</string>
     <string name="home_container_add_group_subtitle">Seus apps, pastas e atalhos juntos</string>
-    <string name="home_container_add_widget_list_subtitle">Widgets do Android empilhados</string>
+    <string name="home_container_add_widget_list_subtitle">Um ou mais widgets do Android</string>
     <string name="home_container_add_quick_button_subtitle">Uma ação do sistema num toque</string>
     <string name="home_container_add_scroll_view_subtitle">Componentes que rolam de lado</string>
     <string name="home_container_add_start_here">Comece aqui</string>

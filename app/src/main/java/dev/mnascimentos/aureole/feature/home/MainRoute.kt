@@ -20,7 +20,7 @@ import dev.mnascimentos.aureole.composable.LocalHomeUiState
 import dev.mnascimentos.aureole.core.designsystem.model.LocalLeftHanded
 import dev.mnascimentos.aureole.feature.home.components.onboarding.extensions.refreshDefaultLauncherStatus
 import dev.mnascimentos.aureole.feature.home.components.widgets.WidgetHostManager
-import dev.mnascimentos.aureole.feature.home.components.widgets.extensions.setIsAddingSingleWidget
+import dev.mnascimentos.aureole.feature.home.components.widgets.extensions.cancelAddingWidgetGroup
 import dev.mnascimentos.aureole.feature.home.components.widgets.extensions.setPendingWidgetId
 import dev.mnascimentos.aureole.feature.home.extensions.handleBackNavigation
 import dev.mnascimentos.aureole.feature.home.model.HomeScreenActions
@@ -120,7 +120,7 @@ private fun handleWidgetResult(
         } else {
             appWidgetHost.deleteAppWidgetId(pendingWidgetId)
             viewModel.setPendingWidgetId(-1)
-            viewModel.setIsAddingSingleWidget(false)
+            viewModel.cancelAddingWidgetGroup()
         }
     }
 }

@@ -149,7 +149,11 @@ data class MainUiState(
     val editingShortcutType: String? = null,
     val targetParentContainerId: String? = null,
     val gridErrorMessage: TextResource? = null,
-    val isAddingSingleWidget: Boolean = false,
+    /**
+     * The widget picker is open to start a new "Widgets" group (widgets-refactor RF-02): the widget picked becomes a
+     * new group, in the scroll group of [targetParentContainerId] when set, and its editor opens.
+     */
+    val isAddingWidgetGroup: Boolean = false,
 
     // Side Panels
     val containers: Map<String, ContainerModel> = emptyMap(),

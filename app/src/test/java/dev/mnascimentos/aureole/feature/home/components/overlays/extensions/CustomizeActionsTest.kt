@@ -19,14 +19,12 @@ class CustomizeActionsTest {
 
         listOf(
             CustomizeAddItem.CONTAINER,
-            CustomizeAddItem.WIDGET_GROUP,
             CustomizeAddItem.QUICK_BUTTON
         ).forEach(actions::addCustomizeItem)
 
         assertEquals(
             listOf(
                 Call(LauncherItemType.SHORTCUTS_CONTAINER, null),
-                Call(LauncherItemType.WIDGET_LIST, null),
                 Call(LauncherItemType.QUICK_BUTTON, null)
             ),
             calls
@@ -90,17 +88,17 @@ class CustomizeActionsTest {
     }
 
     @Test
-    fun `when adding a widget, should flag a single widget and open the picker`() {
-        var single: Boolean? = null
-        var pickerArg: String? = "unset"
+    fun `when adding Widgets, should start a widget group from the picker and add no grid item yet`() {
+        var started = 0
+        var gridItems = 0
         val actions = createDefaultHomeScreenActions().copy(
-            onSetIsAddingSingleWidget = { single = it },
-            onAddWidgetClick = { pickerArg = it }
+            onAddWidgetGroup = { started++ },
+            onAddGridItem = { _, _, _ -> gridItems++ }
         )
 
-        actions.addCustomizeItem(CustomizeAddItem.WIDGET)
+        actions.addCustomizeItem(CustomizeAddItem.WIDGETS)
 
-        assertEquals(true, single)
-        assertEquals(null, pickerArg)
+        assertEquals(1, started)
+        assertEquals(0, gridItems)
     }
 }

@@ -206,62 +206,6 @@ class GridItemContentTest {
     }
 
     @Test
-    fun `when rendering SINGLE_APP_WIDGET without widgetId, should render unconfigured placeholder`() {
-        val params = createGridParams(LauncherItemType.SINGLE_APP_WIDGET, widgetId = null)
-        composeTestRule.setContent {
-            AureoleLauncherTheme {
-                CompositionLocalProvider(
-                    LocalHomeUiState provides MainUiState(),
-                    LocalLeftHanded provides (MainUiState()).isLeftHandedMode,
-                    LocalHomeActions provides createDefaultActions()
-                ) {
-                    GridItemContent(params = params)
-                }
-            }
-        }
-
-        val unconfiguredText = ApplicationProvider.getApplicationContext<Context>()
-            .getString(R.string.home_grid_widget_unconfigured)
-        composeTestRule.onNodeWithText(unconfiguredText).assertIsDisplayed()
-    }
-
-    @Test
-    fun `when rendering SINGLE_APP_WIDGET with invalid widgetId minus one, should render unconfigured placeholder`() {
-        val params = createGridParams(LauncherItemType.SINGLE_APP_WIDGET, widgetId = -1)
-        composeTestRule.setContent {
-            AureoleLauncherTheme {
-                CompositionLocalProvider(
-                    LocalHomeUiState provides MainUiState(),
-                    LocalLeftHanded provides (MainUiState()).isLeftHandedMode,
-                    LocalHomeActions provides createDefaultActions()
-                ) {
-                    GridItemContent(params = params)
-                }
-            }
-        }
-
-        val unconfiguredText = ApplicationProvider.getApplicationContext<Context>()
-            .getString(R.string.home_grid_widget_unconfigured)
-        composeTestRule.onNodeWithText(unconfiguredText).assertIsDisplayed()
-    }
-
-    @Test
-    fun `when valid widgetId and null host, should render single app widget view`() {
-        val params = createGridParams(LauncherItemType.SINGLE_APP_WIDGET, widgetId = 101)
-        composeTestRule.setContent {
-            AureoleLauncherTheme {
-                CompositionLocalProvider(
-                    LocalHomeUiState provides MainUiState(),
-                    LocalLeftHanded provides (MainUiState()).isLeftHandedMode,
-                    LocalHomeActions provides createDefaultActions()
-                ) {
-                    GridItemContent(params = params)
-                }
-            }
-        }
-    }
-
-    @Test
     fun `when folder clicked in GridContainerContent and folder is not opened, should open folder`() {
         var folderIntentReceived: FolderViewIntent? = null
         val actions = createDefaultActions().copy(

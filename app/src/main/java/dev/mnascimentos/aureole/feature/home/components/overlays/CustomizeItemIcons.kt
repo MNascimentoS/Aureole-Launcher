@@ -41,10 +41,9 @@ internal fun CustomizeItemIcon(item: CustomizeAddItem, tint: Color, modifier: Mo
         CustomizeAddItem.CLOCK -> icons.Calendar(modifier, tint)
         CustomizeAddItem.APPS_LIST -> icons.AllApps(modifier, tint)
         CustomizeAddItem.CONTAINER -> icons.VerticalContainer(modifier, tint)
-        CustomizeAddItem.WIDGET_GROUP -> icons.MultipleView(modifier, tint)
+        CustomizeAddItem.WIDGETS -> icons.MultipleView(modifier, tint)
         CustomizeAddItem.SCROLL_GROUP -> icons.ScrollGroup(modifier, tint)
         CustomizeAddItem.QUICK_BUTTON -> icons.Click(modifier, tint)
-        CustomizeAddItem.WIDGET -> icons.AddNew(modifier, tint)
         CustomizeAddItem.SETTINGS -> icons.Logo(
             modifier = modifier
                 .wrapContentSize(unbounded = true)

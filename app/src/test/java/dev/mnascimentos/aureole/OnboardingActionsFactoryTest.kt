@@ -75,7 +75,7 @@ class OnboardingActionsFactoryTest {
         onChooseFavorites = { id -> calls += "chooseFavorites:$id" },
         onOpenEditContainerDialog = { id -> calls += "container:$id" },
         onAddGridItem = { type, _, _ -> calls += "add:$type" },
-        onSetIsAddingSingleWidget = { adding -> calls += "singleWidget:$adding" },
+        onAddWidgetGroup = { calls += "widgetGroup" },
         onAddWidgetClick = { stack -> calls += "widgetPicker:$stack" },
         onOpenEditGridItemDialog = { item -> calls += "widgetGroup:${item.id}" },
         onOpenEditClockBottomSheet = { calls += "clock:$it" },

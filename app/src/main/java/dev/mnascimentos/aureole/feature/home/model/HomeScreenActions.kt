@@ -75,7 +75,8 @@ data class HomeScreenActions(
     val onDeleteGridItem: (String) -> Unit = {},
     val onRemoveGridItem: (String) -> Unit = {},
     val onDismissGridError: () -> Unit = {},
-    val onSetIsAddingSingleWidget: (Boolean) -> Unit = {},
+    /** Opens the widget picker to start a new "Widgets" group with the widget picked (widgets-refactor RF-02). */
+    val onAddWidgetGroup: () -> Unit = {},
     val onUpdateScrollViewOrientation: (String, ScrollOrientation) -> Unit = { _, _ -> },
     val onRemoveChildFromScrollView: (String, String) -> Unit = { _, _ -> },
     val onMoveChildInScrollView: (String, String, Boolean) -> Unit = { _, _, _ -> },

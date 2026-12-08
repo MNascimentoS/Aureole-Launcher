@@ -12,7 +12,6 @@ class OnboardingNewItemTest {
     fun `each item a step adds should have its chip`() {
         assertEquals(R.string.home_onboarding_new_clock, newItemChipRes(LauncherItemType.CLOCK))
         assertEquals(R.string.home_onboarding_new_widget, newItemChipRes(LauncherItemType.WIDGET_LIST))
-        assertEquals(R.string.home_onboarding_new_widget, newItemChipRes(LauncherItemType.SINGLE_APP_WIDGET))
         assertEquals(R.string.home_onboarding_new_favorites, newItemChipRes(LauncherItemType.APPS_LIST))
         assertEquals(R.string.home_onboarding_new_group, newItemChipRes(LauncherItemType.SHORTCUTS_CONTAINER))
     }

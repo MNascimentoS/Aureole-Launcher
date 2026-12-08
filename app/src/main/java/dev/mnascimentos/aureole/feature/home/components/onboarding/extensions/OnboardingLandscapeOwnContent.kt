@@ -9,8 +9,7 @@ import java.util.UUID
 private val OWN_CONTENT_TYPES = setOf(
     LauncherItemType.SHORTCUTS_CONTAINER,
     LauncherItemType.WIDGET_LIST,
-    LauncherItemType.SCROLL_VIEW,
-    LauncherItemType.SINGLE_APP_WIDGET
+    LauncherItemType.SCROLL_VIEW
 )
 
 internal fun randomItemId(): String = UUID.randomUUID().toString()
