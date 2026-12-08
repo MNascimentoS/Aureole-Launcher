@@ -2,7 +2,6 @@ package dev.mnascimentos.aureole.feature.home.components.widgets
 
 import android.appwidget.AppWidgetHost
 import android.appwidget.AppWidgetManager
-import android.appwidget.AppWidgetProviderInfo
 import android.content.Context
 import android.graphics.Color
 import android.view.Gravity

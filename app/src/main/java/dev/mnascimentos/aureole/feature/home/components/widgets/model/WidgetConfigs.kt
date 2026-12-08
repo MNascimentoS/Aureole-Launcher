@@ -71,8 +71,6 @@ data class EditWidgetGroupActions(
     val onReorderWidgets: (List<Int>) -> Unit = {},
     /** Opens the Aureole settings from the sheet's header logo; null hides the logo. */
     val onSettingsClick: (() -> Unit)? = null,
-    /** "Resize on home": after the editor slides out, the Layout mode opens on this group (RF-06, D-05 C). */
-    val onResizeOnHome: () -> Unit = {},
     /** A new fit for one widget; the others keep theirs (RF-07, D-06 A). */
     val onFitChange: (widgetId: Int, fit: WidgetFit) -> Unit = { _, _ -> },
     /** "Reconfigure": opens the provider's configuration screen of this widget again (RF-08). */

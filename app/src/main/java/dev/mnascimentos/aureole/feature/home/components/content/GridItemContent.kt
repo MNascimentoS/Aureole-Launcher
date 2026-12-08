@@ -27,7 +27,6 @@ import dev.mnascimentos.aureole.feature.home.model.GridItemContentParams
 import dev.mnascimentos.aureole.feature.home.model.LocalHomeActions
 import dev.mnascimentos.aureole.feature.home.model.MainUiState
 
-
 /** The clock [item] of the grid, drawn with the config saved for its id. */
 @Composable
 fun GridClockContent(
@@ -136,8 +135,9 @@ fun GridItemContent(params: GridItemContentParams) {
             uiState,
             isInScrollView = params.isInScrollView
         )
-        // A saved single widget is migrated on load; the branch only keeps the when exhaustive (widgets-refactor RF-03).
-        LauncherItemType.WIDGET_LIST, LauncherItemType.SINGLE_APP_WIDGET -> GridWidgetListContent(params)
+        // A saved single widget is migrated on load; the branch only keeps the when exhaustive (widgets-refactor).
+        LauncherItemType.WIDGET_LIST,
+        LauncherItemType.SINGLE_APP_WIDGET -> GridWidgetListContent(params)
         LauncherItemType.QUICK_BUTTON -> GridQuickButtonContent(item, actions)
         LauncherItemType.SCROLL_VIEW -> ScrollViewContainerContent(
             ScrollViewContainerParams(

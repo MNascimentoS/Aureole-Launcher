@@ -50,8 +50,7 @@ data class DynamicGridItemsParams(
     val isEditMode: Boolean,
     val metrics: GridMetricsTuple,
     val limits: GridLimits,
-    val actions: HomeScreenActions,
-    val focusItemId: String? = null
+    val actions: HomeScreenActions
 )
 
 data class GridEditModifierArgs(
@@ -103,9 +102,7 @@ data class GridMetricsTuple(
 
 data class GridEditConfig(
     val isEditMode: Boolean,
-    val limits: GridLimits = GridLimits(),
-    /** The item the Layout mode was opened for, in front of the others (`MainUiState.gridEditFocusId`). */
-    val focusItemId: String? = null
+    val limits: GridLimits = GridLimits()
 )
 
 data class DragTargetSlot(
@@ -194,7 +191,5 @@ data class GridCellParams(
     val cellHeightPx: Float,
     val cellWidthDp: Dp,
     val cellHeightDp: Dp,
-    val limits: GridLimits = GridLimits(),
-    /** In front, stepped back or as usual, when the Layout mode is focused on one item (widgets-refactor RF-06). */
-    val emphasis: GridEditEmphasis = GridEditEmphasis.NORMAL
+    val limits: GridLimits = GridLimits()
 )

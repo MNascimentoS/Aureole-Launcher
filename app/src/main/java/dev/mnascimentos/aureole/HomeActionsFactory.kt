@@ -96,7 +96,6 @@ import dev.mnascimentos.aureole.feature.home.grid.extensions.removeGridItemWithU
 import dev.mnascimentos.aureole.feature.home.grid.extensions.resetGridItems
 import dev.mnascimentos.aureole.feature.home.grid.extensions.resizeChildInScrollView
 import dev.mnascimentos.aureole.feature.home.grid.extensions.resizeGridItem
-import dev.mnascimentos.aureole.feature.home.grid.extensions.resizeOnHome
 import dev.mnascimentos.aureole.feature.home.grid.extensions.saveGridEditMode
 import dev.mnascimentos.aureole.feature.home.grid.extensions.setEditingGridItem
 import dev.mnascimentos.aureole.feature.home.grid.extensions.setShowAddContainerDialog
@@ -181,7 +180,6 @@ class HomeActionsFactory(
     private fun attachGridActions(base: HomeScreenActions): HomeScreenActions {
         val gridBase = base.copy(
             onEnterGridEditMode = { viewModel.enterGridEditMode() },
-            onResizeOnHome = { viewModel.resizeOnHome(it) },
             onSetWidgetFit = { id, fit -> viewModel.setWidgetFit(id, fit) },
             onCancelGridEditMode = { viewModel.cancelGridEditMode() },
             onSaveGridEditMode = { viewModel.saveGridEditMode() },

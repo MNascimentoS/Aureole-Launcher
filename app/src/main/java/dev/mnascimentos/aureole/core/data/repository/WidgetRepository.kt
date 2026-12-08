@@ -2,6 +2,7 @@ package dev.mnascimentos.aureole.core.data.repository
 
 import android.appwidget.AppWidgetManager
 import android.content.Context
+import android.content.SharedPreferences
 import android.content.pm.PackageManager
 import android.os.Build
 import androidx.core.content.edit
@@ -70,18 +71,9 @@ class WidgetRepository(private val context: Context) {
         }
     }
 
-    /** The fit saved for the widget [widgetId] (a `WidgetFit` key), or null when it has none (widgets-refactor). */
-    fun getWidgetFitKey(widgetId: Int): String? = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-        .getString(widgetFitKey(widgetId), null)
-
-    /** Saves the fit [key] of the widget [widgetId]; null erases it (the widget left its group). */
-    fun setWidgetFitKey(widgetId: Int, key: String?) {
-        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).edit {
-            if (key == null) remove(widgetFitKey(widgetId)) else putString(widgetFitKey(widgetId), key)
-        }
-    }
-
-    private fun widgetFitKey(widgetId: Int): String = "${KEY_WIDGET_FIT_PREFIX}_$widgetId"
+    /** The preferences of the widgets, for the extensions next to this class (`WidgetFitPrefs.kt`). */
+    internal val prefs: SharedPreferences
+        get() = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
 
     /** Saves the dots off, portrait and landscape, of every group in [stackIds] (migration of the old switch). */
     fun turnDotsOff(stackIds: Collection<String>) {
@@ -170,7 +162,6 @@ class WidgetRepository(private val context: Context) {
         private const val KEY_WIDGET_IDS_PREFIX = "widget_ids_stack"
         private const val KEY_WIDGET_ROW_HEIGHT = "widget_row_height"
         private const val KEY_WIDGET_DOTS_PREFIX = "widget_dots_stack"
-        private const val KEY_WIDGET_FIT_PREFIX = "widget_fit"
         private const val DEFAULT_WIDGET_ROW_HEIGHT = 160f
     }
 }

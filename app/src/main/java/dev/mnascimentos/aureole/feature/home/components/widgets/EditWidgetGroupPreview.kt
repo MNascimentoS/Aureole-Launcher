@@ -1,6 +1,5 @@
 package dev.mnascimentos.aureole.feature.home.components.widgets
 
-import android.appwidget.AppWidgetHost
 import android.content.res.Configuration
 import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.foundation.BorderStroke
@@ -141,14 +140,7 @@ fun EditWidgetGroupCarousel(
 internal fun MovableWidgetCard(widgetId: Int, isCurrent: Boolean, size: DpSize, params: EditWidgetCarouselParams) {
     val move = widgetMoveParams(params.currentWidgets, widgetId) { start -> params.onStepWidget(widgetId, start) }
     Box(modifier = Modifier.size(size)) {
-        WidgetPreviewCard(
-            widgetId = widgetId,
-            appWidgetHost = params.appWidgetHost,
-            isCurrent = isCurrent,
-            size = size,
-            onSelect = { params.onSelectWidget(widgetId) },
-            fit = params.fits[widgetId] ?: WidgetFit.DEFAULT
-        )
+        WidgetPreviewCard(widgetId = widgetId, isCurrent = isCurrent, size = size, params = params)
         if (isCurrent && params.currentWidgets.size > 1) WidgetCardMoveOverlay(params = move)
     }
 }
@@ -187,12 +179,13 @@ private fun RevealSelectedCard(
 @Composable
 internal fun WidgetPreviewCard(
     widgetId: Int,
-    appWidgetHost: AppWidgetHost?,
     isCurrent: Boolean,
     size: DpSize,
-    onSelect: () -> Unit,
-    fit: WidgetFit = WidgetFit.DEFAULT
+    params: EditWidgetCarouselParams
 ) {
+    val appWidgetHost = params.appWidgetHost
+    val fit = params.fits[widgetId] ?: WidgetFit.DEFAULT
+    val onSelect = { params.onSelectWidget(widgetId) }
     val sharedTransitionScope = LocalSharedTransitionScope.current
     val animatedVisibilityScope = LocalAnimatedVisibilityScope.current
     val sharedModifier = if (sharedTransitionScope != null && animatedVisibilityScope != null) {

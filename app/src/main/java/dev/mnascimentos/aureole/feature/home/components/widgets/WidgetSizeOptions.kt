@@ -10,14 +10,18 @@ import dev.mnascimentos.aureole.feature.home.components.widgets.model.WidgetSize
 import timber.log.Timber
 import kotlin.math.roundToInt
 
-/** What this provider says about its widget's size, as [WidgetProviderSize] (dp). */
-internal fun AppWidgetProviderInfo.providerSize(): WidgetProviderSize = WidgetProviderSize(
-    minWidth = minWidth.toFloat(),
-    minHeight = minHeight.toFloat(),
+/**
+ * What this provider says about its widget's size, as [WidgetProviderSize] in dp. The info gives its sizes in
+ * pixels, so they are divided by the screen [density]: read as dp, "Original" and "Fit" overflowed the card and
+ * looked like "Stretch" on the phone.
+ */
+internal fun AppWidgetProviderInfo.providerSize(density: Float): WidgetProviderSize = WidgetProviderSize(
+    minWidth = minWidth / density,
+    minHeight = minHeight / density,
     resizesHorizontally = resizeMode and AppWidgetProviderInfo.RESIZE_HORIZONTAL != 0,
     resizesVertically = resizeMode and AppWidgetProviderInfo.RESIZE_VERTICAL != 0,
-    minResizeWidth = minResizeWidth.toFloat(),
-    minResizeHeight = minResizeHeight.toFloat()
+    minResizeWidth = minResizeWidth / density,
+    minResizeHeight = minResizeHeight / density
 )
 
 /**
@@ -33,7 +37,7 @@ internal fun widgetSizeOptions(size: WidgetSizeDp, sdkInt: Int = Build.VERSION.S
         putInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, height)
         putInt(AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH, width)
         putInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, height)
-        if (sdkInt >= Build.VERSION_CODES.S) {
+        if (sdkInt >= Build.VERSION_CODES.S && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             putParcelableArrayList(AppWidgetManager.OPTION_APPWIDGET_SIZES, arrayListOf(SizeF(size.width, size.height)))
         }
     }

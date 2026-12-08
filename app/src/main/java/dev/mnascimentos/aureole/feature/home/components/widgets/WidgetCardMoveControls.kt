@@ -80,7 +80,12 @@ internal fun WidgetCardMoveOverlay(params: WidgetMoveParams, modifier: Modifier 
 
 /** One ‹ or › of 40 × 48 dp with the round chevron of the "Move" row; disabled (dimmed) when [onClick] is null. */
 @Composable
-private fun CardArrow(isForward: Boolean, description: String, onClick: (() -> Unit)?, modifier: Modifier) {
+private fun CardArrow(
+    isForward: Boolean,
+    description: String,
+    onClick: (() -> Unit)?,
+    modifier: Modifier = Modifier
+) {
     val tint = AureoleDS.colors.onSurfaceHigh.copy(alpha = if (onClick == null) DISABLED_ALPHA else 1f)
     Box(
         modifier = modifier

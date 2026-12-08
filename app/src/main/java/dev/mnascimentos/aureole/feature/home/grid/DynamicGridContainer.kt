@@ -3,7 +3,6 @@ package dev.mnascimentos.aureole.feature.home.grid
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.VectorConverter
-import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -11,7 +10,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
@@ -38,18 +36,15 @@ import dev.mnascimentos.aureole.feature.home.grid.model.DragTargetSlot
 import dev.mnascimentos.aureole.feature.home.grid.model.DynamicGridItemsParams
 import dev.mnascimentos.aureole.feature.home.grid.model.GridCellParams
 import dev.mnascimentos.aureole.feature.home.grid.model.GridEditConfig
-import dev.mnascimentos.aureole.feature.home.grid.model.GridEditEmphasis
 import dev.mnascimentos.aureole.feature.home.grid.model.GridEditModifierArgs
 import dev.mnascimentos.aureole.feature.home.grid.model.GridGestureTracker
 import dev.mnascimentos.aureole.feature.home.grid.model.GridItemEditCallbacks
 import dev.mnascimentos.aureole.feature.home.grid.model.GridMetricsTuple
 import dev.mnascimentos.aureole.feature.home.grid.model.ResizeHandleCallbacks
-import dev.mnascimentos.aureole.feature.home.grid.model.gridEditEmphasis
 import dev.mnascimentos.aureole.feature.home.model.HomeScreenActions
 
 private const val LIFTED_Z_INDEX = 10f
 private const val LIFTED_SCALE = 1.02f
-private const val BACKGROUND_ALPHA = 0.4f
 
 @Composable
 fun DynamicGridContainer(
@@ -108,8 +103,7 @@ fun DynamicGridContainer(
                     isEditMode = isEditMode,
                     metrics = metrics,
                     limits = limits,
-                    actions = actions,
-                    focusItemId = config.focusItemId
+                    actions = actions
                 ),
                 onDragTargetChange = { activeDragTarget = it },
                 itemContent = itemContent
@@ -134,8 +128,7 @@ private fun DynamicGridItemsList(
                 cellHeightPx = params.metrics.cellHeightPx,
                 cellWidthDp = params.metrics.cellWidthDp,
                 cellHeightDp = params.metrics.cellHeightDp,
-                limits = params.limits,
-                emphasis = gridEditEmphasis(item.id, params.focusItemId, params.isEditMode)
+                limits = params.limits
             )
             GridItemCell(
                 params = cellParams,
@@ -250,23 +243,19 @@ private fun GridItemCellBox(config: CellBoxConfig) {
     val metrics = config.metrics
     val params = config.params
     val isLifted = params.isEditMode && (config.isDragging || config.isResizing)
-    val emphasis = params.emphasis
 
     Box(
         modifier = Modifier
             .offset(x = metrics.leftDp, y = metrics.topDp)
             .size(width = metrics.currentWidthDp, height = metrics.currentHeightDp)
-            .zIndex(if (isLifted || emphasis == GridEditEmphasis.FOCUSED) LIFTED_Z_INDEX else 1f)
+            .zIndex(if (isLifted) LIFTED_Z_INDEX else 1f)
             .graphicsLayer {
                 translationX = metrics.totalDragX
                 translationY = metrics.totalDragY
                 scaleX = if (isLifted) LIFTED_SCALE else 1f
                 scaleY = if (isLifted) LIFTED_SCALE else 1f
-                // Opened for one item, the Layout mode keeps the others in the background (widgets-refactor D-05 C).
-                alpha = if (emphasis == GridEditEmphasis.BACKGROUND) BACKGROUND_ALPHA else 1f
             }
             .padding(AureoleDS.dimens.xxSmall)
-            .then(if (emphasis == GridEditEmphasis.FOCUSED) Modifier.focusedItemBorder() else Modifier)
             .then(config.modifier)
     ) {
         config.content()
@@ -279,14 +268,6 @@ private fun GridItemCellBox(config: CellBoxConfig) {
         }
     }
 }
-
-/** The outline of the item the Layout mode was opened for (widgets-refactor RF-06). */
-@Composable
-private fun Modifier.focusedItemBorder(): Modifier = border(
-    width = AureoleDS.dimens.borderMax,
-    color = AureoleDS.colors.onSurfaceHigh,
-    shape = RoundedCornerShape(AureoleDS.dimens.radiusMedium)
-)
 
 private fun CellBoxConfig.toEditCallbacks(): GridItemEditCallbacks {
     val item = params.item

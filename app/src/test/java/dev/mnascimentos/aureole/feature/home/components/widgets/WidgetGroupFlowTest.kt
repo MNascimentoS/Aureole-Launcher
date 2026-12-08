@@ -14,6 +14,7 @@ import dev.mnascimentos.aureole.core.data.repository.GridRepository
 import dev.mnascimentos.aureole.core.data.repository.SettingsRepository
 import dev.mnascimentos.aureole.core.data.repository.WidgetRepository
 import dev.mnascimentos.aureole.core.data.repository.areSingleWidgetsMigrated
+import dev.mnascimentos.aureole.core.data.repository.getWidgetFitKey
 import dev.mnascimentos.aureole.feature.home.HomeViewModel
 import dev.mnascimentos.aureole.feature.home.components.onboarding.model.OnboardingUiState
 import dev.mnascimentos.aureole.feature.home.components.overlays.extensions.toggleWidgetStackDots
@@ -28,8 +29,6 @@ import dev.mnascimentos.aureole.feature.home.components.widgets.model.isWidgetDo
 import dev.mnascimentos.aureole.feature.home.components.widgets.model.widgetDotsKey
 import dev.mnascimentos.aureole.feature.home.extensions.onUndo
 import dev.mnascimentos.aureole.feature.home.grid.GridEngineUtils
-import dev.mnascimentos.aureole.feature.home.grid.extensions.resizeOnHome
-import dev.mnascimentos.aureole.feature.home.grid.extensions.saveGridEditMode
 import dev.mnascimentos.aureole.feature.home.grid.model.GridLimits
 import dev.mnascimentos.aureole.feature.home.model.HomeRepositories
 import kotlinx.coroutines.Dispatchers
@@ -227,24 +226,6 @@ class WidgetGroupFlowTest {
 
         assertEquals(listOf(1, 2), vm.uiState.value.widgetStacks["g"])
         assertTrue(vm.dotsOn("g"))
-    }
-
-    @Test
-    fun `Resize on home closes the editor and opens the Layout mode on the group, and saving clears the focus`() {
-        val vm = emptyHome()
-        vm.startAddingWidgetGroup()
-        vm.addWidgetId(WIDGET)
-        val groupId = vm.uiState.value.gridItems.single().id
-        vm.saveGridEditMode()
-
-        vm.resizeOnHome(groupId)
-
-        assertEquals(null, vm.uiState.value.editingGridItem)
-        assertTrue(vm.uiState.value.isGridEditMode)
-        assertEquals(groupId, vm.uiState.value.gridEditFocusId)
-        vm.saveGridEditMode()
-        assertEquals(null, vm.uiState.value.gridEditFocusId)
-        assertFalse(vm.uiState.value.isGridEditMode)
     }
 
     @Test

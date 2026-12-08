@@ -6,6 +6,7 @@ import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProviderInfo
 import android.content.ActivityNotFoundException
 import android.content.Intent
+import android.content.res.Resources
 import dev.mnascimentos.aureole.feature.home.HomeViewModel
 import dev.mnascimentos.aureole.feature.home.components.widgets.extensions.addWidgetId
 import dev.mnascimentos.aureole.feature.home.components.widgets.extensions.removeWidgetId
@@ -109,7 +110,9 @@ class WidgetHostManager(
     /** Until it is shown, the provider gets the size it asks for (widgets-refactor RF-07). */
     private fun updateWidgetOptions(widgetId: Int, provider: AppWidgetProviderInfo?) {
         if (provider == null) return
-        val size = WidgetSizeDp(provider.minWidth.toFloat(), provider.minHeight.toFloat())
+        // The info has pixels; the provider expects dp.
+        val density = Resources.getSystem().displayMetrics.density
+        val size = WidgetSizeDp(provider.minWidth / density, provider.minHeight / density)
         appWidgetManager.sendWidgetSize(widgetId, size)
     }
 

@@ -38,17 +38,18 @@ class WidgetSizeOptionsTest {
     }
 
     @Test
-    fun `the provider's resize mode and limits read as its size`() {
+    fun `the provider's pixels read as dp, with its resize mode and limits`() {
+        // At 2x: 220 x 80 px is a widget of 110 x 40 dp.
         val info = AppWidgetProviderInfo().apply {
-            minWidth = 110
-            minHeight = 40
-            minResizeWidth = 60
+            minWidth = 220
+            minHeight = 80
+            minResizeWidth = 120
             resizeMode = AppWidgetProviderInfo.RESIZE_HORIZONTAL
         }
 
         assertEquals(
             WidgetProviderSize(110f, 40f, resizesHorizontally = true, resizesVertically = false, minResizeWidth = 60f),
-            info.providerSize()
+            info.providerSize(density = 2f)
         )
     }
 }

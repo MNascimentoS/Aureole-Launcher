@@ -1,5 +1,7 @@
 package dev.mnascimentos.aureole.feature.home.components.widgets.extensions
 
+import dev.mnascimentos.aureole.core.data.repository.getWidgetFitKey
+import dev.mnascimentos.aureole.core.data.repository.setWidgetFitKey
 import dev.mnascimentos.aureole.feature.home.HomeViewModel
 import dev.mnascimentos.aureole.feature.home.components.widgets.model.WidgetFit
 
