@@ -116,12 +116,11 @@ fun EditWidgetGroupCarousel(
                 scrollState = params.scrollState,
                 trailingContent = { AddWidgetCard(size = cardSize, onClick = params.onAddWidgetClick) }
             ) { widgetId ->
-                WidgetPreviewCard(
+                MovableWidgetCard(
                     widgetId = widgetId,
-                    appWidgetHost = params.appWidgetHost,
                     isCurrent = widgets.indexOf(widgetId) == currentPage,
                     size = cardSize,
-                    onSelect = { params.onSelectWidget(widgetId) }
+                    params = params
                 )
             }
 
@@ -131,6 +130,25 @@ fun EditWidgetGroupCarousel(
                 WidgetPositionIndicatorBar(pageCount = widgets.size, currentPage = currentPage)
             }
         }
+    }
+}
+
+/**
+ * A card of the stack; the current one also shows the ‹ › and its place (widgets-refactor RF-05, D-04 F) when the
+ * stack has more than one widget. TalkBack moves any card with the "Move left/right" actions of its slot.
+ */
+@Composable
+internal fun MovableWidgetCard(widgetId: Int, isCurrent: Boolean, size: DpSize, params: EditWidgetCarouselParams) {
+    val move = widgetMoveParams(params.currentWidgets, widgetId) { start -> params.onStepWidget(widgetId, start) }
+    Box(modifier = Modifier.size(size)) {
+        WidgetPreviewCard(
+            widgetId = widgetId,
+            appWidgetHost = params.appWidgetHost,
+            isCurrent = isCurrent,
+            size = size,
+            onSelect = { params.onSelectWidget(widgetId) }
+        )
+        if (isCurrent && params.currentWidgets.size > 1) WidgetCardMoveOverlay(params = move)
     }
 }
 

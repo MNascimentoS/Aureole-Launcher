@@ -33,7 +33,9 @@ data class EditWidgetCarouselParams(
     val revealToken: Int = 0,
     val onSelectWidget: (Int) -> Unit = {},
     val onMoveWidget: (Int, Int) -> Unit = { _, _ -> },
-    val onMoveEnd: () -> Unit = {}
+    val onMoveEnd: () -> Unit = {},
+    /** The ‹ › of the selected card (or TalkBack) moved a widget one step: towards the start when true (RF-05). */
+    val onStepWidget: (id: Int, towardsStart: Boolean) -> Unit = { _, _ -> }
 )
 
 /**

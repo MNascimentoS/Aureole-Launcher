@@ -1,0 +1,108 @@
+package dev.mnascimentos.aureole.feature.home.components.widgets
+
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performCustomAccessibilityActionWithLabel
+import dev.mnascimentos.aureole.core.data.model.LauncherItemState
+import dev.mnascimentos.aureole.core.designsystem.theme.AureoleLauncherTheme
+import dev.mnascimentos.aureole.feature.home.components.widgets.model.EditWidgetGroupActions
+import dev.mnascimentos.aureole.feature.home.components.widgets.model.EditWidgetGroupParams
+import dev.mnascimentos.aureole.feature.home.components.widgets.model.WIDGET_CARD_ARROW_NEXT_TAG
+import dev.mnascimentos.aureole.feature.home.components.widgets.model.WIDGET_CARD_ARROW_PREVIOUS_TAG
+import org.junit.Assert.assertEquals
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+
+/**
+ * The selected card of the "Widgets" editor moves its widget one place per tap of ‹ or › (widgets-refactor RF-05,
+ * D-04 F): the order is saved as the "Move" row does it, the row and the card show the new place, and TalkBack
+ * moves a card with no drag.
+ */
+@OptIn(ExperimentalTestApi::class)
+@RunWith(RobolectricTestRunner::class)
+class WidgetCardMoveTest {
+
+    @get:Rule
+    val composeTestRule = createComposeRule()
+
+    private val saved = mutableListOf<List<Int>>()
+
+    private fun setScreen() {
+        composeTestRule.setContent {
+            var widgets by mutableStateOf(listOf(10, 20, 30))
+            AureoleLauncherTheme {
+                EditWidgetGroupScreen(
+                    params = EditWidgetGroupParams(item = LauncherItemState(id = "g"), widgets = widgets),
+                    actions = EditWidgetGroupActions(
+                        onToggleIndicator = {},
+                        onRemoveWidget = {},
+                        onAddWidgetClick = {},
+                        onDismissRequest = {},
+                        onReorderWidgets = {
+                            saved += it
+                            widgets = it
+                        }
+                    )
+                )
+            }
+        }
+        composeTestRule.mainClock.advanceTimeBy(SETTLE_MS)
+        composeTestRule.waitForIdle()
+    }
+
+    @Test
+    fun `the first card cannot go back, and its forward arrow moves it one place and saves the order`() {
+        setScreen()
+        composeTestRule.onNodeWithTag(WIDGET_CARD_ARROW_PREVIOUS_TAG).assertIsNotEnabled()
+        composeTestRule.onNodeWithTag(WIDGET_CARD_ARROW_NEXT_TAG).assertIsEnabled()
+
+        composeTestRule.onNodeWithTag(WIDGET_CARD_ARROW_NEXT_TAG).performClick()
+        composeTestRule.waitForIdle()
+
+        assertEquals(listOf(listOf(20, 10, 30)), saved)
+        // The card's tag and the "Move" row both show the new place.
+        composeTestRule.onAllNodesWithText("2 of 3").assertCountEquals(2)
+    }
+
+    @Test
+    fun `back from the second place returns the widget to the first`() {
+        setScreen()
+        composeTestRule.onNodeWithTag(WIDGET_CARD_ARROW_NEXT_TAG).performClick()
+        composeTestRule.waitForIdle()
+
+        composeTestRule.onNodeWithTag(WIDGET_CARD_ARROW_PREVIOUS_TAG).performClick()
+        composeTestRule.waitForIdle()
+
+        assertEquals(listOf(20, 10, 30), saved.first())
+        assertEquals(listOf(10, 20, 30), saved.last())
+    }
+
+    @Test
+    fun `TalkBack moves a card with no drag`() {
+        setScreen()
+
+        composeTestRule.onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsActions.CustomActions)).onFirst()
+            .performCustomAccessibilityActionWithLabel("Move right")
+        composeTestRule.waitForIdle()
+
+        assertEquals(listOf(listOf(20, 10, 30)), saved)
+    }
+
+    private companion object {
+        const val SETTLE_MS = 1_000L
+    }
+}
