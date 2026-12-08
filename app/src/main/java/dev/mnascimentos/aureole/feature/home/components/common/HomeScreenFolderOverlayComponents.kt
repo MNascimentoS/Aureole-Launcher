@@ -140,7 +140,8 @@ private fun WidgetStackOverlay(
                 onAddWidgetClick = { actions.onAddWidgetClick(state.stackId) },
                 onDismissRequest = actions.onCloseWidgetStackBottomSheet,
                 onReorderWidgets = { actions.onReorderWidgets(it, state.stackId) },
-                onSettingsClick = actions.onSettingsClick
+                onSettingsClick = actions.onSettingsClick,
+                onReconfigure = actions.onReconfigureWidget
             )
         )
     }

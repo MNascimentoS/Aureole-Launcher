@@ -95,10 +95,6 @@ class CustomizeBottomSheetTest {
         assertAddsType("App & folder group", LauncherItemType.SHORTCUTS_CONTAINER)
 
     @Test
-    fun `when widget group is clicked, should add a widget list and dismiss`() =
-        assertAddsType("Widget group", LauncherItemType.WIDGET_LIST)
-
-    @Test
     fun `when scrolling group is clicked, should add a scroll view and dismiss`() =
         assertAddsType("Scrolling group", LauncherItemType.SCROLL_VIEW)
 
@@ -107,20 +103,13 @@ class CustomizeBottomSheetTest {
         assertAddsType("Quick button", LauncherItemType.QUICK_BUTTON)
 
     @Test
-    fun `when widget is clicked, should open the single widget picker`() {
-        var addingSingle = false
-        var pickerOpened = false
-        show(
-            createDefaultHomeScreenActions().copy(
-                onSetIsAddingSingleWidget = { addingSingle = it },
-                onAddWidgetClick = { pickerOpened = true }
-            )
-        )
+    fun `when Widgets is clicked, should start a widget group from the picker`() {
+        var started = false
+        show(createDefaultHomeScreenActions().copy(onAddWidgetGroup = { started = true }))
 
-        composeTestRule.onNodeWithText("Widget").performScrollTo().performClick()
+        composeTestRule.onNodeWithText("Widgets").performScrollTo().performClick()
 
-        assertTrue(addingSingle)
-        assertTrue(pickerOpened)
+        assertTrue(started)
     }
 
     @Test
@@ -253,7 +242,7 @@ class CustomizeBottomSheetTest {
             "Clock",
             "Apps list",
             "App & folder group",
-            "Widget group",
+            "Widgets",
             "Scrolling group",
             "Quick button",
             "Settings"

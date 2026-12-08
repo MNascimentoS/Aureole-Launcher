@@ -10,10 +10,8 @@ fun HomeScreenActions.addCustomizeItem(item: CustomizeAddItem) {
         CustomizeAddItem.CLOCK -> onAddClock()
         CustomizeAddItem.APPS_LIST -> onAddAppsList()
         CustomizeAddItem.SETTINGS -> onSettingsClick()
-        CustomizeAddItem.WIDGET -> {
-            onSetIsAddingSingleWidget(true)
-            onAddWidgetClick(null)
-        }
+        // The widget picker first: the group is born with the widget picked (widgets-refactor RF-02, D-03 A).
+        CustomizeAddItem.WIDGETS -> onAddWidgetGroup()
         CustomizeAddItem.SCROLL_GROUP -> onAddGridItem(item.type ?: return, null, ScrollOrientation.VERTICAL)
         else -> onAddGridItem(item.type ?: return, null, null)
     }

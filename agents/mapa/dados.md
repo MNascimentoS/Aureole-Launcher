@@ -5,7 +5,7 @@ Caminhos relativos a `app/src/main/java/dev/mnascimentos/aureole/` (`M/`). Não 
 ## Repositórios (`core/data/repository/`)
 | Arquivo | Guarda / faz |
 |---|---|
-| AppRepository | Apps instalados (Room `app_info`, DAO e `IconCache` injetados pelo Koin; defaults só para testes); `appsFlow`, `syncApps`, `syncPackage`, `launchApp` |
+| AppRepository | Apps instalados (Room `app_info`, DAO e `IconCache` injetados pelo Koin; defaults só para testes); `appsFlow`, `syncApps` (só grava e recarrega ícone e glifo temático do que mudou, por `planAppSync` em `core/data/model/AppSyncPlan.kt`; cria o glifo que faltar), `syncPackage`, `launchApp`; `app_info.lastUpdated` guarda o `lastUpdateTime` do pacote |
 | ContainerRepository | Containers ("Grupo de apps e pastas" na UI) e itens (apps, pastas, quick buttons) no Room; mapeamento entidade ↔ modelo em `ContainerEntityMapping.kt`; grupo novo nasce com `newContainerColors` |
 | FavoriteContainerRepository | Favoritos por container no Room |
 | FolderRepository | Pastas no Room; migra o JSON legado das prefs |
@@ -36,7 +36,7 @@ Caminhos relativos a `app/src/main/java/dev/mnascimentos/aureole/` (`M/`). Não 
 |---|---|---|
 | aureole_settings_prefs | SettingsRepository | left_handed_mode, container_*, clock_* (style = chave de `ClockLayout`, message, greeting, alignment, font_family (chave do catálogo ou `Launcher`; antiga migra na leitura), font_bold, text_size (`clock_text_size`, extensão em `ClockSheetPreferences.kt`, limpa no reset), time/date_format, text_color, text_color_ref, background_color, background_color_ref; sem cartão = ref nula; `clock_background_enabled` só é lido uma vez por `migrateClockCard` em `ClockSheetPreferences.kt` e apagado), show_folder_labels, favorite_apps (CSV), home_opens_all_apps, widget_row_enabled, wallpaper (is_custom_wallpaper_set, custom_wallpaper_path, wallpaper_scale_type, wallpaper_adjustments JSON, apply_to_lock_screen, lock_screen_notice_seen), tema (use_wallpaper_colors, manual_seed_color, selected_theme, selected_font), haze_enabled/opacity/blur_level, corner_radius_dp, use_themed_app_icons, disable_alphabet_scrubber, swipe_down_notifications, swipe_up_all_apps (padrão false desde gestos-swipe; quem já salvou mantém o valor; deslizar para baixo abre as notificações, para cima puxa a gaveta), settings_button_position, search_icon_position, show_*_in_all_apps, in_app_update_enabled, header_offset_percent, secret_game_best_score, secret_game_played (padrão: recorde > 0), secret_game_sound_on (padrão true), last_seen_version_code, clock_save_hint_dismissed ("Entendi" do aviso da sheet do relógio; `ClockSheetPreferences.kt`), container_tips_seen (dicas do primeiro grupo vistas/puladas; `ContainerTipsPreferences.kt`, `MainUiState.isContainerTipsSeen`) |
 | aureole_settings_prefs | OnboardingPreferences | onboarding_stage, onboarding_completed_steps/tasks, onboarding_skipped_tasks (CSV), onboarding_checklist_collapsed, onboarding_applied_preset (nome do `LayoutPreset`, ausente = nenhum). `CHOOSE_PALETTE`/`CHOOSE_FONT` antigos viram `CHOOSE_VISUAL` na leitura (`migrateOnboardingTasks`, `core/data/model/OnboardingTaskMigration.kt`) |
-| aureole_settings_prefs | migrações | show_all_apps_on_home, show_widget_dots, vivid_background_migrated |
+| aureole_settings_prefs | migrações | show_all_apps_on_home, show_widget_dots, vivid_background_migrated, single_widgets_migrated (widget de um item vira grupo "Widgets" uma vez, `widgets-refactor` RF-03) |
 | aureole_grid_prefs | GridRepository | grid_items_json (legado), grid_items_portrait_json, grid_items_landscape_json |
 | aureole_prefs | WidgetRepository | top_widget_ids_list, widget_ids_stack_<id>, widget_row_height, widget_dots_stack_<key> |
 | aureole_clock_prefs | ClockConfigRepository | clock_config_<itemId> (JSON; `style` = chave de `ClockLayout`, `message`; estilo antigo lido por `withMigratedLayout`; `fontFamily` + `isFontBold`, fonte antiga lida por `withMigratedFont`; `textSize` (chave de `ClockTextSize`, sem o campo ou desconhecida = MEDIUM); `isBackgroundEnabled` antigo vira `backgroundColorRef` por `withMigratedCard` (`core/data/model/ClockCardMigration.kt`) e não é mais escrito), migrated_from_globals |
@@ -64,7 +64,7 @@ Caminhos relativos a `app/src/main/java/dev/mnascimentos/aureole/` (`M/`). Não 
 | Onde | O que |
 |---|---|
 | core/data/receiver/PackageReceiver | Receiver (manifest) de PACKAGE_ADDED/REMOVED/CHANGED/REPLACED; chama `syncPackage`/`removePackage` |
-| core/data/cache/IconCache | LruCache de 100 + PNG em `cacheDir`; criado pelo `AppRepository` |
+| core/data/cache/IconCache | LruCache de 100 + PNG em `cacheDir`; é a `ThemedGlyphSource` dos apps: o glifo temático de cada um fica em `ThemedGlyphStore` (`cache/ThemedGlyphStore.kt`, `<pacote>.glyph1.png` + memória), desenhado uma vez do ícone do sistema por `ThemedGlyphRenderer`; regra pura em `core/data/model/ThemedGlyph.kt` (o que se destaca do fundo, placa descontada, segundo tom) com `GlyphPalette`, `GlyphCut` e `GlyphTones` |
 | core/image/ | `BlurredWallpaperCache`, `StackBlur`, `WallpaperPreviewBlur`, `PreviewBlurMath`, `WallpaperRenderer` |
 | core/network/ | `ApiClient` (TLS pinning), `SpkiPinValidator`, `model/TlsPinConfig.kt` |
 | core/telemetry/TelemetryLogger | Interface + `DefaultTelemetryLogger` |

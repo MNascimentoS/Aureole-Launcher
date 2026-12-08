@@ -101,7 +101,6 @@ private fun gridItemTitle(type: LauncherItemType?): String = when (type) {
     LauncherItemType.CLOCK -> stringResource(R.string.home_grid_item_clock)
     LauncherItemType.APPS_LIST -> stringResource(R.string.home_grid_item_apps_list)
     LauncherItemType.SHORTCUTS_CONTAINER -> stringResource(R.string.home_grid_item_shortcuts)
-    LauncherItemType.SINGLE_APP_WIDGET -> stringResource(R.string.home_grid_item_widget)
     LauncherItemType.WIDGET_LIST -> stringResource(R.string.home_grid_item_widget_group)
     LauncherItemType.SCROLL_VIEW -> stringResource(R.string.home_grid_item_scroll_view)
     LauncherItemType.QUICK_BUTTON -> stringResource(R.string.home_grid_item_quick_button)
@@ -117,8 +116,7 @@ private fun GridItemTypeIcon(type: LauncherItemType?, modifier: Modifier = Modif
         LauncherItemType.SHORTCUTS_CONTAINER -> AureoleDS.icons.AppSelect(modifier = modifier, tint = tint)
         LauncherItemType.QUICK_BUTTON -> AureoleDS.icons.Click(modifier = modifier, tint = tint)
         LauncherItemType.SCROLL_VIEW -> AureoleDS.icons.ScrollGroup(modifier = modifier, tint = tint)
-        LauncherItemType.WIDGET_LIST,
-        LauncherItemType.SINGLE_APP_WIDGET -> AureoleDS.icons.MultipleView(modifier = modifier, tint = tint)
+        LauncherItemType.WIDGET_LIST -> AureoleDS.icons.MultipleView(modifier = modifier, tint = tint)
         else -> AureoleDS.icons.Layout(modifier = modifier, tint = tint)
     }
 }

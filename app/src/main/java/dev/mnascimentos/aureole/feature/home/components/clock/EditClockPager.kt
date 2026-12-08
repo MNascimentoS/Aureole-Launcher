@@ -106,7 +106,8 @@ private fun ColumnScope.EditClockStylePage(params: EditClockPagerParams) {
         uiState = params.uiState,
         actions = params.actions,
         tempCustomGreeting = params.greeting.text,
-        onGreetingChange = params.greeting.onChange
+        onGreetingChange = params.greeting.onChange,
+        nowMillis = params.nowMillis
     )
     Spacer(modifier = Modifier.height(AureoleDS.dimens.medium))
     EditClockFontSection(uiState = params.uiState, onOpenFontPicker = params.pickers.onFont)

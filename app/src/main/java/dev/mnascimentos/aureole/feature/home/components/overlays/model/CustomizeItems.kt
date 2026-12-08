@@ -13,8 +13,8 @@ const val CUSTOMIZE_ADD_COLUMNS = 4
  * What the Customize sheet can put on the home, in the order of the grid.
  *
  * @property labelRes Label under the icon.
- * @property type Grid item type this entry adds; null for the entries that add no grid item: the single widget
- * (opens the widget picker) and the Aureole settings.
+ * @property type Grid item type this entry adds; null for the Aureole settings, which adds none. "Widgets" opens the
+ * widget picker first and adds its group with the widget picked (widgets-refactor RF-01, RF-02).
  */
 enum class CustomizeAddItem(
     @StringRes val labelRes: Int,
@@ -23,10 +23,9 @@ enum class CustomizeAddItem(
     CLOCK(R.string.home_customize_item_clock, LauncherItemType.CLOCK),
     APPS_LIST(R.string.home_customize_item_apps_list, LauncherItemType.APPS_LIST),
     CONTAINER(R.string.home_customize_item_container, LauncherItemType.SHORTCUTS_CONTAINER),
-    WIDGET_GROUP(R.string.home_customize_item_widget_group, LauncherItemType.WIDGET_LIST),
+    WIDGETS(R.string.home_customize_item_widgets, LauncherItemType.WIDGET_LIST),
     SCROLL_GROUP(R.string.home_customize_item_scrollview, LauncherItemType.SCROLL_VIEW),
     QUICK_BUTTON(R.string.home_customize_item_quick_button, LauncherItemType.QUICK_BUTTON),
-    WIDGET(R.string.home_customize_item_widget, null),
     SETTINGS(R.string.home_customize_item_settings, null);
 
     companion object {

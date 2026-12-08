@@ -1,5 +1,7 @@
 package dev.mnascimentos.aureole.feature.home.components.onboarding
 
+import androidx.compose.ui.test.assertIsOff
+import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -28,12 +30,16 @@ class OnboardingVisualSheetComponentTest {
     private val closes = mutableListOf<VisualChoice>()
     private val actions = OnboardingActions(onCloseVisual = { closes += it })
 
-    private fun render(picker: AppearancePicker?) {
+    private fun render(picker: AppearancePicker?, isThemedIcons: Boolean = false) {
         composeTestRule.setContent {
             AureoleLauncherTheme {
                 OnboardingVisualSheetComponent(
                     picker = picker,
-                    selection = AppearanceSelection(paletteName = "Frostbite", fontName = "Istok Web"),
+                    selection = AppearanceSelection(
+                        paletteName = "Frostbite",
+                        fontName = "Istok Web",
+                        isThemedIcons = isThemedIcons
+                    ),
                     actions = actions,
                     nowMillis = 0L
                 )
@@ -78,6 +84,40 @@ class OnboardingVisualSheetComponentTest {
         composeTestRule.waitForIdle()
 
         assertEquals(listOf(VisualChoice()), closes)
+    }
+
+    @Test
+    fun `the themed icons switch sits under the palettes, off by default, and saves on close`() {
+        render(AppearancePicker.PALETTE)
+
+        composeTestRule.onNodeWithText("Themed icons").assertIsOff().performClick()
+        composeTestRule.onNodeWithText("Themed icons").assertIsOn()
+        assertEquals(emptyList<VisualChoice>(), closes)
+        composeTestRule.closeOverlayWithBack()
+        composeTestRule.waitForIdle()
+
+        assertEquals(listOf(VisualChoice(themedIcons = true)), closes)
+    }
+
+    @Test
+    fun `the switch starts as the setting is, and turning it off saves that`() {
+        render(AppearancePicker.PALETTE, isThemedIcons = true)
+
+        composeTestRule.onNodeWithText("Themed icons").assertIsOn().performClick()
+        composeTestRule.closeOverlayWithBack()
+        composeTestRule.waitForIdle()
+
+        assertEquals(listOf(VisualChoice(themedIcons = false)), closes)
+    }
+
+    @Test
+    fun `the Font tab has no themed icons switch`() {
+        render(AppearancePicker.PALETTE)
+
+        composeTestRule.onNodeWithText("Font").performClick()
+        composeTestRule.waitForIdle()
+
+        composeTestRule.onNodeWithText("Themed icons").assertDoesNotExist()
     }
 
     @Test

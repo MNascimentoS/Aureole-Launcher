@@ -1,6 +1,5 @@
 package dev.mnascimentos.aureole.feature.home.components.widgets
 
-import android.appwidget.AppWidgetHost
 import android.content.res.Configuration
 import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.foundation.BorderStroke
@@ -43,7 +42,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.viewinterop.AndroidView
 import dev.mnascimentos.aureole.R
 import dev.mnascimentos.aureole.composable.reorder.ReorderableRow
 import dev.mnascimentos.aureole.composable.reorder.model.ReorderableActions
@@ -116,12 +114,11 @@ fun EditWidgetGroupCarousel(
                 scrollState = params.scrollState,
                 trailingContent = { AddWidgetCard(size = cardSize, onClick = params.onAddWidgetClick) }
             ) { widgetId ->
-                WidgetPreviewCard(
+                MovableWidgetCard(
                     widgetId = widgetId,
-                    appWidgetHost = params.appWidgetHost,
                     isCurrent = widgets.indexOf(widgetId) == currentPage,
                     size = cardSize,
-                    onSelect = { params.onSelectWidget(widgetId) }
+                    params = params
                 )
             }
 
@@ -131,6 +128,19 @@ fun EditWidgetGroupCarousel(
                 WidgetPositionIndicatorBar(pageCount = widgets.size, currentPage = currentPage)
             }
         }
+    }
+}
+
+/**
+ * A card of the stack; the current one also shows the ‹ › and its place (widgets-refactor RF-05, D-04 F) when the
+ * stack has more than one widget. TalkBack moves any card with the "Move left/right" actions of its slot.
+ */
+@Composable
+internal fun MovableWidgetCard(widgetId: Int, isCurrent: Boolean, size: DpSize, params: EditWidgetCarouselParams) {
+    val move = widgetMoveParams(params.currentWidgets, widgetId) { start -> params.onStepWidget(widgetId, start) }
+    Box(modifier = Modifier.size(size)) {
+        WidgetPreviewCard(widgetId = widgetId, isCurrent = isCurrent, size = size, params = params)
+        if (isCurrent && params.currentWidgets.size > 1) WidgetCardMoveOverlay(params = move)
     }
 }
 
@@ -168,11 +178,12 @@ private fun RevealSelectedCard(
 @Composable
 internal fun WidgetPreviewCard(
     widgetId: Int,
-    appWidgetHost: AppWidgetHost?,
     isCurrent: Boolean,
     size: DpSize,
-    onSelect: () -> Unit
+    params: EditWidgetCarouselParams
 ) {
+    val appWidgetHost = params.appWidgetHost
+    val onSelect = { params.onSelectWidget(widgetId) }
     val sharedTransitionScope = LocalSharedTransitionScope.current
     val animatedVisibilityScope = LocalAnimatedVisibilityScope.current
     val sharedModifier = if (sharedTransitionScope != null && animatedVisibilityScope != null) {
@@ -200,10 +211,8 @@ internal fun WidgetPreviewCard(
         contentAlignment = Alignment.Center
     ) {
         if (appWidgetHost != null) {
-            AndroidView(
-                factory = { ctx -> createWidgetHostView(ctx, appWidgetHost, widgetId) },
-                modifier = Modifier.fillMaxSize()
-            )
+            // As on the home: the card's size goes to the provider (widgets-refactor RF-07).
+            SizedWidgetView(widgetId = widgetId, appWidgetHost = appWidgetHost)
             TouchShield()
         } else {
             Text(

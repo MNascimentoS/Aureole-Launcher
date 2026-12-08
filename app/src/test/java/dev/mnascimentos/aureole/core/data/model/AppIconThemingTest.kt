@@ -10,49 +10,22 @@ import android.graphics.drawable.Drawable
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.core.graphics.createBitmap
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotSame
-import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
+import org.robolectric.annotation.GraphicsMode
 
+/** The themed icon of an app: its glyph, drawn from the icon's layers and painted in the tint (themed-icons). */
 @RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
 class AppIconThemingTest {
 
     private val resources = RuntimeEnvironment.getApplication().resources
     private val tint = Color.rgb(10, 200, 30)
-
-    @Test
-    fun `when checking crop ratio, should crop only content clearly smaller than the icon`() {
-        assertTrue(AppIconHelper.isDimensionCropped(cropSize = 40, origSize = 100))
-        assertFalse(AppIconHelper.isDimensionCropped(cropSize = 90, origSize = 100))
-        assertFalse(AppIconHelper.isDimensionCropped(cropSize = 0, origSize = 100))
-    }
-
-    @Test
-    fun `when finding pixel bounds, should return the box of visible pixels or null`() {
-        val width = 4
-        val pixels = IntArray(width * 3)
-        assertNull(AppIconHelper.findPixelBounds(pixels, width, 3))
-
-        pixels[1 * width + 1] = Color.RED
-        pixels[2 * width + 2] = Color.RED
-        val bounds = AppIconHelper.findPixelBounds(pixels, width, 3)
-
-        assertEquals(Quad(1, 1, 2, 2), bounds)
-    }
-
-    @Test
-    fun `when checking for a white background, should need both whiteness and opacity`() {
-        assertTrue(AppIconHelper.isNearWhiteBackground(250, 250, 250, 255))
-        assertFalse(AppIconHelper.isNearWhiteBackground(250, 250, 250, 100))
-        assertFalse(AppIconHelper.isNearWhiteBackground(250, 100, 250, 255))
-        assertEquals(1f, AppIconHelper.computeLuminance(255, 255, 255), 0.001f)
-    }
 
     @Test
     fun `when converting drawables, should reuse bitmaps and size others to the default`() {
@@ -62,13 +35,6 @@ class AppIconThemingTest {
         val converted = AppIconHelper.drawableToImageBitmap(ColorDrawable(Color.RED))
         assertEquals(DEFAULT_ICON_SIZE, converted.width)
         assertEquals(DEFAULT_ICON_SIZE, converted.height)
-    }
-
-    @Test
-    fun `when cropping and scaling, should produce a default sized icon`() {
-        val scaled = AppIconHelper.scaleCroppedBitmap(solidBitmap(20, Color.RED), 5, 5, 10, 10)
-
-        assertEquals(DEFAULT_ICON_SIZE, scaled.width)
     }
 
     @Test
@@ -85,28 +51,61 @@ class AppIconThemingTest {
     }
 
     @Test
-    fun `when theming an icon on a solid background, should drop the background and tint the glyph`() {
+    fun `a flat icon on a solid background drops the background and paints the drawing in the tint`() {
         val bitmap = solidBitmap(SIZE, Color.rgb(240, 240, 240)).apply {
-            for (x in 40 until 60) for (y in 40 until 60) setPixel(x, y, Color.BLACK)
+            for (x in 40 until 60) for (y in 30 until 70) setPixel(x, y, Color.BLACK)
         }
 
         val themed = app("Mail", BitmapDrawable(resources, bitmap)).getThemedIconBitmap(tint).asAndroidBitmap()
 
-        assertEquals(0, Color.alpha(themed.getPixel(0, 0)))
-        val glyph = themed.getPixel(50, 50)
-        assertTrue(Color.alpha(glyph) > 0)
-        assertEquals(Color.green(tint), Color.green(glyph))
+        // The drawing (twice as tall as wide) fills the height of the glyph square and stays centered, not stretched.
+        assertEquals(GLYPH_SIZE_PX, themed.width)
+        assertEquals(0, Color.alpha(themed.getPixel(2, GLYPH_SIZE_PX / 2)))
+        val center = themed.getPixel(GLYPH_SIZE_PX / 2, GLYPH_SIZE_PX / 2)
+        assertTrue(Color.alpha(center) > OPAQUE_ENOUGH)
+        assertEquals(Color.green(tint), Color.green(center))
+        assertTrue(Color.alpha(themed.getPixel(GLYPH_SIZE_PX / 2, 2)) > OPAQUE_ENOUGH)
     }
 
     @Test
-    fun `when the glyph is small on a transparent icon, should crop it to the default size`() {
-        val bitmap = createBitmap(SIZE, SIZE).apply {
-            for (x in 45 until 55) for (y in 45 until 55) setPixel(x, y, Color.WHITE)
+    fun `a dark drawing on a light background shows as much as a light one on a dark background`() {
+        val dark = adaptive(background = Color.WHITE, drawing = Color.BLACK)
+        val light = adaptive(background = Color.BLACK, drawing = Color.WHITE)
+
+        val darkGlyph = ThemedGlyphRenderer.render(dark)
+        val lightGlyph = ThemedGlyphRenderer.render(light)
+
+        val center = GLYPH_SIZE_PX / 2
+        assertTrue(Color.alpha(darkGlyph.getPixel(center, center)) > OPAQUE_ENOUGH)
+        assertEquals(Color.alpha(lightGlyph.getPixel(center, center)), Color.alpha(darkGlyph.getPixel(center, center)))
+    }
+
+    @Test
+    fun `an adaptive icon with a monochrome layer uses that layer, fitted to the glyph square`() {
+        val monochrome = createBitmap(SIZE, SIZE).apply {
+            for (x in 45 until 55) for (y in 40 until 60) setPixel(x, y, Color.BLACK)
         }
+        val icon = AdaptiveIconDrawable(
+            ColorDrawable(Color.WHITE),
+            BitmapDrawable(resources, solidBitmap(SIZE, Color.RED)),
+            BitmapDrawable(resources, monochrome)
+        )
 
-        val themed = app("Dot", BitmapDrawable(resources, bitmap)).getThemedIconBitmap(tint)
+        val glyph = ThemedGlyphRenderer.render(icon)
 
-        assertEquals(DEFAULT_ICON_SIZE, themed.width)
+        // The small bar of the layer, not the red square of the foreground: tall, centered, with empty sides.
+        assertTrue(Color.alpha(glyph.getPixel(GLYPH_SIZE_PX / 2, GLYPH_SIZE_PX / 2)) > OPAQUE_ENOUGH)
+        assertEquals(0, Color.alpha(glyph.getPixel(2, GLYPH_SIZE_PX / 2)))
+    }
+
+    @Test
+    fun `the same icon gives the same glyph every time`() {
+        val icon = adaptive(background = Color.BLUE, drawing = Color.WHITE)
+
+        val first = pixelsOf(ThemedGlyphRenderer.render(icon))
+        val second = pixelsOf(ThemedGlyphRenderer.render(icon))
+
+        assertTrue(first.contentEquals(second))
     }
 
     @Test
@@ -119,32 +118,33 @@ class AppIconThemingTest {
         assertNotSame(first, info.getThemedIconBitmap(Color.RED))
     }
 
-    // Robolectric's native canvas ignores a Paint's colour filter and draws scaled bitmaps empty, so
-    // the two adaptive paths are checked by the route they take (crop or not), not by pixel colour.
     @Test
-    fun `when an adaptive icon has a monochrome layer, should render it whole without cropping`() {
-        val icon = AdaptiveIconDrawable(
-            ColorDrawable(Color.WHITE),
-            BitmapDrawable(resources, solidBitmap(SIZE, Color.BLACK)),
-            BitmapDrawable(resources, solidBitmap(SIZE, Color.BLACK))
+    fun `an app with a glyph source paints the stored glyph, not one drawn from its icon`() {
+        val stored = createBitmap(GLYPH_SIZE_PX, GLYPH_SIZE_PX).apply { setPixel(1, 1, Color.WHITE) }
+        val info = AppInfo(
+            label = "Mail",
+            packageName = "com.example",
+            componentName = ComponentName("com.example", "com.example.Main"),
+            icon = BitmapDrawable(resources, solidBitmap(SIZE, Color.DKGRAY)),
+            glyphSource = { _, _ -> stored }
         )
 
-        val themed = app("Maps", icon).getThemedIconBitmap(tint).asAndroidBitmap()
+        val themed = info.getThemedIconBitmap(tint).asAndroidBitmap()
 
-        assertEquals(SIZE, themed.width)
-        assertTrue(Color.alpha(themed.getPixel(SIZE / 2, SIZE / 2)) > 0)
+        assertEquals(tint, themed.getPixel(1, 1))
+        assertEquals(0, Color.alpha(themed.getPixel(GLYPH_SIZE_PX / 2, GLYPH_SIZE_PX / 2)))
     }
 
-    @Test
-    fun `when an adaptive icon has no monochrome layer, should crop its foreground to the default size`() {
+    /** An adaptive icon: a plain [background] and a square [drawing] in the middle of a transparent foreground. */
+    private fun adaptive(background: Int, drawing: Int): AdaptiveIconDrawable {
         val foreground = createBitmap(SIZE, SIZE).apply {
-            for (x in 20 until 80) for (y in 20 until 80) setPixel(x, y, Color.WHITE)
+            for (x in 40 until 60) for (y in 40 until 60) setPixel(x, y, drawing)
         }
-        val icon = AdaptiveIconDrawable(ColorDrawable(Color.BLUE), BitmapDrawable(resources, foreground))
+        return AdaptiveIconDrawable(ColorDrawable(background), BitmapDrawable(resources, foreground))
+    }
 
-        val themed = app("Notes", icon).getThemedIconBitmap(tint)
-
-        assertEquals(DEFAULT_ICON_SIZE, themed.width)
+    private fun pixelsOf(bitmap: Bitmap) = IntArray(bitmap.width * bitmap.height).also {
+        bitmap.getPixels(it, 0, bitmap.width, 0, 0, bitmap.width, bitmap.height)
     }
 
     private fun app(label: String, icon: Drawable) =
@@ -154,5 +154,6 @@ class AppIconThemingTest {
 
     private companion object {
         const val SIZE = 100
+        const val OPAQUE_ENOUGH = 200
     }
 }

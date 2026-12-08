@@ -123,22 +123,20 @@ class OnboardingTaskEvidenceTest {
     }
 
     @Test
-    fun `when the widget list or a bound widget holds a widget, should meet the widget task`() {
-        val single = LauncherItemState(id = "w", type = LauncherItemType.SINGLE_APP_WIDGET, widgetId = 7)
-        val nested = LauncherItemState(id = "s", type = LauncherItemType.SCROLL_VIEW, children = listOf(single))
+    fun `when a widget group holds a widget, on the grid or in a scroll group, should meet the widget task`() {
+        val nestedList = LauncherItemState(id = "n", type = LauncherItemType.WIDGET_LIST)
+        val nested = LauncherItemState(id = "s", type = LauncherItemType.SCROLL_VIEW, children = listOf(nestedList))
         val states = listOf(
             MainUiState(gridItems = listOf(widgetList), widgetStacks = mapOf("stack" to listOf(2))),
-            MainUiState(gridItems = listOf(single)),
-            MainUiState(gridItems = listOf(nested))
+            MainUiState(gridItems = listOf(nested), widgetStacks = mapOf("n" to listOf(7)))
         )
 
         states.forEach { assertTrue(it.meetsRequirement(OnboardingTask.ADD_WIDGET)) }
     }
 
     @Test
-    fun `when the widget list is empty or a widget is unbound, should not meet the widget task`() {
-        val unbound = LauncherItemState(id = "u", type = LauncherItemType.SINGLE_APP_WIDGET, widgetId = -1)
-        val state = MainUiState(gridItems = listOf(widgetList, unbound), widgetStacks = mapOf("stack" to emptyList()))
+    fun `when the widget group is empty, should not meet the widget task`() {
+        val state = MainUiState(gridItems = listOf(widgetList), widgetStacks = mapOf("stack" to emptyList()))
 
         assertFalse(state.meetsRequirement(OnboardingTask.ADD_WIDGET))
         assertFalse(state.meetsRequirement(OnboardingTask.CHOOSE_VISUAL))

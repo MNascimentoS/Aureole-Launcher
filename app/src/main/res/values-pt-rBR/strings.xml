@@ -18,6 +18,7 @@
     <string name="home_clock_layout">Layout</string>
     <string name="home_clock_message">Mensagem</string>
     <string name="home_clock_format_no_date">Este layout não mostra a data.</string>
+    <string name="home_clock_style_no_message">Este layout não mostra a mensagem.</string>
 
     <string name="home_clock_date_default">Completo</string>
     <string name="home_clock_date_short">Curto</string>
@@ -141,10 +142,9 @@
     <string name="home_customize_item_clock">Relógio</string>
     <string name="home_customize_item_apps_list">Lista de apps</string>
     <string name="home_customize_item_container">Grupo de apps e pastas</string>
-    <string name="home_customize_item_widget_group">Grupo de widgets</string>
+    <string name="home_customize_item_widgets">Widgets</string>
     <string name="home_customize_item_scrollview">Grupo rolável</string>
     <string name="home_customize_item_quick_button">Botão rápido</string>
-    <string name="home_customize_item_widget">Widget</string>
     <string name="home_customize_item_settings">Configurações</string>
     <string name="home_customize_aureole_settings">Configurações do Aureole</string>
     <string name="settings_advanced_update_new_available">Nova atualização disponível</string>
@@ -185,7 +185,7 @@
     <string name="home_clock_text_size_small">Pequeno</string>
     <string name="home_clock_text_size_medium">Médio</string>
     <string name="home_clock_text_size_large">Grande</string>
-    <string name="home_clock_text_size_no_room">Sem espaço para crescer. Aumente o relógio na tela inicial.</string>
+    <string name="home_clock_text_size_no_room">Sem espaço. Aumente o relógio na home.</string>
     <string name="home_clock_time_date_format">Formato de Hora e Data</string>
     <string name="home_clock_time_format">Hora</string>
     <string name="home_clock_time_system">Sistema</string>
@@ -208,7 +208,7 @@
     <string name="home_favorites_remove">Remover dos favoritos</string>
 
     <!-- Widgets -->
-    <string name="home_widget_stack_title">Pilha de Widgets</string>
+    <string name="home_widget_stack_title">Widgets</string>
     <string name="home_widget_show_indicator">Mostrar indicador de posição</string>
     <string name="home_widget_picker_search_placeholder">Pesquisar widgets&#8230;</string>
     <string name="home_widget_picker_none_found">Nenhum widget encontrado.</string>
@@ -217,11 +217,12 @@
         <item quantity="many">%1$d Widgets</item>
         <item quantity="other">%1$d Widgets</item>
     </plurals>
-    <string name="home_widget_group">Grupo de Widgets</string>
+    <string name="home_widget_group">Widgets</string>
     <string name="home_widget_unavailable">Widget indisponível</string>
     <string name="home_widget_tap_to_configure">Toque para reconfigurar widget</string>
     <string name="home_widget_add">Adicionar widget</string>
     <string name="home_widget_app_settings">Configurações do App</string>
+    <string name="home_widget_reconfigure">Reconfigurar</string>
     <string name="home_widget_resize_group">Redimensionar grupo</string>
     <string name="home_widget_toggle_indicator">Alternar Indicador de Posição</string>
     <string name="home_widget_move_label">Mover</string>
@@ -253,7 +254,7 @@
     <string name="home_container_add_nested_title">Adicionar ao grupo rolável</string>
     <string name="home_container_add_clock">Relógio</string>
     <string name="home_container_add_shortcuts_container">Grupo de apps e pastas</string>
-    <string name="home_container_add_widget_list">Grupo de Widgets do Android</string>
+    <string name="home_container_add_widget_list">Widgets</string>
     <string name="home_container_add_quick_button">Botão rápido</string>
     <string name="home_container_add_scroll_view">Grupo rolável</string>
 
@@ -262,8 +263,6 @@
 
     <string name="home_folder_opened_empty">Nenhum app na pasta</string>
 
-    <string name="home_grid_widget_label">Widget</string>
-    <string name="home_grid_widget_unconfigured">Widget não configurado</string>
 
     <!-- New Strings for Task 1 -->
     <string name="settings_appearance_blur_opacity_low">Baixa</string>
@@ -304,8 +303,7 @@
     <string name="home_apps_list_section_favorites">Favoritos</string>
     <string name="home_apps_list_section_all">Todos os apps</string>
     <string name="home_grid_item_shortcuts">Atalhos</string>
-    <string name="home_grid_item_widget">Widget</string>
-    <string name="home_grid_item_widget_group">Grupo de Widgets</string>
+    <string name="home_grid_item_widget_group">Widgets</string>
     <string name="home_grid_item_scroll_view">Grupo rolável</string>
     <string name="home_grid_item_quick_button">Botão rápido</string>
     <string name="home_grid_item_container">Grupo de apps e pastas</string>
@@ -623,6 +621,7 @@
     <string name="home_scrollgroup_decrease">Diminuir %1$s</string>
     <string name="home_scrollgroup_increase">Aumentar %1$s</string>
 <string name="secret_game_best_score">Melhor pontuação: %1$d</string>
+    <string name="secret_game_best_score_label">Melhor pontuação</string>
     <string name="secret_game_best_hint">Ou toque %2$sx em “%1$s”</string>
     <string name="secret_game_play_prompt">Toque aqui para jogar</string>
     <string name="secret_game_play">Jogar</string>
@@ -650,7 +649,7 @@
     <string name="home_container_add_clock_subtitle">Hora, data e uma mensagem</string>
     <string name="home_container_add_apps_list_subtitle">Todos os apps, em ordem alfabética</string>
     <string name="home_container_add_group_subtitle">Seus apps, pastas e atalhos juntos</string>
-    <string name="home_container_add_widget_list_subtitle">Widgets do Android empilhados</string>
+    <string name="home_container_add_widget_list_subtitle">Um ou mais widgets do Android</string>
     <string name="home_container_add_quick_button_subtitle">Uma ação do sistema num toque</string>
     <string name="home_container_add_scroll_view_subtitle">Componentes que rolam de lado</string>
     <string name="home_container_add_start_here">Comece aqui</string>

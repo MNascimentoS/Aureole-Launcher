@@ -225,7 +225,7 @@ class OnboardingReducerTest {
             favoriteAppPackages = listOf("a"),
             containers = mapOf("c" to ContainerModel(id = "c", items = listOf(item))),
             widgetStacks = mapOf("stack" to listOf(2)),
-            gridItems = listOf(LauncherItemState(id = "w", type = LauncherItemType.SINGLE_APP_WIDGET, widgetId = 7))
+            gridItems = listOf(LauncherItemState(id = "stack", type = LauncherItemType.WIDGET_LIST))
         )
 
         assertTrue(OnboardingReducer.deriveCompletedTasks(state).isEmpty())

@@ -68,6 +68,5 @@ private fun MainUiState.hasAppsListWithFavorites(item: LauncherItemState): Boole
 
 private fun MainUiState.hasWidget(item: LauncherItemState): Boolean {
     val hasStackedWidget = item.safeType == LauncherItemType.WIDGET_LIST && !widgetStacks[item.id].isNullOrEmpty()
-    val isBoundWidget = item.safeType == LauncherItemType.SINGLE_APP_WIDGET && (item.widgetId ?: 0) > 0
-    return hasStackedWidget || isBoundWidget || item.safeChildren.any { hasWidget(it) }
+    return hasStackedWidget || item.safeChildren.any { hasWidget(it) }
 }

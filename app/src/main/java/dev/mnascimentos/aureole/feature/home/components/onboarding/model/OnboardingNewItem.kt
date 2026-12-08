@@ -11,7 +11,7 @@ import dev.mnascimentos.aureole.core.data.model.LauncherItemType
 @StringRes
 fun newItemChipRes(type: LauncherItemType?): Int? = when (type) {
     LauncherItemType.CLOCK -> R.string.home_onboarding_new_clock
-    LauncherItemType.WIDGET_LIST, LauncherItemType.SINGLE_APP_WIDGET -> R.string.home_onboarding_new_widget
+    LauncherItemType.WIDGET_LIST -> R.string.home_onboarding_new_widget
     LauncherItemType.APPS_LIST -> R.string.home_onboarding_new_favorites
     LauncherItemType.SHORTCUTS_CONTAINER -> R.string.home_onboarding_new_group
     else -> null

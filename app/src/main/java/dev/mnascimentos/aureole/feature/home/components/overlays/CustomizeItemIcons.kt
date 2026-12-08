@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import dev.mnascimentos.aureole.core.designsystem.icons.AddNew
 import dev.mnascimentos.aureole.core.designsystem.icons.AllApps
 import dev.mnascimentos.aureole.core.designsystem.icons.Calendar
 import dev.mnascimentos.aureole.core.designsystem.icons.Click
@@ -41,10 +40,9 @@ internal fun CustomizeItemIcon(item: CustomizeAddItem, tint: Color, modifier: Mo
         CustomizeAddItem.CLOCK -> icons.Calendar(modifier, tint)
         CustomizeAddItem.APPS_LIST -> icons.AllApps(modifier, tint)
         CustomizeAddItem.CONTAINER -> icons.VerticalContainer(modifier, tint)
-        CustomizeAddItem.WIDGET_GROUP -> icons.MultipleView(modifier, tint)
+        CustomizeAddItem.WIDGETS -> icons.MultipleView(modifier, tint)
         CustomizeAddItem.SCROLL_GROUP -> icons.ScrollGroup(modifier, tint)
         CustomizeAddItem.QUICK_BUTTON -> icons.Click(modifier, tint)
-        CustomizeAddItem.WIDGET -> icons.AddNew(modifier, tint)
         CustomizeAddItem.SETTINGS -> icons.Logo(
             modifier = modifier
                 .wrapContentSize(unbounded = true)

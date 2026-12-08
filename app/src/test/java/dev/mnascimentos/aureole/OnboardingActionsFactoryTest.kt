@@ -75,7 +75,7 @@ class OnboardingActionsFactoryTest {
         onChooseFavorites = { id -> calls += "chooseFavorites:$id" },
         onOpenEditContainerDialog = { id -> calls += "container:$id" },
         onAddGridItem = { type, _, _ -> calls += "add:$type" },
-        onSetIsAddingSingleWidget = { adding -> calls += "singleWidget:$adding" },
+        onAddWidgetGroup = { calls += "widgetGroup" },
         onAddWidgetClick = { stack -> calls += "widgetPicker:$stack" },
         onOpenEditGridItemDialog = { item -> calls += "widgetGroup:${item.id}" },
         onOpenEditClockBottomSheet = { calls += "clock:$it" },
@@ -345,8 +345,11 @@ class OnboardingActionsFactoryTest {
 
         actions.onTaskClick(OnboardingTask.CHOOSE_VISUAL)
         assertEquals(AppearancePicker.PALETTE, viewModel.uiState.value.onboarding.activePicker)
-        actions.onCloseVisual(VisualChoice(paletteName = "Abyss"))
+        // A new install starts with the themed icons off; the switch of the Visual sheet turns them on.
+        assertFalse(viewModel.uiState.value.isThemedAppIconsEnabled)
+        actions.onCloseVisual(VisualChoice(paletteName = "Abyss", themedIcons = true))
         assertEquals("Abyss", viewModel.uiState.value.selectedThemeName)
+        assertTrue(viewModel.uiState.value.isThemedAppIconsEnabled)
         // First visit: the untouched font tab gets the default.
         assertEquals("Istok Web", viewModel.uiState.value.selectedFontName)
         assertNull(viewModel.uiState.value.onboarding.activePicker)

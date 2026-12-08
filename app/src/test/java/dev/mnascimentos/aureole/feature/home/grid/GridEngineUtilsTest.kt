@@ -27,7 +27,7 @@ class GridEngineUtilsTest {
         )
         val itemB = LauncherItemState(
             id = "b",
-            type = LauncherItemType.SINGLE_APP_WIDGET,
+            type = LauncherItemType.WIDGET_LIST,
             col = 1,
             row = 1,
             colSpan = 2,
@@ -49,7 +49,7 @@ class GridEngineUtilsTest {
         )
         val itemB = LauncherItemState(
             id = "b",
-            type = LauncherItemType.SINGLE_APP_WIDGET,
+            type = LauncherItemType.WIDGET_LIST,
             col = 2,
             row = 0,
             colSpan = 2,
@@ -81,7 +81,7 @@ class GridEngineUtilsTest {
         )
         val newItem = LauncherItemState(
             id = "c",
-            type = LauncherItemType.SINGLE_APP_WIDGET,
+            type = LauncherItemType.WIDGET_LIST,
             col = 2,
             row = 0,
             colSpan = 2,

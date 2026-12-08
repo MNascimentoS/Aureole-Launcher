@@ -135,7 +135,7 @@ private fun isTwelveHourClock(timeFormat: String): Boolean = ClockHeaderUtils.re
 ) == CLOCK_TIME_PATTERN_12H
 
 /** The custom message when the layout asks for it and it is not blank; the greeting of the hour otherwise. */
-private fun clockGreeting(message: ClockMessage, customGreeting: String, hourGreeting: String): String =
+internal fun clockGreeting(message: ClockMessage, customGreeting: String, hourGreeting: String): String =
     if (message == ClockMessage.CUSTOM && customGreeting.isNotBlank()) customGreeting else hourGreeting
 
 /**

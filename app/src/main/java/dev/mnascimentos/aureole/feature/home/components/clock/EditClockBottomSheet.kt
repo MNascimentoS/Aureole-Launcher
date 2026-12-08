@@ -23,10 +23,20 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.DpSize
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.dp
 import dev.chrisbanes.haze.HazeState
 import dev.mnascimentos.aureole.R
+import dev.mnascimentos.aureole.composable.clock.fillLayout
 import dev.mnascimentos.aureole.composable.clock.model.ClockHazeConfig
+import dev.mnascimentos.aureole.composable.clock.model.ClockHeaderConfig
+import dev.mnascimentos.aureole.composable.clock.model.ClockTextSpan
+import dev.mnascimentos.aureole.composable.clock.model.clockTextSpan
+import dev.mnascimentos.aureole.composable.clock.rememberClockTextWidthDp
 import dev.mnascimentos.aureole.composable.clock.scaledLayout
 import dev.mnascimentos.aureole.composable.preview.model.previewFitScale
 import dev.mnascimentos.aureole.composable.sheets.isTabBarDrawn
@@ -35,6 +45,9 @@ import dev.mnascimentos.aureole.composable.showsHomeSheetLogo
 import dev.mnascimentos.aureole.core.designsystem.components.AureoleEditOverlay
 import dev.mnascimentos.aureole.core.designsystem.model.AureoleEditOverlayConfig
 import dev.mnascimentos.aureole.core.designsystem.model.AureoleEditOverlayParams
+import dev.mnascimentos.aureole.core.designsystem.model.LocalOverlayLayout
+import dev.mnascimentos.aureole.core.designsystem.model.OverlayHostSpec
+import dev.mnascimentos.aureole.core.designsystem.model.OverlayLayout
 import dev.mnascimentos.aureole.core.designsystem.model.rememberAureoleEditOverlayState
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleDS
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleLauncherTheme
@@ -102,6 +115,7 @@ internal fun EditClockOverlay(
         actions.onUpdateClockCustomGreeting(it)
     }
     val pickers = EditClockPickerOpeners(
+        // The font page opens as the sheet is: expanded, the pinned clock still shows above it (clock-round-14 RF-04).
         onFont = { openPage = ClockSheetPage.Font },
         onColor = { openPage = ClockSheetPage.Color(it) }
     )
@@ -128,6 +142,7 @@ internal fun EditClockOverlay(
                     hasTabBottomBar = tabBar.isTabBarDrawn
                 ),
                 previewContent = preview,
+                previewReserveContent = clockPreviewReserve(clockState, tempCustomGreeting),
                 bottomBarContent = clockBottomBar(tabBar, clockState, actions, pagerState),
                 sheetContent = {
                     EditClockSheetBody(
@@ -162,7 +177,11 @@ private fun clockOverlayConfig(
     edgeToEdgeContent = true,
     hasTabBottomBar = true,
     // No save button (D-06): the sheet closes by dragging, so the handle shows when a release would close it.
-    showsDismissFeedback = true
+    showsDismissFeedback = true,
+    // Next to the preview the sheet stays narrow, so the clock grows in its column (clock-round-13 D-11 B).
+    host = OverlayHostSpec(sideBySideMaxSheetWidth = AureoleDS.dimens.sideSheetMaxWidth),
+    // The pages end with this margin before the tab bar: alone it does not make the sheet expand (D-19).
+    contentEndMargin = AureoleDS.dimens.fadingEdge
 )
 
 /** The clock being edited above the sheet, with the message being typed. */
@@ -217,7 +236,9 @@ private fun rememberClockPagerState(initialTab: ClockTab): PagerState {
 
 /**
  * The clock being edited, drawn as on the home (RF-B5): at the size it has there, shrunk if it does not fit above
- * the sheet, with the real glass opacity (RF-B6). Never measured yet: it fills the width, as before.
+ * the sheet, with the real glass opacity (RF-B6). Next to the sheet (landscape) it grows instead, to the width of its
+ * column less 16 dp on each side and no taller than the column: the card, or the text of a clock without a card, which
+ * is all that shows of it (clock-round-13 RF-12). Never measured yet: it fills the width, as before.
  */
 @Composable
 internal fun EditClockPreviewCard(
@@ -226,6 +247,9 @@ internal fun EditClockPreviewCard(
     hazeState: HazeState? = null
 ) {
     val homeSize = uiState.editingClockSize
+    // The clock fields of uiState hold the edited clock (forClockEditor); all of them, the background too.
+    val config = uiState.defaultClockConfig().toHeaderConfig().copy(customGreeting = tempCustomGreeting)
+    val isSideBySide = LocalOverlayLayout.current == OverlayLayout.SIDE_BY_SIDE
     BoxWithConstraints(
         modifier = Modifier
             .fillMaxWidth()
@@ -236,9 +260,17 @@ internal fun EditClockPreviewCard(
         // as it grows the home (clock-round-10-2 RF-07).
         val hasFreeHeight = uiState.editingClockId == null
         val clockModifier = homeSize?.let { size ->
-            val scale = previewFitScale(size.width.value, size.height.value, maxWidth.value, maxHeight.value)
-            Modifier
-                .scaledLayout(scale)
+            val fit = if (isSideBySide) {
+                val focus = previewFocus(uiState, config, size, hasFreeHeight)
+                Modifier.fillLayout(
+                    focusStart = focus?.startDp?.dp ?: AureoleDS.dimens.zero,
+                    focusWidth = focus?.widthDp?.dp ?: Dp.Unspecified
+                )
+            } else {
+                val scale = previewFitScale(size.width.value, size.height.value, maxWidth.value, maxHeight.value)
+                Modifier.scaledLayout(scale)
+            }
+            fit
                 .width(size.width)
                 .then(if (hasFreeHeight) Modifier else Modifier.heightIn(max = size.height))
         } ?: Modifier
@@ -250,10 +282,33 @@ internal fun EditClockPreviewCard(
                 hazeOpacity = uiState.hazeOpacity,
                 isBackgroundEnabled = uiState.isClockBackgroundEnabled
             ),
-            // The clock fields of uiState hold the edited clock (forClockEditor); all of them, the background too.
-            config = uiState.defaultClockConfig().toHeaderConfig().copy(customGreeting = tempCustomGreeting)
+            config = config
         )
     }
+}
+
+/**
+ * What of the clock fills its column next to the sheet (RF-12): null for the whole card, or without a card the span
+ * of its text, the only part that shows.
+ */
+@Composable
+private fun previewFocus(
+    uiState: MainUiState,
+    config: ClockHeaderConfig,
+    size: DpSize,
+    hasFreeHeight: Boolean
+): ClockTextSpan? {
+    val resolved = resolveClockConfig(config, uiState, AureoleDS.colors)
+    val textWidth = rememberClockTextWidthDp(resolved, size, hasFreeHeight)
+    val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+    if (uiState.isClockBackgroundEnabled) return null
+    return clockTextSpan(
+        cardWidthDp = size.width.value,
+        sidePaddingDp = AureoleDS.dimens.large.value,
+        textWidthDp = textWidth,
+        alignment = resolved.alignment,
+        isRtl = isRtl
+    )
 }
 
 @AureolePreview

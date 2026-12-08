@@ -310,9 +310,9 @@ private fun HomeOverlaysDialogsAndErrors(config: HomeOverlaysConfig) {
         AddContainerDialog(
             onDismissRequest = config.actions.onCloseAddContainerDialog,
             onSelectType = { type ->
-                if (type == LauncherItemType.SINGLE_APP_WIDGET) {
-                    config.actions.onSetIsAddingSingleWidget(true)
-                    config.actions.onAddWidgetClick(null)
+                // "Widgets" opens the widget picker; the group comes with the widget picked (widgets-refactor RF-02).
+                if (type == LauncherItemType.WIDGET_LIST) {
+                    config.actions.onAddWidgetGroup()
                     config.actions.onCloseAddContainerDialog()
                 } else {
                     config.actions.onAddGridItem(type, null, null)
@@ -336,9 +336,7 @@ private fun HomeOverlaysDialogsAndErrors(config: HomeOverlaysConfig) {
 @Composable
 private fun HomeEditGridItemOverlay(config: HomeOverlaysConfig) {
     config.uiState.editingGridItem?.let { editingItem ->
-        val isWidgetType = editingItem.type == LauncherItemType.WIDGET_LIST ||
-            editingItem.type == LauncherItemType.SINGLE_APP_WIDGET
-        if (isWidgetType) {
+        if (editingItem.type == LauncherItemType.WIDGET_LIST) {
             EditWidgetGroupScreen(
                 params = EditWidgetGroupParams(
                     item = editingItem,
@@ -353,7 +351,8 @@ private fun HomeEditGridItemOverlay(config: HomeOverlaysConfig) {
                     onAddWidgetClick = { config.actions.onAddWidgetClick(editingItem.id) },
                     onDismissRequest = config.actions.onCloseEditGridItemDialog,
                     onReorderWidgets = { config.actions.onReorderWidgets(it, editingItem.id) },
-                    onSettingsClick = config.actions.onSettingsClick
+                    onSettingsClick = config.actions.onSettingsClick,
+                    onReconfigure = config.actions.onReconfigureWidget
                 )
             )
         } else {

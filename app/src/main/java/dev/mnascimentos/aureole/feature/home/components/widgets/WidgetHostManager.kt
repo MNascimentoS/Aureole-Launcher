@@ -1,15 +1,17 @@
 package dev.mnascimentos.aureole.feature.home.components.widgets
 
+import android.app.Activity
 import android.appwidget.AppWidgetHost
 import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProviderInfo
 import android.content.ActivityNotFoundException
 import android.content.Intent
-import android.os.Bundle
+import android.content.res.Resources
 import dev.mnascimentos.aureole.feature.home.HomeViewModel
 import dev.mnascimentos.aureole.feature.home.components.widgets.extensions.addWidgetId
 import dev.mnascimentos.aureole.feature.home.components.widgets.extensions.removeWidgetId
 import dev.mnascimentos.aureole.feature.home.components.widgets.extensions.setPendingWidgetId
+import dev.mnascimentos.aureole.feature.home.components.widgets.model.WidgetSizeDp
 import timber.log.Timber
 
 class WidgetHostManager(
@@ -23,6 +25,7 @@ class WidgetHostManager(
         private const val TAG = "WidgetHostManager"
         const val REQUEST_PICK_APPWIDGET = 1001
         const val REQUEST_BIND_APPWIDGET = 1002
+        const val REQUEST_RECONFIGURE = 1003
     }
 
     fun handleWidgetSelected(provider: AppWidgetProviderInfo?) {
@@ -104,22 +107,26 @@ class WidgetHostManager(
         viewModel.setPendingWidgetId(-1)
     }
 
+    /** Until it is shown, the provider gets the size it asks for (widgets-refactor RF-07). */
     private fun updateWidgetOptions(widgetId: Int, provider: AppWidgetProviderInfo?) {
-        if (provider == null || widgetId == AppWidgetManager.INVALID_APPWIDGET_ID) return
+        if (provider == null) return
+        // The info has pixels; the provider expects dp.
+        val density = Resources.getSystem().displayMetrics.density
+        val size = WidgetSizeDp(provider.minWidth / density, provider.minHeight / density)
+        appWidgetManager.sendWidgetSize(widgetId, size)
+    }
+
+    /**
+     * Opens the configuration screen of the widget [widgetId] again, from the "Widgets" editor (widgets-refactor
+     * RF-08); the widget updates itself when it is done. Nothing happens when the screen cannot open.
+     */
+    fun reconfigureWidget(activity: Activity, widgetId: Int) {
         try {
-            val options = Bundle().apply {
-                putInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, provider.minWidth)
-                putInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, provider.minHeight)
-                putInt(AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH, provider.minWidth * 2)
-                putInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, provider.minHeight * 2)
-            }
-            appWidgetManager.updateAppWidgetOptions(widgetId, options)
-        } catch (e: IllegalArgumentException) {
-            Timber.tag(TAG).e(e, "Failed to update widget options for id $widgetId")
-        } catch (e: IllegalStateException) {
-            Timber.tag(TAG).e(e, "Failed to update widget options for id $widgetId")
+            appWidgetHost.startAppWidgetConfigureActivityForResult(activity, widgetId, 0, REQUEST_RECONFIGURE, null)
+        } catch (e: ActivityNotFoundException) {
+            Timber.tag(TAG).w(e, "No configuration screen for widget $widgetId")
         } catch (e: SecurityException) {
-            Timber.tag(TAG).e(e, "Failed to update widget options for id $widgetId")
+            Timber.tag(TAG).w(e, "Configuration screen of widget $widgetId refused")
         }
     }
 

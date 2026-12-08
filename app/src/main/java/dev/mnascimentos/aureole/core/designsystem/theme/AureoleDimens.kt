@@ -27,6 +27,7 @@ data class AureoleDimens(
     val fadingEdge: Dp = 16.dp,
     val swatchLabelWidth: Dp = 64.dp,
     val homeTopGrabZone: Dp = 40.dp,
+    val homeSideGrabZone: Dp = 64.dp,
 
     // Specific Sizes
     val itemHeightExtraLarge: Dp = 52.dp,
@@ -46,6 +47,7 @@ data class AureoleDimens(
     val previewListMaxHeight: Dp = 300.dp,
     val shortcutTileHeight: Dp = 92.dp,
     val settingsContentMaxWidth: Dp = 480.dp,
+    val sideSheetMaxWidth: Dp = 400.dp,
     val backgroundThumbHeight: Dp = 84.dp,
 
     // 02. Ícones

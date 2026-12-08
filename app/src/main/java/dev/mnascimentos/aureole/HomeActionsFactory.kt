@@ -71,11 +71,11 @@ import dev.mnascimentos.aureole.feature.home.components.widgets.extensions.close
 import dev.mnascimentos.aureole.feature.home.components.widgets.extensions.openWidgetPopup
 import dev.mnascimentos.aureole.feature.home.components.widgets.extensions.removeWidgetWithUndo
 import dev.mnascimentos.aureole.feature.home.components.widgets.extensions.reorderWidgetsWithUndo
-import dev.mnascimentos.aureole.feature.home.components.widgets.extensions.setIsAddingSingleWidget
 import dev.mnascimentos.aureole.feature.home.components.widgets.extensions.setShowWidgetPicker
 import dev.mnascimentos.aureole.feature.home.components.widgets.extensions.setShowWidgetResizeDialog
 import dev.mnascimentos.aureole.feature.home.components.widgets.extensions.setTargetWidgetStackId
 import dev.mnascimentos.aureole.feature.home.components.widgets.extensions.setWidgetRowHeight
+import dev.mnascimentos.aureole.feature.home.components.widgets.extensions.startAddingWidgetGroup
 import dev.mnascimentos.aureole.feature.home.extensions.changeFont
 import dev.mnascimentos.aureole.feature.home.extensions.changePalette
 import dev.mnascimentos.aureole.feature.home.extensions.onUndo
@@ -195,7 +195,7 @@ class HomeActionsFactory(
             onDeleteGridItem = { id -> viewModel.deleteGridItem(id) },
             onRemoveGridItem = { id -> viewModel.removeGridItemWithUndo(id) },
             onDismissGridError = { viewModel.dismissGridError() },
-            onSetIsAddingSingleWidget = { viewModel.setIsAddingSingleWidget(it) },
+            onAddWidgetGroup = { viewModel.startAddingWidgetGroup() },
             onUpdateScrollViewOrientation = { id, o -> viewModel.updateScrollViewOrientation(id, o) },
             onRemoveChildFromScrollView = { pId, cId -> viewModel.removeChildFromScrollView(pId, cId) },
             onMoveChildInScrollView = { pId, cId, moveUp -> viewModel.moveChildInScrollView(pId, cId, moveUp) },

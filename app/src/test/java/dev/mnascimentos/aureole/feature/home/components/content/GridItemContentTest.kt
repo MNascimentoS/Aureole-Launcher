@@ -1,15 +1,11 @@
 package dev.mnascimentos.aureole.feature.home.components.content
 
-import android.content.Context
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.dp
-import androidx.test.core.app.ApplicationProvider
-import dev.mnascimentos.aureole.R
 import dev.mnascimentos.aureole.composable.LocalHomeUiState
 import dev.mnascimentos.aureole.core.data.model.AppFolder
 import dev.mnascimentos.aureole.core.data.model.ContainerModel
@@ -192,62 +188,6 @@ class GridItemContentTest {
     @Test
     fun `when rendering GridItemContent with SCROLL_VIEW type, should render scroll view content`() {
         val params = createGridParams(LauncherItemType.SCROLL_VIEW)
-        composeTestRule.setContent {
-            AureoleLauncherTheme {
-                CompositionLocalProvider(
-                    LocalHomeUiState provides MainUiState(),
-                    LocalLeftHanded provides (MainUiState()).isLeftHandedMode,
-                    LocalHomeActions provides createDefaultActions()
-                ) {
-                    GridItemContent(params = params)
-                }
-            }
-        }
-    }
-
-    @Test
-    fun `when rendering SINGLE_APP_WIDGET without widgetId, should render unconfigured placeholder`() {
-        val params = createGridParams(LauncherItemType.SINGLE_APP_WIDGET, widgetId = null)
-        composeTestRule.setContent {
-            AureoleLauncherTheme {
-                CompositionLocalProvider(
-                    LocalHomeUiState provides MainUiState(),
-                    LocalLeftHanded provides (MainUiState()).isLeftHandedMode,
-                    LocalHomeActions provides createDefaultActions()
-                ) {
-                    GridItemContent(params = params)
-                }
-            }
-        }
-
-        val unconfiguredText = ApplicationProvider.getApplicationContext<Context>()
-            .getString(R.string.home_grid_widget_unconfigured)
-        composeTestRule.onNodeWithText(unconfiguredText).assertIsDisplayed()
-    }
-
-    @Test
-    fun `when rendering SINGLE_APP_WIDGET with invalid widgetId minus one, should render unconfigured placeholder`() {
-        val params = createGridParams(LauncherItemType.SINGLE_APP_WIDGET, widgetId = -1)
-        composeTestRule.setContent {
-            AureoleLauncherTheme {
-                CompositionLocalProvider(
-                    LocalHomeUiState provides MainUiState(),
-                    LocalLeftHanded provides (MainUiState()).isLeftHandedMode,
-                    LocalHomeActions provides createDefaultActions()
-                ) {
-                    GridItemContent(params = params)
-                }
-            }
-        }
-
-        val unconfiguredText = ApplicationProvider.getApplicationContext<Context>()
-            .getString(R.string.home_grid_widget_unconfigured)
-        composeTestRule.onNodeWithText(unconfiguredText).assertIsDisplayed()
-    }
-
-    @Test
-    fun `when valid widgetId and null host, should render single app widget view`() {
-        val params = createGridParams(LauncherItemType.SINGLE_APP_WIDGET, widgetId = 101)
         composeTestRule.setContent {
             AureoleLauncherTheme {
                 CompositionLocalProvider(

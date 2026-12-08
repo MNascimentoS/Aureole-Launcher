@@ -91,7 +91,8 @@ fun MainUiState.toOnboardingHostParams(hazeState: HazeState?, isTouchExploration
             paletteName = selectedThemeName,
             fontName = selectedFontName,
             clockTimeFormat = clockTimeFormat,
-            clockDateFormat = clockDateFormat
+            clockDateFormat = clockDateFormat,
+            isThemedIcons = isThemedAppIconsEnabled
         ),
         isHomeOverlayActive = isHomeOverlayActive,
         showEditHint = isGridEditMode && onboarding.pendingTask?.isJudgedOnSave == true && !isTaskEditorOpen,
