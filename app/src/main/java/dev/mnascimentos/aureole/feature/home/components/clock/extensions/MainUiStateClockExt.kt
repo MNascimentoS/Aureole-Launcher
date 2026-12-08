@@ -77,8 +77,11 @@ fun ClockConfig.toHeaderConfig(): ClockHeaderConfig = ClockHeaderConfig(
 
 /**
  * [this] state once per font the "Clock font" page lists ("Launcher font" first, then the catalog), with everything
- * else as it is: size, weight and layout. The clock editor measures the preview in each of them to keep the room of
- * the tallest above the expanded sheet (clock-round-15 RF-01, D-01 A).
+ * else that sets its height as it is: size, weight and layout. The clock editor measures the preview in each of them
+ * to keep the room of the tallest above the expanded sheet (clock-round-15 RF-01, D-01 A). They have no card and no
+ * glass: neither changes the height, and these clocks are only measured, never drawn.
  */
-fun MainUiState.inEveryClockFont(): List<MainUiState> =
-    fontPickerKeys(withLauncherFont = true).map { copy(clockFontFamily = it) }
+fun MainUiState.inEveryClockFont(): List<MainUiState> {
+    val bare = copy(isHazeEnabled = false, clockBackgroundColor = 0, clockBackgroundColorRef = null)
+    return fontPickerKeys(withLauncherFont = true).map { bare.copy(clockFontFamily = it) }
+}

@@ -55,7 +55,6 @@ import dev.mnascimentos.aureole.core.designsystem.utils.AureolePreview
 import dev.mnascimentos.aureole.feature.home.components.clock.extensions.defaultClockConfig
 import dev.mnascimentos.aureole.feature.home.components.clock.extensions.editingClockSize
 import dev.mnascimentos.aureole.feature.home.components.clock.extensions.forClockEditor
-import dev.mnascimentos.aureole.feature.home.components.clock.extensions.inEveryClockFont
 import dev.mnascimentos.aureole.feature.home.components.clock.extensions.isClockBackgroundEnabled
 import dev.mnascimentos.aureole.feature.home.components.clock.extensions.toHeaderConfig
 import dev.mnascimentos.aureole.feature.home.components.clock.model.ClockSheetPage
@@ -192,19 +191,6 @@ private fun clockPreview(
     hazeState: HazeState?
 ): @Composable BoxScope.() -> Unit = {
     EditClockPreviewCard(uiState = clockState, tempCustomGreeting = tempCustomGreeting, hazeState = hazeState)
-}
-
-/**
- * The clock being edited in every font of the "Clock font" page, stacked: never shown, the overlay keeps the room of
- * the tallest above the expanded sheet on every page, so picking a font does not move the sheet (clock-round-15
- * RF-01, D-01 A, D-03 B). Size, weight and layout are the current ones, so changing them still moves it (RF-03).
- */
-private fun clockPreviewReserve(
-    clockState: MainUiState,
-    tempCustomGreeting: String
-): @Composable BoxScope.() -> Unit = {
-    val looks = remember(clockState) { clockState.inEveryClockFont() }
-    looks.forEach { look -> EditClockPreviewCard(uiState = look, tempCustomGreeting = tempCustomGreeting) }
 }
 
 /** What the pages of the editor show and change. */
