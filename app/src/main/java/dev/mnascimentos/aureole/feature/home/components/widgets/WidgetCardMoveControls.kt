@@ -1,6 +1,7 @@
 package dev.mnascimentos.aureole.feature.home.components.widgets
 
 import android.appwidget.AppWidgetManager
+import android.os.Build
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -36,6 +37,7 @@ import dev.mnascimentos.aureole.feature.home.components.widgets.model.WIDGET_CAR
 import dev.mnascimentos.aureole.feature.home.components.widgets.model.WIDGET_CARD_ARROW_PREVIOUS_TAG
 import dev.mnascimentos.aureole.feature.home.components.widgets.model.WIDGET_CARD_ARROW_WIDTH_DP
 import dev.mnascimentos.aureole.feature.home.components.widgets.model.WidgetMoveParams
+import dev.mnascimentos.aureole.feature.home.components.widgets.model.canReconfigureWidget
 import dev.mnascimentos.aureole.feature.home.components.widgets.model.widgetStepTarget
 
 private const val DISABLED_ALPHA = 0.38f
@@ -123,6 +125,17 @@ internal fun widgetMoveParams(widgets: List<Int>, id: Int, onStep: (towardsStart
         onPrevious = if (canGoBack) ({ onStep(true) }) else null,
         onNext = if (canGoOn) ({ onStep(false) }) else null
     )
+}
+
+/** Whether the provider of [widgetId] can be configured again ([canReconfigureWidget]). */
+@Composable
+internal fun rememberCanReconfigure(widgetId: Int): Boolean {
+    val context = LocalContext.current
+    return remember(widgetId) {
+        runCatching { AppWidgetManager.getInstance(context).getAppWidgetInfo(widgetId) }.getOrNull()?.let {
+            canReconfigureWidget(it.configure != null, it.widgetFeatures, Build.VERSION.SDK_INT)
+        } ?: false
+    }
 }
 
 /** The label of the widget's provider, or the generic "Widget" when the system has no info for it. */

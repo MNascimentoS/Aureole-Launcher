@@ -1,5 +1,8 @@
 package dev.mnascimentos.aureole.feature.home.components.widgets
 
+import android.appwidget.AppWidgetManager
+import android.appwidget.AppWidgetProviderInfo
+import android.content.ComponentName
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -30,6 +33,8 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+import org.robolectric.Shadows.shadowOf
 
 /**
  * The selected card of the "Widgets" editor moves its widget one place per tap of ‹ or › (widgets-refactor RF-05,
@@ -136,7 +141,51 @@ class WidgetCardMoveTest {
         assertEquals(listOf(10 to WidgetFit.ORIGINAL), fits)
     }
 
+    private fun setReconfigurable(widgets: List<Int>, onReconfigure: (Int) -> Unit) {
+        composeTestRule.setContent {
+            AureoleLauncherTheme {
+                EditWidgetGroupScreen(
+                    params = EditWidgetGroupParams(item = LauncherItemState(id = "g"), widgets = widgets),
+                    actions = EditWidgetGroupActions(
+                        onToggleIndicator = {},
+                        onRemoveWidget = {},
+                        onAddWidgetClick = {},
+                        onDismissRequest = {},
+                        onReconfigure = onReconfigure
+                    )
+                )
+            }
+        }
+        composeTestRule.mainClock.advanceTimeBy(SETTLE_MS)
+        composeTestRule.waitForIdle()
+    }
+
+    @Test
+    fun `Reconfigure shows for a widget its provider lets configure again, and opens it`() {
+        val context = RuntimeEnvironment.getApplication()
+        val info = AppWidgetProviderInfo().apply {
+            provider = ComponentName("com.example", "com.example.Widget")
+            configure = ComponentName("com.example", "com.example.Configure")
+            widgetFeatures = AppWidgetProviderInfo.WIDGET_FEATURE_RECONFIGURABLE
+        }
+        shadowOf(AppWidgetManager.getInstance(context)).addBoundWidget(CONFIGURABLE, info)
+        val opened = mutableListOf<Int>()
+        setReconfigurable(listOf(CONFIGURABLE), onReconfigure = { opened += it })
+
+        composeTestRule.onNodeWithText("Reconfigure").performScrollTo().performClick()
+
+        assertEquals(listOf(CONFIGURABLE), opened)
+    }
+
+    @Test
+    fun `Reconfigure stays hidden for a widget with no configuration screen`() {
+        setReconfigurable(listOf(10), onReconfigure = {})
+
+        composeTestRule.onNodeWithText("Reconfigure").assertDoesNotExist()
+    }
+
     private companion object {
+        const val CONFIGURABLE = 501
         const val SETTLE_MS = 1_000L
     }
 }

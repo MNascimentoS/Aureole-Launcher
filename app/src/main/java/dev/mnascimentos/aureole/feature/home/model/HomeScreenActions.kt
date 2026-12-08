@@ -66,6 +66,8 @@ data class HomeScreenActions(
     val onResizeOnHome: (String) -> Unit = {},
     /** How one widget sits in its card (widgets-refactor RF-07). */
     val onSetWidgetFit: (Int, WidgetFit) -> Unit = { _, _ -> },
+    /** Opens the configuration screen of a widget again (widgets-refactor RF-08). */
+    val onReconfigureWidget: (Int) -> Unit = {},
     val onCancelGridEditMode: () -> Unit = {},
     val onSaveGridEditMode: () -> Unit = {},
     val onUpdateGridOrientation: (Int, Int) -> Unit = { _, _ -> },

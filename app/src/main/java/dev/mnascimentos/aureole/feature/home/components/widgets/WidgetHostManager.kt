@@ -1,5 +1,6 @@
 package dev.mnascimentos.aureole.feature.home.components.widgets
 
+import android.app.Activity
 import android.appwidget.AppWidgetHost
 import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProviderInfo
@@ -23,6 +24,7 @@ class WidgetHostManager(
         private const val TAG = "WidgetHostManager"
         const val REQUEST_PICK_APPWIDGET = 1001
         const val REQUEST_BIND_APPWIDGET = 1002
+        const val REQUEST_RECONFIGURE = 1003
     }
 
     fun handleWidgetSelected(provider: AppWidgetProviderInfo?) {
@@ -107,7 +109,22 @@ class WidgetHostManager(
     /** Until it is shown, the provider gets the size it asks for (widgets-refactor RF-07). */
     private fun updateWidgetOptions(widgetId: Int, provider: AppWidgetProviderInfo?) {
         if (provider == null) return
-        appWidgetManager.sendWidgetSize(widgetId, WidgetSizeDp(provider.minWidth.toFloat(), provider.minHeight.toFloat()))
+        val size = WidgetSizeDp(provider.minWidth.toFloat(), provider.minHeight.toFloat())
+        appWidgetManager.sendWidgetSize(widgetId, size)
+    }
+
+    /**
+     * Opens the configuration screen of the widget [widgetId] again, from the "Widgets" editor (widgets-refactor
+     * RF-08); the widget updates itself when it is done. Nothing happens when the screen cannot open.
+     */
+    fun reconfigureWidget(activity: Activity, widgetId: Int) {
+        try {
+            appWidgetHost.startAppWidgetConfigureActivityForResult(activity, widgetId, 0, REQUEST_RECONFIGURE, null)
+        } catch (e: ActivityNotFoundException) {
+            Timber.tag(TAG).w(e, "No configuration screen for widget $widgetId")
+        } catch (e: SecurityException) {
+            Timber.tag(TAG).w(e, "Configuration screen of widget $widgetId refused")
+        }
     }
 
     fun removeWidget(widgetId: Int, targetStackId: String? = null) {

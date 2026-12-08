@@ -49,12 +49,18 @@ fun MainRoute(
         appWidgetManager = appWidgetManager
     )
 
-    val homeActions = rememberHomeActions(
+    val baseActions = rememberHomeActions(
         context = context,
         viewModel = viewModel,
         appUpdateManager = appUpdateManager,
         cachedAppUpdateInfo = cachedAppUpdateInfo
     )
+    // Reconfiguring a widget needs the host and the activity, which live here (widgets-refactor RF-08).
+    val homeActions = remember(baseActions, widgetHostManager, context) {
+        baseActions.copy(
+            onReconfigureWidget = { id -> (context as? Activity)?.let { widgetHostManager.reconfigureWidget(it, id) } }
+        )
+    }
 
     CompositionLocalProvider(
         LocalHomeUiState provides uiState,

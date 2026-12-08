@@ -74,7 +74,9 @@ data class EditWidgetGroupActions(
     /** "Resize on home": after the editor slides out, the Layout mode opens on this group (RF-06, D-05 C). */
     val onResizeOnHome: () -> Unit = {},
     /** A new fit for one widget; the others keep theirs (RF-07, D-06 A). */
-    val onFitChange: (widgetId: Int, fit: WidgetFit) -> Unit = { _, _ -> }
+    val onFitChange: (widgetId: Int, fit: WidgetFit) -> Unit = { _, _ -> },
+    /** "Reconfigure": opens the provider's configuration screen of this widget again (RF-08). */
+    val onReconfigure: (widgetId: Int) -> Unit = {}
 )
 
 data class StackedWidgetConfig(

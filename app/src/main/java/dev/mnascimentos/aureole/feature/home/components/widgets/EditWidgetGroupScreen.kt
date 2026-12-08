@@ -28,6 +28,7 @@ import dev.mnascimentos.aureole.core.data.model.LauncherItemState
 import dev.mnascimentos.aureole.core.designsystem.components.AureoleEditOverlay
 import dev.mnascimentos.aureole.core.designsystem.icons.Dots
 import dev.mnascimentos.aureole.core.designsystem.icons.Layout
+import dev.mnascimentos.aureole.core.designsystem.icons.Settings
 import dev.mnascimentos.aureole.core.designsystem.model.AureoleEditOverlayConfig
 import dev.mnascimentos.aureole.core.designsystem.model.AureoleEditOverlayParams
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleDS
@@ -105,6 +106,7 @@ fun EditWidgetGroupScreen(
                     onToggleIndicator = actions.onToggleIndicator,
                     onStep = step,
                     onFitChange = actions.onFitChange,
+                    onReconfigure = actions.onReconfigure,
                     onResizeOnHome = {
                         resizesOnHome = true
                         isVisible = false
@@ -153,6 +155,7 @@ private fun EditWidgetGroupSheetContent(
     onToggleIndicator: () -> Unit,
     onStep: (id: Int, towardsStart: Boolean) -> Unit,
     onFitChange: (Int, WidgetFit) -> Unit,
+    onReconfigure: (Int) -> Unit,
     onResizeOnHome: () -> Unit
 ) {
     // It scrolls inside the sheet now that the selected widget has its fit too (widgets-refactor RF-07).
@@ -177,6 +180,17 @@ private fun EditWidgetGroupSheetContent(
             WidgetMoveRow(params = widgetMoveParams(params.widgets, id) { start -> onStep(id, start) })
             // How the selected widget sits in its card; each widget keeps its own (RF-07, RF-08, D-06 A).
             WidgetFitSection(selected = params.selectedFit, onSelect = { fit -> onFitChange(id, fit) })
+            // Only for a widget whose provider can be configured again (RF-08, D-07 A).
+            if (rememberCanReconfigure(id)) {
+                AureoleMenuRow(
+                    MenuRowParams(
+                        title = stringResource(R.string.home_widget_reconfigure),
+                        onClick = { onReconfigure(id) },
+                        icon = { m, c -> AureoleDS.icons.Settings(modifier = m, tint = c) },
+                        showChevron = true
+                    )
+                )
+            }
         }
         AureoleSwitchRow(
             SwitchRowParams(

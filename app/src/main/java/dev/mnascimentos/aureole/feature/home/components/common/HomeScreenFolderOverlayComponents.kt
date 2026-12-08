@@ -143,7 +143,8 @@ private fun WidgetStackOverlay(
                 onReorderWidgets = { actions.onReorderWidgets(it, state.stackId) },
                 onSettingsClick = actions.onSettingsClick,
                 onResizeOnHome = { actions.onResizeOnHome(state.stackId) },
-                onFitChange = actions.onSetWidgetFit
+                onFitChange = actions.onSetWidgetFit,
+                onReconfigure = actions.onReconfigureWidget
             )
         )
     }
