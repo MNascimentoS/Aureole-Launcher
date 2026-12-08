@@ -613,6 +613,7 @@
     <string name="home_scrollgroup_decrease">Decrease %1$s</string>
     <string name="home_scrollgroup_increase">Increase %1$s</string>
 <string name="secret_game_best_score">Best score: %1$d</string>
+    <string name="secret_game_best_score_label">Best score</string>
     <string name="secret_game_best_hint">Or tap %2$sx on “%1$s”</string>
     <string name="secret_game_play_prompt">Press here to play</string>
     <string name="secret_game_play">Play</string>
