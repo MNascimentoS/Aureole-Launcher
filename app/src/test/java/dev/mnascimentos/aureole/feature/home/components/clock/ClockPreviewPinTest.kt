@@ -146,6 +146,23 @@ class ClockPreviewPinTest {
     }
 
     @Test
+    fun `a big clock stays whole at the top and the expanded sheet starts 16 dp below it (D-03 A)`() {
+        setSheet(uiState = BIG_CLOCK)
+        val restHeight = previewBottom() - previewTop()
+        assertPreviewRightAboveTheSheet()
+
+        scrollGridUp()
+
+        assertTrue(overlayState.isExpanded)
+        composeTestRule.onNodeWithTag(OVERLAY_PREVIEW_TAG).assertIsDisplayed()
+        // Not cut nor scaled again: the same height as at rest, from the top of the screen down.
+        assertEquals(restHeight.value, (previewBottom() - previewTop()).value, 0.5f)
+        assertTrue(previewTop() >= 0.dp)
+        assertPreviewRightAboveTheSheet()
+        assertTrue(sheetFraction() < EXPANDED_FRACTION)
+    }
+
+    @Test
     fun `opened expanded, the first frame already has the sheet below the clock`() {
         composeTestRule.mainClock.autoAdvance = false
         composeTestRule.setContent {
@@ -179,6 +196,8 @@ class ClockPreviewPinTest {
     }
 
     private companion object {
+        /** Message, time and date in the Large size: about 220 dp of clock. */
+        val BIG_CLOCK = MainUiState(clockStyle = "MSG_TIME_DATE", clockTextSize = "LARGE")
         const val HANDLE = "Close"
         const val SETTLE_MS = 1_000L
         const val EXPANDED_FRACTION = 0.9f
