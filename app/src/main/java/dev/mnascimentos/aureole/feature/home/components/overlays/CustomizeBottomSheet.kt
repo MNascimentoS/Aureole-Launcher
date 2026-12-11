@@ -41,6 +41,7 @@ import dev.mnascimentos.aureole.feature.home.components.overlays.extensions.addC
 import dev.mnascimentos.aureole.feature.home.components.overlays.extensions.blockingTouches
 import dev.mnascimentos.aureole.feature.home.components.overlays.extensions.openCustomizeRow
 import dev.mnascimentos.aureole.feature.home.components.overlays.model.CUSTOMIZE_SHOWCASE_MS
+import dev.mnascimentos.aureole.feature.home.components.overlays.model.CustomizeAddItem
 import dev.mnascimentos.aureole.feature.home.components.overlays.model.CustomizeAppearanceRequest
 import dev.mnascimentos.aureole.feature.home.components.overlays.model.CustomizePage
 import dev.mnascimentos.aureole.feature.home.components.overlays.model.CustomizeOverlayParams
@@ -72,6 +73,7 @@ fun CustomizeBottomSheet(
     modifier: Modifier = Modifier,
     isShowcase: Boolean = false,
     initialPage: CustomizePage = CustomizePage.MAIN,
+    initialAddItem: CustomizeAddItem? = null,
     appearance: @Composable (CustomizeAppearanceRequest) -> Unit = { request ->
         CustomizeAppearanceHost(request = request, onSettingsChanged = actions.onReloadSettings)
     }
@@ -136,10 +138,11 @@ fun CustomizeBottomSheet(
                 isVisible = isVisible && page == CustomizePage.ADD_WIDGETS,
                 isLeftHanded = uiState.isLeftHandedMode,
                 onBack = { page = CustomizePage.MAIN },
-                onItem = { item ->
+                onAdd = { item ->
                     actions.addCustomizeItem(item)
                     isVisible = false
-                }
+                },
+                initialSelected = initialAddItem
             )
         }
     }

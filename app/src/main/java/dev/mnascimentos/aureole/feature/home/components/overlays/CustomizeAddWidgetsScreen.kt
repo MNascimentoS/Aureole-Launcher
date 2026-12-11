@@ -24,6 +24,13 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import dev.chrisbanes.haze.HazeState
+import dev.chrisbanes.haze.hazeSource
+import dev.mnascimentos.aureole.core.designsystem.components.AureoleOverlayBackdrop
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -48,17 +55,20 @@ import dev.mnascimentos.aureole.feature.home.components.overlays.model.Customize
  * The "Add widgets" screen (RF-03, print 32): full screen over the home on the theme `background`, a fixed top bar
  * with the round back button and the centered title, and the grid of [CustomizeAddGrid] scrolling below it. It
  * slides in from the right and out to the right while [isVisible] changes; back (button or system) calls [onBack].
- * [selected] is the card whose action sheet is open (RF-18).
+ * Tapping a card opens its action sheet over the blurred screen, with the card marked (RF-18); its button calls
+ * [onAdd], and closing it adds nothing. [initialSelected] opens on a sheet (screenshot tests).
  */
 @Composable
 fun CustomizeAddWidgetsScreen(
     isVisible: Boolean,
     isLeftHanded: Boolean,
     onBack: () -> Unit,
-    onItem: (CustomizeAddItem) -> Unit,
+    onAdd: (CustomizeAddItem) -> Unit,
     modifier: Modifier = Modifier,
-    selected: CustomizeAddItem? = null
+    initialSelected: CustomizeAddItem? = null
 ) {
+    var selected by remember { mutableStateOf(initialSelected) }
+    val haze = remember { HazeState() }
     BackHandler(enabled = isVisible && selected == null, onBack = onBack)
     AnimatedVisibility(
         visible = isVisible,
@@ -68,25 +78,53 @@ fun CustomizeAddWidgetsScreen(
         exit = slideOutHorizontally(tween(CustomizeMetrics.SCREEN_SLIDE_MS)) { it } +
             fadeOut(tween(CustomizeMetrics.SCREEN_SLIDE_MS))
     ) {
+        Box(modifier = Modifier.fillMaxSize()) {
+            AddWidgetsContent(
+                haze = haze,
+                isLeftHanded = isLeftHanded,
+                selected = selected,
+                onBack = onBack,
+                onItem = { selected = it }
+            )
+            AnimatedVisibility(visible = selected != null, enter = fadeIn(), exit = fadeOut()) {
+                AureoleOverlayBackdrop(hazeState = haze, modifier = Modifier.fillMaxSize())
+            }
+            CustomizeAddSheet(
+                item = selected,
+                onAdd = onAdd,
+                onDismiss = { selected = null }
+            )
+        }
+    }
+}
+
+@Composable
+private fun AddWidgetsContent(
+    haze: HazeState,
+    isLeftHanded: Boolean,
+    selected: CustomizeAddItem?,
+    onBack: () -> Unit,
+    onItem: (CustomizeAddItem) -> Unit
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(AureoleDS.colors.background)
+            .hazeSource(haze)
+            // Nothing reaches the home under the screen.
+            .pointerInput(Unit) { detectTapGestures { } }
+            .statusBarsPadding()
+    ) {
+        AddWidgetsTopBar(onBack = onBack)
         Column(
             modifier = Modifier
-                .fillMaxSize()
-                .background(AureoleDS.colors.background)
-                // Nothing reaches the home under the screen.
-                .pointerInput(Unit) { detectTapGestures { } }
-                .statusBarsPadding()
+                .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = AureoleDS.dimens.medium)
+                .navigationBarsPadding()
         ) {
-            AddWidgetsTopBar(onBack = onBack)
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .verticalScroll(rememberScrollState())
-                    .padding(horizontal = AureoleDS.dimens.medium)
-                    .navigationBarsPadding()
-            ) {
-                CustomizeAddGrid(onItem = onItem, isLeftHanded = isLeftHanded, selected = selected)
-                Spacer(modifier = Modifier.height(AureoleDS.dimens.medium))
-            }
+            CustomizeAddGrid(onItem = onItem, isLeftHanded = isLeftHanded, selected = selected)
+            Spacer(modifier = Modifier.height(AureoleDS.dimens.medium))
         }
     }
 }
@@ -136,6 +174,6 @@ private fun AddWidgetsTopBar(onBack: () -> Unit) {
 @Composable
 private fun CustomizeAddWidgetsScreenPreview() {
     AureoleLauncherTheme {
-        CustomizeAddWidgetsScreen(isVisible = true, isLeftHanded = false, onBack = {}, onItem = {})
+        CustomizeAddWidgetsScreen(isVisible = true, isLeftHanded = false, onBack = {}, onAdd = {})
     }
 }

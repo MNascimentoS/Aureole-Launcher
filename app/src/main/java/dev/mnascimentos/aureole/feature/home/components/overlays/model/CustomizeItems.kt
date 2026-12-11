@@ -23,48 +23,56 @@ enum class CustomizeAddGroup(@StringRes val labelRes: Int) {
  * @property type Grid item type this entry adds. "App widgets" opens the widget picker first and adds its group with
  * the widget picked (widgets-refactor RF-01, RF-02).
  * @property group The group of the screen the card is in.
+ * @property sheetTextRes The sentence of its action sheet: what it does and what can change later (RF-18).
  */
 enum class CustomizeAddItem(
     @StringRes val labelRes: Int,
     @StringRes val descriptionRes: Int,
     val type: LauncherItemType,
-    val group: CustomizeAddGroup
+    val group: CustomizeAddGroup,
+    @StringRes val sheetTextRes: Int
 ) {
     CLOCK(
         R.string.home_customize_item_clock,
         R.string.home_customize_item_clock_description,
         LauncherItemType.CLOCK,
-        CustomizeAddGroup.CLOCKS_AND_SYSTEM
+        CustomizeAddGroup.CLOCKS_AND_SYSTEM,
+        R.string.home_customize_item_clock_sheet
     ),
     QUICK_BUTTON(
         R.string.home_customize_item_quick_button,
         R.string.home_customize_item_quick_button_description,
         LauncherItemType.QUICK_BUTTON,
-        CustomizeAddGroup.CLOCKS_AND_SYSTEM
+        CustomizeAddGroup.CLOCKS_AND_SYSTEM,
+        R.string.home_customize_item_quick_button_sheet
     ),
     CONTAINER(
         R.string.home_customize_item_container,
         R.string.home_customize_item_container_description,
         LauncherItemType.SHORTCUTS_CONTAINER,
-        CustomizeAddGroup.APPS_AND_FOLDERS
+        CustomizeAddGroup.APPS_AND_FOLDERS,
+        R.string.home_customize_item_container_sheet
     ),
     APPS_LIST(
         R.string.home_customize_item_apps_list,
         R.string.home_customize_item_apps_list_description,
         LauncherItemType.APPS_LIST,
-        CustomizeAddGroup.APPS_AND_FOLDERS
+        CustomizeAddGroup.APPS_AND_FOLDERS,
+        R.string.home_customize_item_apps_list_sheet
     ),
     SCROLL_GROUP(
         R.string.home_customize_item_scrollview,
         R.string.home_customize_item_scrollview_description,
         LauncherItemType.SCROLL_VIEW,
-        CustomizeAddGroup.APPS_AND_FOLDERS
+        CustomizeAddGroup.APPS_AND_FOLDERS,
+        R.string.home_customize_item_scrollview_sheet
     ),
     WIDGETS(
         R.string.home_customize_item_widgets,
         R.string.home_customize_item_widgets_description,
         LauncherItemType.WIDGET_LIST,
-        CustomizeAddGroup.APPS_AND_FOLDERS
+        CustomizeAddGroup.APPS_AND_FOLDERS,
+        R.string.home_customize_item_widgets_sheet
     );
 
     companion object {

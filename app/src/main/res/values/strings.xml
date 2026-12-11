@@ -159,6 +159,14 @@
     <string name="home_customize_item_apps_list_description">Favorites and all apps, A to Z</string>
     <string name="home_customize_item_scrollview_description">Other components in an area that scrolls</string>
     <string name="home_customize_item_widgets_description">From the apps you installed</string>
+    <string name="home_customize_add_button">Add to home</string>
+    <string name="home_customize_add_button_description">Add to home, %1$s</string>
+    <string name="home_customize_item_clock_sheet">Shows the time, the date and a greeting that changes through the day. Change its layout, font and colors whenever you want.</string>
+    <string name="home_customize_item_quick_button_sheet">One button for what you do most: open all apps, the assistant, a system shortcut like the flashlight or Wi-Fi, or any app.</string>
+    <string name="home_customize_item_container_sheet">Apps, folders and quick buttons side by side in one block. Choose the layout and the look in its editor.</string>
+    <string name="home_customize_item_apps_list_sheet">Your favorites on top and every app below, from A to Z. Reorder favorites and jump to any letter.</string>
+    <string name="home_customize_item_scrollview_sheet">An area that scrolls up and down or sideways, to fit more components, like a clock and an apps list, in the same space.</string>
+    <string name="home_customize_item_widgets_sheet">Widgets from the apps you installed. Stack several in the same spot and swipe between them.</string>
     <string name="settings_advanced_update_new_available">New update available</string>
     <string name="settings_advanced_update_new_body">A new version of Aureole Launcher is available on Google Play. Do you want to update now?</string>
     <string name="settings_advanced_update_now">Update now</string>

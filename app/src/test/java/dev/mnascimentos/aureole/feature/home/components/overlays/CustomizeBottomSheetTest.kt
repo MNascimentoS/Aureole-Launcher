@@ -14,6 +14,7 @@ import dev.mnascimentos.aureole.feature.home.components.overlays.model.Customize
 import dev.mnascimentos.aureole.feature.home.model.HomeScreenActions
 import dev.mnascimentos.aureole.feature.home.model.MainUiState
 import dev.mnascimentos.aureole.feature.home.model.createDefaultHomeScreenActions
+import dev.mnascimentos.aureole.testing.closeOverlayWithBack
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -223,6 +224,33 @@ class CustomizeBottomSheetTest {
     }
 
     @Test
+    fun `when an item is tapped, should open its action sheet and add nothing yet`() {
+        var added = 0
+        show(createDefaultHomeScreenActions().copy(onAddClock = { added++ }))
+
+        openSheet("Clock")
+
+        composeTestRule.onNodeWithText(CLOCK_SENTENCE, substring = true).assertIsDisplayed()
+        composeTestRule.onNodeWithContentDescription("Add to home, Clock").assertIsDisplayed()
+        assertEquals(0, added)
+    }
+
+    @Test
+    fun `when the action sheet is closed with back, should add nothing and stay on the screen`() {
+        var added = 0
+        var dismissed = 0
+        show(createDefaultHomeScreenActions().copy(onAddClock = { added++ }), onDismiss = { dismissed++ })
+        openSheet("Clock")
+
+        composeTestRule.closeOverlayWithBack()
+
+        composeTestRule.onNodeWithText(CLOCK_SENTENCE, substring = true).assertDoesNotExist()
+        composeTestRule.onNodeWithText("Add widgets").assertIsDisplayed()
+        assertEquals(0, added)
+        assertEquals(0, dismissed)
+    }
+
+    @Test
     fun `when the clock is already on the home, should keep it tappable to add another clock`() {
         var added = 0
         val uiState = MainUiState(gridItems = listOf(LauncherItemState(id = "c", type = LauncherItemType.CLOCK)))
@@ -291,11 +319,18 @@ class CustomizeBottomSheetTest {
         const val SHOWCASE_HALF_MS = 1_500L
         const val OPEN_MS = 400L
         const val DISMISS_WAIT_MS = 500L
+        const val CLOCK_SENTENCE = "Shows the time, the date and a greeting"
         val ROWS_IN_ORDER = listOf("Layout", "Appearance", "Add widgets to home", "Settings")
     }
 
-    private fun addFromScreen(label: String) {
+    private fun openSheet(label: String) {
         composeTestRule.onNodeWithText("Add widgets to home").performScrollTo().performClick()
         composeTestRule.onNodeWithText(label).performScrollTo().performClick()
+        composeTestRule.waitForIdle()
+    }
+
+    private fun addFromScreen(label: String) {
+        openSheet(label)
+        composeTestRule.onNodeWithContentDescription("Add to home, $label").performClick()
     }
 }
