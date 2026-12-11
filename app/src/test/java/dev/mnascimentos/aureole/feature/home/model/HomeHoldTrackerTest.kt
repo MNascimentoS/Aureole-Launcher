@@ -38,7 +38,6 @@ class HomeHoldTrackerTest {
             ring = HomeHoldRing(),
             onCustomize = {},
             isTutorial = mutableStateOf(false),
-            isRingFull = false,
             onMarked = {}
         )
         val inner = Any()
@@ -48,19 +47,6 @@ class HomeHoldTrackerTest {
         assertFalse(controller.claim(PointerId(1), outer))
         controller.release(inner)
         assertTrue(controller.claim(PointerId(2), outer))
-    }
-
-    @Test
-    fun `the ring shows where and how full, and hides`() {
-        val ring = HomeHoldRing()
-
-        ring.show(Offset(5f, 6f), 0.5f)
-        assertEquals(Offset(5f, 6f), ring.center)
-        assertEquals(0.5f, ring.progress, 0f)
-
-        ring.hide()
-        assertNull(ring.center)
-        assertEquals(0f, ring.progress, 0f)
     }
 
     private companion object {

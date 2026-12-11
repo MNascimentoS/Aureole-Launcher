@@ -81,14 +81,7 @@ internal fun DrawScope.drawPressAndHold(phase: State<Float>, loopMs: Int, color:
     val fillPortion = OnboardingMotionSpec.HAND_PRESS_FILL_MS.toFloat() / loopMs
     val pressed = (phase.value / fillPortion).coerceIn(0f, 1f)
     val alpha = fadeFor(phase.value, loopMs)
-    val ringRadius = OnboardingMotionSpec.HAND_FINGER_RADIUS.toPx() + OnboardingMotionSpec.HAND_PRESS_RING_GAP.toPx()
-    // The same ring the home draws under the finger (customize-screen-refactor RF-15).
-    drawHoldRing(
-        center = center,
-        progress = pressed,
-        color = color.copy(alpha = alpha),
-        radiusPx = ringRadius,
-        strokePx = OnboardingMotionSpec.HAND_TRAIL_WIDTH.toPx()
-    )
+    // The same circle the home draws around the finger (customize-screen-refactor RF-15, D-29).
+    drawHoldRing(center = center, progress = pressed, color = color.copy(alpha = alpha))
     drawFinger(center, alpha, color)
 }

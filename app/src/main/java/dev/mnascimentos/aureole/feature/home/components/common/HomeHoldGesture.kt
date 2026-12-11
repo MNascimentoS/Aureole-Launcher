@@ -1,6 +1,8 @@
 package dev.mnascimentos.aureole.feature.home.components.common
 
 import android.provider.Settings
+import androidx.compose.animation.core.animate
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.indication
@@ -8,21 +10,21 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.PressInteraction
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.PointerInputScope
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.LayoutCoordinates
+import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
-import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
@@ -38,6 +40,7 @@ import dev.mnascimentos.aureole.composable.appitem.model.AppItemRowActions
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleDS
 import dev.mnascimentos.aureole.feature.home.model.HomeHoldCallbacks
 import dev.mnascimentos.aureole.feature.home.model.HomeHoldController
+import dev.mnascimentos.aureole.feature.home.model.HomeHoldEnd
 import dev.mnascimentos.aureole.feature.home.model.HomeHoldHandle
 import dev.mnascimentos.aureole.feature.home.model.HomeHoldMetrics
 import dev.mnascimentos.aureole.feature.home.model.HomeHoldRing
@@ -61,10 +64,9 @@ fun rememberHomeHoldController(onCustomize: () -> Unit, isTutorial: Boolean): Ho
     return remember(haptic, context) {
         val scale = Settings.Global.getFloat(context.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f)
         HomeHoldController(
-            ring = HomeHoldRing(),
+            ring = HomeHoldRing(isStill = scale == 0f),
             onCustomize = { currentOnCustomize() },
             isTutorial = tutorial,
-            isRingFull = scale == 0f,
             onMarked = { haptic.performHapticFeedback(HapticFeedbackType.LongPress) }
         )
     }
@@ -105,6 +107,9 @@ fun Modifier.homeHold(
         val scale = if (handle.isMarked) HomeHoldMetrics.MARKED_SCALE else 1f
         scaleX = scale
         scaleY = scale
+        val push = handle.wavePush(this)
+        translationX = push.x
+        translationY = push.y
     }
     .then(if (showsPress) Modifier.indication(handle.interactionSource, handle.indication) else Modifier)
     .semantics {
@@ -145,7 +150,7 @@ fun Modifier.homeEmptyHold(controller: HomeHoldController): Modifier {
                     stageOf = { elapsed -> controller.stageOf(elapsed, longPressMs) { emptyHoldStage(it) } },
                     onStage = { stage, at -> controller.showStage(stage, coordinates.toWindow(at)) },
                     onRelease = {},
-                    onEnd = { controller.ring.hide() }
+                    onEnd = { controller.ring.finish(HomeHoldEnd.RELEASED) }
                 )
             )
         }
@@ -163,20 +168,24 @@ fun homeHoldPress(): @Composable (onClick: () -> Unit, onLongClick: () -> Unit) 
     }
 }
 
-/** Draws the ring of [ring] under the finger: 28 dp, 4 dp stroke, `onSurfaceHigh` (RF-15). */
+/**
+ * Draws the hold's effect (RF-15, D-29), in `onSurfaceHigh`: the progress circle around the finger, 64 dp, and the
+ * waves that cross the home. When the hold ends it runs the way out, then hides [ring].
+ */
 @Composable
 fun HomeHoldRingLayer(ring: HomeHoldRing, modifier: Modifier = Modifier) {
     val color = AureoleDS.colors.onSurfaceHigh
-    var origin by remember { mutableStateOf(Offset.Zero) }
-    Canvas(modifier = modifier.fillMaxSize().onGloballyPositioned { origin = it.positionInWindow() }) {
+    val path = remember { Path() }
+    LaunchedEffect(ring, ring.end) {
+        val end = ring.end ?: return@LaunchedEffect
+        animate(initialValue = 0f, targetValue = 1f, animationSpec = tween(end.durationMs)) { value, _ ->
+            ring.fade(value)
+        }
+        ring.hide()
+    }
+    Canvas(modifier = modifier.fillMaxSize().onGloballyPositioned { ring.bounds = it.boundsInWindow() }) {
         val center = ring.center ?: return@Canvas
-        drawHoldRing(
-            center = center - origin,
-            progress = ring.progress,
-            color = color,
-            radiusPx = HomeHoldMetrics.RING_RADIUS.toPx(),
-            strokePx = HomeHoldMetrics.RING_STROKE.toPx()
-        )
+        drawHoldWave(ring = ring, center = center - ring.bounds.topLeft, color = color, path = path)
     }
 }
 
@@ -203,7 +212,7 @@ private suspend fun PointerInputScope.detectComponentHold(handle: HomeHoldHandle
             press?.let { handle.interactionSource.tryEmit(PressInteraction.Release(it)) }
             press = null
             handle.isMarked = false
-            controller.ring.hide()
+            controller.ring.finish(HomeHoldEnd.RELEASED)
         }
     )
     awaitHold(pass = pass, controller = controller, callbacks = callbacks)
@@ -220,9 +229,9 @@ private fun HomeHoldController.stageOf(
 /** The ring follows the stage; the Customize opens once, when it closes. */
 private fun HomeHoldController.showStage(stage: HomeHoldStage, at: Offset) {
     when (stage) {
-        is HomeHoldStage.Ring -> ring.show(at, if (isRingFull) 1f else stage.progress)
+        is HomeHoldStage.Ring -> ring.show(at, stage.progress)
         HomeHoldStage.Customize -> {
-            ring.hide()
+            ring.finish(HomeHoldEnd.CLOSED)
             onCustomize()
         }
         else -> Unit

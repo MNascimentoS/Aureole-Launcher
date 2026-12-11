@@ -43,7 +43,6 @@ object OnboardingMotionSpec {
     const val COACH_SUCCESS_CARD_MS = 2_000L
     val HAND_FINGER_RADIUS = 18.dp
     val HAND_EDGE_PULL_TRAVEL = 56.dp
-    val HAND_PRESS_RING_GAP = 10.dp
     val HAND_TRAIL_WIDTH = 4.dp
 
     // Checklist (Figma "Animation" frame)

@@ -5,48 +5,29 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.input.pointer.PointerId
 import androidx.compose.ui.layout.LayoutCoordinates
-import androidx.compose.ui.unit.dp
+import androidx.compose.ui.layout.positionInWindow
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.toSize
 
 /** Step of the hold loop: how often the ring is redrawn while the finger stays down. */
 const val HOLD_FRAME_MS = 16L
-
-/** The ring under the finger (RF-15): where it is, in the home's coordinates, and how full. Hidden while null. */
-@Stable
-class HomeHoldRing {
-    var center by mutableStateOf<Offset?>(null)
-        private set
-    var progress by mutableFloatStateOf(0f)
-        private set
-
-    fun show(at: Offset, fill: Float) {
-        center = at
-        progress = fill
-    }
-
-    fun hide() {
-        center = null
-        progress = 0f
-    }
-}
 
 /**
  * What every hold on the home shares (RF-15, RF-16): the ring, opening the Customize, the tutorial step and the
  * vibration of the mark.
  *
  * @property isTutorial True during the tutorial's "Touch and hold": a hold opens the Customize at the system time.
- * @property isRingFull With the system animations off, the ring shows full from the start; the times stay.
  */
 class HomeHoldController(
     val ring: HomeHoldRing,
     val onCustomize: () -> Unit,
     val isTutorial: State<Boolean>,
-    val isRingFull: Boolean,
     val onMarked: () -> Unit
 ) {
     /** The pointer of the hold going on, and who holds it: the first to see its down, the innermost one. */
@@ -119,16 +100,21 @@ class HomeHoldHandle(
 
     /** Where the component is, to put the ring under the finger in window coordinates. */
     var coordinates: LayoutCoordinates? = null
-}
 
-/** Sizes of the hold with no design-system token (RF-15). */
-object HomeHoldMetrics {
-    /** Radius of the ring under the finger, the tutorial hand's. */
-    val RING_RADIUS = 28.dp
-
-    /** Stroke of the ring. */
-    val RING_STROKE = 4.dp
-
-    /** A marked component shrinks a little under the finger. */
-    const val MARKED_SCALE = 0.97f
+    /** How much the hold's wave pushes the component now (D-29), in pixels; zero with no wave on the home. */
+    fun wavePush(density: Density): Offset = with(density) {
+        val at = controller.ring.center ?: return Offset.Zero
+        val place = coordinates?.takeIf { it.isAttached } ?: return Offset.Zero
+        val radius = controller.ring.waveRadius(
+            startPx = HomeHoldMetrics.WAVE_START.toPx(),
+            overshootPx = HomeHoldMetrics.WAVE_OVERSHOOT.toPx()
+        ) ?: return Offset.Zero
+        holdWavePush(
+            item = Rect(place.positionInWindow(), place.size.toSize()),
+            center = at,
+            radiusPx = radius,
+            bandPx = HomeHoldMetrics.WAVE_PUSH_BAND.toPx(),
+            pushPx = HomeHoldMetrics.WAVE_PUSH.toPx()
+        ) * controller.ring.alpha
+    }
 }
