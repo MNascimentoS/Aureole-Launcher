@@ -135,9 +135,7 @@
     <string name="home_apps_loading">Carregando seus apps…</string>
     <string name="home_customize_title">Personalizar</string>
     <string name="home_customize_section_adjust">Ajustar</string>
-    <string name="home_customize_section_add">Adicionar à home</string>
     <string name="home_customize_adjust_layout">Layout</string>
-    <string name="home_customize_adjust_palette">Paleta</string>
     <string name="home_customize_adjust_font">Fonte</string>
     <string name="home_customize_item_clock">Relógio</string>
     <string name="home_customize_item_apps_list">Lista de apps</string>
