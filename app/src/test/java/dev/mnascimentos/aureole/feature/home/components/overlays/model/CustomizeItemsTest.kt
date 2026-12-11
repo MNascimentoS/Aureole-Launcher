@@ -1,53 +1,76 @@
 package dev.mnascimentos.aureole.feature.home.components.overlays.model
 
+import dev.mnascimentos.aureole.R
 import dev.mnascimentos.aureole.core.data.model.LauncherItemType
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNull
 import org.junit.Test
 
 class CustomizeItemsTest {
 
     @Test
-    fun `when listing add items, should be the seven tiles in order with one Widgets and settings last`() {
+    fun `when listing the rows, should be Layout, Appearance, Add widgets to home and Settings in order`() {
         assertEquals(
             listOf(
-                CustomizeAddItem.CLOCK,
-                CustomizeAddItem.APPS_LIST,
-                CustomizeAddItem.CONTAINER,
-                CustomizeAddItem.WIDGETS,
-                CustomizeAddItem.SCROLL_GROUP,
-                CustomizeAddItem.QUICK_BUTTON,
-                CustomizeAddItem.SETTINGS
+                CustomizeAdjustItem.LAYOUT,
+                CustomizeAdjustItem.APPEARANCE,
+                CustomizeAdjustItem.ADD_WIDGETS,
+                CustomizeAdjustItem.SETTINGS
             ),
-            CustomizeAddItem.entries
-        )
-    }
-
-    @Test
-    fun `when reading the apps list tile, should add the apps list type`() {
-        assertEquals(LauncherItemType.APPS_LIST, CustomizeAddItem.APPS_LIST.type)
-    }
-
-    @Test
-    fun `when reading the Widgets and settings tiles, should add a widget group and no grid item`() {
-        assertEquals(LauncherItemType.WIDGET_LIST, CustomizeAddItem.WIDGETS.type)
-        assertNull(CustomizeAddItem.SETTINGS.type)
-    }
-
-    @Test
-    fun `when laying out the grid, should have a row of four and one of three, every item once in order`() {
-        assertEquals(4, CUSTOMIZE_ADD_COLUMNS)
-        assertEquals(listOf(CUSTOMIZE_ADD_COLUMNS, 3), CustomizeAddItem.rows.map { it.size })
-        assertEquals(CustomizeAddItem.entries, CustomizeAddItem.rows.flatten())
-        assertEquals(CustomizeAddItem.CLOCK, CustomizeAddItem.rows.first().first())
-        assertEquals(CustomizeAddItem.SETTINGS, CustomizeAddItem.rows.last().last())
-    }
-
-    @Test
-    fun `when listing adjust items, should be layout, palette and font`() {
-        assertEquals(
-            listOf(CustomizeAdjustItem.LAYOUT, CustomizeAdjustItem.PALETTE, CustomizeAdjustItem.FONT),
             CustomizeAdjustItem.entries
         )
+    }
+
+    @Test
+    fun `when reading the Appearance row, should reuse the settings appearance title`() {
+        assertEquals(R.string.settings_appearance_title, CustomizeAdjustItem.APPEARANCE.labelRes)
+    }
+
+    @Test
+    fun `when listing the groups, should be Clocks and system before Apps and folders`() {
+        assertEquals(
+            listOf(CustomizeAddGroup.CLOCKS_AND_SYSTEM, CustomizeAddGroup.APPS_AND_FOLDERS),
+            CustomizeAddGroup.entries
+        )
+    }
+
+    @Test
+    fun `when laying out Clocks and system, should be one row with Clock and Quick button`() {
+        assertEquals(
+            listOf(listOf(CustomizeAddItem.CLOCK, CustomizeAddItem.QUICK_BUTTON)),
+            CustomizeAddItem.rowsOf(CustomizeAddGroup.CLOCKS_AND_SYSTEM)
+        )
+    }
+
+    @Test
+    fun `when laying out Apps and folders, should be two rows of two in order`() {
+        assertEquals(2, CUSTOMIZE_ADD_COLUMNS)
+        assertEquals(
+            listOf(
+                listOf(CustomizeAddItem.CONTAINER, CustomizeAddItem.APPS_LIST),
+                listOf(CustomizeAddItem.SCROLL_GROUP, CustomizeAddItem.WIDGETS)
+            ),
+            CustomizeAddItem.rowsOf(CustomizeAddGroup.APPS_AND_FOLDERS)
+        )
+    }
+
+    @Test
+    fun `when reading each item, should add today's type`() {
+        assertEquals(
+            listOf(
+                LauncherItemType.CLOCK,
+                LauncherItemType.QUICK_BUTTON,
+                LauncherItemType.SHORTCUTS_CONTAINER,
+                LauncherItemType.APPS_LIST,
+                LauncherItemType.SCROLL_VIEW,
+                LauncherItemType.WIDGET_LIST
+            ),
+            CustomizeAddItem.entries.map { it.type }
+        )
+    }
+
+    @Test
+    fun `when reading each item, should have its own name and description`() {
+        assertEquals(CustomizeAddItem.entries.size, CustomizeAddItem.entries.map { it.labelRes }.toSet().size)
+        assertEquals(CustomizeAddItem.entries.size, CustomizeAddItem.entries.map { it.descriptionRes }.toSet().size)
     }
 }

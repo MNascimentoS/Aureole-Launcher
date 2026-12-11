@@ -35,6 +35,7 @@ import dev.mnascimentos.aureole.core.designsystem.theme.AureoleDS
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleLauncherTheme
 import dev.mnascimentos.aureole.core.designsystem.utils.AureolePreview
 import dev.mnascimentos.aureole.feature.home.components.overlays.model.CUSTOMIZE_ADD_COLUMNS
+import dev.mnascimentos.aureole.feature.home.components.overlays.model.CustomizeAddGroup
 import dev.mnascimentos.aureole.feature.home.components.overlays.model.CustomizeAddItem
 import dev.mnascimentos.aureole.feature.home.components.overlays.model.CustomizeAdjustItem
 
@@ -107,7 +108,7 @@ internal fun CustomizeAddSection(
         AureoleMenuSectionLabel(text = stringResource(R.string.home_customize_section_add))
         LeftHandMirror(isLeftHanded) {
             Column(verticalArrangement = Arrangement.spacedBy(AureoleDS.dimens.xSmall)) {
-                CustomizeAddItem.rows.forEach { row ->
+                CustomizeAddGroup.entries.flatMap(CustomizeAddItem::rowsOf).forEach { row ->
                     Row(
                         modifier = Modifier.height(IntrinsicSize.Max),
                         horizontalArrangement = Arrangement.spacedBy(AureoleDS.dimens.xSmall)

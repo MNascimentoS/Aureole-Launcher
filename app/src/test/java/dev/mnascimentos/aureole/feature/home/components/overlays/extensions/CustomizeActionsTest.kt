@@ -3,6 +3,7 @@ package dev.mnascimentos.aureole.feature.home.components.overlays.extensions
 import dev.mnascimentos.aureole.core.data.model.LauncherItemType
 import dev.mnascimentos.aureole.core.data.model.ScrollOrientation
 import dev.mnascimentos.aureole.feature.home.components.overlays.model.CustomizeAddItem
+import dev.mnascimentos.aureole.feature.home.components.overlays.model.CustomizeAdjustItem
 import dev.mnascimentos.aureole.feature.home.model.createDefaultHomeScreenActions
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -57,21 +58,6 @@ class CustomizeActionsTest {
     }
 
     @Test
-    fun `when choosing settings, should open the settings and not add a grid item`() {
-        var opened = 0
-        var added = false
-        val actions = createDefaultHomeScreenActions().copy(
-            onSettingsClick = { opened++ },
-            onAddGridItem = { _, _, _ -> added = true }
-        )
-
-        actions.addCustomizeItem(CustomizeAddItem.SETTINGS)
-
-        assertEquals(1, opened)
-        assertEquals(false, added)
-    }
-
-    @Test
     fun `when adding a clock, should add a new clock and not a plain grid item`() {
         var added = 0
         var gridItems = 0
@@ -100,5 +86,21 @@ class CustomizeActionsTest {
 
         assertEquals(1, started)
         assertEquals(0, gridItems)
+    }
+
+    @Test
+    fun `when tapping each row, should run its action and close or open its page`() {
+        val log = mutableListOf<String>()
+        val actions = createDefaultHomeScreenActions().copy(
+            onEnterGridEditMode = { log += "grid" },
+            onSettingsClick = { log += "settings" },
+            onAddGridItem = { _, _, _ -> log += "added" }
+        )
+
+        CustomizeAdjustItem.entries.forEach { row ->
+            actions.openCustomizeRow(row, onOpenPage = { log += it.name }, onHide = { log += "hide" })
+        }
+
+        assertEquals(listOf("grid", "hide", "APPEARANCE", "ADD_WIDGETS", "settings", "hide"), log)
     }
 }

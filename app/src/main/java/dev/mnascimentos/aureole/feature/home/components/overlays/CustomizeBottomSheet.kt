@@ -43,8 +43,9 @@ import dev.mnascimentos.aureole.core.designsystem.utils.reportsSheetScroll
 import dev.mnascimentos.aureole.feature.home.components.onboarding.model.AppearancePicker
 import dev.mnascimentos.aureole.feature.home.components.overlays.extensions.addCustomizeItem
 import dev.mnascimentos.aureole.feature.home.components.overlays.extensions.blockingTouches
+import dev.mnascimentos.aureole.feature.home.components.overlays.extensions.openCustomizeRow
 import dev.mnascimentos.aureole.feature.home.components.overlays.model.CUSTOMIZE_SHOWCASE_MS
-import dev.mnascimentos.aureole.feature.home.components.overlays.model.CustomizeAdjustItem
+import dev.mnascimentos.aureole.feature.home.components.overlays.model.CustomizePage
 import dev.mnascimentos.aureole.feature.home.components.overlays.model.CustomizeOverlayParams
 import dev.mnascimentos.aureole.feature.home.components.overlays.model.customizeShowcaseProgress
 import dev.mnascimentos.aureole.feature.home.model.HomeScreenActions
@@ -115,7 +116,7 @@ fun CustomizeBottomSheet(
                 params = CustomizeOverlayParams(
                     isVisible = isVisible && picker == null,
                     onHide = { isVisible = false },
-                    onPick = { picker = it },
+                    onOpenPage = { page -> if (page == CustomizePage.APPEARANCE) picker = AppearancePicker.PALETTE },
                     showcaseProgress = if (showcase) showcaseProgress else null
                 ),
                 state = customizeState
@@ -190,14 +191,7 @@ private fun CustomizeOverlay(
                     CustomizeAdjustSection(
                         onAdjust = { item ->
                             if (isShowcase) return@CustomizeAdjustSection
-                            when (item) {
-                                CustomizeAdjustItem.LAYOUT -> {
-                                    actions.onEnterGridEditMode()
-                                    onHide()
-                                }
-                                CustomizeAdjustItem.PALETTE -> params.onPick(AppearancePicker.PALETTE)
-                                CustomizeAdjustItem.FONT -> params.onPick(AppearancePicker.FONT)
-                            }
+                            actions.openCustomizeRow(item, onOpenPage = params.onOpenPage, onHide = onHide)
                         },
                         isLeftHanded = uiState.isLeftHandedMode
                     )
