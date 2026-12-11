@@ -1,6 +1,7 @@
 package dev.mnascimentos.aureole.feature.home.components.overlays
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -14,23 +15,23 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.LayoutDirection
 import dev.mnascimentos.aureole.R
 import dev.mnascimentos.aureole.composable.menu.AureoleMenuSectionLabel
 import dev.mnascimentos.aureole.composable.mirror.LeftHandMirror
 import dev.mnascimentos.aureole.core.designsystem.components.AureoleText
 import dev.mnascimentos.aureole.core.designsystem.components.AureoleTextFormatParams
+import dev.mnascimentos.aureole.core.designsystem.icons.ChevronLeft
+import dev.mnascimentos.aureole.core.designsystem.icons.ChevronRight
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleDS
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleLauncherTheme
 import dev.mnascimentos.aureole.core.designsystem.utils.AureolePreview
@@ -38,129 +39,162 @@ import dev.mnascimentos.aureole.feature.home.components.overlays.model.CUSTOMIZE
 import dev.mnascimentos.aureole.feature.home.components.overlays.model.CustomizeAddGroup
 import dev.mnascimentos.aureole.feature.home.components.overlays.model.CustomizeAddItem
 import dev.mnascimentos.aureole.feature.home.components.overlays.model.CustomizeAdjustItem
+import dev.mnascimentos.aureole.feature.home.components.overlays.model.CustomizeMetrics
 
-private object CustomizeMetrics {
-    const val CARD_ALPHA = 0.5f
-}
-
-/** "Adjust" section: Layout, Palette and Font side by side. Mirrored in the left-handed mode. */
+/**
+ * "Adjust" and the four rows of the Customize sheet, one per line (RF-01, RF-07, print 32). Mirrored in the
+ * left-handed mode: the icon goes to the right and the chevron to the left (RF-08).
+ */
 @Composable
-internal fun CustomizeAdjustSection(
-    onAdjust: (CustomizeAdjustItem) -> Unit,
+internal fun CustomizeRowsSection(
+    onRow: (CustomizeAdjustItem) -> Unit,
     isLeftHanded: Boolean,
     modifier: Modifier = Modifier
 ) {
     Column(modifier = modifier.fillMaxWidth()) {
         AureoleMenuSectionLabel(text = stringResource(R.string.home_customize_section_adjust))
         LeftHandMirror(isLeftHanded) {
-            Row(horizontalArrangement = Arrangement.spacedBy(AureoleDS.dimens.xSmall)) {
+            Column(verticalArrangement = Arrangement.spacedBy(AureoleDS.dimens.xSmall)) {
                 CustomizeAdjustItem.entries.forEach { item ->
-                    AdjustButton(item = item, onClick = { onAdjust(item) }, modifier = Modifier.weight(1f))
+                    CustomizeRow(item = item, isLeftHanded = isLeftHanded, onClick = { onRow(item) })
+                }
+            }
+        }
+        Spacer(modifier = Modifier.height(AureoleDS.dimens.medium))
+    }
+}
+
+@Composable
+private fun CustomizeRow(item: CustomizeAdjustItem, isLeftHanded: Boolean, onClick: () -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = CustomizeMetrics.ROW_MIN_HEIGHT)
+            .clip(RoundedCornerShape(AureoleDS.dimens.radiusMedium))
+            .background(AureoleDS.colors.surfaceVariant.copy(alpha = CustomizeMetrics.CARD_ALPHA))
+            .clickable(role = Role.Button, onClick = onClick)
+            .padding(AureoleDS.dimens.small),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        CustomizeIconBox(isSelected = false) { tint ->
+            CustomizeItemIcon(item = item, modifier = Modifier.size(AureoleDS.dimens.iconLarge), tint = tint)
+        }
+        Spacer(modifier = Modifier.width(AureoleDS.dimens.small))
+        Column(modifier = Modifier.weight(1f)) {
+            AureoleText(
+                text = stringResource(item.labelRes),
+                color = AureoleDS.colors.onSurfaceHigh,
+                format = AureoleTextFormatParams(style = AureoleDS.typography.titleMedium, maxLines = 1)
+            )
+            AureoleText(
+                text = stringResource(item.descriptionRes),
+                color = AureoleDS.colors.onSurfaceMedium,
+                format = AureoleTextFormatParams(
+                    style = AureoleDS.typography.smallText,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            )
+        }
+        val chevron = Modifier.size(AureoleDS.dimens.iconMedium)
+        // The row is mirrored as a whole: the chevron points to where it sits, the outer edge.
+        if (isLeftHanded) {
+            AureoleDS.icons.ChevronLeft(modifier = chevron, tint = AureoleDS.colors.onSurfaceMedium)
+        } else {
+            AureoleDS.icons.ChevronRight(modifier = chevron, tint = AureoleDS.colors.onSurfaceMedium)
+        }
+    }
+}
+
+/** The 40 dp square of a row or card icon; [isSelected] fills it with the primary color, `onSurfaceHigh` (print 21, D-24). */
+@Composable
+internal fun CustomizeIconBox(isSelected: Boolean, icon: @Composable (tint: Color) -> Unit) {
+    Box(
+        modifier = Modifier
+            .size(AureoleDS.dimens.iconHuge)
+            .clip(RoundedCornerShape(AureoleDS.dimens.radiusSmall))
+            .background(if (isSelected) AureoleDS.colors.onSurfaceHigh else AureoleDS.colors.surfaceVariant),
+        contentAlignment = Alignment.Center
+    ) {
+        icon(if (isSelected) AureoleDS.colors.background else AureoleDS.colors.onSurfaceHigh)
+    }
+}
+
+/**
+ * The grid of the "Add widgets" screen: each group under its sublabel, two columns, `medium` more before the second
+ * group (RF-03, print 31). [selected] is the card whose action sheet is open. Mirrored in the left-handed mode.
+ */
+@Composable
+internal fun CustomizeAddGrid(
+    onItem: (CustomizeAddItem) -> Unit,
+    isLeftHanded: Boolean,
+    modifier: Modifier = Modifier,
+    selected: CustomizeAddItem? = null
+) {
+    Column(modifier = modifier.fillMaxWidth()) {
+        CustomizeAddGroup.entries.forEachIndexed { index, group ->
+            if (index > 0) Spacer(modifier = Modifier.height(AureoleDS.dimens.medium))
+            AureoleMenuSectionLabel(text = stringResource(group.labelRes))
+            LeftHandMirror(isLeftHanded) {
+                Column(verticalArrangement = Arrangement.spacedBy(AureoleDS.dimens.xSmall)) {
+                    CustomizeAddItem.rowsOf(group).forEach { row ->
+                        AddCardRow(row = row, selected = selected, onItem = onItem)
+                    }
                 }
             }
         }
     }
 }
 
-/** The chip keeps "icon, then text" in both hands: only the order of the chips is mirrored, not their content. */
 @Composable
-private fun AdjustButton(item: CustomizeAdjustItem, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
-        AdjustButtonContent(item = item, onClick = onClick, modifier = modifier)
+private fun AddCardRow(row: List<CustomizeAddItem>, selected: CustomizeAddItem?, onItem: (CustomizeAddItem) -> Unit) {
+    Row(
+        modifier = Modifier.height(IntrinsicSize.Max),
+        horizontalArrangement = Arrangement.spacedBy(AureoleDS.dimens.xSmall)
+    ) {
+        row.forEach { item ->
+            AddCard(
+                item = item,
+                isSelected = item == selected,
+                onClick = { onItem(item) },
+                modifier = Modifier.weight(1f).fillMaxHeight()
+            )
+        }
+        repeat(CUSTOMIZE_ADD_COLUMNS - row.size) { Spacer(modifier = Modifier.weight(1f)) }
     }
 }
 
 @Composable
-private fun AdjustButtonContent(item: CustomizeAdjustItem, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    Row(
+private fun AddCard(item: CustomizeAddItem, isSelected: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    val shape = RoundedCornerShape(AureoleDS.dimens.radiusMedium)
+    val border = if (isSelected) {
+        Modifier.border(CustomizeMetrics.SELECTED_BORDER, AureoleDS.colors.onSurfaceHigh, shape)
+    } else {
+        Modifier
+    }
+    Column(
         modifier = modifier
-            .heightIn(min = AureoleDS.dimens.itemHeightExtraLarge)
-            .clip(RoundedCornerShape(AureoleDS.dimens.radiusMedium))
+            .heightIn(min = CustomizeMetrics.CARD_MIN_HEIGHT)
+            .clip(shape)
             .background(AureoleDS.colors.surfaceVariant.copy(alpha = CustomizeMetrics.CARD_ALPHA))
+            .then(border)
             .clickable(role = Role.Button, onClick = onClick)
-            .padding(horizontal = AureoleDS.dimens.xSmall),
-        horizontalArrangement = Arrangement.Center,
-        verticalAlignment = Alignment.CenterVertically
+            .padding(AureoleDS.dimens.small)
     ) {
-        CustomizeItemIcon(
-            item = item,
-            modifier = Modifier.size(AureoleDS.dimens.iconMedium),
-            tint = AureoleDS.colors.onSurfaceMedium
-        )
-        Spacer(modifier = Modifier.padding(horizontal = AureoleDS.dimens.xxSmall))
+        CustomizeIconBox(isSelected = isSelected) { tint ->
+            CustomizeItemIcon(item = item, modifier = Modifier.size(AureoleDS.dimens.iconLarge), tint = tint)
+        }
+        Spacer(modifier = Modifier.height(AureoleDS.dimens.small))
         AureoleText(
             text = stringResource(item.labelRes),
             color = AureoleDS.colors.onSurfaceHigh,
-            format = AureoleTextFormatParams(style = AureoleDS.typography.bodyMedium, maxLines = 1)
+            format = AureoleTextFormatParams(style = AureoleDS.typography.titleMedium)
         )
-    }
-}
-
-/** "Add to home" section: a grid of [CUSTOMIZE_ADD_COLUMNS] columns. Mirrored in the left-handed mode. */
-@Composable
-internal fun CustomizeAddSection(
-    onAdd: (CustomizeAddItem) -> Unit,
-    isLeftHanded: Boolean,
-    modifier: Modifier = Modifier
-) {
-    Column(modifier = modifier.fillMaxWidth()) {
-        Spacer(modifier = Modifier.height(AureoleDS.dimens.large))
-        AureoleMenuSectionLabel(text = stringResource(R.string.home_customize_section_add))
-        LeftHandMirror(isLeftHanded) {
-            Column(verticalArrangement = Arrangement.spacedBy(AureoleDS.dimens.xSmall)) {
-                CustomizeAddGroup.entries.flatMap(CustomizeAddItem::rowsOf).forEach { row ->
-                    Row(
-                        modifier = Modifier.height(IntrinsicSize.Max),
-                        horizontalArrangement = Arrangement.spacedBy(AureoleDS.dimens.xSmall)
-                    ) {
-                        row.forEach { item ->
-                            AddTile(
-                                item = item,
-                                onClick = { onAdd(item) },
-                                modifier = Modifier.weight(1f).fillMaxHeight()
-                            )
-                        }
-                        repeat(CUSTOMIZE_ADD_COLUMNS - row.size) { Spacer(modifier = Modifier.weight(1f)) }
-                    }
-                }
-                Spacer(modifier = Modifier.height(AureoleDS.dimens.medium))
-            }
-        }
-    }
-}
-
-@Composable
-private fun AddTile(item: CustomizeAddItem, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    Column(
-        modifier = modifier
-            .heightIn(min = AureoleDS.dimens.shortcutTileHeight)
-            .clip(RoundedCornerShape(AureoleDS.dimens.radiusMedium))
-            .background(AureoleDS.colors.surfaceVariant.copy(alpha = CustomizeMetrics.CARD_ALPHA))
-            .clickable(role = Role.Button, onClick = onClick)
-            .padding(AureoleDS.dimens.xSmall),
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        Box(
-            modifier = Modifier.size(AureoleDS.dimens.iconHuge),
-            contentAlignment = Alignment.Center
-        ) {
-            CustomizeItemIcon(
-                item = item,
-                modifier = Modifier.size(AureoleDS.dimens.iconLarge),
-                tint = AureoleDS.colors.onSurfaceHigh
-            )
-        }
-        Spacer(modifier = Modifier.padding(top = AureoleDS.dimens.xxSmall))
         AureoleText(
-            text = stringResource(item.labelRes),
+            text = stringResource(item.descriptionRes),
             color = AureoleDS.colors.onSurfaceMedium,
-            format = AureoleTextFormatParams(
-                style = AureoleDS.typography.labelSmall,
-                textAlign = TextAlign.Center,
-                overflow = TextOverflow.Ellipsis,
-                maxLines = 2,
-                minLines = 2
-            )
+            modifier = Modifier.padding(top = AureoleDS.dimens.minimal),
+            format = AureoleTextFormatParams(style = AureoleDS.typography.smallText, maxLines = 2)
         )
     }
 }
@@ -170,11 +204,8 @@ private fun AddTile(item: CustomizeAddItem, onClick: () -> Unit, modifier: Modif
 private fun CustomizeSectionsPreview() {
     AureoleLauncherTheme {
         Column(modifier = Modifier.background(AureoleDS.colors.surface).padding(AureoleDS.dimens.medium)) {
-            CustomizeAdjustSection(onAdjust = {}, isLeftHanded = false)
-            CustomizeAddSection(
-                onAdd = {},
-                isLeftHanded = false
-            )
+            CustomizeRowsSection(onRow = {}, isLeftHanded = false)
+            CustomizeAddGrid(onItem = {}, isLeftHanded = false, selected = CustomizeAddItem.CLOCK)
         }
     }
 }
