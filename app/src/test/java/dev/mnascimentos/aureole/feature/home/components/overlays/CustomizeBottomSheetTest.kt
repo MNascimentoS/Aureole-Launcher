@@ -10,6 +10,7 @@ import androidx.compose.ui.test.performScrollTo
 import dev.mnascimentos.aureole.core.data.model.LauncherItemState
 import dev.mnascimentos.aureole.core.data.model.LauncherItemType
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleLauncherTheme
+import dev.mnascimentos.aureole.feature.home.components.overlays.model.CustomizeAppearanceRequest
 import dev.mnascimentos.aureole.feature.home.model.HomeScreenActions
 import dev.mnascimentos.aureole.feature.home.model.MainUiState
 import dev.mnascimentos.aureole.feature.home.model.createDefaultHomeScreenActions
@@ -26,6 +27,9 @@ class CustomizeBottomSheetTest {
     @get:Rule
     val composeTestRule = createComposeRule()
 
+    /** What the Appearance was last asked; the real one needs the settings view model (D-25). */
+    private var appearanceRequest: CustomizeAppearanceRequest? = null
+
     private fun show(
         actions: HomeScreenActions = createDefaultHomeScreenActions(),
         uiState: MainUiState = MainUiState(),
@@ -40,7 +44,8 @@ class CustomizeBottomSheetTest {
                     uiState = uiState,
                     actions = actions,
                     onDismissRequest = onDismiss,
-                    isShowcase = isShowcase
+                    isShowcase = isShowcase,
+                    appearance = { appearanceRequest = it }
                 )
             }
         }
@@ -95,6 +100,42 @@ class CustomizeBottomSheetTest {
         show(createDefaultHomeScreenActions())
 
         composeTestRule.onNodeWithContentDescription("Aureole settings").assertDoesNotExist()
+    }
+
+    @Test
+    fun `when Appearance is clicked, should open it in place of the sheet and come back when it closes`() {
+        var dismissed = 0
+        show(onDismiss = { dismissed++ })
+        assertEquals(null, appearanceRequest)
+
+        composeTestRule.onNodeWithText("Appearance").performClick()
+        composeTestRule.waitForIdle()
+
+        assertEquals(true, appearanceRequest?.isOpen)
+        composeTestRule.onNodeWithText("ADJUST").assertDoesNotExist()
+
+        composeTestRule.runOnIdle { appearanceRequest?.onClosed?.invoke() }
+        composeTestRule.mainClock.advanceTimeBy(DISMISS_WAIT_MS)
+
+        composeTestRule.onNodeWithText("ADJUST").assertIsDisplayed()
+        assertEquals(0, dismissed)
+    }
+
+    @Test
+    fun `while an undo is offered, the Appearance should stay composed after it closes`() {
+        show()
+        composeTestRule.onNodeWithText("Appearance").performClick()
+        composeTestRule.waitForIdle()
+        val opened = appearanceRequest
+
+        composeTestRule.runOnIdle {
+            opened?.onKeepAlive?.invoke(true)
+            opened?.onClosed?.invoke()
+        }
+        composeTestRule.waitForIdle()
+
+        assertEquals(false, appearanceRequest?.isOpen)
+        assertTrue(appearanceRequest !== opened)
     }
 
     @Test

@@ -48,6 +48,8 @@ data class HomeScreenActions(
     val onAddClock: () -> Unit = {},
     val onSelectPalette: (String) -> Unit = {},
     val onSelectFont: (String) -> Unit = {},
+    /** Reads the settings again, after the Appearance opened by the Customize changed them (D-25). */
+    val onReloadSettings: () -> Unit = {},
     val onDismissWidgetPicker: () -> Unit = {},
     val onDismissReleaseNotes: () -> Unit = {},
     val onOpenWidgetPopup: (Int, Float) -> Unit = { _, _ -> },

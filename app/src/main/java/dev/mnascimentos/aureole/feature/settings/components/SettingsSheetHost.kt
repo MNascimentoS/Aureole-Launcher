@@ -98,8 +98,10 @@ fun SettingsSheetHost(
     val areaState = remember(area) { AureoleEditOverlayState() }
     // A plain array, not a state: saving the scroll must not recompose the host on every pixel.
     val areaScroll = rememberSaveable(area) { intArrayOf(params.initialScroll) }
-    val hazeState = remember { HazeState() }
+    val ownHaze = remember { HazeState() }
+    val hazeState = params.hazeState ?: ownHaze
     val overlayHost = settingsOverlayHost()
+    CloseHostWhenEmpty(isEmpty = sheet == null, onAllClosed = params.onAllClosed)
 
     OpenEditorOnRequest(
         isRequested = uiState.isWallpaperEditorRequested,
@@ -114,8 +116,11 @@ fun SettingsSheetHost(
     }
 
     Box(modifier = modifier.fillMaxSize()) {
-        Box(modifier = Modifier.fillMaxSize().previewBlurSource().hazeSource(hazeState)) {
-            root { opened -> dispatch(SettingsSheetEvent.OpenArea(opened)) }
+        // Over another screen, that screen is the blur source and there is no root to draw.
+        if (params.hazeState == null) {
+            Box(modifier = Modifier.fillMaxSize().previewBlurSource().hazeSource(hazeState)) {
+                root { opened -> dispatch(SettingsSheetEvent.OpenArea(opened)) }
+            }
         }
         CompositionLocalProvider(
             LocalHazeState provides hazeState,
@@ -148,6 +153,16 @@ fun SettingsSheetHost(
             }
             (sheet as? SettingsSheet.Child)?.let { child -> OpenChild(child, params, overlayHost, dispatch) }
         }
+    }
+}
+
+/** Tells [onAllClosed] once the last sheet is gone, after one was open. */
+@Composable
+private fun CloseHostWhenEmpty(isEmpty: Boolean, onAllClosed: (() -> Unit)?) {
+    if (onAllClosed == null) return
+    val currentOnAllClosed by rememberUpdatedState(onAllClosed)
+    LaunchedEffect(isEmpty) {
+        if (isEmpty) currentOnAllClosed()
     }
 }
 

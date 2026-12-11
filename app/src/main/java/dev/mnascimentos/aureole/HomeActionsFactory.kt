@@ -154,6 +154,7 @@ class HomeActionsFactory(
             onAddClock = { viewModel.addClock() },
             onSelectPalette = { name -> viewModel.changePalette(name) },
             onSelectFont = { name -> viewModel.changeFont(name) },
+            onReloadSettings = { viewModel.loadSettings() },
             onDismissWidgetPicker = { viewModel.setShowWidgetPicker(false) },
             onDismissReleaseNotes = { viewModel.dismissReleaseNotes() },
             onOpenWidgetPopup = { id, y -> viewModel.openWidgetPopup(id, y) },

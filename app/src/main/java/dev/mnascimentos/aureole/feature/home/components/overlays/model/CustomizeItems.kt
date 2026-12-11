@@ -105,3 +105,16 @@ data class CustomizeOverlayParams(
     val onOpenPage: (CustomizePage) -> Unit,
     val showcaseProgress: FloatState? = null
 )
+
+/**
+ * What the Appearance of the Customize gets from the sheet (RF-02, D-25).
+ *
+ * @property isOpen The Appearance sheets are up (the row was tapped and they were not closed yet).
+ * @property onClosed The last Appearance sheet closed: back to the Customize.
+ * @property onKeepAlive True while an Undo is offered, so the Appearance stays composed after its sheets close.
+ */
+data class CustomizeAppearanceRequest(
+    val isOpen: Boolean,
+    val onClosed: () -> Unit,
+    val onKeepAlive: (Boolean) -> Unit
+)

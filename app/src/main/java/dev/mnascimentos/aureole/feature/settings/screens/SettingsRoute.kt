@@ -39,15 +39,27 @@ fun SettingsRoute(
     viewModel: SettingsViewModel,
     onFinish: () -> Unit
 ) {
-    val context = LocalContext.current
+    val actions = rememberSettingsScreenActions(viewModel = viewModel, onFinish = onFinish)
 
+    SettingsScreen(
+        uiState = uiState,
+        actions = actions
+    )
+}
+
+/**
+ * The actions of the settings screens on [viewModel], with the system photo picker for the custom background. Also
+ * used by the Appearance the home's Customize opens (customize-screen-refactor D-25).
+ */
+@Composable
+fun rememberSettingsScreenActions(viewModel: SettingsViewModel, onFinish: () -> Unit): SettingsScreenActions {
+    val context = LocalContext.current
     val photoPickerLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.PickVisualMedia(),
     ) { uri ->
         uri?.let { viewModel.setCustomWallpaper(it.toString()) }
     }
-
-    val actions = remember(context, photoPickerLauncher, onFinish) {
+    return remember(context, photoPickerLauncher, onFinish) {
         buildSettingsScreenActions(
             viewModel = viewModel,
             photoPickerLauncher = photoPickerLauncher,
@@ -55,11 +67,6 @@ fun SettingsRoute(
             openDefaultLauncherSettings = { SettingsIntentUtils.openDefaultLauncherSettings(context) }
         )
     }
-
-    SettingsScreen(
-        uiState = uiState,
-        actions = actions
-    )
 }
 
 private fun buildSettingsScreenActions(

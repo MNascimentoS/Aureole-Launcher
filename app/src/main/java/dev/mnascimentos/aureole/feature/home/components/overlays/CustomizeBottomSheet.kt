@@ -23,8 +23,6 @@ import androidx.compose.runtime.withFrameMillis
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import dev.mnascimentos.aureole.R
-import dev.mnascimentos.aureole.composable.sheets.PickPaletteBottomSheet
-import dev.mnascimentos.aureole.composable.sheets.model.ThemePickerSheetOptions
 import dev.mnascimentos.aureole.core.designsystem.components.AureoleEditOverlay
 import dev.mnascimentos.aureole.core.designsystem.components.AureoleLogoRing
 import dev.mnascimentos.aureole.core.designsystem.components.AureoleOverlayBackdrop
@@ -43,6 +41,7 @@ import dev.mnascimentos.aureole.feature.home.components.overlays.extensions.addC
 import dev.mnascimentos.aureole.feature.home.components.overlays.extensions.blockingTouches
 import dev.mnascimentos.aureole.feature.home.components.overlays.extensions.openCustomizeRow
 import dev.mnascimentos.aureole.feature.home.components.overlays.model.CUSTOMIZE_SHOWCASE_MS
+import dev.mnascimentos.aureole.feature.home.components.overlays.model.CustomizeAppearanceRequest
 import dev.mnascimentos.aureole.feature.home.components.overlays.model.CustomizePage
 import dev.mnascimentos.aureole.feature.home.components.overlays.model.CustomizeOverlayParams
 import dev.mnascimentos.aureole.feature.home.components.overlays.model.customizeShowcaseProgress
@@ -72,10 +71,14 @@ fun CustomizeBottomSheet(
     onDismissRequest: () -> Unit,
     modifier: Modifier = Modifier,
     isShowcase: Boolean = false,
-    initialPage: CustomizePage = CustomizePage.MAIN
+    initialPage: CustomizePage = CustomizePage.MAIN,
+    appearance: @Composable (CustomizeAppearanceRequest) -> Unit = { request ->
+        CustomizeAppearanceHost(request = request, onSettingsChanged = actions.onReloadSettings)
+    }
 ) {
     var isVisible by remember { mutableStateOf(true) }
     var page by remember { mutableStateOf(initialPage) }
+    var keepsAppearance by remember { mutableStateOf(false) }
     val customizeState = rememberAureoleEditOverlayState()
     val showcase = remember { isShowcase }
     val showcaseProgress = remember { mutableFloatStateOf(0f) }
@@ -96,10 +99,8 @@ fun CustomizeBottomSheet(
         }
     }
 
-    // One backdrop for the Customize sheet and the Appearance list, so swapping them does not flash the home: one
-    // sheet slides down while the other slides up, and back.
-    val isBackdropVisible = isVisible &&
-        (page == CustomizePage.APPEARANCE || (page == CustomizePage.MAIN && customizeState.internalVisible))
+    // The Appearance brings its own backdrop (the settings host's): this one fades while it is up.
+    val isBackdropVisible = isVisible && page == CustomizePage.MAIN && customizeState.internalVisible
     CompositionLocalProvider(
         LocalLeftHanded provides uiState.isLeftHandedMode
     ) {
@@ -122,45 +123,26 @@ fun CustomizeBottomSheet(
                 ),
                 state = customizeState
             )
-            CustomizePages(
-                page = page,
-                isVisible = isVisible,
-                uiState = uiState,
-                actions = actions,
+            if (page == CustomizePage.APPEARANCE || keepsAppearance) {
+                appearance(
+                    CustomizeAppearanceRequest(
+                        isOpen = isVisible && page == CustomizePage.APPEARANCE,
+                        onClosed = { page = CustomizePage.MAIN },
+                        onKeepAlive = { keepsAppearance = it }
+                    )
+                )
+            }
+            CustomizeAddWidgetsScreen(
+                isVisible = isVisible && page == CustomizePage.ADD_WIDGETS,
+                isLeftHanded = uiState.isLeftHandedMode,
                 onBack = { page = CustomizePage.MAIN },
-                onHide = { isVisible = false }
+                onItem = { item ->
+                    actions.addCustomizeItem(item)
+                    isVisible = false
+                }
             )
         }
     }
-}
-
-/** The pages the sheet opens in its place: the Appearance list and the "Add widgets" screen. */
-@Composable
-private fun CustomizePages(
-    page: CustomizePage,
-    isVisible: Boolean,
-    uiState: MainUiState,
-    actions: HomeScreenActions,
-    onBack: () -> Unit,
-    onHide: () -> Unit
-) {
-    if (page == CustomizePage.APPEARANCE) {
-        PickPaletteBottomSheet(
-            selectedPaletteName = uiState.selectedThemeName,
-            onPaletteSelected = { actions.onSelectPalette(it.name) },
-            onDismissRequest = onBack,
-            options = ThemePickerSheetOptions(hasExternalBackdrop = true)
-        )
-    }
-    CustomizeAddWidgetsScreen(
-        isVisible = isVisible && page == CustomizePage.ADD_WIDGETS,
-        isLeftHanded = uiState.isLeftHandedMode,
-        onBack = onBack,
-        onItem = { item ->
-            actions.addCustomizeItem(item)
-            onHide()
-        }
-    )
 }
 
 @Composable
