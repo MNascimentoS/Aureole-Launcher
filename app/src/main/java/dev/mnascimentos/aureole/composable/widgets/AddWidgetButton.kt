@@ -16,14 +16,13 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import dev.chrisbanes.haze.HazeState
-import dev.chrisbanes.haze.HazeStyle
-import dev.chrisbanes.haze.HazeTint
-import dev.chrisbanes.haze.hazeEffect
 import dev.mnascimentos.aureole.R
 import dev.mnascimentos.aureole.core.designsystem.icons.AddNew
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleDS
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleLauncherTheme
 import dev.mnascimentos.aureole.core.designsystem.utils.AureolePreview
+import dev.mnascimentos.aureole.core.designsystem.utils.glassBlurRadius
+import dev.mnascimentos.aureole.core.designsystem.utils.glassSurface
 
 private const val DEFAULT_HAZE_OPACITY = 0.5f
 private const val ADD_BUTTON_HAZE_ALPHA_FACTOR = 0.8f
@@ -39,20 +38,6 @@ fun AddWidgetButton(
     isHazeEnabled: Boolean = false,
     hazeOpacity: Float = DEFAULT_HAZE_OPACITY
 ) {
-    val hazeModifier = if (isHazeEnabled && (hazeState != null)) {
-        Modifier.hazeEffect(
-            state = hazeState,
-            style = HazeStyle(
-                blurRadius = AureoleDS.dimens.large,
-                tint = HazeTint(AureoleDS.colors.surfaceVariant.copy(alpha = hazeOpacity))
-            )
-        ) {
-            blurEnabled = isHazeEnabled
-        }
-    } else {
-        Modifier
-    }
-
     val buttonAlpha = if (isHazeEnabled) {
         (hazeOpacity * ADD_BUTTON_HAZE_ALPHA_FACTOR).coerceIn(
             HAZE_MIN_ALPHA_ADD_BUTTON,
@@ -62,13 +47,25 @@ fun AddWidgetButton(
         ADD_BUTTON_ALPHA
     }
 
+    val shape = RoundedCornerShape(AureoleDS.dimens.radiusLarge)
+    val surface = if (isHazeEnabled && hazeState != null) {
+        Modifier
+            .glassSurface(
+                hazeState = hazeState,
+                blurRadius = glassBlurRadius(AureoleDS.dimens.large),
+                tint = AureoleDS.colors.surfaceVariant.copy(alpha = hazeOpacity),
+                shape = shape
+            )
+            .clip(shape)
+    } else {
+        Modifier.clip(shape).background(AureoleDS.colors.surfaceVariant.copy(alpha = buttonAlpha))
+    }
+
     Box(
         modifier = modifier
             .fillMaxHeight()
             .defaultMinSize(minWidth = AureoleDS.dimens.minTouchTarget, minHeight = AureoleDS.dimens.minTouchTarget)
-            .clip(RoundedCornerShape(AureoleDS.dimens.radiusLarge))
-            .then(hazeModifier)
-            .background(AureoleDS.colors.surfaceVariant.copy(alpha = buttonAlpha))
+            .then(surface)
             .clickable(
                 role = Role.Button,
                 onClick = onClick

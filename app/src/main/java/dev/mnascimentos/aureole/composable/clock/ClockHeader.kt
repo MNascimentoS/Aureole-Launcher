@@ -69,7 +69,6 @@ fun ClockHeader(
     // Read every theme value and string unconditionally: a conditional read here misaligns the slot table
     // when the glass, background or style changes (ClassCastException in rememberComposableLambda).
     val surfaceColor = AureoleDS.colors.surface
-    val hazeTintColor = AureoleDS.colors.surfaceVariant
     val hazeBlurRadius = glassBlurRadius(AureoleDS.dimens.large)
     val sidePadding = AureoleDS.dimens.large
     val hourGreeting = currentHourGreeting()
@@ -94,15 +93,16 @@ fun ClockHeader(
             maxHeightDp = maxHeight.value,
             fit = ClockFit(fontScale, isTwelveHourClock(resolvedConfig.timeFormat), resolvedConfig.textSize)
         )
+        val shape = RoundedCornerShape(sizing.metrics.radiusDp.dp)
         val top = sizing.topPaddingDp(layoutChoice.layout.lines, fontScale).dp
         Box(
             contentAlignment = Alignment.Center,
             modifier = Modifier
                 .fillMaxWidth()
                 .then(if (isCentered && constraints.hasBoundedHeight) Modifier.fillMaxHeight() else Modifier)
-                .clip(RoundedCornerShape(sizing.metrics.radiusDp.dp))
-                .clockHazeEffect(hasGlass, hazeStateRef, hazeOpacity, hazeBlurRadius, hazeTintColor)
-                .background(containerBgColor)
+                .clockHazeEffect(hasGlass, hazeStateRef, hazeBlurRadius, containerBgColor, shape)
+                .clip(shape)
+                .background(if (hasGlass && hazeStateRef != null) Color.Transparent else containerBgColor)
                 .clockLongPressOf(onLongClick)
                 // Inner room: 24 dp on the sides; above and below the trimmed lines, the edge share of the time, plus
                 // the room that makes the visible top margin match the bottom one (clock-round-10 RF-07).

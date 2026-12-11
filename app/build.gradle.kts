@@ -308,7 +308,8 @@ dependencies {
     implementation(libs.gson)
     implementation(libs.coil.compose)
     implementation(libs.haze)
-    implementation(libs.haze.materials)
+    implementation(libs.haze.blur)
+    implementation(libs.haze.glass)
     implementation(libs.timber)
 
     // Play Services & Firebase

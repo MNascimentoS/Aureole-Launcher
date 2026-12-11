@@ -22,9 +22,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import dev.chrisbanes.haze.HazeState
-import dev.chrisbanes.haze.HazeStyle
-import dev.chrisbanes.haze.HazeTint
-import dev.chrisbanes.haze.hazeEffect
 import dev.mnascimentos.aureole.composable.ProvideHomeUiState
 import dev.mnascimentos.aureole.composable.dialogs.CreateFolderDialog
 import dev.mnascimentos.aureole.core.data.model.AppFolder
@@ -34,6 +31,7 @@ import dev.mnascimentos.aureole.core.data.model.LauncherItemType
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleDS
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleLauncherTheme
 import dev.mnascimentos.aureole.core.designsystem.utils.AureolePreview
+import dev.mnascimentos.aureole.core.designsystem.utils.backdropBlur
 import dev.mnascimentos.aureole.core.designsystem.utils.glassBlurRadius
 import dev.mnascimentos.aureole.feature.home.components.containers.folder.ContainerFolderBottomSheet
 import dev.mnascimentos.aureole.feature.home.components.containers.folder.EditFolderDialog
@@ -244,15 +242,11 @@ private fun OpenedFolderBackgroundBox(
     content: @Composable BoxScope.() -> Unit
 ) {
     val blurModifier = if (isGridFolderEnabled) {
-        Modifier.hazeEffect(
-            state = params.hazeState,
-            style = HazeStyle(
-                blurRadius = glassBlurRadius(AureoleDS.dimens.large),
-                tint = HazeTint(Color.Black.copy(alpha = 0.25f))
-            )
-        ) {
-            blurEnabled = true
-        }
+        Modifier.backdropBlur(
+            hazeState = params.hazeState,
+            blurRadius = glassBlurRadius(AureoleDS.dimens.large),
+            tint = Color.Black.copy(alpha = 0.25f)
+        )
     } else {
         Modifier.Companion
     }

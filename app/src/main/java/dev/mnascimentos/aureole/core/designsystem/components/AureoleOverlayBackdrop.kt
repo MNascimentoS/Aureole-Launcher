@@ -8,12 +8,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalInspectionMode
 import dev.chrisbanes.haze.HazeState
-import dev.chrisbanes.haze.HazeStyle
-import dev.chrisbanes.haze.HazeTint
-import dev.chrisbanes.haze.hazeEffect
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleDS
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleLauncherTheme
 import dev.mnascimentos.aureole.core.designsystem.utils.AureolePreview
+import dev.mnascimentos.aureole.core.designsystem.utils.backdropBlur
 import dev.mnascimentos.aureole.core.designsystem.utils.glassBlurRadius
 
 private const val BACKDROP_TINT_ALPHA = 0.55f
@@ -34,13 +32,11 @@ fun AureoleOverlayBackdrop(
     val surface = if (scrimsPreview && LocalInspectionMode.current) {
         Modifier.background(Color.Black.copy(alpha = BACKDROP_TINT_ALPHA))
     } else if (hazeState != null) {
-        Modifier.hazeEffect(
-            state = hazeState,
-            style = HazeStyle(
-                blurRadius = glassBlurRadius(AureoleDS.dimens.xLarge),
-                tint = HazeTint(Color.Black.copy(alpha = BACKDROP_TINT_ALPHA))
-            )
-        ) { blurEnabled = true }
+        Modifier.backdropBlur(
+            hazeState = hazeState,
+            blurRadius = glassBlurRadius(AureoleDS.dimens.xLarge),
+            tint = Color.Black.copy(alpha = BACKDROP_TINT_ALPHA)
+        )
     } else {
         Modifier.background(Color.Black)
     }

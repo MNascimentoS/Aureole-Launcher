@@ -108,9 +108,10 @@ internal fun ContainerColumn(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = columnConfig.verticalArrangement,
         modifier = Modifier
-            .clip(RoundedCornerShape(AureoleDS.dimens.radiusLarge))
             .then(if (columnConfig.shouldExpand) Modifier.fillMaxSize() else Modifier)
+            // The glass goes before the clip: its outline is drawn just outside the shape.
             .then(modifier)
+            .clip(RoundedCornerShape(AureoleDS.dimens.radiusLarge))
             .background(columnConfig.backgroundColor)
             .homeHold(groupHold, customizeLabel = customizeHomeLabel, menuLabel = customizeLabel, showsPress = false)
             .semantics(mergeDescendants = true) {}
@@ -209,9 +210,10 @@ internal fun ContainerRow(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = rowConfig.horizontalArrangement,
         modifier = Modifier
-            .clip(RoundedCornerShape(AureoleDS.dimens.radiusLarge))
             .then(if (rowConfig.shouldExpand) Modifier.fillMaxSize() else Modifier)
+            // The glass goes before the clip: its outline is drawn just outside the shape.
             .then(modifier)
+            .clip(RoundedCornerShape(AureoleDS.dimens.radiusLarge))
             .background(rowConfig.backgroundColor)
             .homeHold(groupHold, customizeLabel = customizeHomeLabel, menuLabel = customizeLabel, showsPress = false)
             .semantics(mergeDescendants = true) {}
