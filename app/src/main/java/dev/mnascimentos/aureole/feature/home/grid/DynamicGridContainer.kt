@@ -42,6 +42,9 @@ import dev.mnascimentos.aureole.feature.home.grid.model.GridItemEditCallbacks
 import dev.mnascimentos.aureole.feature.home.grid.model.GridMetricsTuple
 import dev.mnascimentos.aureole.feature.home.grid.model.ResizeHandleCallbacks
 import dev.mnascimentos.aureole.feature.home.model.HomeScreenActions
+import dev.mnascimentos.aureole.feature.home.model.LocalHomeHold
+import dev.mnascimentos.aureole.feature.home.components.common.homeEmptyHold
+import dev.mnascimentos.aureole.feature.home.components.common.rememberHomeHoldController
 
 private const val LIFTED_Z_INDEX = 10f
 private const val LIFTED_SCALE = 1.02f
@@ -56,6 +59,10 @@ fun DynamicGridContainer(
 ) {
     val isEditMode = config.isEditMode
     val limits = config.limits
+    val holdController = LocalHomeHold.current ?: rememberHomeHoldController(
+        onCustomize = actions.onOpenCustomizeBottomSheet,
+        isTutorial = false
+    )
     var activeDragTarget by remember { mutableStateOf<DragTargetSlot?>(null) }
 
     BackHandler(enabled = isEditMode) {
@@ -65,16 +72,14 @@ fun DynamicGridContainer(
     BoxWithConstraints(
         modifier = modifier
             .fillMaxSize()
-            .pointerInput(isEditMode) {
-                detectTapGestures(
-                    onTap = {
-                        if (isEditMode) {
-                            actions.onSaveGridEditMode()
-                        }
-                    },
-                    onLongPress = { if (!isEditMode) actions.onOpenCustomizeBottomSheet() }
-                )
-            }
+            .then(
+                if (isEditMode) {
+                    Modifier.pointerInput(Unit) { detectTapGestures(onTap = { actions.onSaveGridEditMode() }) }
+                } else {
+                    // Only when no component took the touch: the ring at 650 ms, the Customize when it closes (RF-15).
+                    Modifier.homeEmptyHold(holdController)
+                }
+            )
     ) {
         val density = LocalDensity.current
 

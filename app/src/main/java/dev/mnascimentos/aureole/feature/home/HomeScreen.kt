@@ -77,6 +77,10 @@ import dev.mnascimentos.aureole.feature.home.model.HomeOverlaysConfig
 import dev.mnascimentos.aureole.feature.home.model.HomeScreenActions
 import dev.mnascimentos.aureole.feature.home.model.HomeScreenBodyConfig
 import dev.mnascimentos.aureole.feature.home.model.LocalHomeActions
+import dev.mnascimentos.aureole.feature.home.model.LocalHomeHold
+import dev.mnascimentos.aureole.feature.home.model.isHoldTutorial
+import dev.mnascimentos.aureole.feature.home.components.common.HomeHoldRingLayer
+import dev.mnascimentos.aureole.feature.home.components.common.rememberHomeHoldController
 import dev.mnascimentos.aureole.feature.home.model.MainUiState
 import dev.mnascimentos.aureole.feature.home.model.getWidgetIdsForStack
 import dev.mnascimentos.aureole.feature.home.model.isOverlayActive
@@ -247,15 +251,24 @@ private fun BoxScope.HomeScreenBody(
             hazeState = config.hazeState
         )
 
+        // One hold for the whole home: components and empty spots open the Customize when the ring closes (RF-15).
+        val isLandscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
+        val holdController = rememberHomeHoldController(
+            onCustomize = config.actions.onOpenCustomizeBottomSheet,
+            isTutorial = config.uiState.isHoldTutorial(isLandscape)
+        )
         // No global spinner: the grid comes from preferences at once, and app lists show their own
         // skeleton until the first app sync lands (FUE-24).
         Box(modifier = Modifier.fillMaxSize().drawerPullScale(config.drawerDrag)) {
-            MainHomeLayout(
-                appWidgetHost = config.appWidgetHost ?: AppWidgetHost(LocalContext.current, DEFAULT_APP_WIDGET_HOST_ID),
-                currentHeightPx = config.currentHeightPx,
-                favListState = config.favListState,
-                hazeState = config.hazeState,
-            )
+            CompositionLocalProvider(LocalHomeHold provides holdController) {
+                MainHomeLayout(
+                    appWidgetHost = config.appWidgetHost ?: AppWidgetHost(LocalContext.current, DEFAULT_APP_WIDGET_HOST_ID),
+                    currentHeightPx = config.currentHeightPx,
+                    favListState = config.favListState,
+                    hazeState = config.hazeState,
+                )
+            }
+            HomeHoldRingLayer(ring = holdController.ring)
         }
     }
 

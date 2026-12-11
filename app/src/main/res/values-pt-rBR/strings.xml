@@ -404,7 +404,7 @@
     <string name="home_onboarding_coach_scrub_body">Depois desça o dedo para pular direto para uma letra.</string>
     <string name="home_onboarding_coach_scrub_done">Rápido, né? Volte a tela para fechar.</string>
     <string name="home_onboarding_coach_customize_title">Toque e segure</string>
-    <string name="home_onboarding_coach_customize_body">Em um espaço vazio da tela para personalizar o que aparece nela.</string>
+    <string name="home_onboarding_coach_customize_hold_body">Num espaço vazio, ou segure mais sobre qualquer item até o círculo fechar, para personalizar a tela.</string>
     <string name="home_onboarding_coach_customize_done">É aqui que você monta sua tela.</string>
     <string name="home_onboarding_checklist_title">Primeiros passos</string>
     <plurals name="home_onboarding_checklist_progress">

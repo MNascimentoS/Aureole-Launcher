@@ -1,13 +1,12 @@
 package dev.mnascimentos.aureole.feature.home.components.onboarding.extensions
 
+import dev.mnascimentos.aureole.feature.home.components.common.drawHoldRing
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.runtime.State
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
-import androidx.compose.ui.graphics.drawscope.Stroke
 import dev.mnascimentos.aureole.feature.home.components.onboarding.model.EdgeScrubPath
 import dev.mnascimentos.aureole.feature.home.components.onboarding.model.OnboardingMotionSpec
 import dev.mnascimentos.aureole.feature.home.components.scrubber.model.ScrubberDimensions
@@ -83,14 +82,13 @@ internal fun DrawScope.drawPressAndHold(phase: State<Float>, loopMs: Int, color:
     val pressed = (phase.value / fillPortion).coerceIn(0f, 1f)
     val alpha = fadeFor(phase.value, loopMs)
     val ringRadius = OnboardingMotionSpec.HAND_FINGER_RADIUS.toPx() + OnboardingMotionSpec.HAND_PRESS_RING_GAP.toPx()
-    drawArc(
+    // The same ring the home draws under the finger (customize-screen-refactor RF-15).
+    drawHoldRing(
+        center = center,
+        progress = pressed,
         color = color.copy(alpha = alpha),
-        startAngle = -90f,
-        sweepAngle = 360f * pressed,
-        useCenter = false,
-        topLeft = Offset(center.x - ringRadius, center.y - ringRadius),
-        size = Size(ringRadius * 2, ringRadius * 2),
-        style = Stroke(OnboardingMotionSpec.HAND_TRAIL_WIDTH.toPx(), cap = StrokeCap.Round)
+        radiusPx = ringRadius,
+        strokePx = OnboardingMotionSpec.HAND_TRAIL_WIDTH.toPx()
     )
     drawFinger(center, alpha, color)
 }

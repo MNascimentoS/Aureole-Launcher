@@ -400,7 +400,7 @@
     <string name="home_onboarding_coach_scrub_body">Then slide down to jump straight to a letter.</string>
     <string name="home_onboarding_coach_scrub_done">Quick, right? Go back to close.</string>
     <string name="home_onboarding_coach_customize_title">Touch and hold</string>
-    <string name="home_onboarding_coach_customize_body">An empty spot on the screen to customize what shows up there.</string>
+    <string name="home_onboarding_coach_customize_hold_body">In an empty spot, or hold longer on any item until the circle closes, to customize the screen.</string>
     <string name="home_onboarding_coach_customize_done">This is where you build your screen.</string>
     <string name="home_onboarding_checklist_title">First steps</string>
     <plurals name="home_onboarding_checklist_progress">

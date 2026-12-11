@@ -2,7 +2,6 @@ package dev.mnascimentos.aureole.feature.home.components.containers
 
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
-import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -24,6 +23,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import dev.mnascimentos.aureole.R
+import dev.mnascimentos.aureole.feature.home.components.common.homeHold
+import dev.mnascimentos.aureole.feature.home.components.common.rememberHomeHold
 import dev.mnascimentos.aureole.composable.LocalHomeUiState
 import dev.mnascimentos.aureole.core.data.model.AppInfo
 import dev.mnascimentos.aureole.core.data.model.ContainerItemEntity
@@ -99,6 +100,8 @@ internal fun ContainerColumn(
     val renderItems = resolveContainerRenderItems(config, uiState.apps)
     // Holding the group opens "Customize group" (RF-B9); TalkBack reads it as the long press action.
     val customizeLabel = stringResource(R.string.home_container_edit_title)
+    val customizeHomeLabel = stringResource(R.string.home_menu_customize_home)
+    val groupHold = rememberHomeHold(onMenu = { actions.onOpenEditContainerDialog(config.panelId) })
 
     val paddingHorizontal = if (config.isBackgroundEnabled) AureoleDS.dimens.smallCompact else AureoleDS.dimens.minimal
     val paddingVertical = if (config.isBackgroundEnabled) AureoleDS.dimens.xSmall else AureoleDS.dimens.xxSmall
@@ -111,13 +114,7 @@ internal fun ContainerColumn(
             .then(if (columnConfig.shouldExpand) Modifier.fillMaxSize() else Modifier)
             .then(modifier)
             .background(columnConfig.backgroundColor)
-            .combinedClickable(
-                interactionSource = remember { MutableInteractionSource() },
-                indication = null,
-                onClick = {},
-                onLongClickLabel = customizeLabel,
-                onLongClick = { actions.onOpenEditContainerDialog(config.panelId) }
-            )
+            .homeHold(groupHold, customizeLabel = customizeHomeLabel, menuLabel = customizeLabel, showsPress = false)
             .semantics(mergeDescendants = true) {}
             .fadingEdges(scrollState, edgeLength = ContainerEffectMetrics.FadingEdgeLength)
             .verticalScroll(scrollState)
@@ -204,6 +201,8 @@ internal fun ContainerRow(
     val renderItems = resolveContainerRenderItems(config, uiState.apps)
     // Holding the group opens "Customize group" (RF-B9); TalkBack reads it as the long press action.
     val customizeLabel = stringResource(R.string.home_container_edit_title)
+    val customizeHomeLabel = stringResource(R.string.home_menu_customize_home)
+    val groupHold = rememberHomeHold(onMenu = { actions.onOpenEditContainerDialog(config.panelId) })
 
     val paddingHorizontal = if (config.isBackgroundEnabled) AureoleDS.dimens.xSmall else AureoleDS.dimens.xxSmall
     val paddingVertical = if (config.isBackgroundEnabled) AureoleDS.dimens.smallCompact else AureoleDS.dimens.minimal
@@ -216,13 +215,7 @@ internal fun ContainerRow(
             .then(if (rowConfig.shouldExpand) Modifier.fillMaxSize() else Modifier)
             .then(modifier)
             .background(rowConfig.backgroundColor)
-            .combinedClickable(
-                interactionSource = remember { MutableInteractionSource() },
-                indication = null,
-                onClick = {},
-                onLongClickLabel = customizeLabel,
-                onLongClick = { actions.onOpenEditContainerDialog(config.panelId) }
-            )
+            .homeHold(groupHold, customizeLabel = customizeHomeLabel, menuLabel = customizeLabel, showsPress = false)
             .semantics(mergeDescendants = true) {}
             .fadingEdges(scrollState, edgeLength = ContainerEffectMetrics.FadingEdgeLength)
             .horizontalScroll(scrollState)

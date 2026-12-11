@@ -234,7 +234,8 @@ private fun AppsListRow(app: AppInfo, isFavorite: Boolean, list: AppsListParams)
             onEditFavoritesClick = { actions.onOpenFavoritePicker(list.containerId) },
             onAppInfoClick = { actions.onAppInfoClick(it) },
             onUninstallClick = { actions.onUninstallAppClick(it) }
-        )
+        ),
+        holdsOnHome = true
     )
 }
 

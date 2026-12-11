@@ -2,6 +2,9 @@ package dev.mnascimentos.aureole.feature.home.components.clock
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.semantics
+import dev.mnascimentos.aureole.R
 import dev.mnascimentos.aureole.composable.LocalHomeUiState
 import dev.mnascimentos.aureole.composable.clock.ClockHeader
 import dev.mnascimentos.aureole.composable.clock.model.ClockHazeConfig
@@ -14,6 +17,8 @@ import dev.mnascimentos.aureole.core.designsystem.theme.AureoleDS
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleLauncherTheme
 import dev.mnascimentos.aureole.core.designsystem.utils.AureolePreview
 import dev.mnascimentos.aureole.feature.home.components.clock.extensions.isClockBackgroundEnabled
+import dev.mnascimentos.aureole.feature.home.components.common.homeHold
+import dev.mnascimentos.aureole.feature.home.components.common.rememberHomeHold
 import dev.mnascimentos.aureole.feature.home.model.MainUiState
 
 @Composable
@@ -25,11 +30,24 @@ fun HomeClockHeader(
     isCentered: Boolean = false
 ) {
     val uiState = LocalHomeUiState.current
+    // On the home the clock holds like every component (RF-15): marked, its editor when let go, or the Customize.
+    val holdModifier = if (onLongClick != null) {
+        val hold = rememberHomeHold(onMenu = onLongClick)
+        Modifier
+            .homeHold(
+                hold,
+                customizeLabel = stringResource(R.string.home_menu_customize_home),
+                menuLabel = stringResource(R.string.home_clock_customize_title),
+                showsPress = false
+            )
+            .semantics(mergeDescendants = true) {}
+    } else {
+        Modifier
+    }
     ClockHeader(
         resolvedConfig = resolveClockConfig(config, uiState, AureoleDS.colors),
-        modifier = modifier,
+        modifier = modifier.then(holdModifier),
         hazeConfig = resolveClockHazeConfig(hazeConfig, uiState, config),
-        onLongClick = onLongClick,
         isCentered = isCentered
     )
 }
