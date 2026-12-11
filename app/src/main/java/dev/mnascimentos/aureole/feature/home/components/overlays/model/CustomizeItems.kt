@@ -1,6 +1,7 @@
 package dev.mnascimentos.aureole.feature.home.components.overlays.model
 
 import androidx.annotation.StringRes
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.FloatState
 import dev.mnascimentos.aureole.R
 import dev.mnascimentos.aureole.core.data.model.LauncherItemType
@@ -125,4 +126,20 @@ data class CustomizeAppearanceRequest(
     val isOpen: Boolean,
     val onClosed: () -> Unit,
     val onKeepAlive: (Boolean) -> Unit
+)
+
+/**
+ * How the Customize opens (RF-09, RF-11).
+ *
+ * @property isShowcase The onboarding's showcase: shown only, nothing responds, and it closes itself.
+ * @property initialPage The page in front when it opens (screenshot tests).
+ * @property initialAddItem The action sheet open on the "Add widgets" screen when it opens (screenshot tests).
+ * @property appearance Draws the Appearance in place of the settings' (tests and screenshot tests); null for the real
+ * one, on the settings view model (D-25).
+ */
+data class CustomizeSheetOptions(
+    val isShowcase: Boolean = false,
+    val initialPage: CustomizePage = CustomizePage.MAIN,
+    val initialAddItem: CustomizeAddItem? = null,
+    val appearance: (@Composable (CustomizeAppearanceRequest) -> Unit)? = null
 )

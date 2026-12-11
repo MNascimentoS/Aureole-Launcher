@@ -1,7 +1,6 @@
 package dev.mnascimentos.aureole.feature.settings.model
 
 import dev.chrisbanes.haze.HazeState
-
 import dev.mnascimentos.aureole.core.designsystem.model.OverlayHostSpec
 
 /**

@@ -6,7 +6,9 @@ import dev.mnascimentos.aureole.feature.home.components.overlays.model.Customize
 import dev.mnascimentos.aureole.feature.home.components.overlays.model.CustomizePage
 import dev.mnascimentos.aureole.feature.home.model.HomeScreenActions
 
-/** Runs what adding [item] from the "Add widgets" screen does; the caller closes the screen and the sheet afterwards. */
+/**
+ * Runs what adding [item] from the "Add widgets" screen does; the caller closes the screen and the sheet afterwards.
+ */
 fun HomeScreenActions.addCustomizeItem(item: CustomizeAddItem) {
     when (item) {
         CustomizeAddItem.CLOCK -> onAddClock()

@@ -1,12 +1,12 @@
 package dev.mnascimentos.aureole.feature.home.components.onboarding.extensions
 
-import dev.mnascimentos.aureole.feature.home.components.common.drawHoldRing
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.runtime.State
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import dev.mnascimentos.aureole.feature.home.components.common.drawHoldRing
 import dev.mnascimentos.aureole.feature.home.components.onboarding.model.EdgeScrubPath
 import dev.mnascimentos.aureole.feature.home.components.onboarding.model.OnboardingMotionSpec
 import dev.mnascimentos.aureole.feature.home.components.scrubber.model.ScrubberDimensions

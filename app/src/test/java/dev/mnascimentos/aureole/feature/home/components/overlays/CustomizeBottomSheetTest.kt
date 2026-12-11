@@ -11,6 +11,7 @@ import dev.mnascimentos.aureole.core.data.model.LauncherItemState
 import dev.mnascimentos.aureole.core.data.model.LauncherItemType
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleLauncherTheme
 import dev.mnascimentos.aureole.feature.home.components.overlays.model.CustomizeAppearanceRequest
+import dev.mnascimentos.aureole.feature.home.components.overlays.model.CustomizeSheetOptions
 import dev.mnascimentos.aureole.feature.home.model.HomeScreenActions
 import dev.mnascimentos.aureole.feature.home.model.MainUiState
 import dev.mnascimentos.aureole.feature.home.model.createDefaultHomeScreenActions
@@ -45,8 +46,10 @@ class CustomizeBottomSheetTest {
                     uiState = uiState,
                     actions = actions,
                     onDismissRequest = onDismiss,
-                    isShowcase = isShowcase,
-                    appearance = { appearanceRequest = it }
+                    options = CustomizeSheetOptions(
+                        isShowcase = isShowcase,
+                        appearance = { appearanceRequest = it }
+                    )
                 )
             }
         }

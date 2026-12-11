@@ -28,6 +28,8 @@ import androidx.compose.ui.zIndex
 import dev.mnascimentos.aureole.core.data.model.LauncherItemState
 import dev.mnascimentos.aureole.core.data.model.LauncherItemType
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleDS
+import dev.mnascimentos.aureole.feature.home.components.common.homeEmptyHold
+import dev.mnascimentos.aureole.feature.home.components.common.rememberHomeHoldController
 import dev.mnascimentos.aureole.feature.home.grid.model.CellBoxCallbacks
 import dev.mnascimentos.aureole.feature.home.grid.model.CellBoxConfig
 import dev.mnascimentos.aureole.feature.home.grid.model.CellBoxMetrics
@@ -42,9 +44,7 @@ import dev.mnascimentos.aureole.feature.home.grid.model.GridItemEditCallbacks
 import dev.mnascimentos.aureole.feature.home.grid.model.GridMetricsTuple
 import dev.mnascimentos.aureole.feature.home.grid.model.ResizeHandleCallbacks
 import dev.mnascimentos.aureole.feature.home.model.HomeScreenActions
-import dev.mnascimentos.aureole.feature.home.model.LocalHomeHold
-import dev.mnascimentos.aureole.feature.home.components.common.homeEmptyHold
-import dev.mnascimentos.aureole.feature.home.components.common.rememberHomeHoldController
+import dev.mnascimentos.aureole.feature.home.model.LocalHomeActions
 
 private const val LIFTED_Z_INDEX = 10f
 private const val LIFTED_SCALE = 1.02f
@@ -59,7 +59,8 @@ fun DynamicGridContainer(
 ) {
     val isEditMode = config.isEditMode
     val limits = config.limits
-    val holdController = LocalHomeHold.current ?: rememberHomeHoldController(
+    val sharedHold = LocalHomeActions.current.holdController ?: actions.holdController
+    val holdController = sharedHold ?: rememberHomeHoldController(
         onCustomize = actions.onOpenCustomizeBottomSheet,
         isTutorial = false
     )

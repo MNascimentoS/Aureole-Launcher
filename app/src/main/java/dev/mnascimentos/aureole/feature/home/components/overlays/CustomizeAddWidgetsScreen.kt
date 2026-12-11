@@ -28,9 +28,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import dev.chrisbanes.haze.HazeState
-import dev.chrisbanes.haze.hazeSource
-import dev.mnascimentos.aureole.core.designsystem.components.AureoleOverlayBackdrop
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -41,10 +38,14 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
+import dev.chrisbanes.haze.HazeState
+import dev.chrisbanes.haze.hazeSource
 import dev.mnascimentos.aureole.R
+import dev.mnascimentos.aureole.core.designsystem.components.AureoleOverlayBackdrop
 import dev.mnascimentos.aureole.core.designsystem.components.AureoleText
 import dev.mnascimentos.aureole.core.designsystem.components.AureoleTextFormatParams
 import dev.mnascimentos.aureole.core.designsystem.icons.ChevronLeft
+import dev.mnascimentos.aureole.core.designsystem.model.LocalLeftHanded
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleDS
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleLauncherTheme
 import dev.mnascimentos.aureole.core.designsystem.utils.AureolePreview
@@ -61,12 +62,12 @@ import dev.mnascimentos.aureole.feature.home.components.overlays.model.Customize
 @Composable
 fun CustomizeAddWidgetsScreen(
     isVisible: Boolean,
-    isLeftHanded: Boolean,
     onBack: () -> Unit,
     onAdd: (CustomizeAddItem) -> Unit,
     modifier: Modifier = Modifier,
     initialSelected: CustomizeAddItem? = null
 ) {
+    val isLeftHanded = LocalLeftHanded.current
     var selected by remember { mutableStateOf(initialSelected) }
     val haze = remember { HazeState() }
     BackHandler(enabled = isVisible && selected == null, onBack = onBack)
@@ -174,6 +175,6 @@ private fun AddWidgetsTopBar(onBack: () -> Unit) {
 @Composable
 private fun CustomizeAddWidgetsScreenPreview() {
     AureoleLauncherTheme {
-        CustomizeAddWidgetsScreen(isVisible = true, isLeftHanded = false, onBack = {}, onAdd = {})
+        CustomizeAddWidgetsScreen(isVisible = true, onBack = {}, onAdd = {})
     }
 }

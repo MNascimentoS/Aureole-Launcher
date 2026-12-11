@@ -12,10 +12,10 @@ import androidx.compose.runtime.Composable
 import com.android.tools.screenshot.PreviewTest
 import dev.mnascimentos.aureole.core.designsystem.utils.AureoleLandscapePreview
 import dev.mnascimentos.aureole.core.designsystem.utils.AureolePreview
-import dev.mnascimentos.aureole.core.designsystem.utils.LocalHazeState
 import dev.mnascimentos.aureole.feature.home.components.overlays.CustomizeBottomSheet
 import dev.mnascimentos.aureole.feature.home.components.overlays.model.CustomizeAddItem
 import dev.mnascimentos.aureole.feature.home.components.overlays.model.CustomizePage
+import dev.mnascimentos.aureole.feature.home.components.overlays.model.CustomizeSheetOptions
 import dev.mnascimentos.aureole.feature.settings.components.SettingsAppearanceOverlay
 import dev.mnascimentos.aureole.feature.settings.model.SettingsScreenActions
 import dev.mnascimentos.aureole.feature.settings.model.SettingsUiState
@@ -36,21 +36,22 @@ private fun CustomizeCase(
             uiState = uiState,
             actions = sampleData.actions,
             onDismissRequest = {},
-            initialPage = page,
-            initialAddItem = addItem,
-            appearance = { request ->
-                SettingsAppearanceOverlay(
-                    isOpen = request.isOpen,
-                    uiState = SettingsUiState(
-                        selectedThemeName = uiState.selectedThemeName,
-                        selectedFontName = uiState.selectedFontName,
-                        isLeftHandedMode = isLeftHanded
-                    ),
-                    actions = SettingsScreenActions(),
-                    onClosed = request.onClosed,
-                    hazeState = LocalHazeState.current
-                )
-            }
+            options = CustomizeSheetOptions(
+                initialPage = page,
+                initialAddItem = addItem,
+                appearance = { request ->
+                    SettingsAppearanceOverlay(
+                        isOpen = request.isOpen,
+                        uiState = SettingsUiState(
+                            selectedThemeName = uiState.selectedThemeName,
+                            selectedFontName = uiState.selectedFontName,
+                            isLeftHandedMode = isLeftHanded
+                        ),
+                        actions = SettingsScreenActions(),
+                        onClosed = request.onClosed
+                    )
+                }
+            )
         )
     }
 }

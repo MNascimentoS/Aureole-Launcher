@@ -156,7 +156,7 @@
     <string name="home_customize_item_clock_description">Hora, data e uma mensagem</string>
     <string name="home_customize_item_quick_button_description">Uma ação do sistema num toque</string>
     <string name="home_customize_item_container_description">Apps, pastas e botões rápidos juntos</string>
-    <string name="home_customize_item_apps_list_description">Seus favoritos e todos os apps, de A a Z</string>
+    <string name="home_customize_item_apps_list_description">Seus favoritos e todos os apps, de A até Z</string>
     <string name="home_customize_item_scrollview_description">Outros componentes numa área que rola</string>
     <string name="home_customize_item_widgets_description">Dos apps instalados</string>
     <string name="home_customize_add_button">Adicionar à tela</string>
@@ -164,7 +164,7 @@
     <string name="home_customize_item_clock_sheet">Mostra a hora, a data e uma saudação que muda ao longo do dia. Mude o layout, a fonte e as cores quando quiser.</string>
     <string name="home_customize_item_quick_button_sheet">Um botão para o que você mais faz: abrir todos os apps, o assistente, um atalho do sistema como a lanterna ou o Wi-Fi, ou qualquer app.</string>
     <string name="home_customize_item_container_sheet">Apps, pastas e botões rápidos lado a lado num bloco só. Escolha o layout e a aparência no editor dele.</string>
-    <string name="home_customize_item_apps_list_sheet">Seus favoritos em cima e todos os apps embaixo, de A a Z. Reordene os favoritos e pule para qualquer letra.</string>
+    <string name="home_customize_item_apps_list_sheet">Seus favoritos em cima e todos os apps embaixo, de A até Z. Reordene os favoritos e pule para qualquer letra.</string>
     <string name="home_customize_item_scrollview_sheet">Uma área que rola na vertical ou para o lado, para caber mais componentes, como um relógio e uma lista de apps, no mesmo espaço.</string>
     <string name="home_customize_item_widgets_sheet">Widgets dos apps que você instalou. Empilhe vários no mesmo lugar e deslize entre eles.</string>
     <string name="settings_advanced_update_new_available">Nova atualização disponível</string>

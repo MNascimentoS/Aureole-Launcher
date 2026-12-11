@@ -45,6 +45,7 @@ import dev.mnascimentos.aureole.core.designsystem.utils.fadingEdges
 import dev.mnascimentos.aureole.feature.home.components.appsdrawer.appitem.HomeAppItemRow
 import dev.mnascimentos.aureole.feature.home.components.clock.HomeClockHeader
 import dev.mnascimentos.aureole.feature.home.components.clock.extensions.isClockBackgroundEnabled
+import dev.mnascimentos.aureole.feature.home.components.common.homeHoldPress
 import dev.mnascimentos.aureole.feature.home.components.favorites.extensions.shouldShowLabels
 import dev.mnascimentos.aureole.feature.home.components.favorites.model.AppsListParams
 import dev.mnascimentos.aureole.feature.home.components.favorites.model.FavoritesListConfig
@@ -233,9 +234,10 @@ private fun AppsListRow(app: AppInfo, isFavorite: Boolean, list: AppsListParams)
             onToggleFavorite = { actions.onToggleFavoriteWithContainer(it, list.containerId) },
             onEditFavoritesClick = { actions.onOpenFavoritePicker(list.containerId) },
             onAppInfoClick = { actions.onAppInfoClick(it) },
-            onUninstallClick = { actions.onUninstallAppClick(it) }
-        ),
-        holdsOnHome = true
+            onUninstallClick = { actions.onUninstallAppClick(it) },
+            // A row of a list on the home holds like every component (RF-15); the drawer keeps its long press.
+            press = homeHoldPress()
+        )
     )
 }
 

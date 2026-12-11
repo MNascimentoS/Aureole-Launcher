@@ -50,6 +50,8 @@ data class HomeScreenActions(
     val onSelectFont: (String) -> Unit = {},
     /** Reads the settings again, after the Appearance opened by the Customize changed them (D-25). */
     val onReloadSettings: () -> Unit = {},
+    /** The hold every component of the home shares (customize-screen-refactor RF-15); null outside the home. */
+    val holdController: HomeHoldController? = null,
     val onDismissWidgetPicker: () -> Unit = {},
     val onDismissReleaseNotes: () -> Unit = {},
     val onOpenWidgetPopup: (Int, Float) -> Unit = { _, _ -> },

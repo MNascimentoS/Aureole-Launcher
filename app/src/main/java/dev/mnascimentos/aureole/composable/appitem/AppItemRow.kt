@@ -45,12 +45,11 @@ fun AppItemRow(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     config: AppItemRowConfig = AppItemRowConfig(),
-    actions: AppItemRowActions = AppItemRowActions(),
-    press: (@Composable (onClick: () -> Unit, onLongClick: () -> Unit) -> Modifier)? = null
+    actions: AppItemRowActions = AppItemRowActions()
 ) {
     var showMenu by remember { mutableStateOf(false) }
     // The home gives its own hold (customize-screen-refactor RF-15); elsewhere, tap and long press as always.
-    val pressModifier = press?.invoke(onClick) { showMenu = true } ?: Modifier.combinedClickable(
+    val pressModifier = actions.press?.invoke(onClick) { showMenu = true } ?: Modifier.combinedClickable(
         onClick = onClick,
         onLongClick = { showMenu = true },
         role = Role.Button

@@ -8,7 +8,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.pointer.PointerId
 import androidx.compose.ui.layout.LayoutCoordinates
@@ -51,8 +50,57 @@ class HomeHoldController(
     val onMarked: () -> Unit
 ) {
     /** The pointer of the hold going on, and who holds it: the first to see its down, the innermost one. */
-    var holderPointer: PointerId? = null
-    var holder: Any? = null
+    private var holderPointer: PointerId? = null
+    private var holder: Any? = null
+
+    /** [who] takes the hold of [pointer], unless someone inside already took it. */
+    fun claim(pointer: PointerId, who: Any): Boolean {
+        if (holderPointer == pointer && holder != null) return false
+        holderPointer = pointer
+        holder = who
+        return true
+    }
+
+    /** [who] lets its hold go. */
+    fun release(who: Any) {
+        if (holder === who) holder = null
+    }
+}
+
+/**
+ * What a hold does at each step (RF-15): [stageOf] gives the stage by the time the finger has been down, [onStage]
+ * runs on each change of stage, [onRelease] when the finger lifts, with the stage it reached, [onEnd] always at the
+ * end and [onDown] when the finger goes down.
+ */
+class HomeHoldCallbacks(
+    val stageOf: (Long) -> HomeHoldStage,
+    val onStage: (HomeHoldStage, Offset) -> Unit,
+    val onRelease: (HomeHoldStage) -> Unit,
+    val onEnd: () -> Unit,
+    val onDown: (Offset) -> Unit = {}
+)
+
+/** Where one hold is: its stage, how long the finger has been down and where it is now. */
+class HomeHoldTracker(private val stageOf: (Long) -> HomeHoldStage, start: Offset) {
+    var stage: HomeHoldStage = HomeHoldStage.Idle
+        private set
+    var elapsedMs = 0L
+        private set
+    var position = start
+        private set
+
+    /**
+     * Moves the hold to [eventElapsedMs] (an event's own time) or, with none, one frame on. Returns the new stage
+     * when it changed; once the Customize opened, the stage stays.
+     */
+    fun advance(eventElapsedMs: Long?, at: Offset?): HomeHoldStage? {
+        elapsedMs = eventElapsedMs ?: (elapsedMs + HOLD_FRAME_MS)
+        at?.let { position = it }
+        val next = if (stage == HomeHoldStage.Customize) stage else stageOf(elapsedMs)
+        val changed = next != stage
+        stage = next
+        return next.takeIf { changed }
+    }
 }
 
 /**
@@ -84,6 +132,3 @@ object HomeHoldMetrics {
     /** A marked component shrinks a little under the finger. */
     const val MARKED_SCALE = 0.97f
 }
-
-/** The home's hold controller; null outside the home (a component then keeps a controller of its own). */
-val LocalHomeHold = staticCompositionLocalOf<HomeHoldController?> { null }

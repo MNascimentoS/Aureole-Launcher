@@ -25,6 +25,7 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.customActions
@@ -32,13 +33,17 @@ import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.onLongClick
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
+import dev.mnascimentos.aureole.R
+import dev.mnascimentos.aureole.composable.appitem.model.AppItemRowActions
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleDS
+import dev.mnascimentos.aureole.feature.home.model.HomeHoldCallbacks
 import dev.mnascimentos.aureole.feature.home.model.HomeHoldController
 import dev.mnascimentos.aureole.feature.home.model.HomeHoldHandle
 import dev.mnascimentos.aureole.feature.home.model.HomeHoldMetrics
 import dev.mnascimentos.aureole.feature.home.model.HomeHoldRing
 import dev.mnascimentos.aureole.feature.home.model.HomeHoldStage
-import dev.mnascimentos.aureole.feature.home.model.LocalHomeHold
+import dev.mnascimentos.aureole.feature.home.model.HomeScreenActions
+import dev.mnascimentos.aureole.feature.home.model.LocalHomeActions
 import dev.mnascimentos.aureole.feature.home.model.emptyHoldStage
 import dev.mnascimentos.aureole.feature.home.model.homeHoldStage
 import dev.mnascimentos.aureole.feature.home.model.tutorialHoldStage
@@ -67,11 +72,13 @@ fun rememberHomeHoldController(onCustomize: () -> Unit, isTutorial: Boolean): Ho
 
 /**
  * One component's hold (RF-15): [onClick] on a tap, [onMenu] when let go after the mark, the Customize when the ring
- * closes. Outside the home (no [LocalHomeHold]) it keeps a controller of its own, with no Customize.
+ * closes. Outside the home (no [HomeScreenActions.holdController]) it keeps a controller of its own, with no
+ * Customize.
  */
 @Composable
 fun rememberHomeHold(onMenu: () -> Unit, onClick: (() -> Unit)? = null): HomeHoldHandle {
-    val controller = LocalHomeHold.current ?: rememberHomeHoldController(onCustomize = {}, isTutorial = false)
+    val controller = LocalHomeActions.current.holdController
+        ?: rememberHomeHoldController(onCustomize = {}, isTutorial = false)
     val currentOnMenu = rememberUpdatedState(onMenu)
     val currentOnClick = rememberUpdatedState(onClick)
     val indication = LocalIndication.current
@@ -103,10 +110,21 @@ fun Modifier.homeHold(
     .semantics {
         handle.onClick.value?.let { click ->
             role = Role.Button
-            onClick { click(); true }
+            onClick {
+                click()
+                true
+            }
         }
-        onLongClick(label = menuLabel) { handle.onMenu.value(); true }
-        customActions = listOf(CustomAccessibilityAction(customizeLabel) { handle.controller.onCustomize(); true })
+        onLongClick(label = menuLabel) {
+            handle.onMenu.value()
+            true
+        }
+        customActions = listOf(
+            CustomAccessibilityAction(customizeLabel) {
+                handle.controller.onCustomize()
+                true
+            }
+        )
     }
     .pointerInput(handle, pass) { detectComponentHold(handle, pass) }
 
@@ -121,16 +139,28 @@ fun Modifier.homeEmptyHold(controller: HomeHoldController): Modifier {
         .pointerInput(controller) {
             val longPressMs = viewConfiguration.longPressTimeoutMillis
             awaitHold(
-                controller = controller,
                 pass = PointerEventPass.Main,
-                stageOf = { elapsed ->
-                    if (controller.isTutorial.value) tutorialHoldStage(elapsed, longPressMs) else emptyHoldStage(elapsed)
-                },
-                onStage = { stage, at -> controller.showStage(stage, coordinates.toWindow(at)) },
-                onRelease = {},
-                onEnd = { controller.ring.hide() }
+                controller = controller,
+                callbacks = HomeHoldCallbacks(
+                    stageOf = { elapsed -> controller.stageOf(elapsed, longPressMs) { emptyHoldStage(it) } },
+                    onStage = { stage, at -> controller.showStage(stage, coordinates.toWindow(at)) },
+                    onRelease = {},
+                    onEnd = { controller.ring.hide() }
+                )
             )
         }
+}
+
+/** The tap and hold of a row of a list on the home (RF-15), for [AppItemRowActions.press]. */
+@Composable
+fun homeHoldPress(): @Composable (onClick: () -> Unit, onLongClick: () -> Unit) -> Modifier {
+    val label = stringResource(R.string.home_menu_customize_home)
+    return remember(label) {
+        val press: @Composable (() -> Unit, () -> Unit) -> Modifier = { click, longClick ->
+            Modifier.homeHold(rememberHomeHold(onMenu = longClick, onClick = click), label)
+        }
+        press
+    }
 }
 
 /** Draws the ring of [ring] under the finger: 28 dp, 4 dp stroke, `onSurfaceHigh` (RF-15). */
@@ -154,21 +184,12 @@ private suspend fun PointerInputScope.detectComponentHold(handle: HomeHoldHandle
     val controller = handle.controller
     val longPressMs = viewConfiguration.longPressTimeoutMillis
     var press: PressInteraction.Press? = null
-    awaitHold(
-        controller = controller,
-        pass = pass,
-        stageOf = { elapsed ->
-            if (controller.isTutorial.value) tutorialHoldStage(elapsed, longPressMs) else homeHoldStage(elapsed, longPressMs)
-        },
-        onDown = { at ->
-            press = PressInteraction.Press(at).also { handle.interactionSource.tryEmit(it) }
-        },
+    val callbacks = HomeHoldCallbacks(
+        stageOf = { elapsed -> controller.stageOf(elapsed, longPressMs) { homeHoldStage(it, longPressMs) } },
+        onDown = { at -> press = PressInteraction.Press(at).also { handle.interactionSource.tryEmit(it) } },
         onStage = { stage, at ->
-            if (stage == HomeHoldStage.Marked) {
-                handle.isMarked = true
-                controller.onMarked()
-            }
-            if (stage == HomeHoldStage.Customize) handle.isMarked = false
+            handle.isMarked = stage == HomeHoldStage.Marked || stage is HomeHoldStage.Ring
+            if (stage == HomeHoldStage.Marked) controller.onMarked()
             controller.showStage(stage, handle.coordinates.toWindow(at))
         },
         onRelease = { stage ->
@@ -185,7 +206,16 @@ private suspend fun PointerInputScope.detectComponentHold(handle: HomeHoldHandle
             controller.ring.hide()
         }
     )
+    awaitHold(pass = pass, controller = controller, callbacks = callbacks)
 }
+
+/** The stage by [normal], or the tutorial's while it teaches "Touch and hold" (RF-16). */
+private fun HomeHoldController.stageOf(
+    elapsedMs: Long,
+    longPressMs: Long,
+    normal: (Long) -> HomeHoldStage
+): HomeHoldStage =
+    if (isTutorial.value) tutorialHoldStage(elapsedMs, longPressMs) else normal(elapsedMs)
 
 /** The ring follows the stage; the Customize opens once, when it closes. */
 private fun HomeHoldController.showStage(stage: HomeHoldStage, at: Offset) {

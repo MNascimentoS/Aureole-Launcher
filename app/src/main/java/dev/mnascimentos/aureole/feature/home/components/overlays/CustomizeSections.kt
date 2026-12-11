@@ -106,7 +106,7 @@ private fun CustomizeRow(item: CustomizeAdjustItem, isLeftHanded: Boolean, onCli
     }
 }
 
-/** The 40 dp square of a row or card icon; [isSelected] fills it with the primary color, `onSurfaceHigh` (print 21, D-24). */
+/** The 40 dp square of a row or card icon; [isSelected] fills it with the primary color (print 21, D-24). */
 @Composable
 internal fun CustomizeIconBox(isSelected: Boolean, icon: @Composable (tint: Color) -> Unit) {
     Box(

@@ -1,5 +1,6 @@
 package dev.mnascimentos.aureole.feature.settings.screens
 
+import android.content.Context
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.PickVisualMediaRequest
@@ -39,7 +40,11 @@ fun SettingsRoute(
     viewModel: SettingsViewModel,
     onFinish: () -> Unit
 ) {
-    val actions = rememberSettingsScreenActions(viewModel = viewModel, onFinish = onFinish)
+    val context = LocalContext.current
+    val photoPicker = rememberSettingsPhotoPicker { viewModel.setCustomWallpaper(it) }
+    val actions = remember(context, photoPicker, onFinish) {
+        settingsScreenActions(viewModel, photoPicker, onFinish, context)
+    }
 
     SettingsScreen(
         uiState = uiState,
@@ -47,27 +52,28 @@ fun SettingsRoute(
     )
 }
 
-/**
- * The actions of the settings screens on [viewModel], with the system photo picker for the custom background. Also
- * used by the Appearance the home's Customize opens (customize-screen-refactor D-25).
- */
+/** The system photo picker for the custom background; a photo picked goes to [onPicked], as a URI string. */
 @Composable
-fun rememberSettingsScreenActions(viewModel: SettingsViewModel, onFinish: () -> Unit): SettingsScreenActions {
-    val context = LocalContext.current
-    val photoPickerLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.PickVisualMedia(),
-    ) { uri ->
-        uri?.let { viewModel.setCustomWallpaper(it.toString()) }
+fun rememberSettingsPhotoPicker(onPicked: (String) -> Unit): ActivityResultLauncher<PickVisualMediaRequest> =
+    rememberLauncherForActivityResult(contract = ActivityResultContracts.PickVisualMedia()) { uri ->
+        uri?.let { onPicked(it.toString()) }
     }
-    return remember(context, photoPickerLauncher, onFinish) {
-        buildSettingsScreenActions(
-            viewModel = viewModel,
-            photoPickerLauncher = photoPickerLauncher,
-            onFinish = onFinish,
-            openDefaultLauncherSettings = { SettingsIntentUtils.openDefaultLauncherSettings(context) }
-        )
-    }
-}
+
+/**
+ * The actions of the settings screens on [viewModel], with [photoPicker] for the custom background. Also used by the
+ * Appearance the home's Customize opens (customize-screen-refactor D-25).
+ */
+fun settingsScreenActions(
+    viewModel: SettingsViewModel,
+    photoPicker: ActivityResultLauncher<PickVisualMediaRequest>,
+    onFinish: () -> Unit,
+    context: Context
+): SettingsScreenActions = buildSettingsScreenActions(
+    viewModel = viewModel,
+    photoPickerLauncher = photoPicker,
+    onFinish = onFinish,
+    openDefaultLauncherSettings = { SettingsIntentUtils.openDefaultLauncherSettings(context) }
+)
 
 private fun buildSettingsScreenActions(
     viewModel: SettingsViewModel,

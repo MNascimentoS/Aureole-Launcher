@@ -11,7 +11,8 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.unit.dp
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleLauncherTheme
-import dev.mnascimentos.aureole.feature.home.model.LocalHomeHold
+import dev.mnascimentos.aureole.feature.home.model.LocalHomeActions
+import dev.mnascimentos.aureole.feature.home.model.createDefaultHomeScreenActions
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -33,7 +34,9 @@ class HomeHoldGestureTest {
         composeTestRule.setContent {
             AureoleLauncherTheme {
                 val controller = rememberHomeHoldController(onCustomize = { customizes++ }, isTutorial = isTutorial)
-                CompositionLocalProvider(LocalHomeHold provides controller) {
+                CompositionLocalProvider(
+                    LocalHomeActions provides createDefaultHomeScreenActions().copy(holdController = controller)
+                ) {
                     Box(modifier = Modifier.size(300.dp).testTag(EMPTY).homeEmptyHold(controller)) {
                         val hold = rememberHomeHold(onMenu = { menus++ }, onClick = { taps++ })
                         Box(modifier = Modifier.size(100.dp).testTag(ITEM).homeHold(hold, customizeLabel = "Customize"))

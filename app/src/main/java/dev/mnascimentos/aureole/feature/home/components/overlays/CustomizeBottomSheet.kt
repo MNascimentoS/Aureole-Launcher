@@ -41,10 +41,10 @@ import dev.mnascimentos.aureole.feature.home.components.overlays.extensions.addC
 import dev.mnascimentos.aureole.feature.home.components.overlays.extensions.blockingTouches
 import dev.mnascimentos.aureole.feature.home.components.overlays.extensions.openCustomizeRow
 import dev.mnascimentos.aureole.feature.home.components.overlays.model.CUSTOMIZE_SHOWCASE_MS
-import dev.mnascimentos.aureole.feature.home.components.overlays.model.CustomizeAddItem
 import dev.mnascimentos.aureole.feature.home.components.overlays.model.CustomizeAppearanceRequest
-import dev.mnascimentos.aureole.feature.home.components.overlays.model.CustomizePage
 import dev.mnascimentos.aureole.feature.home.components.overlays.model.CustomizeOverlayParams
+import dev.mnascimentos.aureole.feature.home.components.overlays.model.CustomizePage
+import dev.mnascimentos.aureole.feature.home.components.overlays.model.CustomizeSheetOptions
 import dev.mnascimentos.aureole.feature.home.components.overlays.model.customizeShowcaseProgress
 import dev.mnascimentos.aureole.feature.home.model.HomeScreenActions
 import dev.mnascimentos.aureole.feature.home.model.MainUiState
@@ -61,9 +61,9 @@ private const val BACKDROP_FADE_MS = 300
  * list in place of the sheet and "Add widgets to home" the full-screen "Add widgets" ([CustomizePage]); closing
  * either comes back to the sheet, at rest.
  *
- * With [isShowcase] (the onboarding's customize step) the same sheet is only shown: no row responds, back,
- * drag-down and tap-outside do nothing, and the ring on the header logo fills in [CUSTOMIZE_SHOWCASE_MS], then the
- * sheet closes itself (RF-01 to RF-03, RF-09). It is read once, when the sheet opens.
+ * With [CustomizeSheetOptions.isShowcase] (the onboarding's customize step) the same sheet is only shown: no row
+ * responds, back, drag-down and tap-outside do nothing, and the ring on the header logo fills in
+ * [CUSTOMIZE_SHOWCASE_MS], then the sheet closes itself (RF-01 to RF-03, RF-09). It is read once, when it opens.
  */
 @Composable
 fun CustomizeBottomSheet(
@@ -71,41 +71,18 @@ fun CustomizeBottomSheet(
     actions: HomeScreenActions,
     onDismissRequest: () -> Unit,
     modifier: Modifier = Modifier,
-    isShowcase: Boolean = false,
-    initialPage: CustomizePage = CustomizePage.MAIN,
-    initialAddItem: CustomizeAddItem? = null,
-    appearance: @Composable (CustomizeAppearanceRequest) -> Unit = { request ->
-        CustomizeAppearanceHost(request = request, onSettingsChanged = actions.onReloadSettings)
-    }
+    options: CustomizeSheetOptions = CustomizeSheetOptions()
 ) {
     var isVisible by remember { mutableStateOf(true) }
-    var page by remember { mutableStateOf(initialPage) }
+    var page by remember { mutableStateOf(options.initialPage) }
     var keepsAppearance by remember { mutableStateOf(false) }
     val customizeState = rememberAureoleEditOverlayState()
-    val showcase = remember { isShowcase }
-    val showcaseProgress = remember { mutableFloatStateOf(0f) }
-    if (!isVisible) {
-        LaunchedEffect(isVisible) {
-            delay(DISMISS_DELAY_MS)
-            onDismissRequest()
-        }
-    }
-    if (showcase) {
-        // A frame clock, not an animation: with the system animations off it still takes the same time.
-        LaunchedEffect(Unit) {
-            val start = withFrameMillis { it }
-            while (showcaseProgress.floatValue < 1f) {
-                showcaseProgress.floatValue = customizeShowcaseProgress(withFrameMillis { it } - start)
-            }
-            isVisible = false
-        }
-    }
+    val showcaseProgress = rememberShowcaseCountdown(options.isShowcase) { isVisible = false }
+    DismissAfterSlide(isVisible = isVisible, onDismissRequest = onDismissRequest)
 
     // The Appearance brings its own backdrop (the settings host's): this one fades while it is up.
     val isBackdropVisible = isVisible && page == CustomizePage.MAIN && customizeState.internalVisible
-    CompositionLocalProvider(
-        LocalLeftHanded provides uiState.isLeftHandedMode
-    ) {
+    CompositionLocalProvider(LocalLeftHanded provides uiState.isLeftHandedMode) {
         Box(modifier = modifier.fillMaxSize()) {
             AnimatedVisibility(
                 visible = isBackdropVisible,
@@ -121,31 +98,59 @@ fun CustomizeBottomSheet(
                     isVisible = isVisible && page == CustomizePage.MAIN,
                     onHide = { isVisible = false },
                     onOpenPage = { page = it },
-                    showcaseProgress = if (showcase) showcaseProgress else null
+                    showcaseProgress = showcaseProgress
                 ),
                 state = customizeState
             )
             if (page == CustomizePage.APPEARANCE || keepsAppearance) {
-                appearance(
-                    CustomizeAppearanceRequest(
-                        isOpen = isVisible && page == CustomizePage.APPEARANCE,
-                        onClosed = { page = CustomizePage.MAIN },
-                        onKeepAlive = { keepsAppearance = it }
-                    )
+                val request = CustomizeAppearanceRequest(
+                    isOpen = isVisible && page == CustomizePage.APPEARANCE,
+                    onClosed = { page = CustomizePage.MAIN },
+                    onKeepAlive = { keepsAppearance = it }
                 )
+                options.appearance?.invoke(request)
+                    ?: CustomizeAppearanceHost(request = request, onSettingsChanged = actions.onReloadSettings)
             }
             CustomizeAddWidgetsScreen(
                 isVisible = isVisible && page == CustomizePage.ADD_WIDGETS,
-                isLeftHanded = uiState.isLeftHandedMode,
                 onBack = { page = CustomizePage.MAIN },
                 onAdd = { item ->
                     actions.addCustomizeItem(item)
                     isVisible = false
                 },
-                initialSelected = initialAddItem
+                initialSelected = options.initialAddItem
             )
         }
     }
+}
+
+/** Once hidden, waits for the sheet to slide out, then asks to be removed. */
+@Composable
+private fun DismissAfterSlide(isVisible: Boolean, onDismissRequest: () -> Unit) {
+    if (isVisible) return
+    LaunchedEffect(Unit) {
+        delay(DISMISS_DELAY_MS)
+        onDismissRequest()
+    }
+}
+
+/**
+ * The showcase countdown when [isShowcase] (read once): 0 to 1 over [CUSTOMIZE_SHOWCASE_MS], then [onDone]. On a
+ * frame clock, not an animation: with the system animations off it still takes the same time. Null otherwise.
+ */
+@Composable
+private fun rememberShowcaseCountdown(isShowcase: Boolean, onDone: () -> Unit): FloatState? {
+    val showcase = remember { isShowcase }
+    val progress = remember { mutableFloatStateOf(0f) }
+    if (!showcase) return null
+    LaunchedEffect(Unit) {
+        val start = withFrameMillis { it }
+        while (progress.floatValue < 1f) {
+            progress.floatValue = customizeShowcaseProgress(withFrameMillis { it } - start)
+        }
+        onDone()
+    }
+    return progress
 }
 
 @Composable

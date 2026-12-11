@@ -17,6 +17,7 @@ import dev.mnascimentos.aureole.composable.undo.AureoleUndoSnackbar
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleDS
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleLauncherTheme
 import dev.mnascimentos.aureole.core.designsystem.utils.AureolePreview
+import dev.mnascimentos.aureole.core.designsystem.utils.LocalHazeState
 import dev.mnascimentos.aureole.feature.settings.model.SettingsArea
 import dev.mnascimentos.aureole.feature.settings.model.SettingsScreenActions
 import dev.mnascimentos.aureole.feature.settings.model.SettingsSheet
@@ -26,7 +27,7 @@ import dev.mnascimentos.aureole.feature.settings.model.SettingsUiState
 /**
  * Settings › Appearance drawn over another screen (the home's Customize, customize-screen-refactor RF-02, RF-13,
  * D-25): the same sheet as in the settings, with its pickers, "Set background", the photo editor and "Cards and
- * glass", over [hazeState] blurred. While [isOpen] the sheets are up; closing the last one calls [onClosed]. The
+ * glass", over the blurred screen. While [isOpen] the sheets are up; closing the last one calls [onClosed]. The
  * Undo of a change stays at the bottom while it is offered, even after the sheets close.
  */
 @Composable
@@ -35,10 +36,10 @@ fun SettingsAppearanceOverlay(
     uiState: SettingsUiState,
     actions: SettingsScreenActions,
     onClosed: () -> Unit,
-    modifier: Modifier = Modifier,
-    hazeState: HazeState? = null
+    modifier: Modifier = Modifier
 ) {
-    val blurSource = hazeState ?: remember { HazeState() }
+    // Over another screen, its blur source ([LocalHazeState]) is the one blurred.
+    val blurSource = LocalHazeState.current ?: remember { HazeState() }
     Box(modifier = modifier.fillMaxSize()) {
         if (isOpen) {
             SettingsSheetHost(

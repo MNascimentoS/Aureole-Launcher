@@ -22,17 +22,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextAlign
-import androidx.core.os.ConfigurationCompat
 import dev.mnascimentos.aureole.R
 import dev.mnascimentos.aureole.composable.LocalHomeUiState
 import dev.mnascimentos.aureole.composable.appitem.AureoleAppIcon
 import dev.mnascimentos.aureole.composable.clock.model.ClockHeaderConfig
 import dev.mnascimentos.aureole.composable.preview.aureoleDashedBorder
-import dev.mnascimentos.aureole.core.data.repository.SettingsRepository
 import dev.mnascimentos.aureole.core.data.model.AppInfo
+import dev.mnascimentos.aureole.core.data.model.QuickButtonModel
+import dev.mnascimentos.aureole.core.data.repository.SettingsRepository
 import dev.mnascimentos.aureole.core.designsystem.components.AureoleText
 import dev.mnascimentos.aureole.core.designsystem.components.AureoleTextFormatParams
 import dev.mnascimentos.aureole.core.designsystem.icons.Folder
@@ -43,10 +41,7 @@ import dev.mnascimentos.aureole.core.designsystem.utils.AureolePreview
 import dev.mnascimentos.aureole.feature.home.components.clock.HomeClockHeader
 import dev.mnascimentos.aureole.feature.home.components.overlays.model.CustomizeAddItem
 import dev.mnascimentos.aureole.feature.home.components.overlays.model.CustomizeMetrics
-import dev.mnascimentos.aureole.feature.home.components.overlays.model.calendarWeeks
 import dev.mnascimentos.aureole.feature.home.components.quickbutton.ShortcutSelectionPreview
-import dev.mnascimentos.aureole.core.data.model.QuickButtonModel
-import java.text.DateFormatSymbols
 
 /** How many apps the group and list previews show. */
 private const val PREVIEW_APPS = 3
@@ -181,71 +176,6 @@ private fun ScrollBlock(content: @Composable () -> Unit) {
             .aureoleDashedBorder()
             .padding(AureoleDS.dimens.xSmall),
         contentAlignment = Alignment.Center
-    ) {
-        content()
-    }
-}
-
-/** A month of the sample calendar (D-18 A): a fixed drawing, not a system widget; today in the primary color. */
-@Composable
-private fun CalendarWidgetPreview() {
-    val locale = ConfigurationCompat.getLocales(LocalConfiguration.current)[0] ?: java.util.Locale.getDefault()
-    val symbols = DateFormatSymbols.getInstance(locale)
-    GlassCard(modifier = Modifier.padding(AureoleDS.dimens.small)) {
-        AureoleText(
-            text = symbols.months.first(),
-            color = AureoleDS.colors.onSurfaceHigh,
-            modifier = Modifier.padding(bottom = AureoleDS.dimens.xxSmall),
-            format = AureoleTextFormatParams(style = AureoleDS.typography.titleMedium)
-        )
-        CalendarRow(symbols.shortWeekdays.drop(1).map { it.take(1) }, isHeader = true)
-        calendarWeeks().forEach { week -> CalendarRow(week.map { day -> day?.toString().orEmpty() }) }
-    }
-}
-
-@Composable
-private fun CalendarRow(cells: List<String>, isHeader: Boolean = false) {
-    Row(modifier = Modifier.fillMaxWidth()) {
-        cells.forEach { text ->
-            val isToday = !isHeader && text == CustomizeMetrics.SAMPLE_TODAY.toString()
-            Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.Center) {
-                AureoleText(
-                    text = text,
-                    color = when {
-                        isToday -> AureoleDS.colors.background
-                        isHeader -> AureoleDS.colors.onSurfaceMedium
-                        else -> AureoleDS.colors.onSurfaceHigh
-                    },
-                    modifier = Modifier
-                        .then(
-                            if (isToday) {
-                                Modifier.clip(CircleShape).background(AureoleDS.colors.onSurfaceHigh)
-                            } else {
-                                Modifier
-                            }
-                        )
-                        .padding(horizontal = AureoleDS.dimens.xxSmall),
-                    format = AureoleTextFormatParams(
-                        style = AureoleDS.typography.smallText,
-                        textAlign = TextAlign.Center,
-                        maxLines = 1
-                    )
-                )
-            }
-        }
-    }
-}
-
-/** The glass card the apps list and widgets sit on. */
-@Composable
-private fun GlassCard(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
-    Column(
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(horizontal = AureoleDS.dimens.medium, vertical = AureoleDS.dimens.small)
-            .clip(RoundedCornerShape(AureoleDS.dimens.radiusLarge))
-            .background(AureoleDS.colors.surfaceVariant.copy(alpha = CustomizeMetrics.GLASS_ALPHA))
-            .padding(AureoleDS.dimens.small)
     ) {
         content()
     }

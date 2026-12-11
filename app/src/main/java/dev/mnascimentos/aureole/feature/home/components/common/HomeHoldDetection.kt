@@ -8,76 +8,86 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.input.pointer.AwaitPointerEventScope
+import androidx.compose.ui.input.pointer.PointerEvent
 import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.PointerInputChange
 import androidx.compose.ui.input.pointer.PointerInputScope
 import androidx.compose.ui.input.pointer.changedToUpIgnoreConsumed
 import dev.mnascimentos.aureole.feature.home.model.HOLD_FRAME_MS
+import dev.mnascimentos.aureole.feature.home.model.HomeHoldCallbacks
 import dev.mnascimentos.aureole.feature.home.model.HomeHoldController
 import dev.mnascimentos.aureole.feature.home.model.HomeHoldStage
+import dev.mnascimentos.aureole.feature.home.model.HomeHoldTracker
 
 /** Full turn of the ring, in degrees, starting at the top. */
 private const val FULL_TURN = 360f
 private const val TOP_ANGLE = -90f
 
 /**
- * One hold at a time, from down to up (RF-15): [stageOf] gives the stage by the time the finger has been down,
- * [onStage] runs on each change, [onRelease] when the finger lifts with the stage it reached, [onEnd] always at the
- * end. Only the innermost listener of a touch (the first to see its down, [controller]) holds it; the others let it
- * go. Moving past the touch slop, or a touch taken by someone else (a scroll) before the mark, cancels. From the
- * mark on, every move and the lift are consumed, so nothing under reacts to the same hold.
+ * One hold at a time, from down to up (RF-15), as [callbacks] say. Only the innermost listener of a touch (the first
+ * to see its down, [controller]) holds it; the others let it go. Moving past the touch slop, or a touch taken by
+ * someone else (a scroll) before the mark, cancels. From the mark on, every move and the lift are consumed, so
+ * nothing under reacts to the same hold.
  */
 internal suspend fun PointerInputScope.awaitHold(
     pass: PointerEventPass,
-    stageOf: (Long) -> HomeHoldStage,
-    onStage: (HomeHoldStage, Offset) -> Unit,
-    onRelease: (HomeHoldStage) -> Unit,
-    onEnd: () -> Unit,
-    controller: HomeHoldController? = null,
-    onDown: (Offset) -> Unit = {}
+    controller: HomeHoldController,
+    callbacks: HomeHoldCallbacks
 ) {
     val token = Any()
     awaitEachGesture {
         val down = awaitFirstDown(requireUnconsumed = false, pass = pass)
-        if (controller != null) {
-            if (controller.holderPointer == down.id && controller.holder != null) return@awaitEachGesture
-            controller.holderPointer = down.id
-            controller.holder = token
-        }
-        onDown(down.position)
-        var stage: HomeHoldStage = HomeHoldStage.Idle
-        var elapsed = 0L
-        var position = down.position
+        if (!controller.claim(down.id, token)) return@awaitEachGesture
+        callbacks.onDown(down.position)
+        val tracker = HomeHoldTracker(callbacks.stageOf, down.position)
         try {
-            while (true) {
+            var isHolding = true
+            while (isHolding) {
                 val event = withTimeoutOrNull(HOLD_FRAME_MS) { awaitPointerEvent(pass) }
-                val change = event?.changes?.firstOrNull { it.id == down.id }
-                if (event != null && change == null) break
-                elapsed = change?.let { it.uptimeMillis - down.uptimeMillis } ?: (elapsed + HOLD_FRAME_MS)
-                change?.let { position = it.position }
-                // The stage first, by the time of the event: a late lift is a hold, not a tap.
-                val next = if (stage == HomeHoldStage.Customize) stage else stageOf(elapsed)
-                if (next != stage) {
-                    stage = next
-                    onStage(next, position)
-                }
-                if (change == null) continue
-                if (change.changedToUpIgnoreConsumed()) {
-                    // A tap someone inside already took is not this one's.
-                    if (stage != HomeHoldStage.Idle || !change.isConsumed) {
-                        change.consume()
-                        onRelease(stage)
-                    }
-                    break
-                }
-                val moved = (change.position - down.position).getDistance() > viewConfiguration.touchSlop
-                if (moved || (stage == HomeHoldStage.Idle && change.isConsumed)) break
-                if (stage != HomeHoldStage.Idle) change.consume()
+                isHolding = holdStep(event, down, tracker, callbacks)
             }
         } finally {
-            if (controller?.holder === token) controller.holder = null
-            onEnd()
+            controller.release(token)
+            callbacks.onEnd()
         }
     }
+}
+
+/** One step of a hold: a frame with no event, or an event. False when the hold is over. */
+private fun AwaitPointerEventScope.holdStep(
+    event: PointerEvent?,
+    down: PointerInputChange,
+    tracker: HomeHoldTracker,
+    callbacks: HomeHoldCallbacks
+): Boolean {
+    val change = event?.changes?.firstOrNull { it.id == down.id }
+    if (event != null && change == null) return false
+    // The stage first, by the time of the event: a late lift is a hold, not a tap.
+    tracker.advance(change?.let { it.uptimeMillis - down.uptimeMillis }, change?.position)
+        ?.let { callbacks.onStage(it, tracker.position) }
+    return change == null || holdContinues(change, down, tracker.stage, callbacks)
+}
+
+private fun AwaitPointerEventScope.holdContinues(
+    change: PointerInputChange,
+    down: PointerInputChange,
+    stage: HomeHoldStage,
+    callbacks: HomeHoldCallbacks
+): Boolean {
+    val isIdle = stage == HomeHoldStage.Idle
+    if (change.changedToUpIgnoreConsumed()) {
+        // A tap someone inside already took is not this one's.
+        if (!isIdle || !change.isConsumed) {
+            change.consume()
+            callbacks.onRelease(stage)
+        }
+        return false
+    }
+    val moved = (change.position - down.position).getDistance() > viewConfiguration.touchSlop
+    val isTaken = isIdle && change.isConsumed
+    if (!isIdle && !moved) change.consume()
+    return !moved && !isTaken
 }
 
 /** The hold ring: an arc from the top, [progress] of a full turn, round caps. */

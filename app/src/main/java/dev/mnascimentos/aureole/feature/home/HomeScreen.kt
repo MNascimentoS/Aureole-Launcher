@@ -51,8 +51,10 @@ import dev.mnascimentos.aureole.core.designsystem.utils.LocalHazeState
 import dev.mnascimentos.aureole.core.designsystem.utils.LocalSharedTransitionScope
 import dev.mnascimentos.aureole.core.designsystem.utils.previewBlurSource
 import dev.mnascimentos.aureole.feature.home.components.clock.EditClockBottomSheet
+import dev.mnascimentos.aureole.feature.home.components.common.HomeHoldRingLayer
 import dev.mnascimentos.aureole.feature.home.components.common.HomeScreenFolderOverlays
 import dev.mnascimentos.aureole.feature.home.components.common.WallpaperBackground
+import dev.mnascimentos.aureole.feature.home.components.common.rememberHomeHoldController
 import dev.mnascimentos.aureole.feature.home.components.containers.EditContainerScreen
 import dev.mnascimentos.aureole.feature.home.components.containers.model.EditContainerScreenParams
 import dev.mnascimentos.aureole.feature.home.components.overlays.CustomizeBottomSheet
@@ -60,6 +62,7 @@ import dev.mnascimentos.aureole.feature.home.components.overlays.HomeOverlaysCon
 import dev.mnascimentos.aureole.feature.home.components.overlays.drawerPullDim
 import dev.mnascimentos.aureole.feature.home.components.overlays.drawerPullScale
 import dev.mnascimentos.aureole.feature.home.components.overlays.homeDragGestures
+import dev.mnascimentos.aureole.feature.home.components.overlays.model.CustomizeSheetOptions
 import dev.mnascimentos.aureole.feature.home.components.overlays.model.isCustomizeShowcase
 import dev.mnascimentos.aureole.feature.home.components.overlays.rememberSwipeDownNested
 import dev.mnascimentos.aureole.feature.home.components.overlays.rememberSwipeUpNested
@@ -77,12 +80,9 @@ import dev.mnascimentos.aureole.feature.home.model.HomeOverlaysConfig
 import dev.mnascimentos.aureole.feature.home.model.HomeScreenActions
 import dev.mnascimentos.aureole.feature.home.model.HomeScreenBodyConfig
 import dev.mnascimentos.aureole.feature.home.model.LocalHomeActions
-import dev.mnascimentos.aureole.feature.home.model.LocalHomeHold
-import dev.mnascimentos.aureole.feature.home.model.isHoldTutorial
-import dev.mnascimentos.aureole.feature.home.components.common.HomeHoldRingLayer
-import dev.mnascimentos.aureole.feature.home.components.common.rememberHomeHoldController
 import dev.mnascimentos.aureole.feature.home.model.MainUiState
 import dev.mnascimentos.aureole.feature.home.model.getWidgetIdsForStack
+import dev.mnascimentos.aureole.feature.home.model.isHoldTutorial
 import dev.mnascimentos.aureole.feature.home.model.isOverlayActive
 import dev.mnascimentos.aureole.feature.home.model.toCallbacks
 
@@ -260,9 +260,10 @@ private fun BoxScope.HomeScreenBody(
         // No global spinner: the grid comes from preferences at once, and app lists show their own
         // skeleton until the first app sync lands (FUE-24).
         Box(modifier = Modifier.fillMaxSize().drawerPullScale(config.drawerDrag)) {
-            CompositionLocalProvider(LocalHomeHold provides holdController) {
+            val widgetHost = config.appWidgetHost ?: AppWidgetHost(LocalContext.current, DEFAULT_APP_WIDGET_HOST_ID)
+            CompositionLocalProvider(LocalHomeActions provides config.actions.copy(holdController = holdController)) {
                 MainHomeLayout(
-                    appWidgetHost = config.appWidgetHost ?: AppWidgetHost(LocalContext.current, DEFAULT_APP_WIDGET_HOST_ID),
+                    appWidgetHost = widgetHost,
                     currentHeightPx = config.currentHeightPx,
                     favListState = config.favListState,
                     hazeState = config.hazeState,
@@ -302,7 +303,7 @@ private fun HomeOverlaysDialogsAndErrors(config: HomeOverlaysConfig) {
             uiState = config.uiState,
             actions = config.actions,
             onDismissRequest = config.actions.onCloseCustomizeBottomSheet,
-            isShowcase = config.uiState.isCustomizeShowcase
+            options = CustomizeSheetOptions(isShowcase = config.uiState.isCustomizeShowcase)
         )
     }
 
