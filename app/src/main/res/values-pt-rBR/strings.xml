@@ -263,8 +263,6 @@
     <string name="home_folder_remove">Remover pasta</string>
     <string name="home_menu_customize_home">Personalizar home</string>
     <string name="home_menu_customize_home_subtitle">Ajustar, adicionar componentes…</string>
-    <string name="home_hold_hint_menu">Solte para ver as opções</string>
-    <string name="home_hold_hint_customize">Continue segurando para personalizar</string>
     <string name="home_folder_container_settings">Personalizar grupo</string>
     <string name="home_folder_settings">Configurações da Pasta</string>
     <string name="home_container_saved">Grupo atualizado</string>
@@ -414,10 +412,10 @@
     <string name="home_onboarding_coach_scrub_body">Depois desça o dedo para pular direto para uma letra.</string>
     <string name="home_onboarding_coach_scrub_done">Rápido, né? Volte a tela para fechar.</string>
     <string name="home_onboarding_coach_customize_title">Toque e segure</string>
-    <string name="home_onboarding_coach_customize_hold_body">Num espaço vazio, ou segure mais sobre qualquer item até o círculo fechar, para personalizar a tela.</string>
+    <string name="home_onboarding_coach_customize_hold_body">Num espaço vazio, ou segure mais sobre qualquer item até as ondas tomarem a tela, para personalizar.</string>
     <string name="home_onboarding_coach_customize_done">É aqui que você monta sua tela.</string>
     <string name="home_onboarding_hold_demo_title">Toque e segure o relógio</string>
-    <string name="home_onboarding_hold_demo_body">Segure um instante e solte para abrir as opções do próprio item. Segurar até o círculo fechar personaliza a tela inteira.</string>
+    <string name="home_onboarding_hold_demo_body">Segure um instante e solte para abrir as opções do próprio item. Segurar até as ondas tomarem a tela personaliza tudo.</string>
     <string name="home_onboarding_checklist_title">Primeiros passos</string>
     <plurals name="home_onboarding_checklist_progress">
         <item quantity="one">%1$d de %2$d · leva cerca de 1 minuto</item>

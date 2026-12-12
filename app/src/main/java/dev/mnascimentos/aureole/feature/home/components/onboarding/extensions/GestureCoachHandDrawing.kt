@@ -5,13 +5,18 @@ import androidx.compose.runtime.State
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import dev.mnascimentos.aureole.feature.home.components.common.drawHoldFront
 import dev.mnascimentos.aureole.feature.home.components.common.drawHoldMark
-import dev.mnascimentos.aureole.feature.home.components.common.drawHoldRing
 import dev.mnascimentos.aureole.feature.home.components.onboarding.model.EdgeScrubPath
 import dev.mnascimentos.aureole.feature.home.components.onboarding.model.OnboardingMotionSpec
 import dev.mnascimentos.aureole.feature.home.components.scrubber.model.ScrubberDimensions
+import dev.mnascimentos.aureole.feature.home.model.HomeHoldFront
+import dev.mnascimentos.aureole.feature.home.model.HomeHoldMetrics
+import dev.mnascimentos.aureole.feature.home.model.holdWaveRadius
+import dev.mnascimentos.aureole.feature.home.model.holdWaveReach
 
 private const val FINGER_ALPHA = 0.9f
 private const val TRAIL_ALPHA = 0.35f
@@ -83,19 +88,20 @@ internal fun DrawScope.drawEdgeScrub(phase: State<Float>, isLeftHandedMode: Bool
     drawFinger(finger, alpha, color)
 }
 
-internal fun DrawScope.drawPressAndHold(phase: State<Float>, loopMs: Int, color: Color) {
+/** A finger holds an empty spot and the home's own waves leave it (customize-screen-refactor RF-16, D-34). */
+internal fun DrawScope.drawPressAndHold(phase: State<Float>, loopMs: Int, color: Color, path: Path) {
     val center = Offset(size.width / 2, size.height * PRESS_Y)
-    val fillPortion = OnboardingMotionSpec.HAND_PRESS_FILL_MS.toFloat() / loopMs
-    val pressed = (phase.value / fillPortion).coerceIn(0f, 1f)
+    val progress = (phase.value / FADE_OUT_START).coerceIn(0f, 1f)
     val alpha = fadeFor(phase.value, loopMs)
-    // The same circle the home draws around the finger (customize-screen-refactor RF-15, D-29).
-    drawHoldRing(center = center, progress = pressed, color = color.copy(alpha = alpha))
+    val reach = holdWaveReach(center, Rect(Offset.Zero, size))
+    val radius = holdWaveRadius(progress, HomeHoldMetrics.WAVE_START.toPx(), reach)
+    drawHoldFront(HomeHoldFront(radius, progress), center, color.copy(alpha = alpha), path)
     drawFinger(center, alpha, color)
 }
 
 /**
  * A finger holds the middle of the item, the item gets the outline of a marked component, and the finger lifts
- * (customize-screen-refactor D-33): the hold that opens a component's own options, with no circle.
+ * (customize-screen-refactor D-33): the hold that opens a component's own options, with no waves.
  */
 internal fun DrawScope.drawHoldAndRelease(phase: State<Float>, loopMs: Int, color: Color) {
     val alpha = fadeFor(phase.value, loopMs)

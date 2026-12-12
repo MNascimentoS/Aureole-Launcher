@@ -43,7 +43,6 @@ import dev.mnascimentos.aureole.feature.home.model.HomeHoldCallbacks
 import dev.mnascimentos.aureole.feature.home.model.HomeHoldController
 import dev.mnascimentos.aureole.feature.home.model.HomeHoldEnd
 import dev.mnascimentos.aureole.feature.home.model.HomeHoldHandle
-import dev.mnascimentos.aureole.feature.home.model.HomeHoldMark
 import dev.mnascimentos.aureole.feature.home.model.HomeHoldMetrics
 import dev.mnascimentos.aureole.feature.home.model.HomeHoldRing
 import dev.mnascimentos.aureole.feature.home.model.HomeHoldStage
@@ -181,9 +180,9 @@ fun homeHoldPress(): @Composable (onClick: () -> Unit, onLongClick: () -> Unit) 
 }
 
 /**
- * Draws the hold's effect (RF-15, D-29), in `onSurfaceHigh`: the progress circle around the finger, 64 dp, and the
- * waves that cross the home. When the hold ends it runs the way out, then hides [ring]. Before the circle, the
- * marked component gets an outline, and a label by the finger says what letting go does (D-33).
+ * Draws the hold's effect (RF-15, D-29, D-34), in `onSurfaceHigh`: the outline of the marked component (D-33), then
+ * the waves that cross the home on the way to the Customize. When the hold ends it runs the way out, then hides
+ * [ring].
  */
 @Composable
 fun HomeHoldRingLayer(ring: HomeHoldRing, modifier: Modifier = Modifier) {
@@ -204,12 +203,11 @@ fun HomeHoldRingLayer(ring: HomeHoldRing, modifier: Modifier = Modifier) {
     Canvas(modifier = modifier.fillMaxSize().onGloballyPositioned { ring.bounds = it.boundsInWindow() }) {
         ring.mark?.let { mark ->
             val ink = color.copy(alpha = color.alpha * markIn * ring.markAlpha)
-            drawHoldMark(bounds = mark.bounds.translate(-ring.bounds.topLeft), color = ink)
+            drawHoldMark(bounds = mark.translate(-ring.bounds.topLeft), color = ink)
         }
         val center = ring.center ?: return@Canvas
         drawHoldWave(ring = ring, center = center - ring.bounds.topLeft, color = color, path = path)
     }
-    HomeHoldHintLayer(ring = ring)
 }
 
 private suspend fun PointerInputScope.detectComponentHold(handle: HomeHoldHandle, pass: PointerEventPass) {
@@ -225,12 +223,9 @@ private suspend fun PointerInputScope.detectComponentHold(handle: HomeHoldHandle
         onDown = { at -> press = PressInteraction.Press(at).also { handle.interactionSource.tryEmit(it) } },
         onStage = { stage, at ->
             handle.isMarked = stage == HomeHoldStage.Marked || stage is HomeHoldStage.Ring
-            val finger = handle.coordinates.toWindow(at)
             if (stage == HomeHoldStage.Marked) controller.onMarked()
-            if (handle.isMarked && controller.ring.mark == null) {
-                controller.ring.mark = handle.windowBounds()?.let { HomeHoldMark(bounds = it, finger = finger) }
-            }
-            controller.showStage(stage, finger)
+            if (handle.isMarked && controller.ring.mark == null) controller.ring.mark = handle.windowBounds()
+            controller.showStage(stage, handle.coordinates.toWindow(at))
         },
         onRelease = { stage ->
             when (stage) {

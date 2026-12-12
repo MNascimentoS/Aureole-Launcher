@@ -7,26 +7,21 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.util.lerp
+import dev.mnascimentos.aureole.feature.home.model.HomeHoldFront
 import dev.mnascimentos.aureole.feature.home.model.HomeHoldMetrics
 import dev.mnascimentos.aureole.feature.home.model.HomeHoldRing
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
 
-/** Full turn of the circle, in degrees, starting at the top. */
-private const val FULL_TURN = 360f
-private const val TOP_ANGLE = -90f
-
 /** Ripples around a crest, and how many points draw it. */
 private const val CREST_RIPPLES = 6
 private const val CREST_POINTS = 180
 
-/** How much the ripples turn from the first frame to the closed circle, and how far each crest lags. */
+/** How much the ripples turn from the first frame to the completed hold, and how far each crest lags. */
 private const val CREST_TURN = 3f
 private const val CREST_LAG = 0.7f
 
@@ -36,58 +31,30 @@ private const val CREST_SPREAD_START = 0.25f
 /** Where the glow peaks, as a fraction of its radius. */
 private const val GLOW_PEAK = 0.92f
 
-/** The whole effect of [ring] around [center]: the waves first, the progress circle on top. [path] is reused. */
+/** The whole effect of [ring] around [center]: the waves of the hold (D-29, D-34). [path] is reused. */
 internal fun DrawScope.drawHoldWave(ring: HomeHoldRing, center: Offset, color: Color, path: Path) {
-    val ink = color.copy(alpha = color.alpha * ring.alpha)
-    val front = ring.waveRadius(HomeHoldMetrics.WAVE_START.toPx(), HomeHoldMetrics.WAVE_OVERSHOOT.toPx())
-    if (front != null) {
-        drawWaveGlow(center, front, ink)
-        HomeHoldMetrics.CRESTS.forEachIndexed { index, crest ->
-            val spread = lerp(CREST_SPREAD_START, 1f, ring.shownProgress)
-            val radius = front - crest.offset.toPx() * spread
-            path.setToCrest(
-                center = center,
-                radius = radius,
-                amplitude = crestAmplitude(ring.shownProgress),
-                phase = (ring.shownProgress + ring.endFraction) * CREST_TURN - index * CREST_LAG
-            )
-            drawPath(path, ink.scaled(crest.alpha * crestVisibility(radius)), style = Stroke(crest.stroke.toPx()))
-        }
+    val radius = ring.waveRadius(HomeHoldMetrics.WAVE_START.toPx(), HomeHoldMetrics.WAVE_OVERSHOOT.toPx()) ?: return
+    val front = HomeHoldFront(radius, ring.shownProgress, turn = ring.shownProgress + ring.endFraction)
+    drawHoldFront(front, center, color.scaled(ring.alpha), path)
+}
+
+/** The glow and the crests of the waves at [front], around [center]. [path] is reused. */
+internal fun DrawScope.drawHoldFront(front: HomeHoldFront, center: Offset, color: Color, path: Path) {
+    drawWaveGlow(center, front.radiusPx, color)
+    val spread = lerp(CREST_SPREAD_START, 1f, front.progress)
+    HomeHoldMetrics.CRESTS.forEachIndexed { index, crest ->
+        val radius = front.radiusPx - crest.offset.toPx() * spread
+        path.setToCrest(
+            center = center,
+            radius = radius,
+            amplitude = crestAmplitude(front.progress),
+            phase = front.turn * CREST_TURN - index * CREST_LAG
+        )
+        drawPath(path, color.scaled(crest.alpha * crestVisibility(radius)), style = Stroke(crest.stroke.toPx()))
     }
-    // The progress circle is the last wave: it fills by the finger and, once closed, leaves after the others.
-    val leaving = ring.circleLeaving
-    drawHoldCircle(
-        center = center,
-        progress = ring.shownProgress,
-        color = ink,
-        radiusPx = ring.circleRadius(HomeHoldMetrics.RING_RADIUS.toPx(), HomeHoldMetrics.RING_BURST.toPx()),
-        strokePx = lerp(HomeHoldMetrics.RING_STROKE.toPx(), HomeHoldMetrics.RING_WAVE_STROKE.toPx(), leaving)
-    )
 }
 
-/** The progress circle: a faint full track and, over it, an arc from the top, [progress] of a turn, round caps. */
-internal fun DrawScope.drawHoldRing(
-    center: Offset,
-    progress: Float,
-    color: Color,
-    radius: Dp = HomeHoldMetrics.RING_RADIUS
-) = drawHoldCircle(center, progress, color, radius.toPx(), HomeHoldMetrics.RING_STROKE.toPx())
-
-private fun DrawScope.drawHoldCircle(center: Offset, progress: Float, color: Color, radiusPx: Float, strokePx: Float) {
-    val stroke = Stroke(strokePx, cap = StrokeCap.Round)
-    drawCircle(color.scaled(HomeHoldMetrics.TRACK_ALPHA), radiusPx, center, style = stroke)
-    drawArc(
-        color = color,
-        startAngle = TOP_ANGLE,
-        sweepAngle = FULL_TURN * progress.coerceIn(0f, 1f),
-        useCenter = false,
-        topLeft = Offset(center.x - radiusPx, center.y - radiusPx),
-        size = Size(radiusPx * 2, radiusPx * 2),
-        style = stroke
-    )
-}
-
-/** The outline of the marked component at [bounds] (D-33): "this item", before the circle makes it the whole home. */
+/** The outline of the marked component at [bounds] (D-33): "this item", before the waves make it the whole home. */
 internal fun DrawScope.drawHoldMark(bounds: Rect, color: Color) {
     val outset = HomeHoldMetrics.MARK_OUTSET.toPx()
     drawRoundRect(

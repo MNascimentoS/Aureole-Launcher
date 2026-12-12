@@ -2,13 +2,12 @@ package dev.mnascimentos.aureole.feature.home.model
 
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
-import androidx.compose.ui.geometry.Size
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** The hold's progress circle and waves (customize-screen-refactor RF-15, D-29). */
+/** The hold's waves and outline (customize-screen-refactor RF-15, D-29, D-34). */
 class HomeHoldWaveTest {
 
     private val home = Rect(0f, 0f, 300f, 400f)
@@ -27,7 +26,7 @@ class HomeHoldWaveTest {
     }
 
     @Test
-    fun `the wave leaves the finger and reaches the farthest corner when the circle closes`() {
+    fun `the wave leaves the finger and reaches the farthest corner when the hold completes`() {
         assertEquals(500f, holdWaveReach(Offset.Zero, home), 0.01f)
         assertEquals(250f, holdWaveReach(home.center, home), 0.01f)
 
@@ -71,11 +70,11 @@ class HomeHoldWaveTest {
     }
 
     @Test
-    fun `with the system animations off the circle is full from the start and there are no waves`() {
+    fun `with the system animations off there are no waves and the outline stays`() {
         val still = HomeHoldRing(isStill = true)
-        still.show(Offset.Zero, 0.1f)
+        still.show(Offset.Zero, 0.6f)
 
-        assertEquals(1f, still.progress, 0f)
+        assertEquals(1f, still.markAlpha, 0f)
         assertNull(still.waveRadius(58f, 160f))
     }
 
@@ -90,66 +89,14 @@ class HomeHoldWaveTest {
     }
 
     @Test
-    fun `the label says options while marked, customize with the circle, and nothing once the hold ends`() {
-        assertNull(ring.hint)
-
-        ring.mark = HomeHoldMark(bounds = Rect(10f, 10f, 60f, 40f), finger = Offset(30f, 20f))
-        assertEquals(HomeHoldHint.MENU, ring.hint)
-        assertEquals(Offset(30f, 20f), ring.hintAnchor)
+    fun `the outline is whole while the component is marked and gone by half of the waves`() {
+        ring.mark = Rect(10f, 10f, 60f, 40f)
         assertEquals(1f, ring.markAlpha, 0f)
 
         ring.show(Offset(32f, 22f), 0.25f)
-        assertEquals(HomeHoldHint.CUSTOMIZE, ring.hint)
-        assertEquals(Offset(32f, 22f), ring.hintAnchor)
         assertEquals(0.5f, ring.markAlpha, 0.001f)
 
         ring.show(Offset(32f, 22f), 0.5f)
         assertEquals(0f, ring.markAlpha, 0f)
-
-        ring.finish(HomeHoldEnd.RELEASED)
-        assertNull(ring.hint)
-    }
-
-    @Test
-    fun `the label sits above the finger, below with no room, and never past the sides`() {
-        val label = Size(100f, 20f)
-        val area = Size(300f, 400f)
-        val place = HomeHoldHintPlace(gapPx = 50f, marginPx = 8f, topPx = 30f)
-
-        assertEquals(Offset(100f, 130f), holdHintTopLeft(Offset(150f, 200f), label, area, place))
-        assertEquals(Offset(100f, 110f), holdHintTopLeft(Offset(150f, 60f), label, area, place))
-        assertEquals(Offset(8f, 130f), holdHintTopLeft(Offset(10f, 200f), label, area, place))
-        assertEquals(Offset(192f, 130f), holdHintTopLeft(Offset(295f, 200f), label, area, place))
-    }
-
-    @Test
-    fun `the progress circle is the last wave, leaving after the others once closed`() {
-        ring.bounds = home
-        ring.show(Offset.Zero, 0.5f)
-        assertEquals(64f, ring.circleRadius(64f, 26f), 0f)
-        assertEquals(0f, ring.circleLeaving, 0f)
-
-        ring.show(Offset.Zero, 1f)
-        ring.finish(HomeHoldEnd.CLOSED)
-        ring.fade(1f)
-        assertEquals(300f, ring.circleRadius(64f, 26f), 0.01f)
-        assertEquals(1f, ring.circleLeaving, 0f)
-
-        ring.show(Offset.Zero, 0.5f)
-        ring.finish(HomeHoldEnd.RELEASED)
-        ring.fade(1f)
-        assertEquals(64f, ring.circleRadius(64f, 26f), 0f)
-    }
-
-    @Test
-    fun `with the animations off the closed circle only opens a little`() {
-        val still = HomeHoldRing(isStill = true)
-        still.bounds = home
-        still.show(Offset.Zero, 1f)
-        still.finish(HomeHoldEnd.CLOSED)
-        still.fade(1f)
-
-        assertEquals(90f, still.circleRadius(64f, 26f), 0.01f)
-        assertEquals(0f, still.circleLeaving, 0f)
     }
 }
