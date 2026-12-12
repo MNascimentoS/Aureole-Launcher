@@ -262,6 +262,8 @@
     <string name="home_folder_remove">Remove folder</string>
     <string name="home_menu_customize_home">Customize home</string>
     <string name="home_menu_customize_home_subtitle">Adjust, add components…</string>
+    <string name="home_hold_hint_menu">Release for options</string>
+    <string name="home_hold_hint_customize">Keep holding to customize</string>
     <string name="home_folder_container_settings">Customize group</string>
     <string name="home_folder_settings">Folder settings</string>
     <string name="home_container_saved">Group updated</string>
@@ -410,6 +412,8 @@
     <string name="home_onboarding_coach_customize_title">Touch and hold</string>
     <string name="home_onboarding_coach_customize_hold_body">In an empty spot, or hold longer on any item until the circle closes, to customize the screen.</string>
     <string name="home_onboarding_coach_customize_done">This is where you build your screen.</string>
+    <string name="home_onboarding_hold_demo_title">Touch and hold the clock</string>
+    <string name="home_onboarding_hold_demo_body">Hold for a moment and let go to open an item\'s own options. Holding until the circle closes customizes the whole screen.</string>
     <string name="home_onboarding_checklist_title">First steps</string>
     <plurals name="home_onboarding_checklist_progress">
         <item quantity="one">%1$d of %2$d · takes about a minute</item>

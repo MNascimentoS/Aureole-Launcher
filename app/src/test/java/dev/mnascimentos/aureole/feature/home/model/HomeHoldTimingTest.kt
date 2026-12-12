@@ -37,6 +37,13 @@ class HomeHoldTimingTest {
     }
 
     @Test
+    fun `during the hold demo, the component is marked at the system long press and stays so`() {
+        assertEquals(HomeHoldStage.Idle, demoHoldStage(399, longPress))
+        assertEquals(HomeHoldStage.Marked, demoHoldStage(400, longPress))
+        assertEquals(HomeHoldStage.Marked, demoHoldStage(5_000, longPress))
+    }
+
+    @Test
     fun `the times are the ones of the spec`() {
         assertEquals(250L, HOLD_RING_DELAY_MS)
         assertEquals(600L, HOLD_RING_FILL_MS)

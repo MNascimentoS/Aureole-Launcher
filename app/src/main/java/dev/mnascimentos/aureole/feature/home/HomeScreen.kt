@@ -84,6 +84,7 @@ import dev.mnascimentos.aureole.feature.home.model.HomeScreenBodyConfig
 import dev.mnascimentos.aureole.feature.home.model.LocalHomeActions
 import dev.mnascimentos.aureole.feature.home.model.MainUiState
 import dev.mnascimentos.aureole.feature.home.model.getWidgetIdsForStack
+import dev.mnascimentos.aureole.feature.home.model.isHoldDemo
 import dev.mnascimentos.aureole.feature.home.model.isHoldTutorial
 import dev.mnascimentos.aureole.feature.home.model.isOverlayActive
 import dev.mnascimentos.aureole.feature.home.model.toCallbacks
@@ -258,7 +259,8 @@ private fun BoxScope.HomeScreenBody(
         val isLandscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
         val holdController = rememberHomeHoldController(
             onCustomize = config.actions.onOpenCustomizeBottomSheet,
-            isTutorial = config.uiState.isHoldTutorial(isLandscape)
+            isTutorial = config.uiState.isHoldTutorial(isLandscape),
+            isDemo = config.uiState.isHoldDemo
         )
         // No global spinner: the grid comes from preferences at once, and app lists show their own
         // skeleton until the first app sync lands (FUE-24).

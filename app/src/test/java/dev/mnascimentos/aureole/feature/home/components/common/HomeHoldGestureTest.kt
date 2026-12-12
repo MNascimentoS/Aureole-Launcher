@@ -30,10 +30,14 @@ class HomeHoldGestureTest {
     private var menus = 0
     private var customizes = 0
 
-    private fun show(isTutorial: Boolean = false) {
+    private fun show(isTutorial: Boolean = false, isDemo: Boolean = false) {
         composeTestRule.setContent {
             AureoleLauncherTheme {
-                val controller = rememberHomeHoldController(onCustomize = { customizes++ }, isTutorial = isTutorial)
+                val controller = rememberHomeHoldController(
+                    onCustomize = { customizes++ },
+                    isTutorial = isTutorial,
+                    isDemo = isDemo
+                )
                 CompositionLocalProvider(
                     LocalHomeActions provides createDefaultHomeScreenActions().copy(holdController = controller)
                 ) {
@@ -115,6 +119,21 @@ class HomeHoldGestureTest {
         show(isTutorial = true)
         hold(ITEM, 500)
         assertCalls(tap = 0, menu = 0, customize = 1)
+    }
+
+    @Test
+    fun `during the hold demo, a component only opens its options, however long the hold`() {
+        show(isDemo = true)
+        hold(ITEM, 2_000)
+        assertCalls(tap = 0, menu = 1, customize = 0)
+    }
+
+    @Test
+    fun `during the hold demo, a tap and a hold on an empty spot do nothing`() {
+        show(isDemo = true)
+        hold(ITEM, 50)
+        hold(EMPTY, 1_400)
+        assertCalls(tap = 0, menu = 0, customize = 0)
     }
 
     private companion object {

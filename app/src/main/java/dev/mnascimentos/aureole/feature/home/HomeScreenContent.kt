@@ -3,6 +3,7 @@ package dev.mnascimentos.aureole.feature.home
 import android.appwidget.AppWidgetHost
 import android.content.res.Configuration
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -23,6 +24,7 @@ import dev.mnascimentos.aureole.feature.home.components.content.GridItemContent
 import dev.mnascimentos.aureole.feature.home.components.favorites.model.FavoritesListConfig
 import dev.mnascimentos.aureole.feature.home.components.homeEdges
 import dev.mnascimentos.aureole.feature.home.components.homeGridPadding
+import dev.mnascimentos.aureole.feature.home.components.onboarding.OnboardingHoldDemoHand
 import dev.mnascimentos.aureole.feature.home.components.onboarding.OnboardingNewItemChip
 import dev.mnascimentos.aureole.feature.home.components.onboarding.extensions.highlightedItemId
 import dev.mnascimentos.aureole.feature.home.components.onboarding.extensions.onboardingNewItemOutline
@@ -120,11 +122,7 @@ internal fun MainHomeLayout(
                         hazeState = hazeState
                     )
                 )
-                // Inert until the tour is over: the overlay takes the touch away from the item (its list, widget or
-                // button) and leaves it unconsumed, so the home's own gestures and the coach still see it.
-                if (uiState.onboarding.locksHomeItems && !uiState.isGridEditMode) {
-                    Box(modifier = Modifier.matchParentSize().pointerInput(Unit) {})
-                }
+                OnboardingItemGuard(itemId = item.id)
                 if (isNewItem) {
                     OnboardingNewItemChip(type = item.safeType, modifier = Modifier.align(Alignment.TopStart))
                 }
@@ -132,4 +130,19 @@ internal fun MainHomeLayout(
         }
         HomeTopGrabZone(!uiState.isGridEditMode, actions.onOpenCustomizeBottomSheet, sideZone = homeEdges.sideZone)
     }
+}
+
+/**
+ * Inert until the tour is over: the overlay takes the touch away from the item (its list, widget or button) and
+ * leaves it unconsumed, so the home's own gestures and the coach still see it. The item of the "hold the clock" demo
+ * (D-33) is the exception: it takes the hold, under the ghost finger.
+ */
+@Composable
+private fun BoxScope.OnboardingItemGuard(itemId: String) {
+    val uiState = LocalHomeUiState.current
+    val isHoldDemo = itemId == uiState.onboarding.holdDemoItemId
+    if (uiState.onboarding.locksHomeItems && !uiState.isGridEditMode && !isHoldDemo) {
+        Box(modifier = Modifier.matchParentSize().pointerInput(Unit) {})
+    }
+    if (isHoldDemo) OnboardingHoldDemoHand(modifier = Modifier.matchParentSize())
 }

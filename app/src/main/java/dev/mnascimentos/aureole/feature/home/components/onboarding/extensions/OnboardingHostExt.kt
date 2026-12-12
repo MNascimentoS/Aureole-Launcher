@@ -55,7 +55,8 @@ val OnboardingUiState.highlightedItemId: String?
 /** What the checklist layer shows; the pill hides while [isOtherOverlayActive], so it never covers an editor. */
 fun OnboardingUiState.checklistMorph(isOtherOverlayActive: Boolean): ChecklistMorph = when {
     visibleSurface == OnboardingSurface.CHECKLIST -> ChecklistMorph.EXPANDED
-    isOtherOverlayActive -> ChecklistMorph.HIDDEN
+    // The "hold the clock" demo has its own card and leaves the home free for the hold (D-33).
+    isOtherOverlayActive || holdDemoItemId != null -> ChecklistMorph.HIDDEN
     isChecklistMinimized || isHomePeekShown -> ChecklistMorph.MINIMIZED
     else -> ChecklistMorph.HIDDEN
 }

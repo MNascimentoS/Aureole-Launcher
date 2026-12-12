@@ -3,9 +3,11 @@ package dev.mnascimentos.aureole.feature.home.components.onboarding.extensions
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.runtime.State
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import dev.mnascimentos.aureole.feature.home.components.common.drawHoldMark
 import dev.mnascimentos.aureole.feature.home.components.common.drawHoldRing
 import dev.mnascimentos.aureole.feature.home.components.onboarding.model.EdgeScrubPath
 import dev.mnascimentos.aureole.feature.home.components.onboarding.model.OnboardingMotionSpec
@@ -18,6 +20,11 @@ private const val SWIPE_START_Y = 0.78f
 /** Below the coach card, so the finger and its trail never pass under it. */
 private const val PRESS_Y = 0.6f
 private const val FADE_OUT_START = 0.8f
+
+/** The "hold and let go" loop (D-33): when the outline of the item shows, and when the finger lifts. */
+private const val HOLD_MARK_START = 0.25f
+private const val HOLD_LIFT_START = 0.6f
+private const val HOLD_RAMP = 0.1f
 
 private fun fadeFor(phase: Float, loopMs: Int): Float {
     val appear = OnboardingMotionSpec.HAND_APPEAR_MS.toFloat() / loopMs
@@ -84,4 +91,16 @@ internal fun DrawScope.drawPressAndHold(phase: State<Float>, loopMs: Int, color:
     // The same circle the home draws around the finger (customize-screen-refactor RF-15, D-29).
     drawHoldRing(center = center, progress = pressed, color = color.copy(alpha = alpha))
     drawFinger(center, alpha, color)
+}
+
+/**
+ * A finger holds the middle of the item, the item gets the outline of a marked component, and the finger lifts
+ * (customize-screen-refactor D-33): the hold that opens a component's own options, with no circle.
+ */
+internal fun DrawScope.drawHoldAndRelease(phase: State<Float>, loopMs: Int, color: Color) {
+    val alpha = fadeFor(phase.value, loopMs)
+    val marked = ((phase.value - HOLD_MARK_START) / HOLD_RAMP).coerceIn(0f, 1f)
+    val lifted = ((phase.value - HOLD_LIFT_START) / HOLD_RAMP).coerceIn(0f, 1f)
+    drawHoldMark(bounds = Rect(Offset.Zero, size), color = color.copy(alpha = alpha * marked))
+    drawFinger(Offset(size.width / 2, size.height / 2), alpha * (1f - lifted), color)
 }

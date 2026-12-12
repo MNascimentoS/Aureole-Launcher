@@ -60,6 +60,17 @@ fun emptyHoldStage(elapsedMs: Long): HomeHoldStage =
 fun tutorialHoldStage(elapsedMs: Long, longPressMs: Long): HomeHoldStage =
     if (elapsedMs < longPressMs) HomeHoldStage.Idle else HomeHoldStage.Customize
 
+/**
+ * A hold on a component while the onboarding shows how to hold one (D-33): the mark at the system long press and
+ * nothing after it, so the hold only ever opens the component's own options.
+ */
+fun demoHoldStage(elapsedMs: Long, longPressMs: Long): HomeHoldStage =
+    if (elapsedMs < longPressMs) HomeHoldStage.Idle else HomeHoldStage.Marked
+
+/** True while the onboarding shows how to hold a component (D-33): no tap, no ring and no Customize on the home. */
+val MainUiState.isHoldDemo: Boolean
+    get() = onboarding.holdDemoItemId != null
+
 /** True while the onboarding teaches "Touch and hold" (RF-16): every hold on the home opens the Customize. */
 fun MainUiState.isHoldTutorial(isLandscape: Boolean): Boolean =
     onboarding.stage == OnboardingStage.GESTURES &&

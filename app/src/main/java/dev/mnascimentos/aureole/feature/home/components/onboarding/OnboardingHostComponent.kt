@@ -72,6 +72,11 @@ fun OnboardingHostComponent(
             glass = params.glass,
             actions = actions
         )
+        OnboardingHoldDemoCard(
+            isVisible = onboarding.holdDemoItemId != null && !params.isHomeOverlayActive,
+            glass = params.glass,
+            onShowMe = actions.onShowHoldDemo
+        )
         OnboardingEditHintComponent(
             config = EditHintConfig(
                 isVisible = params.showEditHint,

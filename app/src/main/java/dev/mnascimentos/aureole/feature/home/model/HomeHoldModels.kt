@@ -11,6 +11,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.input.pointer.PointerId
 import androidx.compose.ui.layout.LayoutCoordinates
+import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.toSize
@@ -23,12 +24,14 @@ const val HOLD_FRAME_MS = 16L
  * vibration of the mark.
  *
  * @property isTutorial True during the tutorial's "Touch and hold": a hold opens the Customize at the system time.
+ * @property isDemo True while the onboarding shows how to hold a component (D-33): a hold only marks it.
  */
 class HomeHoldController(
     val ring: HomeHoldRing,
     val onCustomize: () -> Unit,
     val isTutorial: State<Boolean>,
-    val onMarked: () -> Unit
+    val onMarked: () -> Unit,
+    val isDemo: State<Boolean> = mutableStateOf(false)
 ) {
     /** The pointer of the hold going on, and who holds it: the first to see its down, the innermost one. */
     private var holderPointer: PointerId? = null
@@ -100,6 +103,9 @@ class HomeHoldHandle(
 
     /** Where the component is, to put the ring under the finger in window coordinates. */
     var coordinates: LayoutCoordinates? = null
+
+    /** The component in window coordinates, as the hold's outline draws it (D-33); null when it is not on screen. */
+    fun windowBounds(): Rect? = coordinates?.takeIf { it.isAttached }?.boundsInWindow()
 
     /** How much the hold's wave pushes the component now (D-29), in pixels; zero with no wave on the home. */
     fun wavePush(density: Density): Offset = with(density) {

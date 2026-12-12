@@ -2,6 +2,7 @@ package dev.mnascimentos.aureole.feature.home.components.common
 
 import android.provider.Settings
 import androidx.compose.animation.core.animate
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.LocalIndication
@@ -42,32 +43,41 @@ import dev.mnascimentos.aureole.feature.home.model.HomeHoldCallbacks
 import dev.mnascimentos.aureole.feature.home.model.HomeHoldController
 import dev.mnascimentos.aureole.feature.home.model.HomeHoldEnd
 import dev.mnascimentos.aureole.feature.home.model.HomeHoldHandle
+import dev.mnascimentos.aureole.feature.home.model.HomeHoldMark
 import dev.mnascimentos.aureole.feature.home.model.HomeHoldMetrics
 import dev.mnascimentos.aureole.feature.home.model.HomeHoldRing
 import dev.mnascimentos.aureole.feature.home.model.HomeHoldStage
 import dev.mnascimentos.aureole.feature.home.model.HomeScreenActions
 import dev.mnascimentos.aureole.feature.home.model.LocalHomeActions
+import dev.mnascimentos.aureole.feature.home.model.demoHoldStage
 import dev.mnascimentos.aureole.feature.home.model.emptyHoldStage
 import dev.mnascimentos.aureole.feature.home.model.homeHoldStage
 import dev.mnascimentos.aureole.feature.home.model.tutorialHoldStage
 
 /**
  * The home's hold controller (RF-15, RF-16): one ring for the whole home, [onCustomize] when it closes, the
- * tutorial's "Touch and hold" while [isTutorial], and the vibration of the mark.
+ * tutorial's "Touch and hold" while [isTutorial], the mark alone while [isDemo] (D-33), and the vibration of the
+ * mark.
  */
 @Composable
-fun rememberHomeHoldController(onCustomize: () -> Unit, isTutorial: Boolean): HomeHoldController {
+fun rememberHomeHoldController(
+    onCustomize: () -> Unit,
+    isTutorial: Boolean,
+    isDemo: Boolean = false
+): HomeHoldController {
     val haptic = LocalHapticFeedback.current
     val context = LocalContext.current
     val currentOnCustomize by rememberUpdatedState(onCustomize)
     val tutorial = rememberUpdatedState(isTutorial)
+    val demo = rememberUpdatedState(isDemo)
     return remember(haptic, context) {
         val scale = Settings.Global.getFloat(context.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f)
         HomeHoldController(
             ring = HomeHoldRing(isStill = scale == 0f),
             onCustomize = { currentOnCustomize() },
             isTutorial = tutorial,
-            onMarked = { haptic.performHapticFeedback(HapticFeedbackType.LongPress) }
+            onMarked = { haptic.performHapticFeedback(HapticFeedbackType.LongPress) },
+            isDemo = demo
         )
     }
 }
@@ -147,7 +157,9 @@ fun Modifier.homeEmptyHold(controller: HomeHoldController): Modifier {
                 pass = PointerEventPass.Main,
                 controller = controller,
                 callbacks = HomeHoldCallbacks(
-                    stageOf = { elapsed -> controller.stageOf(elapsed, longPressMs) { emptyHoldStage(it) } },
+                    stageOf = { elapsed ->
+                        controller.stageOf(elapsed, longPressMs, demo = { HomeHoldStage.Idle }) { emptyHoldStage(it) }
+                    },
                     onStage = { stage, at -> controller.showStage(stage, coordinates.toWindow(at)) },
                     onRelease = {},
                     onEnd = { controller.ring.finish(HomeHoldEnd.RELEASED) }
@@ -170,7 +182,8 @@ fun homeHoldPress(): @Composable (onClick: () -> Unit, onLongClick: () -> Unit) 
 
 /**
  * Draws the hold's effect (RF-15, D-29), in `onSurfaceHigh`: the progress circle around the finger, 64 dp, and the
- * waves that cross the home. When the hold ends it runs the way out, then hides [ring].
+ * waves that cross the home. When the hold ends it runs the way out, then hides [ring]. Before the circle, the
+ * marked component gets an outline, and a label by the finger says what letting go does (D-33).
  */
 @Composable
 fun HomeHoldRingLayer(ring: HomeHoldRing, modifier: Modifier = Modifier) {
@@ -183,10 +196,20 @@ fun HomeHoldRingLayer(ring: HomeHoldRing, modifier: Modifier = Modifier) {
         }
         ring.hide()
     }
+    val markIn by animateFloatAsState(
+        targetValue = if (ring.mark != null) 1f else 0f,
+        animationSpec = tween(HomeHoldMetrics.MARK_FADE_MS),
+        label = "holdMark"
+    )
     Canvas(modifier = modifier.fillMaxSize().onGloballyPositioned { ring.bounds = it.boundsInWindow() }) {
+        ring.mark?.let { mark ->
+            val ink = color.copy(alpha = color.alpha * markIn * ring.markAlpha)
+            drawHoldMark(bounds = mark.bounds.translate(-ring.bounds.topLeft), color = ink)
+        }
         val center = ring.center ?: return@Canvas
         drawHoldWave(ring = ring, center = center - ring.bounds.topLeft, color = color, path = path)
     }
+    HomeHoldHintLayer(ring = ring)
 }
 
 private suspend fun PointerInputScope.detectComponentHold(handle: HomeHoldHandle, pass: PointerEventPass) {
@@ -194,16 +217,25 @@ private suspend fun PointerInputScope.detectComponentHold(handle: HomeHoldHandle
     val longPressMs = viewConfiguration.longPressTimeoutMillis
     var press: PressInteraction.Press? = null
     val callbacks = HomeHoldCallbacks(
-        stageOf = { elapsed -> controller.stageOf(elapsed, longPressMs) { homeHoldStage(it, longPressMs) } },
+        stageOf = { elapsed ->
+            controller.stageOf(elapsed, longPressMs, demo = { demoHoldStage(it, longPressMs) }) {
+                homeHoldStage(it, longPressMs)
+            }
+        },
         onDown = { at -> press = PressInteraction.Press(at).also { handle.interactionSource.tryEmit(it) } },
         onStage = { stage, at ->
             handle.isMarked = stage == HomeHoldStage.Marked || stage is HomeHoldStage.Ring
+            val finger = handle.coordinates.toWindow(at)
             if (stage == HomeHoldStage.Marked) controller.onMarked()
-            controller.showStage(stage, handle.coordinates.toWindow(at))
+            if (handle.isMarked && controller.ring.mark == null) {
+                controller.ring.mark = handle.windowBounds()?.let { HomeHoldMark(bounds = it, finger = finger) }
+            }
+            controller.showStage(stage, finger)
         },
         onRelease = { stage ->
             when (stage) {
-                HomeHoldStage.Idle -> handle.onClick.value?.invoke()
+                // The demo teaches the hold: a tap there must not leave the home (D-33).
+                HomeHoldStage.Idle -> if (!controller.isDemo.value) handle.onClick.value?.invoke()
                 HomeHoldStage.Marked, is HomeHoldStage.Ring -> handle.onMenu.value()
                 HomeHoldStage.Customize -> Unit
             }
@@ -212,25 +244,34 @@ private suspend fun PointerInputScope.detectComponentHold(handle: HomeHoldHandle
             press?.let { handle.interactionSource.tryEmit(PressInteraction.Release(it)) }
             press = null
             handle.isMarked = false
+            controller.ring.mark = null
             controller.ring.finish(HomeHoldEnd.RELEASED)
         }
     )
     awaitHold(pass = pass, controller = controller, callbacks = callbacks)
 }
 
-/** The stage by [normal], or the tutorial's while it teaches "Touch and hold" (RF-16). */
+/**
+ * The stage by [normal], the tutorial's while it teaches "Touch and hold" (RF-16), or [demo]'s while the onboarding
+ * shows how to hold a component (D-33).
+ */
 private fun HomeHoldController.stageOf(
     elapsedMs: Long,
     longPressMs: Long,
+    demo: (Long) -> HomeHoldStage,
     normal: (Long) -> HomeHoldStage
-): HomeHoldStage =
-    if (isTutorial.value) tutorialHoldStage(elapsedMs, longPressMs) else normal(elapsedMs)
+): HomeHoldStage = when {
+    isTutorial.value -> tutorialHoldStage(elapsedMs, longPressMs)
+    isDemo.value -> demo(elapsedMs)
+    else -> normal(elapsedMs)
+}
 
 /** The ring follows the stage; the Customize opens once, when it closes. */
 private fun HomeHoldController.showStage(stage: HomeHoldStage, at: Offset) {
     when (stage) {
         is HomeHoldStage.Ring -> ring.show(at, stage.progress)
         HomeHoldStage.Customize -> {
+            ring.mark = null
             ring.finish(HomeHoldEnd.CLOSED)
             onCustomize()
         }

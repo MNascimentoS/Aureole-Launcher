@@ -189,11 +189,16 @@ class OnboardingActionsFactoryTest {
     }
 
     @Test
-    fun `when the clock task is tapped, should save a 20x6 clock and open its editor, task pending`() {
-        actions().onTaskClick(OnboardingTask.ADD_CLOCK)
+    fun `when the clock task is tapped, should save a 20x6 clock and show how to hold it, task pending`() {
+        val actions = actions()
+        actions.onTaskClick(OnboardingTask.ADD_CLOCK)
 
         val state = viewModel.uiState.value
         val clock = state.gridItems.single()
+        assertTrue(calls.isEmpty())
+        assertEquals(clock.id, state.onboarding.holdDemoItemId)
+
+        actions.onShowHoldDemo()
         assertEquals(listOf("clock:${clock.id}"), calls)
         assertEquals(LauncherItemType.CLOCK, clock.safeType)
         assertEquals(20, clock.colSpan)

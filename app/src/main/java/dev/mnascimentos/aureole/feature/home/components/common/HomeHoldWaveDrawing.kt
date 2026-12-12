@@ -1,6 +1,8 @@
 package dev.mnascimentos.aureole.feature.home.components.common
 
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -10,7 +12,6 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.util.lerp
-import dev.mnascimentos.aureole.feature.home.model.HomeHoldEnd
 import dev.mnascimentos.aureole.feature.home.model.HomeHoldMetrics
 import dev.mnascimentos.aureole.feature.home.model.HomeHoldRing
 import kotlin.math.PI
@@ -53,8 +54,15 @@ internal fun DrawScope.drawHoldWave(ring: HomeHoldRing, center: Offset, color: C
             drawPath(path, ink.scaled(crest.alpha * crestVisibility(radius)), style = Stroke(crest.stroke.toPx()))
         }
     }
-    val burst = if (ring.end == HomeHoldEnd.CLOSED) HomeHoldMetrics.RING_BURST * ring.endFraction else Dp.Hairline
-    drawHoldRing(center, ring.shownProgress, ink, radius = HomeHoldMetrics.RING_RADIUS + burst)
+    // The progress circle is the last wave: it fills by the finger and, once closed, leaves after the others.
+    val leaving = ring.circleLeaving
+    drawHoldCircle(
+        center = center,
+        progress = ring.shownProgress,
+        color = ink,
+        radiusPx = ring.circleRadius(HomeHoldMetrics.RING_RADIUS.toPx(), HomeHoldMetrics.RING_BURST.toPx()),
+        strokePx = lerp(HomeHoldMetrics.RING_STROKE.toPx(), HomeHoldMetrics.RING_WAVE_STROKE.toPx(), leaving)
+    )
 }
 
 /** The progress circle: a faint full track and, over it, an arc from the top, [progress] of a turn, round caps. */
@@ -63,9 +71,10 @@ internal fun DrawScope.drawHoldRing(
     progress: Float,
     color: Color,
     radius: Dp = HomeHoldMetrics.RING_RADIUS
-) {
-    val radiusPx = radius.toPx()
-    val stroke = Stroke(HomeHoldMetrics.RING_STROKE.toPx(), cap = StrokeCap.Round)
+) = drawHoldCircle(center, progress, color, radius.toPx(), HomeHoldMetrics.RING_STROKE.toPx())
+
+private fun DrawScope.drawHoldCircle(center: Offset, progress: Float, color: Color, radiusPx: Float, strokePx: Float) {
+    val stroke = Stroke(strokePx, cap = StrokeCap.Round)
     drawCircle(color.scaled(HomeHoldMetrics.TRACK_ALPHA), radiusPx, center, style = stroke)
     drawArc(
         color = color,
@@ -75,6 +84,18 @@ internal fun DrawScope.drawHoldRing(
         topLeft = Offset(center.x - radiusPx, center.y - radiusPx),
         size = Size(radiusPx * 2, radiusPx * 2),
         style = stroke
+    )
+}
+
+/** The outline of the marked component at [bounds] (D-33): "this item", before the circle makes it the whole home. */
+internal fun DrawScope.drawHoldMark(bounds: Rect, color: Color) {
+    val outset = HomeHoldMetrics.MARK_OUTSET.toPx()
+    drawRoundRect(
+        color = color,
+        topLeft = Offset(bounds.left - outset, bounds.top - outset),
+        size = Size(bounds.width + outset * 2, bounds.height + outset * 2),
+        cornerRadius = CornerRadius(HomeHoldMetrics.MARK_RADIUS.toPx()),
+        style = Stroke(HomeHoldMetrics.MARK_STROKE.toPx())
     )
 }
 
