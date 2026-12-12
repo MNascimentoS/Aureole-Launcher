@@ -8,7 +8,7 @@ Caminhos relativos a `app/src/main/java/dev/mnascimentos/aureole/` (`M/`). Só e
 | Activity | `MainActivity.kt` (chama `MainRoute` e registra 3 observers); helpers em `feature/home/extensions/MainActivityNavExt.kt`, `MainActivityUpdateExt.kt` |
 | Rota | `feature/home/MainRoute.kt`: `rememberHomeActions`, `WidgetHostManager`, `BackHandler`, provê `LocalHomeUiState`/`LocalLeftHanded`/`LocalHomeActions` |
 | Scaffold | `feature/home/MainScaffold.kt`: `HomeScreen` + overlays globais |
-| Screen | `feature/home/HomeScreen.kt` (373 linhas); layout em `HomeScreenContent.kt` (`MainHomeLayout`); margens da grade por `model/HomeEdges.kt` (`homeEdgePadding`: em paisagem o vazio de cima vai para o lado da câmera, `cameraSide`) e faixas de toque longo em `components/HomeTopGrabZone.kt` (topo; em paisagem também a do lado, `HOME_SIDE_GRAB_ZONE_TAG`) |
+| Screen | `feature/home/HomeScreen.kt` (373 linhas); layout em `HomeScreenContent.kt` (`MainHomeLayout`); margens da grade por `model/HomeEdges.kt` (`homeEdgePadding`: em paisagem o vazio de cima vai para o lado da câmera, `cameraSide`) e faixas de toque longo em `components/HomeTopGrabZone.kt` (topo; em paisagem também a do lado, `HOME_SIDE_GRAB_ZONE_TAG`; usam o `homeEmptyHold`, com ondas, D-35) |
 | ViewModel | `feature/home/HomeViewModel.kt`; extensões em `feature/home/extensions/HomeViewModel*Ext.kt` e `components/*/extensions` |
 | Repositórios | via `model/HomeRepositories.kt`: App, Widget, Settings, Folder, FavoriteContainer, Container, Grid, ClockConfig (+ `UndoController`) |
 | UiState | `model/MainUiState.kt`: apps/busca, widgets, relógio, tema/vidro, wallpaper, pastas, favoritos, grade, containers, flags de sheets, `undoSnackbar`, `onboarding` |

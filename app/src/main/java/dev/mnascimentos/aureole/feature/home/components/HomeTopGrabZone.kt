@@ -1,6 +1,5 @@
 package dev.mnascimentos.aureole.feature.home.components
 
-import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.absolutePadding
@@ -14,21 +13,21 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleDS
+import dev.mnascimentos.aureole.feature.home.components.common.homeEmptyHold
+import dev.mnascimentos.aureole.feature.home.components.common.rememberHomeHoldController
 import dev.mnascimentos.aureole.feature.home.model.HomeEdgeLayout
 import dev.mnascimentos.aureole.feature.home.model.HomeEdgePadding
 import dev.mnascimentos.aureole.feature.home.model.HomeEdgeSizes
 import dev.mnascimentos.aureole.feature.home.model.HomeSide
 import dev.mnascimentos.aureole.feature.home.model.HomeSideZone
+import dev.mnascimentos.aureole.feature.home.model.LocalHomeActions
 import dev.mnascimentos.aureole.feature.home.model.cameraSide
 import dev.mnascimentos.aureole.feature.home.model.homeEdgeLayout
 
@@ -36,16 +35,17 @@ const val HOME_TOP_GRAB_ZONE_TAG = "home_top_grab_zone"
 const val HOME_SIDE_GRAB_ZONE_TAG = "home_side_grab_zone"
 
 /**
- * Empty strips of the home where holding calls [onLongPress] (opens Customize). Portrait: the strip over the status bar
- * and the empty top margin. Landscape ([sideZone] given, `clock-round-13` RF-02, D-03 A): the top strip covers only
- * the status bar and the small gap, and a vertical strip as wide as [sideZone] runs down the camera side, below it.
- * Only long presses are handled, so swipes (notifications) and the edge back gesture pass through. Inactive in edit
- * mode.
+ * Empty strips of the home with the same hold as any other empty spot (customize-screen-refactor D-35): the waves,
+ * then the Customize. Without the home's shared hold it keeps one of its own, with [onCustomize]. Portrait: the strip
+ * over the status bar and the empty top margin. Landscape ([sideZone] given, `clock-round-13` RF-02, D-03 A): the top
+ * strip covers only the status bar and the small gap, and a vertical strip as wide as [sideZone] runs down the camera
+ * side, below it. Only holds are handled, so swipes (notifications) and the edge back gesture pass through. Inactive
+ * in edit mode.
  */
 @Composable
 fun HomeTopGrabZone(
     enabled: Boolean,
-    onLongPress: () -> Unit,
+    onCustomize: () -> Unit,
     modifier: Modifier = Modifier,
     sideZone: HomeSideZone? = null
 ) {
@@ -53,15 +53,15 @@ fun HomeTopGrabZone(
     val statusBarHeight = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
     val topHeight = statusBarHeight +
         if (sideZone == null) AureoleDS.dimens.homeTopGrabZone else AureoleDS.dimens.xSmall
-    val currentOnLongPress by rememberUpdatedState(onLongPress)
-    val holdOnly = Modifier.pointerInput(Unit) { detectTapGestures(onLongPress = { currentOnLongPress() }) }
+    val controller = LocalHomeActions.current.holdController
+        ?: rememberHomeHoldController(onCustomize = onCustomize, isTutorial = false)
     Box(modifier = modifier.fillMaxSize()) {
         Box(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(topHeight)
                 .testTag(HOME_TOP_GRAB_ZONE_TAG)
-                .then(holdOnly)
+                .homeEmptyHold(controller)
         )
         if (sideZone != null) {
             val alignment = if (sideZone.side == HomeSide.Left) Alignment.TopStart else Alignment.TopEnd
@@ -72,7 +72,7 @@ fun HomeTopGrabZone(
                     .width(sideZone.width)
                     .fillMaxHeight()
                     .testTag(HOME_SIDE_GRAB_ZONE_TAG)
-                    .then(holdOnly)
+                    .homeEmptyHold(controller)
             )
         }
     }
