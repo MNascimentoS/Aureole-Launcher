@@ -1,5 +1,6 @@
 package dev.mnascimentos.aureole.feature.settings.model
 
+import dev.chrisbanes.haze.HazeState
 import dev.mnascimentos.aureole.core.designsystem.model.OverlayHostSpec
 
 /**
@@ -36,11 +37,16 @@ class AreaSheetEvents(
  * @property onNavigateToLicenses Opens the licenses screen, which is not a sheet.
  * @property initialSheet Sheet open on the first frame (previews and screenshot tests).
  * @property initialScroll Scroll of that area on the first frame, clamped to its end.
+ * @property hazeState Blur source of a host drawn over another screen (the Appearance opened by the home's Customize,
+ * customize-screen-refactor RF-02): the backdrop blurs it and the host makes none of its own. Null in the settings.
+ * @property onAllClosed Called when the last sheet closes, for a host with no root of its own to go back to.
  */
 data class SettingsSheetHostParams(
     val uiState: SettingsUiState,
     val actions: SettingsScreenActions,
     val onNavigateToLicenses: () -> Unit,
     val initialSheet: SettingsSheet? = null,
-    val initialScroll: Int = 0
+    val initialScroll: Int = 0,
+    val hazeState: HazeState? = null,
+    val onAllClosed: (() -> Unit)? = null
 )

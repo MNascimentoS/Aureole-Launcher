@@ -32,6 +32,6 @@ fun GestureCoachStep.coachBodyRes(succeeded: Boolean): Int = when (this) {
     GestureCoachStep.CUSTOMIZE -> if (succeeded) {
         R.string.home_onboarding_coach_customize_done
     } else {
-        R.string.home_onboarding_coach_customize_body
+        R.string.home_onboarding_coach_customize_hold_body
     }
 }

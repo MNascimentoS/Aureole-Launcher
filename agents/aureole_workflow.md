@@ -14,7 +14,8 @@ no `AGENTS.md`.
   - `DECISOES.md`: perguntas abertas (formato abaixo).
   - `PROGRESSO.md`: tabela de fases e "Ficou faltando".
   - `EXECUTAR-<NOME>.md`: prompt pronto para colar no Claude Code.
-  - Opcionais: protótipos/mockups `.html` e `codigo/` com código escrito e testado fora do repo.
+  - Opcionais: protótipo `prototipo-<spec>.html` (só dados, no kit: [`aureole_prototipo.md`](aureole_prototipo.md))
+    e `codigo/` com código escrito e testado fora do repo.
 - O estado de todas as specs fica em [`specs/index.md`](../specs/index.md).
 - Spec nova entra no `specs/index.md`; se o agente da spec não puder escrever no arquivo, avisa o dono.
 - Formato que o painel do TeuSpecs lê no `PLANO.md`: cada fase é `## Fase N: título (Modelo)`, logo abaixo

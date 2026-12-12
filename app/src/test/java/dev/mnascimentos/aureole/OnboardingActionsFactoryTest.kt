@@ -75,7 +75,7 @@ class OnboardingActionsFactoryTest {
         onChooseFavorites = { id -> calls += "chooseFavorites:$id" },
         onOpenEditContainerDialog = { id -> calls += "container:$id" },
         onAddGridItem = { type, _, _ -> calls += "add:$type" },
-        onSetIsAddingSingleWidget = { adding -> calls += "singleWidget:$adding" },
+        onAddWidgetGroup = { calls += "widgetGroup" },
         onAddWidgetClick = { stack -> calls += "widgetPicker:$stack" },
         onOpenEditGridItemDialog = { item -> calls += "widgetGroup:${item.id}" },
         onOpenEditClockBottomSheet = { calls += "clock:$it" },
@@ -189,11 +189,16 @@ class OnboardingActionsFactoryTest {
     }
 
     @Test
-    fun `when the clock task is tapped, should save a 20x6 clock and open its editor, task pending`() {
-        actions().onTaskClick(OnboardingTask.ADD_CLOCK)
+    fun `when the clock task is tapped, should save a 20x6 clock and show how to hold it, task pending`() {
+        val actions = actions()
+        actions.onTaskClick(OnboardingTask.ADD_CLOCK)
 
         val state = viewModel.uiState.value
         val clock = state.gridItems.single()
+        assertTrue(calls.isEmpty())
+        assertEquals(clock.id, state.onboarding.holdDemoItemId)
+
+        actions.onShowHoldDemo()
         assertEquals(listOf("clock:${clock.id}"), calls)
         assertEquals(LauncherItemType.CLOCK, clock.safeType)
         assertEquals(20, clock.colSpan)
@@ -345,8 +350,11 @@ class OnboardingActionsFactoryTest {
 
         actions.onTaskClick(OnboardingTask.CHOOSE_VISUAL)
         assertEquals(AppearancePicker.PALETTE, viewModel.uiState.value.onboarding.activePicker)
-        actions.onCloseVisual(VisualChoice(paletteName = "Abyss"))
+        // A new install starts with the themed icons off; the switch of the Visual sheet turns them on.
+        assertFalse(viewModel.uiState.value.isThemedAppIconsEnabled)
+        actions.onCloseVisual(VisualChoice(paletteName = "Abyss", themedIcons = true))
         assertEquals("Abyss", viewModel.uiState.value.selectedThemeName)
+        assertTrue(viewModel.uiState.value.isThemedAppIconsEnabled)
         // First visit: the untouched font tab gets the default.
         assertEquals("Istok Web", viewModel.uiState.value.selectedFontName)
         assertNull(viewModel.uiState.value.onboarding.activePicker)

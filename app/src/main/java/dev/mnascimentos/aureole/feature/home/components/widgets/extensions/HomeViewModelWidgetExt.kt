@@ -6,12 +6,10 @@ import dev.mnascimentos.aureole.core.data.model.LauncherItemState
 import dev.mnascimentos.aureole.core.data.model.LauncherItemType
 import dev.mnascimentos.aureole.core.data.repository.consumeLegacyWidgetDotsOff
 import dev.mnascimentos.aureole.feature.home.HomeViewModel
-import dev.mnascimentos.aureole.feature.home.grid.extensions.addGridItem
-import dev.mnascimentos.aureole.feature.home.grid.extensions.dismissGridError
-import dev.mnascimentos.aureole.feature.home.grid.model.GridItemSpec
 import dev.mnascimentos.aureole.feature.home.model.getWidgetIdsForStack
 
 fun HomeViewModel.loadWidgetSettings() {
+    migrateSingleWidgetsOnce()
     val topIds = widgetRepository.getWidgetIdsForStack("top_widgets")
     val savedHeight = widgetRepository.getSavedWidgetRowHeight()
 
@@ -20,9 +18,7 @@ fun HomeViewModel.loadWidgetSettings() {
 
     val allItems = uiState.value.portraitGridItems + uiState.value.landscapeGridItems
     fun processItem(item: LauncherItemState) {
-        val isWidgetType = item.safeType == LauncherItemType.WIDGET_LIST ||
-            item.safeType == LauncherItemType.SINGLE_APP_WIDGET
-        if (isWidgetType) {
+        if (item.safeType == LauncherItemType.WIDGET_LIST) {
             val stackId = item.safeId
             widgetMap[stackId] = widgetRepository.getWidgetIdsForStack(stackId)
         }
@@ -54,10 +50,6 @@ fun HomeViewModel.setPendingWidgetId(id: Int) {
     updateUiState { it.copy(pendingWidgetId = id) }
 }
 
-fun HomeViewModel.setIsAddingSingleWidget(isAdding: Boolean) {
-    updateUiState { it.copy(isAddingSingleWidget = isAdding) }
-}
-
 fun HomeViewModel.setTargetWidgetStackId(stackId: String?) {
     updateUiState { it.copy(targetWidgetStackId = stackId) }
 }
@@ -70,18 +62,18 @@ internal fun HomeViewModel.resolveTargetStackId(targetStackId: String?): String 
         ?: "top_widgets"
 }
 
+/**
+ * Adds the bound widget [widgetId]: to a new "Widgets" group when the picker was opened for one
+ * ([startAddingWidgetGroup]), otherwise to the group it was opened from ([targetStackId] or the one being edited).
+ */
 fun HomeViewModel.addWidgetId(
     widgetId: Int,
     targetStackId: String? = null
 ) {
-    val isSingleWidget = uiState.value.isAddingSingleWidget &&
+    val isNewGroup = uiState.value.isAddingWidgetGroup &&
         (targetStackId ?: uiState.value.targetWidgetStackId) == null
-    if (isSingleWidget) {
-        addGridItem(GridItemSpec(type = LauncherItemType.SINGLE_APP_WIDGET, widgetId = widgetId))
-    } else {
-        addWidgetToStack(widgetId, targetStackId)
-    }
-    setIsAddingSingleWidget(false)
+    if (isNewGroup) addWidgetGroup(widgetId) else addWidgetToStack(widgetId, targetStackId)
+    updateUiState { it.copy(isAddingWidgetGroup = false) }
 }
 
 private fun HomeViewModel.addWidgetToStack(
@@ -102,20 +94,7 @@ private fun HomeViewModel.addWidgetToStack(
             )
         }
         widgetRepository.saveWidgetIdsForStack(stackId, newList)
-    }
-
-    val hasWidgetContainer = uiState.value.gridItems.any { item ->
-        val isSelfWidget = item.safeType == LauncherItemType.WIDGET_LIST ||
-            item.safeType == LauncherItemType.SINGLE_APP_WIDGET
-        val hasChildWidget = item.safeChildren.any { child ->
-            child.safeType == LauncherItemType.WIDGET_LIST ||
-                child.safeType == LauncherItemType.SINGLE_APP_WIDGET
-        }
-        isSelfWidget || hasChildWidget
-    }
-    if (!hasWidgetContainer) {
-        addGridItem(GridItemSpec(type = LauncherItemType.WIDGET_LIST))
-        dismissGridError()
+        applyDotsRule(stackId, before = currentList.size, after = newList.size)
     }
 }
 
@@ -135,6 +114,7 @@ fun HomeViewModel.removeWidgetId(
         )
     }
     widgetRepository.saveWidgetIdsForStack(stackId, newList)
+    applyDotsRule(stackId, before = currentList.size, after = newList.size)
 }
 
 fun HomeViewModel.reorderWidgets(

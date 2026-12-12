@@ -1,6 +1,7 @@
 package dev.mnascimentos.aureole.composable.clock
 
 import androidx.annotation.StringRes
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.Modifier
@@ -8,10 +9,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import dev.chrisbanes.haze.HazeState
-import dev.chrisbanes.haze.HazeStyle
-import dev.chrisbanes.haze.HazeTint
-import dev.chrisbanes.haze.hazeEffect
 import dev.mnascimentos.aureole.R
+import dev.mnascimentos.aureole.core.designsystem.utils.glassSurface
 import java.util.Calendar
 
 private const val MORNING_HOUR_START = 5
@@ -37,12 +36,14 @@ internal fun hourOfDay(timeMillis: Long = System.currentTimeMillis()): Int =
     Calendar.getInstance().apply { this.timeInMillis = timeMillis }.get(Calendar.HOUR_OF_DAY)
 
 /**
- * The greeting the clock shows for the hour it is now (the message of a layout with one when no custom text is set);
- * the clock editor shows it as the hint of the message field (clock-round-11 RF-03, D-08 C).
+ * The greeting the clock shows for the hour of [nowMillis], now by default (the message of a layout with one when no
+ * custom text is set); the clock editor shows it as the hint of the message field (clock-round-11 RF-03, D-08 C),
+ * with the instant the editor was given, so tests and screenshots do not depend on the hour they run.
  */
 @Composable
 @ReadOnlyComposable
-internal fun currentHourGreeting(): String = stringResource(greetingRes(hourOfDay()))
+internal fun currentHourGreeting(nowMillis: Long = System.currentTimeMillis()): String =
+    stringResource(greetingRes(hourOfDay(nowMillis)))
 
 /** Background behind the clock: transparent when off, [surfaceColor] unless a custom [bgColorInt] is set. */
 internal fun resolveClockBgColor(
@@ -64,22 +65,17 @@ internal fun resolveClockBgColor(
 internal fun hasClockGlass(isHazeEnabled: Boolean, isBackgroundEnabled: Boolean): Boolean =
     isHazeEnabled && isBackgroundEnabled
 
-/** Glass of the clock; returns this modifier untouched when the glass is off or there is nothing to blur. */
+/**
+ * Glass of the clock, under [tintColor] (the card color with its opacity); returns this modifier untouched when the
+ * glass is off or there is nothing to blur.
+ */
 internal fun Modifier.clockHazeEffect(
     isHazeEnabled: Boolean,
     hazeStateRef: HazeState?,
-    hazeOpacity: Float,
     blurRadius: Dp,
-    tintColor: Color
+    tintColor: Color,
+    shape: RoundedCornerShape
 ): Modifier {
     if (!isHazeEnabled || hazeStateRef == null) return this
-    return this.hazeEffect(
-        state = hazeStateRef,
-        style = HazeStyle(
-            blurRadius = blurRadius,
-            tint = HazeTint(tintColor.copy(alpha = hazeOpacity))
-        )
-    ) {
-        blurEnabled = true
-    }
+    return glassSurface(hazeStateRef, blurRadius, tintColor, shape)
 }

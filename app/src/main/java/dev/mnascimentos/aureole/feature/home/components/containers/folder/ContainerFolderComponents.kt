@@ -4,7 +4,6 @@ import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -24,12 +23,14 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
+import dev.mnascimentos.aureole.R
 import dev.mnascimentos.aureole.composable.LocalHomeUiState
 import dev.mnascimentos.aureole.composable.appitem.AureoleAppIcon
 import dev.mnascimentos.aureole.composable.appitem.model.AureoleAppIconParams
@@ -45,6 +46,8 @@ import dev.mnascimentos.aureole.core.designsystem.icons.AddNew
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleDS
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleLauncherTheme
 import dev.mnascimentos.aureole.core.designsystem.utils.AureolePreview
+import dev.mnascimentos.aureole.feature.home.components.common.homeHold
+import dev.mnascimentos.aureole.feature.home.components.common.rememberHomeHold
 import dev.mnascimentos.aureole.feature.home.components.containers.containerItemColor
 import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.ContainerAppItemParams
 import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.ContainerFolderButtonParams
@@ -167,12 +170,11 @@ fun ContainerFolderButton(
     val iconSize = if (isBackgroundEnabled) AureoleDS.dimens.large else AureoleDS.dimens.iconXLarge
     val cornerRadius = AureoleDS.dimens.radiusMedium
 
+    // Tap opens, hold marks and lets go into the menu, a longer hold opens the Customize (RF-15).
+    val hold = rememberHomeHold(onMenu = { onLongClick?.invoke() }, onClick = onClick)
+    val customizeHomeLabel = stringResource(R.string.home_menu_customize_home)
     val clickModifier = if (onLongClick != null) {
-        Modifier.combinedClickable(
-            onClick = onClick,
-            onLongClick = onLongClick,
-            role = Role.Button
-        ).semantics(mergeDescendants = true) {}
+        Modifier.homeHold(hold, customizeLabel = customizeHomeLabel).semantics(mergeDescendants = true) {}
     } else {
         Modifier.clickable(
             onClick = onClick,
@@ -256,6 +258,7 @@ fun ContainerAppItem(
     val onAppClick = params.onAppClick
     val isBackgroundEnabled = params.isBackgroundEnabled
     val onLongClick = params.onLongClick
+    val appHold = rememberHomeHold(onMenu = onLongClick, onClick = { onAppClick(app) })
 
     val uiState = LocalHomeUiState.current
     val buttonSize = if (isBackgroundEnabled) {
@@ -277,11 +280,7 @@ fun ContainerAppItem(
                 .size(buttonSize)
                 .clip(RoundedCornerShape(cornerRadius))
                 .background(containerItemColor(params.itemColorRef))
-                .combinedClickable(
-                    onClick = { onAppClick(app) },
-                    onLongClick = onLongClick,
-                    role = Role.Button
-                )
+                .homeHold(appHold, customizeLabel = stringResource(R.string.home_menu_customize_home))
                 .semantics(mergeDescendants = true) {}
                 .padding(imgPadding),
             contentAlignment = Alignment.Center

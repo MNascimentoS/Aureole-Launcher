@@ -20,6 +20,8 @@ data class OnboardingActions(
     val onSkipGestures: () -> Unit = {},
     val onShowMeGesture: () -> Unit = {},
     val onAlphabetScrubbed: () -> Unit = {},
+    /** "Show me" on the "hold the clock" demo (D-33): opens the clock editor for the user. */
+    val onShowHoldDemo: () -> Unit = {},
     /** The swipe down success card stayed on the focused home long enough to be read. */
     val onTaskClick: (OnboardingTask) -> Unit = {},
     val onSkipTask: (OnboardingTask) -> Unit = {},

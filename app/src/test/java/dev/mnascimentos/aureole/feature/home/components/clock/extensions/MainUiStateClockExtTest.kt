@@ -2,6 +2,7 @@ package dev.mnascimentos.aureole.feature.home.components.clock.extensions
 
 import dev.mnascimentos.aureole.composable.clock.model.ClockHazeConfig
 import dev.mnascimentos.aureole.composable.clock.model.ClockHeaderConfig
+import dev.mnascimentos.aureole.composable.sheets.model.fontPickerKeys
 import dev.mnascimentos.aureole.core.data.model.CLOCK_CARD_THEME_REF
 import dev.mnascimentos.aureole.core.data.model.ClockConfig
 import dev.mnascimentos.aureole.feature.home.components.clock.resolveClockConfig
@@ -76,5 +77,23 @@ class MainUiStateClockExtTest {
         assertTrue(resolveClockHazeConfig(haze, noBackgroundHome, configA.toHeaderConfig()).isBackgroundEnabled)
         assertFalse(resolveClockHazeConfig(haze, backgroundHome, ClockConfig().toHeaderConfig()).isBackgroundEnabled)
         assertTrue(resolveClockHazeConfig(haze, backgroundHome, ClockHeaderConfig()).isBackgroundEnabled)
+    }
+
+    @Test
+    fun `the clock in every font keeps size, weight and layout, with no card nor glass, one state per listed font`() {
+        val state = MainUiState(
+            clockFontFamily = "Orbitron",
+            clockFontBold = true,
+            clockTextSize = "LARGE",
+            clockStyle = "MINIMAL",
+            clockBackgroundColorRef = CLOCK_CARD_THEME_REF.toJson()
+        )
+
+        val looks = state.inEveryClockFont()
+
+        assertEquals(fontPickerKeys(withLauncherFont = true), looks.map { it.clockFontFamily })
+        val bare = state.copy(isHazeEnabled = false, clockBackgroundColor = 0, clockBackgroundColorRef = null)
+        assertTrue(looks.all { it == bare.copy(clockFontFamily = it.clockFontFamily) })
+        assertFalse(looks.any { it.isClockBackgroundEnabled })
     }
 }

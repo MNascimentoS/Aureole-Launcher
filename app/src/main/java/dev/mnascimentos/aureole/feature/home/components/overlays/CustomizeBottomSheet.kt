@@ -1,5 +1,6 @@
 package dev.mnascimentos.aureole.feature.home.components.overlays
 
+import android.os.SystemClock
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -12,6 +13,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.FloatState
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -23,9 +25,6 @@ import androidx.compose.runtime.withFrameMillis
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import dev.mnascimentos.aureole.R
-import dev.mnascimentos.aureole.composable.sheets.PickFontBottomSheet
-import dev.mnascimentos.aureole.composable.sheets.PickPaletteBottomSheet
-import dev.mnascimentos.aureole.composable.sheets.model.ThemePickerSheetOptions
 import dev.mnascimentos.aureole.core.designsystem.components.AureoleEditOverlay
 import dev.mnascimentos.aureole.core.designsystem.components.AureoleLogoRing
 import dev.mnascimentos.aureole.core.designsystem.components.AureoleOverlayBackdrop
@@ -40,12 +39,15 @@ import dev.mnascimentos.aureole.core.designsystem.theme.AureoleLauncherTheme
 import dev.mnascimentos.aureole.core.designsystem.utils.AureolePreview
 import dev.mnascimentos.aureole.core.designsystem.utils.LocalHazeState
 import dev.mnascimentos.aureole.core.designsystem.utils.reportsSheetScroll
-import dev.mnascimentos.aureole.feature.home.components.onboarding.model.AppearancePicker
 import dev.mnascimentos.aureole.feature.home.components.overlays.extensions.addCustomizeItem
 import dev.mnascimentos.aureole.feature.home.components.overlays.extensions.blockingTouches
+import dev.mnascimentos.aureole.feature.home.components.overlays.extensions.openCustomizeRow
+import dev.mnascimentos.aureole.feature.home.components.overlays.model.AddWidgetsActions
 import dev.mnascimentos.aureole.feature.home.components.overlays.model.CUSTOMIZE_SHOWCASE_MS
-import dev.mnascimentos.aureole.feature.home.components.overlays.model.CustomizeAdjustItem
+import dev.mnascimentos.aureole.feature.home.components.overlays.model.CustomizeAppearanceRequest
 import dev.mnascimentos.aureole.feature.home.components.overlays.model.CustomizeOverlayParams
+import dev.mnascimentos.aureole.feature.home.components.overlays.model.CustomizePage
+import dev.mnascimentos.aureole.feature.home.components.overlays.model.CustomizeSheetOptions
 import dev.mnascimentos.aureole.feature.home.components.overlays.model.customizeShowcaseProgress
 import dev.mnascimentos.aureole.feature.home.model.HomeScreenActions
 import dev.mnascimentos.aureole.feature.home.model.MainUiState
@@ -58,12 +60,13 @@ private const val DISMISS_DELAY_MS = 300L
 private const val BACKDROP_FADE_MS = 300
 
 /**
- * Customize sheet: "Adjust" (Layout, Palette, Font) above "Add to home". Palette and Font open the existing
- * pickers in place of the sheet and come back to it. The items [uiState] already holds on the home are dimmed.
+ * Customize sheet: "Adjust" with Layout, Appearance, "Add widgets to home" and Settings (RF-01). Appearance opens its
+ * list in place of the sheet and "Add widgets to home" the full-screen "Add widgets" ([CustomizePage]); closing
+ * either comes back to the sheet, at rest.
  *
- * With [isShowcase] (the onboarding's customize step) the same sheet is only shown: no tile responds, back,
- * drag-down and tap-outside do nothing, and the ring on the header logo fills in [CUSTOMIZE_SHOWCASE_MS], then the
- * sheet closes itself (RF-01 to RF-03). It is read once, when the sheet opens.
+ * With [CustomizeSheetOptions.isShowcase] (the onboarding's customize step) the same sheet is only shown: no row
+ * responds, back, drag-down and tap-outside do nothing, and the ring on the header logo fills in
+ * [CUSTOMIZE_SHOWCASE_MS], then the sheet closes itself (RF-01 to RF-03, RF-09). It is read once, when it opens.
  */
 @Composable
 fun CustomizeBottomSheet(
@@ -71,36 +74,27 @@ fun CustomizeBottomSheet(
     actions: HomeScreenActions,
     onDismissRequest: () -> Unit,
     modifier: Modifier = Modifier,
-    isShowcase: Boolean = false
+    options: CustomizeSheetOptions = CustomizeSheetOptions()
 ) {
     var isVisible by remember { mutableStateOf(true) }
-    var picker by remember { mutableStateOf<AppearancePicker?>(null) }
+    var page by remember { mutableStateOf(options.initialPage) }
+    var keepsAppearance by remember { mutableStateOf(false) }
     val customizeState = rememberAureoleEditOverlayState()
-    val showcase = remember { isShowcase }
-    val showcaseProgress = remember { mutableFloatStateOf(0f) }
-    if (!isVisible) {
-        LaunchedEffect(isVisible) {
-            delay(DISMISS_DELAY_MS)
-            onDismissRequest()
-        }
-    }
-    if (showcase) {
-        // A frame clock, not an animation: with the system animations off it still takes the same time.
-        LaunchedEffect(Unit) {
-            val start = withFrameMillis { it }
-            while (showcaseProgress.floatValue < 1f) {
-                showcaseProgress.floatValue = customizeShowcaseProgress(withFrameMillis { it } - start)
-            }
-            isVisible = false
-        }
+    val showcaseProgress = rememberShowcaseCountdown(options.isShowcase) { isVisible = false }
+    DismissAfterSlide(isVisible = isVisible, onDismissRequest = onDismissRequest)
+
+    val motion = actions.customizeMotion
+    // The home steps back while the Customize is up, and comes forward as it starts to close (D-32).
+    DisposableEffect(motion, isVisible) {
+        motion?.isReceded = isVisible
+        onDispose { motion?.isReceded = false }
     }
 
-    // One backdrop for the Customize sheet and the pickers it opens, so swapping them does not flash the home:
-    // the Customize sheet slides down while the picker slides up, and back.
-    val isBackdropVisible = isVisible && (picker != null || customizeState.internalVisible)
-    CompositionLocalProvider(
-        LocalLeftHanded provides uiState.isLeftHandedMode
-    ) {
+    // The Appearance brings its own backdrop (the settings host's): this one fades while it is up. It stays while
+    // the sheet grows into "Add widgets", so the home never shows sharp in between.
+    val isBackdropVisible = isVisible &&
+        (page == CustomizePage.ADD_WIDGETS || (page == CustomizePage.MAIN && customizeState.internalVisible))
+    CompositionLocalProvider(LocalLeftHanded provides uiState.isLeftHandedMode) {
         Box(modifier = modifier.fillMaxSize()) {
             AnimatedVisibility(
                 visible = isBackdropVisible,
@@ -113,45 +107,65 @@ fun CustomizeBottomSheet(
                 uiState = uiState,
                 actions = actions,
                 params = CustomizeOverlayParams(
-                    isVisible = isVisible && picker == null,
+                    isVisible = isVisible && page == CustomizePage.MAIN,
                     onHide = { isVisible = false },
-                    onPick = { picker = it },
-                    showcaseProgress = if (showcase) showcaseProgress else null
+                    onOpenPage = { page = it },
+                    showcaseProgress = showcaseProgress
                 ),
                 state = customizeState
             )
-            CustomizePicker(
-                picker = picker,
-                uiState = uiState,
-                actions = actions,
-                onClose = { picker = null }
+            if (page == CustomizePage.APPEARANCE || keepsAppearance) {
+                val request = CustomizeAppearanceRequest(
+                    isOpen = isVisible && page == CustomizePage.APPEARANCE,
+                    onClosed = { page = CustomizePage.MAIN },
+                    onKeepAlive = { keepsAppearance = it }
+                )
+                options.appearance?.invoke(request)
+                    ?: CustomizeAppearanceHost(request = request, onSettingsChanged = actions.onReloadSettings)
+            }
+            CustomizeAddWidgetsScreen(
+                isVisible = isVisible && page == CustomizePage.ADD_WIDGETS,
+                actions = AddWidgetsActions(
+                    onBack = { page = CustomizePage.MAIN },
+                    onAdd = { item ->
+                        actions.addCustomizeItem(item)
+                        isVisible = false
+                    },
+                    onTakeOff = { bounds -> motion?.takeOff(bounds, SystemClock.uptimeMillis()) }
+                ),
+                initialSelected = options.initialAddItem
             )
         }
     }
 }
 
+/** Once hidden, waits for the sheet to slide out, then asks to be removed. */
 @Composable
-private fun CustomizePicker(
-    picker: AppearancePicker?,
-    uiState: MainUiState,
-    actions: HomeScreenActions,
-    onClose: () -> Unit
-) {
-    when (picker) {
-        AppearancePicker.PALETTE -> PickPaletteBottomSheet(
-            selectedPaletteName = uiState.selectedThemeName,
-            onPaletteSelected = { actions.onSelectPalette(it.name) },
-            onDismissRequest = onClose,
-            options = ThemePickerSheetOptions(hasExternalBackdrop = true)
-        )
-        AppearancePicker.FONT -> PickFontBottomSheet(
-            selectedFontName = uiState.selectedFontName,
-            onFontSelected = { actions.onSelectFont(it) },
-            onDismissRequest = onClose,
-            options = ThemePickerSheetOptions(hasExternalBackdrop = true)
-        )
-        null -> Unit
+private fun DismissAfterSlide(isVisible: Boolean, onDismissRequest: () -> Unit) {
+    if (isVisible) return
+    LaunchedEffect(Unit) {
+        delay(DISMISS_DELAY_MS)
+        onDismissRequest()
     }
+}
+
+/**
+ * The showcase countdown when [isShowcase] (read once): 0 to 1 over [CUSTOMIZE_SHOWCASE_MS], then [onDone]. On a
+ * frame clock, not an animation: with the system animations off it still takes the same time. Null otherwise.
+ */
+@Composable
+private fun rememberShowcaseCountdown(isShowcase: Boolean, onDone: () -> Unit): FloatState? {
+    val showcase = remember { isShowcase }
+    val progress = remember { mutableFloatStateOf(0f) }
+    if (!showcase) return null
+    LaunchedEffect(Unit) {
+        val start = withFrameMillis { it }
+        while (progress.floatValue < 1f) {
+            progress.floatValue = customizeShowcaseProgress(withFrameMillis { it } - start)
+        }
+        onDone()
+    }
+    return progress
 }
 
 @Composable
@@ -172,8 +186,8 @@ private fun CustomizeOverlay(
                 title = stringResource(R.string.home_customize_title),
                 isVisible = params.isVisible,
                 isLeftHanded = uiState.isLeftHandedMode,
-                // No logo on the title line: the "Add to home" grid already has the Settings tile (RF-C1). Only the
-                // showcase keeps its slot, for the countdown ring.
+                // No logo on the title line: Settings is the last row (RF-14). Only the showcase keeps its slot,
+                // for the countdown ring.
                 showHeaderAction = isShowcase,
                 hasExternalBackdrop = true,
                 isLocked = isShowcase,
@@ -187,25 +201,10 @@ private fun CustomizeOverlay(
                         .reportsSheetScroll(scrollState)
                         .verticalScroll(scrollState, enabled = !isShowcase)
                 ) {
-                    CustomizeAdjustSection(
-                        onAdjust = { item ->
-                            if (isShowcase) return@CustomizeAdjustSection
-                            when (item) {
-                                CustomizeAdjustItem.LAYOUT -> {
-                                    actions.onEnterGridEditMode()
-                                    onHide()
-                                }
-                                CustomizeAdjustItem.PALETTE -> params.onPick(AppearancePicker.PALETTE)
-                                CustomizeAdjustItem.FONT -> params.onPick(AppearancePicker.FONT)
-                            }
-                        },
-                        isLeftHanded = uiState.isLeftHandedMode
-                    )
-                    CustomizeAddSection(
-                        onAdd = { item ->
-                            if (isShowcase) return@CustomizeAddSection
-                            actions.addCustomizeItem(item)
-                            onHide()
+                    CustomizeRowsSection(
+                        onRow = { item ->
+                            if (isShowcase) return@CustomizeRowsSection
+                            actions.openCustomizeRow(item, onOpenPage = params.onOpenPage, onHide = onHide)
                         },
                         isLeftHanded = uiState.isLeftHandedMode
                     )

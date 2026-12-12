@@ -20,10 +20,13 @@ fun drawerMotionFor(source: AllAppsOpenSource, isLeftHanded: Boolean): DrawerMot
 
 /**
  * Opens or closes the apps list. Opening records [source]; it stays while the list is open (a second open request
- * does not change it) and while it closes, so the exit goes back the same way.
+ * does not change it) and while it closes, so the exit goes back the same way. Closing also drops the search typed in
+ * the list: the search lives only there, and a query left behind (search an app, open it, press Home) kept the plain
+ * home counted as an overlay, with the alphabet edge and the swipes off until one more Back cleared it.
  */
 fun MainUiState.withAllAppsDrawer(open: Boolean, source: AllAppsOpenSource = AllAppsOpenSource.BOTTOM): MainUiState =
     copy(
         isAllAppsDrawerOpen = open,
-        allAppsOpenSource = if (open && !isAllAppsDrawerOpen) source else allAppsOpenSource
+        allAppsOpenSource = if (open && !isAllAppsDrawerOpen) source else allAppsOpenSource,
+        searchQuery = if (open) searchQuery else ""
     )

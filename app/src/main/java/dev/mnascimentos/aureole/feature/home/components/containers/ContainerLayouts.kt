@@ -2,9 +2,7 @@ package dev.mnascimentos.aureole.feature.home.components.containers
 
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
-import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -16,7 +14,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -33,6 +30,8 @@ import dev.mnascimentos.aureole.core.designsystem.theme.AureoleDS
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleLauncherTheme
 import dev.mnascimentos.aureole.core.designsystem.utils.AureolePreview
 import dev.mnascimentos.aureole.core.designsystem.utils.fadingEdges
+import dev.mnascimentos.aureole.feature.home.components.common.homeHold
+import dev.mnascimentos.aureole.feature.home.components.common.rememberHomeHold
 import dev.mnascimentos.aureole.feature.home.components.containers.folder.ContainerAddFolderButton
 import dev.mnascimentos.aureole.feature.home.components.containers.folder.ContainerAppItem
 import dev.mnascimentos.aureole.feature.home.components.containers.folder.ContainerFolderItem
@@ -99,6 +98,8 @@ internal fun ContainerColumn(
     val renderItems = resolveContainerRenderItems(config, uiState.apps)
     // Holding the group opens "Customize group" (RF-B9); TalkBack reads it as the long press action.
     val customizeLabel = stringResource(R.string.home_container_edit_title)
+    val customizeHomeLabel = stringResource(R.string.home_menu_customize_home)
+    val groupHold = rememberHomeHold(onMenu = { actions.onOpenEditContainerDialog(config.panelId) })
 
     val paddingHorizontal = if (config.isBackgroundEnabled) AureoleDS.dimens.smallCompact else AureoleDS.dimens.minimal
     val paddingVertical = if (config.isBackgroundEnabled) AureoleDS.dimens.xSmall else AureoleDS.dimens.xxSmall
@@ -107,17 +108,12 @@ internal fun ContainerColumn(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = columnConfig.verticalArrangement,
         modifier = Modifier
-            .clip(RoundedCornerShape(AureoleDS.dimens.radiusLarge))
             .then(if (columnConfig.shouldExpand) Modifier.fillMaxSize() else Modifier)
+            // The glass goes before the clip: its outline is drawn just outside the shape.
             .then(modifier)
+            .clip(RoundedCornerShape(AureoleDS.dimens.radiusLarge))
             .background(columnConfig.backgroundColor)
-            .combinedClickable(
-                interactionSource = remember { MutableInteractionSource() },
-                indication = null,
-                onClick = {},
-                onLongClickLabel = customizeLabel,
-                onLongClick = { actions.onOpenEditContainerDialog(config.panelId) }
-            )
+            .homeHold(groupHold, customizeLabel = customizeHomeLabel, menuLabel = customizeLabel, showsPress = false)
             .semantics(mergeDescendants = true) {}
             .fadingEdges(scrollState, edgeLength = ContainerEffectMetrics.FadingEdgeLength)
             .verticalScroll(scrollState)
@@ -204,6 +200,8 @@ internal fun ContainerRow(
     val renderItems = resolveContainerRenderItems(config, uiState.apps)
     // Holding the group opens "Customize group" (RF-B9); TalkBack reads it as the long press action.
     val customizeLabel = stringResource(R.string.home_container_edit_title)
+    val customizeHomeLabel = stringResource(R.string.home_menu_customize_home)
+    val groupHold = rememberHomeHold(onMenu = { actions.onOpenEditContainerDialog(config.panelId) })
 
     val paddingHorizontal = if (config.isBackgroundEnabled) AureoleDS.dimens.xSmall else AureoleDS.dimens.xxSmall
     val paddingVertical = if (config.isBackgroundEnabled) AureoleDS.dimens.smallCompact else AureoleDS.dimens.minimal
@@ -212,17 +210,12 @@ internal fun ContainerRow(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = rowConfig.horizontalArrangement,
         modifier = Modifier
-            .clip(RoundedCornerShape(AureoleDS.dimens.radiusLarge))
             .then(if (rowConfig.shouldExpand) Modifier.fillMaxSize() else Modifier)
+            // The glass goes before the clip: its outline is drawn just outside the shape.
             .then(modifier)
+            .clip(RoundedCornerShape(AureoleDS.dimens.radiusLarge))
             .background(rowConfig.backgroundColor)
-            .combinedClickable(
-                interactionSource = remember { MutableInteractionSource() },
-                indication = null,
-                onClick = {},
-                onLongClickLabel = customizeLabel,
-                onLongClick = { actions.onOpenEditContainerDialog(config.panelId) }
-            )
+            .homeHold(groupHold, customizeLabel = customizeHomeLabel, menuLabel = customizeLabel, showsPress = false)
             .semantics(mergeDescendants = true) {}
             .fadingEdges(scrollState, edgeLength = ContainerEffectMetrics.FadingEdgeLength)
             .horizontalScroll(scrollState)

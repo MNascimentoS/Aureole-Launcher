@@ -6,6 +6,7 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.ContentTransform
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.SizeTransform
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.FastOutLinearInEasing
 import androidx.compose.animation.core.LinearOutSlowInEasing
@@ -60,7 +61,12 @@ fun <S> AnimatedContentTransitionScope<S>.sheetPageSlide(isForward: Boolean): Co
         )
     val exit = slideOutHorizontally(slide) { width -> -direction * shift(width) } +
         fadeOut(tween(SHEET_PAGE_FADE_OUT_MS, easing = FastOutLinearInEasing))
-    return enter togetherWith exit
+    // The content changes size on the same curve and in the same time as the tab bar that shrinks or grows with it
+    // (SheetTabBarVisibility), so a sheet that hugs both goes from one height to the other in one curve. With the
+    // default size spring, the bar went first and the sheet dipped (or rose) before heading to its new height: the
+    // "jump" when opening and closing a page (clock-round-13 RF-13).
+    val resize = SizeTransform { _, _ -> tween(SHEET_PAGE_SLIDE_MS, easing = SheetPageEasing) }
+    return (enter togetherWith exit) using resize
 }
 
 private fun shift(width: Int): Int = (width * SHEET_PAGE_SLIDE_FRACTION).roundToInt()

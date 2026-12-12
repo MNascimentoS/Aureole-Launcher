@@ -2,7 +2,6 @@ package dev.mnascimentos.aureole.feature.home.components.quickbutton
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
@@ -14,10 +13,11 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import dev.mnascimentos.aureole.R
 import dev.mnascimentos.aureole.composable.appitem.AureoleAppIcon
 import dev.mnascimentos.aureole.core.data.model.QuickButtonModel
 import dev.mnascimentos.aureole.core.data.model.ShortcutType
@@ -25,6 +25,8 @@ import dev.mnascimentos.aureole.core.designsystem.palette.readableOn
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleDS
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleLauncherTheme
 import dev.mnascimentos.aureole.core.designsystem.utils.AureolePreview
+import dev.mnascimentos.aureole.feature.home.components.common.homeHold
+import dev.mnascimentos.aureole.feature.home.components.common.rememberHomeHold
 import dev.mnascimentos.aureole.feature.home.components.quickbutton.model.NoQuickButtonCallbacks
 import dev.mnascimentos.aureole.feature.home.components.quickbutton.model.QuickButtonGridItemCallbacks
 import dev.mnascimentos.aureole.feature.home.components.quickbutton.model.QuickButtonGridItemStyle
@@ -43,7 +45,11 @@ fun QuickButtonGridItem(
     val shape = style.shape ?: RoundedCornerShape(AureoleDS.dimens.radiusMedium)
     val currentModel by rememberUpdatedState(model)
     val currentOnAction by rememberUpdatedState(callbacks.onAction)
-    val currentOnLongPress by rememberUpdatedState(callbacks.onLongPress)
+    // Tap runs the action, hold marks and lets go into its settings, a longer hold opens the Customize (RF-15).
+    val hold = rememberHomeHold(
+        onMenu = callbacks.onLongPress,
+        onClick = { currentOnAction(currentModel.shortcuts.click) }
+    )
 
     val backgroundColor = model.appearance.backgroundColor.resolve(AureoleDS.colors)
 
@@ -64,12 +70,7 @@ fun QuickButtonGridItem(
     Box(
         modifier = strokeModifier
             .semantics { contentDescription = name }
-            .pointerInput(Unit) {
-                detectTapGestures(
-                    onTap = { currentOnAction(currentModel.shortcuts.click) },
-                    onLongPress = { currentOnLongPress() }
-                )
-            },
+            .homeHold(hold, customizeLabel = stringResource(R.string.home_menu_customize_home), showsPress = false),
         contentAlignment = Alignment.Center
     ) {
         val clickShortcut = model.shortcuts.click

@@ -16,7 +16,7 @@ val LocalGlassLevel = staticCompositionLocalOf { GlassLevel.MEDIUM }
 /** Blur radius for a component whose radius at [GlassLevel.MEDIUM] is [base], at this level. */
 fun GlassLevel.blurRadius(base: Dp): Dp = base * blurFactor
 
-/** [base] scaled by the glass level in effect; the single point every `HazeStyle` of the launcher goes through. */
+/** [base] scaled by the glass level in effect; the single point every blur of the launcher goes through. */
 @Composable
 @ReadOnlyComposable
 fun glassBlurRadius(base: Dp): Dp = LocalGlassLevel.current.blurRadius(base)

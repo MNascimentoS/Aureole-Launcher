@@ -28,18 +28,16 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import dev.chrisbanes.haze.HazeState
-import dev.chrisbanes.haze.HazeStyle
-import dev.chrisbanes.haze.HazeTint
-import dev.chrisbanes.haze.hazeEffect
 import dev.mnascimentos.aureole.core.designsystem.icons.Logo
 import dev.mnascimentos.aureole.core.designsystem.model.AureolePopupHeaderParams
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleDS
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleLauncherTheme
 import dev.mnascimentos.aureole.core.designsystem.utils.AureolePreview
 import dev.mnascimentos.aureole.core.designsystem.utils.glassBlurRadius
+import dev.mnascimentos.aureole.core.designsystem.utils.glassSurface
 
-private const val HAZE_ALPHA = 0.85f
-private const val OPAQUE_ALPHA = 1f
+/** Text goes over the glass: the tint keeps it legible on any wallpaper. */
+private const val GLASS_TINT_ALPHA = 0.72f
 
 /**
  * Standard Popup Container for Aureole Launcher popups, matching Figma specifications.
@@ -58,27 +56,22 @@ fun AureolePopupBox(
 ) {
     val surfaceColor = AureoleDS.colors.surface
 
-    val hazeModifier = if (hazeState != null) {
-        Modifier.hazeEffect(
-            state = hazeState,
-            style = HazeStyle(
-                blurRadius = glassBlurRadius(AureoleDS.dimens.large),
-                tint = HazeTint(surfaceColor.copy(alpha = HAZE_ALPHA)),
-            ),
-        ) {
-            blurEnabled = true
-        }
-    } else {
+    val shape = RoundedCornerShape(cornerRadius)
+    val surface = if (hazeState != null) {
         Modifier
+            .glassSurface(
+                hazeState = hazeState,
+                blurRadius = glassBlurRadius(AureoleDS.dimens.large),
+                tint = surfaceColor.copy(alpha = GLASS_TINT_ALPHA),
+                shape = shape
+            )
+            .clip(shape)
+    } else {
+        Modifier.clip(shape).background(surfaceColor)
     }
 
-    val bgAlpha = if (hazeState != null) HAZE_ALPHA else OPAQUE_ALPHA
-
     Box(
-        modifier = modifier
-            .clip(RoundedCornerShape(cornerRadius))
-            .then(hazeModifier)
-            .background(surfaceColor.copy(alpha = bgAlpha))
+        modifier = modifier.then(surface)
     ) {
         Column(modifier = Modifier.fillMaxWidth()) {
             content()

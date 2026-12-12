@@ -72,7 +72,7 @@ class DynamicGridContainerEdgeCasesTest {
             ),
             LauncherItemState(
                 id = "other",
-                type = LauncherItemType.SINGLE_APP_WIDGET,
+                type = LauncherItemType.WIDGET_LIST,
                 colSpan = 2,
                 rowSpan = 2,
                 col = 0,

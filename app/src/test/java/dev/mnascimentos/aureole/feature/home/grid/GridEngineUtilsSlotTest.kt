@@ -100,7 +100,7 @@ class GridEngineUtilsSlotTest {
     fun `when target slot is unoccupied, should return direct target slot`() {
         val movingItem = LauncherItemState(
             id = "a",
-            type = LauncherItemType.SINGLE_APP_WIDGET,
+            type = LauncherItemType.WIDGET_LIST,
             col = 0,
             row = 0,
             colSpan = 2,
@@ -131,7 +131,7 @@ class GridEngineUtilsSlotTest {
     fun `when target slot is occupied, should fall back to nearest valid slot`() {
         val movingItem = LauncherItemState(
             id = "a",
-            type = LauncherItemType.SINGLE_APP_WIDGET,
+            type = LauncherItemType.WIDGET_LIST,
             col = 0,
             row = 0,
             colSpan = 2,

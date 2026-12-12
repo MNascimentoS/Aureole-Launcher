@@ -6,7 +6,7 @@ Base: `app/src/main/java/dev/mnascimentos/aureole/core/designsystem/`. Acesso: `
 | Grupo | Tokens → valor |
 |---|---|
 | Espaço | zero 0, minimal 2, xxSmall 4, xSmall 8, smallCompact 10, small 12, medium 16, large 24, xLarge 32, xxLarge 40 |
-| Layout | minTouchTarget 48, sheetHeaderGap 12, fadingEdge 16, swatchLabelWidth 64, homeTopGrabZone 40 |
+| Layout | minTouchTarget 48, sheetHeaderGap 12, fadingEdge 16, swatchLabelWidth 64, homeTopGrabZone 40, homeSideGrabZone 64 (faixa do lado da home em paisagem, `clock-round-13` D-02 B), sideSheetMaxWidth 400 (sheet ao lado da prévia do relógio e do grupo) |
 | Tamanhos | itemHeightExtraLarge 52, menuRowHeight 56, avatarSize 64, quickActionIconSize 50, sizeLarge 68, sizeExtraLarge 120, controlHeight 44, dragHandleWidth 44, dragHandleHeight 38, clockLineHeightLarge 14, dashLength 6, floatingElevation 8, previewListMaxHeight 300, shortcutTileHeight 92, settingsContentMaxWidth 480, backgroundThumbHeight 84 |
 | Ícones | iconXSmall 12, iconSmallCompact 14, iconSmall 16, iconMediumSmall 18, sheetHeaderLogo 20, iconMedium 20, iconLargePlus 22, iconLarge 24, iconXLargeSmall 26, iconXLargeMedium 28, iconXLargeDot 32 (bolinha da linha de cor), iconXLarge 36, iconHuge 40 |
 | Bordas | borderMinimal 1, borderMax 3 |
@@ -41,7 +41,8 @@ Base: `app/src/main/java/dev/mnascimentos/aureole/core/designsystem/`. Acesso: `
 ## Strings e helpers
 - **Não existe `AureoleDS.strings`.** Texto vem de `stringResource(R.string.x)` ou `@StringRes` em models.
 - `model/TextResource.kt`: `Res(id, args)` ou `Raw(text)`, para texto que vem de resource ou literal.
-- `model/PreviewFade.kt`: `previewAlpha(expandFraction)` (1 → 0, linear) e `isPreviewHidden(alpha)`: a prévia acima da sheet só some em fade ao expandir, sem escala (substitui `previewFit`/`PreviewFit`, removidos).
+- `model/PreviewFade.kt`: `previewAlpha(expandFraction)` (1 → 0, linear) e `isPreviewHidden(alpha)`: a prévia acima da sheet só some em fade ao expandir, sem escala (substitui `previewFit`/`PreviewFit`, removidos). `previewAlphaFor(…, pinsPreview)` devolve 1 para a prévia presa. `model/PreviewPin.kt` (`clock-round-14`): `pinnedPreviewTop`, `pinnedExpandedCeiling` (`PreviewPinSpace`), `expandedCeilingOrNull`, `previewRoomAtRest` e `reservedPreviewHeight` (`clock-round-15`: a prévia presa ocupa `max(medida, reserva)` acima da sheet expandida), puros e testados em `PreviewPinTest`.
+- `model/OverlayLayout.kt`: `isTallSheet` (lado a lado com prévia ou `isTallInLandscape`) e `landscapeSheetFraction(safeHeight, margem)`: em paisagem toda sheet alta fica 12 dp (`small`) abaixo da status bar, em repouso e expandida (`clock-round-14` RF-10, D-07 B, D-08 B).
 - `LocalLeftHanded` (model/), `LocalHazeState` (`utils/HazeUtils.kt`).
 
 ## Ícones (`icons/`)
@@ -58,4 +59,4 @@ Base: `app/src/main/java/dev/mnascimentos/aureole/core/designsystem/`. Acesso: `
 | palette/ThemeSeedColor.kt, VividBackgroundMigration.kt | Semente do tema; migração de fundos "Vivid" |
 | utils/AureolePreview.kt | `@AureolePreview` (dark) e `@AureoleLandscapePreview` (891x411) |
 | utils/PressIndication.kt | `pressHighlightColor`/`aureolePressIndication(colors)`: realce de toque (ripple `onSurfaceHigh`), provido por `AureoleLauncherTheme` via `LocalIndication` para menus e itens de app |
-| utils/ | HazeUtils, FadingEdges (`Modifier.fadingEdges`; dentro de uma sheet do overlay sem fade de cima e informando a faixa do título, `LocalSheetTitleBand` em `model/SheetTitleBand.kt`; `Modifier.reportsSheetScroll` para lista sem fade), GlassBlur, LongPressViewConfiguration, OverlaySheetUtils, SharedTransitionUtils, SystemMotion |
+| utils/ | HazeUtils, GlassSurface (Haze 2.2: `Modifier.glassSurface`, o vidro de cartão, popup e barra, com a cor só na tinta e o `clip` depois dele; `Modifier.backdropBlur`, o blur de tela inteira), FadingEdges (`Modifier.fadingEdges`; dentro de uma sheet do overlay sem fade de cima e informando a faixa do título, `LocalSheetTitleBand` em `model/SheetTitleBand.kt`; `Modifier.reportsSheetScroll` para lista sem fade), GlassBlur, LongPressViewConfiguration, OverlaySheetUtils, SharedTransitionUtils, SystemMotion |

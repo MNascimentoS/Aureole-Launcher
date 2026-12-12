@@ -62,7 +62,8 @@ private fun PadraoScreenshotTest() {
 /**
  * Grupo de widgets.
  *
- * Grupo de widgets: carrossel com três widgets, o "+" no fim e as setas para mover.
+ * Editor "Widgets" com três widgets: o card atual com ‹ › e "1 of 3", o "+" no fim, a linha de
+ * mover e o encaixe do widget selecionado (widgets-refactor RF-05, RF-07, RF-08).
  *
  * @en Widget group
  */
@@ -84,6 +85,34 @@ private fun GrupoScreenshotTest() = HomeBehindCase(createSampleHomeData().uiStat
             widgets = listOf(1, 2, 3),
             appWidgetHost = null,
             isIndicatorEnabled = true
+        ),
+        actions = EditWidgetGroupActions(
+            onToggleIndicator = {},
+            onRemoveWidget = {},
+            onAddWidgetClick = {},
+            onDismissRequest = {}
+        )
+    )
+}
+
+/**
+ * Grupo com um widget.
+ *
+ * Grupo recém-criado pelo "Widgets": um widget, sem setas no card e com os dots desligados (widgets-refactor RF-02,
+ * RF-04).
+ *
+ * @en Group with one widget
+ */
+@PreviewTest
+@AureolePreview
+@Composable
+private fun UmWidgetScreenshotTest() = HomeBehindCase(createSampleHomeData().uiState) {
+    EditWidgetGroupScreen(
+        params = EditWidgetGroupParams(
+            item = LauncherItemState(id = "widget_group_1", type = LauncherItemType.WIDGET_LIST),
+            widgets = listOf(1),
+            appWidgetHost = null,
+            isIndicatorEnabled = false
         ),
         actions = EditWidgetGroupActions(
             onToggleIndicator = {},

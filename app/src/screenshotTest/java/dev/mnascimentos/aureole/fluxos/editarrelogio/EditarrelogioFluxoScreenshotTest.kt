@@ -12,10 +12,12 @@ package dev.mnascimentos.aureole.fluxos.editarrelogio
 
 import androidx.compose.runtime.Composable
 import com.android.tools.screenshot.PreviewTest
+import dev.mnascimentos.aureole.core.data.model.ClockLayout
 import dev.mnascimentos.aureole.core.data.model.OnboardingStage
 import dev.mnascimentos.aureole.core.designsystem.model.AureoleEditOverlayState
 import dev.mnascimentos.aureole.core.designsystem.utils.AureolePreview
 import dev.mnascimentos.aureole.feature.home.components.clock.EditClockOverlay
+import dev.mnascimentos.aureole.feature.home.components.clock.model.ClockTab
 import dev.mnascimentos.aureole.feature.home.components.clock.model.EditClockOverlayOptions
 import dev.mnascimentos.aureole.feature.home.components.onboarding.model.OnboardingUiState
 import dev.mnascimentos.aureole.fixtures.HomeBehindCase
@@ -52,3 +54,48 @@ private fun P02AvisoOnboardingScreenshotTest() {
         )
     }
 }
+
+/** A sheet expandida na aba [tab], com o layout "Só hora": sem mensagem e sem data. */
+@Composable
+private fun TimeOnlyLayoutCase(tab: ClockTab) {
+    val sampleData = createSampleHomeData()
+    val uiState = sampleData.uiState.copy(clockStyle = ClockLayout.TIME_ONLY.key)
+    HomeBehindCase(uiState) {
+        EditClockOverlay(
+            uiState = uiState,
+            actions = sampleData.actions,
+            onDismissRequest = {},
+            options = EditClockOverlayOptions(
+                overlayState = AureoleEditOverlayState(initialExpanded = true),
+                initialTab = tab,
+                nowMillis = FIXED_NOW_MILLIS
+            )
+        )
+    }
+}
+
+/**
+ * Layout sem mensagem.
+ *
+ * Com um layout que não mostra a mensagem, a seção "Mensagem" fica apagada: o aviso no topo e o campo desabilitado
+ * embaixo (clock-round-13 D-14, D-17).
+ *
+ * @en Layout without message
+ */
+@PreviewTest
+@AureolePreview
+@Composable
+private fun P06LayoutSemMensagemScreenshotTest() = TimeOnlyLayoutCase(ClockTab.STYLE)
+
+/**
+ * Layout sem data.
+ *
+ * Com um layout que não mostra a data, Formato › Data fica apagado: o aviso no topo e as opções desabilitadas
+ * embaixo (clock-round-13 D-14).
+ *
+ * @en Layout without date
+ */
+@PreviewTest
+@AureolePreview
+@Composable
+private fun P07LayoutSemDataScreenshotTest() = TimeOnlyLayoutCase(ClockTab.FORMAT)

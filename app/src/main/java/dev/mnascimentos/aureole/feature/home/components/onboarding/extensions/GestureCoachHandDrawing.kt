@@ -3,14 +3,20 @@ package dev.mnascimentos.aureole.feature.home.components.onboarding.extensions
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.runtime.State
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
-import androidx.compose.ui.graphics.drawscope.Stroke
+import dev.mnascimentos.aureole.feature.home.components.common.drawHoldFront
+import dev.mnascimentos.aureole.feature.home.components.common.drawHoldMark
 import dev.mnascimentos.aureole.feature.home.components.onboarding.model.EdgeScrubPath
 import dev.mnascimentos.aureole.feature.home.components.onboarding.model.OnboardingMotionSpec
 import dev.mnascimentos.aureole.feature.home.components.scrubber.model.ScrubberDimensions
+import dev.mnascimentos.aureole.feature.home.model.HomeHoldFront
+import dev.mnascimentos.aureole.feature.home.model.HomeHoldMetrics
+import dev.mnascimentos.aureole.feature.home.model.holdWaveRadius
+import dev.mnascimentos.aureole.feature.home.model.holdWaveReach
 
 private const val FINGER_ALPHA = 0.9f
 private const val TRAIL_ALPHA = 0.35f
@@ -19,6 +25,11 @@ private const val SWIPE_START_Y = 0.78f
 /** Below the coach card, so the finger and its trail never pass under it. */
 private const val PRESS_Y = 0.6f
 private const val FADE_OUT_START = 0.8f
+
+/** The "hold and let go" loop (D-33): when the outline of the item shows, and when the finger lifts. */
+private const val HOLD_MARK_START = 0.25f
+private const val HOLD_LIFT_START = 0.6f
+private const val HOLD_RAMP = 0.1f
 
 private fun fadeFor(phase: Float, loopMs: Int): Float {
     val appear = OnboardingMotionSpec.HAND_APPEAR_MS.toFloat() / loopMs
@@ -77,20 +88,25 @@ internal fun DrawScope.drawEdgeScrub(phase: State<Float>, isLeftHandedMode: Bool
     drawFinger(finger, alpha, color)
 }
 
-internal fun DrawScope.drawPressAndHold(phase: State<Float>, loopMs: Int, color: Color) {
+/** A finger holds an empty spot and the home's own waves leave it (customize-screen-refactor RF-16, D-34). */
+internal fun DrawScope.drawPressAndHold(phase: State<Float>, loopMs: Int, color: Color, path: Path) {
     val center = Offset(size.width / 2, size.height * PRESS_Y)
-    val fillPortion = OnboardingMotionSpec.HAND_PRESS_FILL_MS.toFloat() / loopMs
-    val pressed = (phase.value / fillPortion).coerceIn(0f, 1f)
+    val progress = (phase.value / FADE_OUT_START).coerceIn(0f, 1f)
     val alpha = fadeFor(phase.value, loopMs)
-    val ringRadius = OnboardingMotionSpec.HAND_FINGER_RADIUS.toPx() + OnboardingMotionSpec.HAND_PRESS_RING_GAP.toPx()
-    drawArc(
-        color = color.copy(alpha = alpha),
-        startAngle = -90f,
-        sweepAngle = 360f * pressed,
-        useCenter = false,
-        topLeft = Offset(center.x - ringRadius, center.y - ringRadius),
-        size = Size(ringRadius * 2, ringRadius * 2),
-        style = Stroke(OnboardingMotionSpec.HAND_TRAIL_WIDTH.toPx(), cap = StrokeCap.Round)
-    )
+    val reach = holdWaveReach(center, Rect(Offset.Zero, size))
+    val radius = holdWaveRadius(progress, HomeHoldMetrics.WAVE_START.toPx(), reach)
+    drawHoldFront(HomeHoldFront(radius, progress), center, color.copy(alpha = alpha), path)
     drawFinger(center, alpha, color)
+}
+
+/**
+ * A finger holds the middle of the item, the item gets the outline of a marked component, and the finger lifts
+ * (customize-screen-refactor D-33): the hold that opens a component's own options, with no waves.
+ */
+internal fun DrawScope.drawHoldAndRelease(phase: State<Float>, loopMs: Int, color: Color) {
+    val alpha = fadeFor(phase.value, loopMs)
+    val marked = ((phase.value - HOLD_MARK_START) / HOLD_RAMP).coerceIn(0f, 1f)
+    val lifted = ((phase.value - HOLD_LIFT_START) / HOLD_RAMP).coerceIn(0f, 1f)
+    drawHoldMark(bounds = Rect(Offset.Zero, size), color = color.copy(alpha = alpha * marked))
+    drawFinger(Offset(size.width / 2, size.height / 2), alpha * (1f - lifted), color)
 }

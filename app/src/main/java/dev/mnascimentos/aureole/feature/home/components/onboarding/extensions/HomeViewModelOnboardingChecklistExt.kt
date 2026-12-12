@@ -43,6 +43,7 @@ fun HomeViewModel.closeVisualSheet(tapped: VisualChoice) {
     val choice = resolveVisualClose(tapped, isFirstVisit, visualDefaults)
     choice.paletteName?.let(::selectPalette)
     choice.fontName?.let(::selectFont)
+    choice.themedIcons?.let(::setThemedAppIcons)
     onOnboardingSignal(OnboardingSignal.PICKER_CONFIRMED)
 }
 
@@ -52,6 +53,12 @@ fun HomeViewModel.selectPalette(themeName: String) {
     settingsRepository.selectedThemeName = themeName
     settingsRepository.manualSeedColor = seedColor
     updateUiState { it.copy(selectedThemeName = themeName, manualSeedColor = seedColor) }
+}
+
+/** Turns the themed icons on or off, as the "Themed icons" switch of the settings does. */
+fun HomeViewModel.setThemedAppIcons(enabled: Boolean) {
+    settingsRepository.isThemedAppIconsEnabled = enabled
+    updateUiState { it.copy(isThemedAppIconsEnabled = enabled) }
 }
 
 fun HomeViewModel.selectFont(fontName: String) {

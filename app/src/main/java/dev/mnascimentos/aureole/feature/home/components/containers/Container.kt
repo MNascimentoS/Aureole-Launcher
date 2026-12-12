@@ -4,15 +4,13 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.Dp
 import dev.chrisbanes.haze.HazeState
-import dev.chrisbanes.haze.HazeStyle
-import dev.chrisbanes.haze.HazeTint
-import dev.chrisbanes.haze.hazeEffect
 import dev.mnascimentos.aureole.composable.LocalHomeUiState
 import dev.mnascimentos.aureole.core.data.model.AppFolder
 import dev.mnascimentos.aureole.core.data.model.CONTAINER_BACKGROUND_THEME_REF
@@ -22,59 +20,25 @@ import dev.mnascimentos.aureole.core.designsystem.theme.AureoleDS
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleLauncherTheme
 import dev.mnascimentos.aureole.core.designsystem.utils.AureolePreview
 import dev.mnascimentos.aureole.core.designsystem.utils.glassBlurRadius
+import dev.mnascimentos.aureole.core.designsystem.utils.glassSurface
 import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.FolderPopupMetrics
 import dev.mnascimentos.aureole.feature.home.components.containers.model.ContainerColumnConfig
 import dev.mnascimentos.aureole.feature.home.components.containers.model.ContainerConfig
 import dev.mnascimentos.aureole.feature.home.components.containers.model.ContainerRowConfig
 
-private const val CONTAINER_HAZE_ALPHA_MULTIPLIER = 0.7f
-private const val CONTAINER_MIN_ALPHA = 0.2f
-private const val CONTAINER_MAX_ALPHA = 0.95f
 private const val CONTAINER_DEFAULT_ALPHA = 0.95f
 
-/** Glass for the container; [blurRadius] is read by the caller so no composition local is read conditionally. */
-private fun Modifier.hazeModifier(
-    hasHaze: Boolean,
+/** Glass for the container, under [tint]; none without a [hazeState]. */
+private fun Modifier.containerGlass(
     hazeState: HazeState?,
-    hazeOpacity: Float,
-    surfaceColor: Color,
-    blurRadius: Dp
-): Modifier {
-    return if (hasHaze && hazeState != null) {
-        this.then(
-            Modifier.hazeEffect(
-                state = hazeState,
-                style = HazeStyle(
-                    blurRadius = blurRadius,
-                    tint = HazeTint(surfaceColor.copy(alpha = hazeOpacity))
-                )
-            ) {
-                blurEnabled = true
-            }
-        )
-    } else {
-        this
-    }
-}
+    blurRadius: Dp,
+    tint: Color,
+    shape: RoundedCornerShape
+): Modifier = if (hazeState != null) glassSurface(hazeState, blurRadius, tint, shape) else this
 
-private fun getBackgroundColor(
-    isBgEnabled: Boolean,
-    hasHaze: Boolean,
-    hazeOpacity: Float,
-    surfaceColor: Color
-): Color {
-    return if (isBgEnabled) {
-        if (hasHaze) {
-            val backgroundAlpha = (hazeOpacity * CONTAINER_HAZE_ALPHA_MULTIPLIER)
-                .coerceIn(CONTAINER_MIN_ALPHA, CONTAINER_MAX_ALPHA)
-            surfaceColor.copy(alpha = backgroundAlpha)
-        } else {
-            surfaceColor.copy(alpha = CONTAINER_DEFAULT_ALPHA)
-        }
-    } else {
-        Color.Transparent
-    }
-}
+/** The group's own color; the glass, when on, already has it as its tint. */
+private fun getBackgroundColor(isBgEnabled: Boolean, hasHaze: Boolean, surfaceColor: Color): Color =
+    if (isBgEnabled && !hasHaze) surfaceColor.copy(alpha = CONTAINER_DEFAULT_ALPHA) else Color.Transparent
 
 private fun getVerticalArrangement(position: String): Arrangement.Vertical {
     return when (position) {
@@ -110,8 +74,13 @@ fun Container(
 
     val blurRadius = glassBlurRadius(FolderPopupMetrics.HazeBlurRadius)
 
-    val hazeModifier = Modifier.hazeModifier(hasHaze, config.hazeState, uiState.hazeOpacity, surfaceColor, blurRadius)
-    val backgroundColor = getBackgroundColor(hasBackground, hasHaze, uiState.hazeOpacity, surfaceColor)
+    val hazeModifier = Modifier.containerGlass(
+        hazeState = config.hazeState.takeIf { hasHaze },
+        blurRadius = blurRadius,
+        tint = surfaceColor.copy(alpha = uiState.hazeOpacity),
+        shape = RoundedCornerShape(AureoleDS.dimens.radiusLarge)
+    )
+    val backgroundColor = getBackgroundColor(hasBackground, hasHaze, surfaceColor)
     val shouldExpand = config.isExpandCell
 
     val boxModifier = modifier.then(if (shouldExpand) Modifier.fillMaxSize() else Modifier)

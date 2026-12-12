@@ -1,7 +1,6 @@
 package dev.mnascimentos.aureole.core.designsystem.model
 
 import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import dev.chrisbanes.haze.HazeState
@@ -47,7 +46,6 @@ class AureoleFloatingSearchBarParams(
  * Parameters for configuring internal expanded search row layout.
  */
 data class ExpandedSearchRowParams(
-    val backgroundColor: Color,
     val barHeight: Dp,
     val placeholder: String = "Search",
     val focusRequester: FocusRequester = FocusRequester()

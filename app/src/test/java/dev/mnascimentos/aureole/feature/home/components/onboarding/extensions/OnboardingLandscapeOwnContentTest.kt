@@ -21,7 +21,7 @@ class OnboardingLandscapeOwnContentTest {
         colSpan = 3,
         rowSpan = 4,
         widgetId = 9,
-        children = listOf(LauncherItemState(id = "child_$id", type = LauncherItemType.SINGLE_APP_WIDGET, widgetId = 5))
+        children = listOf(LauncherItemState(id = "child_$id", type = LauncherItemType.WIDGET_LIST))
     )
 
     private fun counter(vararg ids: String): () -> String {
@@ -35,12 +35,11 @@ class OnboardingLandscapeOwnContentTest {
     private val ownTypes = listOf(
         LauncherItemType.SHORTCUTS_CONTAINER,
         LauncherItemType.WIDGET_LIST,
-        LauncherItemType.SCROLL_VIEW,
-        LauncherItemType.SINGLE_APP_WIDGET
+        LauncherItemType.SCROLL_VIEW
     )
 
     @Test
-    fun `each of the four types should get a new id and come empty`() {
+    fun `each of the three types should get a new id and come empty`() {
         ownTypes.forEach { type ->
             val portrait = listOf(item(type))
 

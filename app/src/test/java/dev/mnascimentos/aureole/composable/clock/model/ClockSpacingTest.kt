@@ -8,55 +8,78 @@ import org.junit.Test
 
 class ClockSpacingTest {
 
-    private fun between(layout: ClockLayout) = clockSpacing(layout.lines).between
+    /** The gap the eye sees between two lines of the launcher font: the space plus the room each keeps. */
+    private fun visibleGap(upper: ClockLine, lower: ClockLine, metrics: ClockMetrics): Float {
+        val bottomRoom = metrics.textSp(upper) * (if (upper == ClockLine.TIME) TIME_BOTTOM_ROOM else BOTTOM_ROOM)
+        val topRoom = metrics.textSp(lower) * TOP_ROOM
+        return clockLineGapDp(upper, lower, metrics) + bottomRoom + topRoom
+    }
 
     @Test
-    fun `top and bottom are the same edge room in every layout`() {
-        ClockLayout.entries.forEach { layout ->
-            val spacing = clockSpacing(layout.lines)
-            assertEquals(layout.name, ClockSpace.EDGE, spacing.above)
-            assertEquals(layout.name, spacing.above, spacing.below)
+    fun `the message, the time and the date sit at the same visible distance in every layout (D-16)`() {
+        listOf(20f, 40f, 68f).forEach { time ->
+            val metrics = clockMetrics(time)
+            ClockLayout.entries.forEach { layout ->
+                layout.lines.zipWithNext { upper, lower ->
+                    assertEquals(
+                        "t=$time ${layout.name}",
+                        metrics.visibleGapDp,
+                        visibleGap(upper, lower, metrics),
+                        0.01f
+                    )
+                }
+            }
         }
     }
 
     @Test
-    fun `the line above the time gets more room and the line below it less`() {
-        assertEquals(listOf(ClockSpace.WIDER, ClockSpace.TIGHTER), between(ClockLayout.MSG_TIME_DATE))
-        assertEquals(listOf(ClockSpace.WIDER, ClockSpace.TIGHTER), between(ClockLayout.DATE_TIME_MSG))
-        assertEquals(listOf(ClockSpace.WIDER), between(ClockLayout.DATE_ON_TOP))
-        assertEquals(listOf(ClockSpace.WIDER), between(ClockLayout.MSG_ON_TOP))
-        assertEquals(listOf(ClockSpace.TIGHTER), between(ClockLayout.TIME_ON_TOP))
-        assertEquals(listOf(ClockSpace.TIGHTER), between(ClockLayout.MSG_ON_BOTTOM))
+    fun `a clock with the three lines keeps the height it had with the uneven gaps`() {
+        // The space used to be some 2 dp smaller above the time and 2 dp larger below it: together, nothing.
+        val metrics = clockMetrics(68f)
+        val gaps = clockLineGapDp(ClockLine.MESSAGE, ClockLine.TIME, metrics) +
+            clockLineGapDp(ClockLine.TIME, ClockLine.DATE, metrics)
+
+        assertEquals(0f, gaps, 0.5f)
     }
 
     @Test
-    fun `time only has no space between lines`() {
-        assertEquals(emptyList<ClockSpace>(), between(ClockLayout.TIME_ONLY))
+    fun `the space between two lines shrinks with a larger font scale, the visible gap staying`() {
+        val metrics = clockMetrics(40f)
+
+        assertTrue(
+            clockLineGapDp(ClockLine.MESSAGE, ClockLine.TIME, metrics, fontScale = 1.3f) <
+                clockLineGapDp(ClockLine.MESSAGE, ClockLine.TIME, metrics)
+        )
     }
 
     @Test
-    fun `a hidden message leaves the spaces of the lines still shown`() {
-        val shown = ClockLayout.MSG_TIME_DATE.lines.filter { it != ClockLine.MESSAGE }
+    fun `a line gap is what is missing for the visible gap, negative when the font already leaves more`() {
+        val tight = ClockLineRoom(top = 1f, bottom = 2f)
+        val loose = ClockLineRoom(top = 8f, bottom = 9f)
 
-        assertEquals(listOf(ClockSpace.TIGHTER), clockSpacing(shown).between)
+        assertEquals(10f - 2f - 8f, clockLineGap(visibleGap = 10f, upper = tight, lower = loose), 0f)
+        assertEquals(10f - 9f - 8f, clockLineGap(visibleGap = 10f, upper = loose, lower = loose), 0f)
     }
 
     @Test
-    fun `two lines away from the time have no space of their own`() {
-        assertEquals(listOf(ClockSpace.NONE), clockSpacing(listOf(ClockLine.MESSAGE, ClockLine.DATE)).between)
+    fun `the room of a line is what the trim leaves above its capitals and below their foot`() {
+        // A line 100 px tall, capitals from 30 px to 80 px, trimmed 15% on top and 10% at the bottom.
+        val room = clockLineRoom(height = 100f, inkTop = 30f, inkBottom = 80f, trimTop = 0.15f, trimBottom = 0.10f)
+
+        assertEquals(15f, room.top, 0.001f)
+        assertEquals(10f, room.bottom, 0.001f)
+        assertEquals(room, ClockLineRooms(room, room, room).of(ClockLine.DATE))
     }
 
     @Test
-    fun `at the large size, the spaces are the tokens of seletores-relogio D-10`() {
+    fun `at the large size, the sizes are the tokens of seletores-relogio D-10`() {
         val metrics = clockMetrics(68f)
 
-        assertEquals(16f, metrics.gapDp(ClockSpace.EDGE), 0.01f)
-        assertEquals(4f, metrics.gapDp(ClockSpace.WIDER), 0.01f)
-        assertEquals(-4f, metrics.gapDp(ClockSpace.TIGHTER), 0.01f)
-        assertEquals(0f, metrics.gapDp(ClockSpace.NONE), 0.01f)
+        assertEquals(16f, metrics.edgeDp, 0.01f)
         assertEquals(24f, metrics.radiusDp, 0.01f)
         assertEquals(15f, metrics.greetingSp, 0.01f)
         assertEquals(14f, metrics.dateSp, 0.01f)
+        assertEquals(68f * 0.22f, metrics.visibleGapDp, 0.01f)
     }
 
     @Test
@@ -69,8 +92,7 @@ class ClockSpacingTest {
         assertEquals(large.dateSp * share, medium.dateSp, 0.01f)
         assertEquals(large.edgeDp * share, medium.edgeDp, 0.01f)
         assertEquals(large.radiusDp * share, medium.radiusDp, 0.01f)
-        assertEquals(large.widerGapDp * share, medium.widerGapDp, 0.01f)
-        assertEquals(large.tighterGapDp * share, medium.tighterGapDp, 0.01f)
+        assertEquals(large.visibleGapDp * share, medium.visibleGapDp, 0.01f)
     }
 
     @Test
@@ -86,13 +108,11 @@ class ClockSpacingTest {
     }
 
     @Test
-    fun `the date is pulled up less as the time shrinks, and never pushed away`() {
-        val pulls = (12..68 step 4).map { -clockMetrics(it.toFloat()).tighterGapDp }
-
-        pulls.forEach { assertTrue(it >= 0f) }
-        pulls.zipWithNext { smaller, bigger -> assertTrue(bigger >= smaller) }
-        assertEquals("no pull at the smallest time, where the room is gone", 0f, pulls.first(), 0.01f)
-        assertTrue("below the share at small sizes", pulls[2] < 20f * 4f / 68f)
+    fun `the visible gap never goes under its floor, so a small clock keeps its lines apart`() {
+        (12..68 step 4).forEach { time ->
+            assertTrue("t=$time", clockMetrics(time.toFloat()).visibleGapDp >= CLOCK_MIN_VISIBLE_GAP_DP)
+        }
+        assertEquals(CLOCK_MIN_VISIBLE_GAP_DP, clockMetrics(8f).visibleGapDp, 0.01f)
     }
 
     @Test
@@ -133,5 +153,8 @@ class ClockSpacingTest {
         /** Room a trimmed line of Istok Web keeps above its capitals and below its baseline (D-23). */
         const val TOP_ROOM = 0.09f
         const val BOTTOM_ROOM = 0.29f
+
+        /** The digits stand a little under the baseline, so the time keeps less room below what is drawn. */
+        const val TIME_BOTTOM_ROOM = 0.273f
     }
 }

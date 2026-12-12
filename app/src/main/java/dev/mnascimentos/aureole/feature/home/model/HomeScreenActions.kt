@@ -48,6 +48,12 @@ data class HomeScreenActions(
     val onAddClock: () -> Unit = {},
     val onSelectPalette: (String) -> Unit = {},
     val onSelectFont: (String) -> Unit = {},
+    /** Reads the settings again, after the Appearance opened by the Customize changed them (D-25). */
+    val onReloadSettings: () -> Unit = {},
+    /** The hold every component of the home shares (customize-screen-refactor RF-15); null outside the home. */
+    val holdController: HomeHoldController? = null,
+    /** The motion the Customize shares with the home (customize-screen-refactor D-32); null outside the home. */
+    val customizeMotion: HomeCustomizeMotion? = null,
     val onDismissWidgetPicker: () -> Unit = {},
     val onDismissReleaseNotes: () -> Unit = {},
     val onOpenWidgetPopup: (Int, Float) -> Unit = { _, _ -> },
@@ -61,6 +67,8 @@ data class HomeScreenActions(
 
     // Grid Actions
     val onEnterGridEditMode: () -> Unit = {},
+    /** Opens the configuration screen of a widget again (widgets-refactor RF-08). */
+    val onReconfigureWidget: (Int) -> Unit = {},
     val onCancelGridEditMode: () -> Unit = {},
     val onSaveGridEditMode: () -> Unit = {},
     val onUpdateGridOrientation: (Int, Int) -> Unit = { _, _ -> },
@@ -75,7 +83,8 @@ data class HomeScreenActions(
     val onDeleteGridItem: (String) -> Unit = {},
     val onRemoveGridItem: (String) -> Unit = {},
     val onDismissGridError: () -> Unit = {},
-    val onSetIsAddingSingleWidget: (Boolean) -> Unit = {},
+    /** Opens the widget picker to start a new "Widgets" group with the widget picked (widgets-refactor RF-02). */
+    val onAddWidgetGroup: () -> Unit = {},
     val onUpdateScrollViewOrientation: (String, ScrollOrientation) -> Unit = { _, _ -> },
     val onRemoveChildFromScrollView: (String, String) -> Unit = { _, _ -> },
     val onMoveChildInScrollView: (String, String, Boolean) -> Unit = { _, _, _ -> },

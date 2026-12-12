@@ -47,8 +47,9 @@ import dev.mnascimentos.aureole.core.designsystem.utils.glassBlurRadius
 /**
  * The clock card. Its sizes come from the room it gets (`resolveClockSizing`): the time takes the biggest size that
  * fits the width and the height, and every other size is a share of it (relogio-home-sheet D-08), so the card is
- * the same at any size on the grid and in the editor preview. [onLongClick] opens the editor; a tap does nothing
- * and shows no ripple (RF-A1). With [isCentered], a card taller than its lines (a tall cell on the grid) centers them.
+ * the same at any size on the grid and in the editor preview. [onLongClick] opens the editor,
+ * with no ripple (RF-A1); the tap of the home clock comes in [modifier]. With [isCentered], a card taller than its
+ * lines (a tall cell on the grid) centers them.
  */
 @Composable
 fun ClockHeader(
@@ -69,7 +70,6 @@ fun ClockHeader(
     // Read every theme value and string unconditionally: a conditional read here misaligns the slot table
     // when the glass, background or style changes (ClassCastException in rememberComposableLambda).
     val surfaceColor = AureoleDS.colors.surface
-    val hazeTintColor = AureoleDS.colors.surfaceVariant
     val hazeBlurRadius = glassBlurRadius(AureoleDS.dimens.large)
     val sidePadding = AureoleDS.dimens.large
     val hourGreeting = currentHourGreeting()
@@ -94,15 +94,16 @@ fun ClockHeader(
             maxHeightDp = maxHeight.value,
             fit = ClockFit(fontScale, isTwelveHourClock(resolvedConfig.timeFormat), resolvedConfig.textSize)
         )
+        val shape = RoundedCornerShape(sizing.metrics.radiusDp.dp)
         val top = sizing.topPaddingDp(layoutChoice.layout.lines, fontScale).dp
         Box(
             contentAlignment = Alignment.Center,
             modifier = Modifier
                 .fillMaxWidth()
                 .then(if (isCentered && constraints.hasBoundedHeight) Modifier.fillMaxHeight() else Modifier)
-                .clip(RoundedCornerShape(sizing.metrics.radiusDp.dp))
-                .clockHazeEffect(hasGlass, hazeStateRef, hazeOpacity, hazeBlurRadius, hazeTintColor)
-                .background(containerBgColor)
+                .clockHazeEffect(hasGlass, hazeStateRef, hazeBlurRadius, containerBgColor, shape)
+                .clip(shape)
+                .background(if (hasGlass && hazeStateRef != null) Color.Transparent else containerBgColor)
                 .clockLongPressOf(onLongClick)
                 // Inner room: 24 dp on the sides; above and below the trimmed lines, the edge share of the time, plus
                 // the room that makes the visible top margin match the bottom one (clock-round-10 RF-07).
@@ -135,7 +136,7 @@ private fun isTwelveHourClock(timeFormat: String): Boolean = ClockHeaderUtils.re
 ) == CLOCK_TIME_PATTERN_12H
 
 /** The custom message when the layout asks for it and it is not blank; the greeting of the hour otherwise. */
-private fun clockGreeting(message: ClockMessage, customGreeting: String, hourGreeting: String): String =
+internal fun clockGreeting(message: ClockMessage, customGreeting: String, hourGreeting: String): String =
     if (message == ClockMessage.CUSTOM && customGreeting.isNotBlank()) customGreeting else hourGreeting
 
 /**

@@ -5,6 +5,7 @@ import dev.mnascimentos.aureole.core.data.model.GestureCoachStep
 import dev.mnascimentos.aureole.core.data.model.OnboardingStage
 import dev.mnascimentos.aureole.core.data.model.OnboardingTask
 import dev.mnascimentos.aureole.feature.home.components.onboarding.model.AppearancePicker
+import dev.mnascimentos.aureole.feature.home.components.onboarding.model.ChecklistMorph
 import dev.mnascimentos.aureole.feature.home.components.onboarding.model.OnboardingSurface
 import dev.mnascimentos.aureole.feature.home.components.onboarding.model.OnboardingUiState
 import dev.mnascimentos.aureole.feature.home.model.MainUiState
@@ -103,5 +104,20 @@ class OnboardingHostExtTest {
         listOf(OnboardingStage.WELCOME, OnboardingStage.GESTURES, OnboardingStage.CHECKLIST).forEach { stage ->
             assertFalse(OnboardingUiState(stage = stage).showsSheetLogo)
         }
+    }
+
+    @Test
+    fun `during the hold demo, the pill hides so the home is free for the hold`() {
+        val demo = OnboardingUiState(
+            stage = OnboardingStage.CHECKLIST,
+            isChecklistExpanded = false,
+            holdDemoItemId = "clock"
+        )
+
+        assertEquals(ChecklistMorph.HIDDEN, demo.checklistMorph(isOtherOverlayActive = false))
+        assertEquals(
+            ChecklistMorph.MINIMIZED,
+            demo.copy(holdDemoItemId = null).checklistMorph(isOtherOverlayActive = false)
+        )
     }
 }
