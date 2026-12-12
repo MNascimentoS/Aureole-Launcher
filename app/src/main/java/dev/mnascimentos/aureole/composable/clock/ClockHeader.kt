@@ -47,8 +47,9 @@ import dev.mnascimentos.aureole.core.designsystem.utils.glassBlurRadius
 /**
  * The clock card. Its sizes come from the room it gets (`resolveClockSizing`): the time takes the biggest size that
  * fits the width and the height, and every other size is a share of it (relogio-home-sheet D-08), so the card is
- * the same at any size on the grid and in the editor preview. [onLongClick] opens the editor; a tap does nothing
- * and shows no ripple (RF-A1). With [isCentered], a card taller than its lines (a tall cell on the grid) centers them.
+ * the same at any size on the grid and in the editor preview. [onLongClick] opens the editor,
+ * with no ripple (RF-A1); the tap of the home clock comes in [modifier]. With [isCentered], a card taller than its
+ * lines (a tall cell on the grid) centers them.
  */
 @Composable
 fun ClockHeader(
