@@ -54,6 +54,7 @@ import dev.mnascimentos.aureole.feature.home.components.clock.EditClockBottomShe
 import dev.mnascimentos.aureole.feature.home.components.common.HomeHoldRingLayer
 import dev.mnascimentos.aureole.feature.home.components.common.HomeScreenFolderOverlays
 import dev.mnascimentos.aureole.feature.home.components.common.WallpaperBackground
+import dev.mnascimentos.aureole.feature.home.components.common.customizeRecede
 import dev.mnascimentos.aureole.feature.home.components.common.rememberHomeHoldController
 import dev.mnascimentos.aureole.feature.home.components.containers.EditContainerScreen
 import dev.mnascimentos.aureole.feature.home.components.containers.model.EditContainerScreenParams
@@ -75,6 +76,7 @@ import dev.mnascimentos.aureole.feature.home.extensions.rememberHomeScreenExclus
 import dev.mnascimentos.aureole.feature.home.grid.AddContainerDialog
 import dev.mnascimentos.aureole.feature.home.grid.EditGridItemDialog
 import dev.mnascimentos.aureole.feature.home.model.DrawerDragState
+import dev.mnascimentos.aureole.feature.home.model.HomeCustomizeMotion
 import dev.mnascimentos.aureole.feature.home.model.HomeDragParams
 import dev.mnascimentos.aureole.feature.home.model.HomeOverlaysConfig
 import dev.mnascimentos.aureole.feature.home.model.HomeScreenActions
@@ -234,6 +236,7 @@ private fun BoxScope.HomeScreenBody(
     // home get the blur by hand there. On a device `previewBlurSource` is a no-op.
     val isHomeBlurredByOnboarding = onboarding.isChoosingPreset || onboarding.activePicker != null ||
         (onboarding.stage == OnboardingStage.CHECKLIST && onboarding.isChecklistExpanded)
+    val customizeMotion = remember { HomeCustomizeMotion() }
     val homeContentHazeModifier = Modifier
         .then(if (isHomeBlurredByOnboarding) Modifier.previewBlurSource() else Modifier)
         .hazeSource(state = config.hazeState)
@@ -259,9 +262,10 @@ private fun BoxScope.HomeScreenBody(
         )
         // No global spinner: the grid comes from preferences at once, and app lists show their own
         // skeleton until the first app sync lands (FUE-24).
-        Box(modifier = Modifier.fillMaxSize().drawerPullScale(config.drawerDrag)) {
+        Box(modifier = Modifier.fillMaxSize().drawerPullScale(config.drawerDrag).customizeRecede(customizeMotion)) {
             val widgetHost = config.appWidgetHost ?: AppWidgetHost(LocalContext.current, DEFAULT_APP_WIDGET_HOST_ID)
-            CompositionLocalProvider(LocalHomeActions provides config.actions.copy(holdController = holdController)) {
+            val homeActions = config.actions.copy(holdController = holdController, customizeMotion = customizeMotion)
+            CompositionLocalProvider(LocalHomeActions provides homeActions) {
                 MainHomeLayout(
                     appWidgetHost = widgetHost,
                     currentHeightPx = config.currentHeightPx,
@@ -275,7 +279,7 @@ private fun BoxScope.HomeScreenBody(
 
     val overlaysConfig = HomeOverlaysConfig(
         uiState = config.uiState,
-        actions = config.actions,
+        actions = config.actions.copy(customizeMotion = customizeMotion),
         listState = config.listState,
         hazeState = config.hazeState,
         externalTouchY = config.externalTouchY,

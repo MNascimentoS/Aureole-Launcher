@@ -18,10 +18,17 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
@@ -35,11 +42,13 @@ import dev.mnascimentos.aureole.core.designsystem.icons.ChevronRight
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleDS
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleLauncherTheme
 import dev.mnascimentos.aureole.core.designsystem.utils.AureolePreview
+import dev.mnascimentos.aureole.core.designsystem.utils.cascadeIn
 import dev.mnascimentos.aureole.feature.home.components.overlays.model.CUSTOMIZE_ADD_COLUMNS
 import dev.mnascimentos.aureole.feature.home.components.overlays.model.CustomizeAddGroup
 import dev.mnascimentos.aureole.feature.home.components.overlays.model.CustomizeAddItem
 import dev.mnascimentos.aureole.feature.home.components.overlays.model.CustomizeAdjustItem
 import dev.mnascimentos.aureole.feature.home.components.overlays.model.CustomizeMetrics
+import dev.mnascimentos.aureole.feature.home.components.overlays.model.CustomizeMotionSpec
 
 /**
  * "Adjust" and the four rows of the Customize sheet, one per line (RF-01, RF-07, print 32). Mirrored in the
@@ -55,8 +64,13 @@ internal fun CustomizeRowsSection(
         AureoleMenuSectionLabel(text = stringResource(R.string.home_customize_section_adjust))
         LeftHandMirror(isLeftHanded) {
             Column(verticalArrangement = Arrangement.spacedBy(AureoleDS.dimens.xSmall)) {
-                CustomizeAdjustItem.entries.forEach { item ->
-                    CustomizeRow(item = item, isLeftHanded = isLeftHanded, onClick = { onRow(item) })
+                CustomizeAdjustItem.entries.forEachIndexed { index, item ->
+                    CustomizeRow(
+                        item = item,
+                        isLeftHanded = isLeftHanded,
+                        onClick = { onRow(item) },
+                        modifier = Modifier.cascadeIn(index, CustomizeMotionSpec.ROWS_CASCADE_DELAY_MS)
+                    )
                 }
             }
         }
@@ -65,9 +79,14 @@ internal fun CustomizeRowsSection(
 }
 
 @Composable
-private fun CustomizeRow(item: CustomizeAdjustItem, isLeftHanded: Boolean, onClick: () -> Unit) {
+private fun CustomizeRow(
+    item: CustomizeAdjustItem,
+    isLeftHanded: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
     Row(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
             .heightIn(min = CustomizeMetrics.ROW_MIN_HEIGHT)
             .clip(RoundedCornerShape(AureoleDS.dimens.radiusMedium))
@@ -123,13 +142,15 @@ internal fun CustomizeIconBox(isSelected: Boolean, icon: @Composable (tint: Colo
 /**
  * The grid of the "Add widgets" screen: each group under its sublabel, two columns, `medium` more before the second
  * group (RF-03, print 31). [selected] is the card whose action sheet is open. Mirrored in the left-handed mode.
+ * The cards come in as a cascade, and a tapped card tells [onItemBounds] where it is, in the root, before [onItem].
  */
 @Composable
 internal fun CustomizeAddGrid(
     onItem: (CustomizeAddItem) -> Unit,
     isLeftHanded: Boolean,
     modifier: Modifier = Modifier,
-    selected: CustomizeAddItem? = null
+    selected: CustomizeAddItem? = null,
+    onItemBounds: (Rect) -> Unit = {}
 ) {
     Column(modifier = modifier.fillMaxWidth()) {
         CustomizeAddGroup.entries.forEachIndexed { index, group ->
@@ -138,7 +159,7 @@ internal fun CustomizeAddGrid(
             LeftHandMirror(isLeftHanded) {
                 Column(verticalArrangement = Arrangement.spacedBy(AureoleDS.dimens.xSmall)) {
                     CustomizeAddItem.rowsOf(group).forEach { row ->
-                        AddCardRow(row = row, selected = selected, onItem = onItem)
+                        AddCardRow(row = row, selected = selected, onItem = onItem, onItemBounds = onItemBounds)
                     }
                 }
             }
@@ -147,7 +168,12 @@ internal fun CustomizeAddGrid(
 }
 
 @Composable
-private fun AddCardRow(row: List<CustomizeAddItem>, selected: CustomizeAddItem?, onItem: (CustomizeAddItem) -> Unit) {
+private fun AddCardRow(
+    row: List<CustomizeAddItem>,
+    selected: CustomizeAddItem?,
+    onItem: (CustomizeAddItem) -> Unit,
+    onItemBounds: (Rect) -> Unit
+) {
     Row(
         modifier = Modifier.height(IntrinsicSize.Max),
         horizontalArrangement = Arrangement.spacedBy(AureoleDS.dimens.xSmall)
@@ -157,7 +183,11 @@ private fun AddCardRow(row: List<CustomizeAddItem>, selected: CustomizeAddItem?,
                 item = item,
                 isSelected = item == selected,
                 onClick = { onItem(item) },
-                modifier = Modifier.weight(1f).fillMaxHeight()
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxHeight()
+                    .cascadeIn(item.ordinal, CustomizeMotionSpec.GRID_CASCADE_DELAY_MS),
+                onBounds = onItemBounds
             )
         }
         repeat(CUSTOMIZE_ADD_COLUMNS - row.size) { Spacer(modifier = Modifier.weight(1f)) }
@@ -165,7 +195,14 @@ private fun AddCardRow(row: List<CustomizeAddItem>, selected: CustomizeAddItem?,
 }
 
 @Composable
-private fun AddCard(item: CustomizeAddItem, isSelected: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
+private fun AddCard(
+    item: CustomizeAddItem,
+    isSelected: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    onBounds: (Rect) -> Unit = {}
+) {
+    var bounds by remember { mutableStateOf<Rect?>(null) }
     val shape = RoundedCornerShape(AureoleDS.dimens.radiusMedium)
     val border = if (isSelected) {
         Modifier.border(CustomizeMetrics.SELECTED_BORDER, AureoleDS.colors.onSurfaceHigh, shape)
@@ -175,10 +212,14 @@ private fun AddCard(item: CustomizeAddItem, isSelected: Boolean, onClick: () -> 
     Column(
         modifier = modifier
             .heightIn(min = CustomizeMetrics.CARD_MIN_HEIGHT)
+            .onGloballyPositioned { bounds = it.boundsInRoot() }
             .clip(shape)
             .background(AureoleDS.colors.surfaceVariant.copy(alpha = CustomizeMetrics.CARD_ALPHA))
             .then(border)
-            .clickable(role = Role.Button, onClick = onClick)
+            .clickable(role = Role.Button) {
+                bounds?.let(onBounds)
+                onClick()
+            }
             .padding(AureoleDS.dimens.small)
     ) {
         CustomizeIconBox(isSelected = isSelected) { tint ->

@@ -29,6 +29,7 @@ import dev.mnascimentos.aureole.core.data.model.LauncherItemState
 import dev.mnascimentos.aureole.core.data.model.LauncherItemType
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleDS
 import dev.mnascimentos.aureole.feature.home.components.common.homeEmptyHold
+import dev.mnascimentos.aureole.feature.home.components.common.homeLanding
 import dev.mnascimentos.aureole.feature.home.components.common.rememberHomeHoldController
 import dev.mnascimentos.aureole.feature.home.grid.model.CellBoxCallbacks
 import dev.mnascimentos.aureole.feature.home.grid.model.CellBoxConfig
@@ -249,12 +250,15 @@ private fun GridItemCellBox(config: CellBoxConfig) {
     val metrics = config.metrics
     val params = config.params
     val isLifted = params.isEditMode && (config.isDragging || config.isResizing)
+    val customizeMotion = LocalHomeActions.current.customizeMotion
 
     Box(
         modifier = Modifier
             .offset(x = metrics.leftDp, y = metrics.topDp)
             .size(width = metrics.currentWidthDp, height = metrics.currentHeightDp)
             .zIndex(if (isLifted) LIFTED_Z_INDEX else 1f)
+            // A component just added from the Customize flies in from its preview (D-32).
+            .homeLanding(customizeMotion)
             .graphicsLayer {
                 translationX = metrics.totalDragX
                 translationY = metrics.totalDragY

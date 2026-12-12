@@ -1,5 +1,6 @@
 package dev.mnascimentos.aureole.feature.home.components.overlays
 
+import android.os.SystemClock
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -12,6 +13,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.FloatState
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -40,6 +42,7 @@ import dev.mnascimentos.aureole.core.designsystem.utils.reportsSheetScroll
 import dev.mnascimentos.aureole.feature.home.components.overlays.extensions.addCustomizeItem
 import dev.mnascimentos.aureole.feature.home.components.overlays.extensions.blockingTouches
 import dev.mnascimentos.aureole.feature.home.components.overlays.extensions.openCustomizeRow
+import dev.mnascimentos.aureole.feature.home.components.overlays.model.AddWidgetsActions
 import dev.mnascimentos.aureole.feature.home.components.overlays.model.CUSTOMIZE_SHOWCASE_MS
 import dev.mnascimentos.aureole.feature.home.components.overlays.model.CustomizeAppearanceRequest
 import dev.mnascimentos.aureole.feature.home.components.overlays.model.CustomizeOverlayParams
@@ -80,8 +83,17 @@ fun CustomizeBottomSheet(
     val showcaseProgress = rememberShowcaseCountdown(options.isShowcase) { isVisible = false }
     DismissAfterSlide(isVisible = isVisible, onDismissRequest = onDismissRequest)
 
-    // The Appearance brings its own backdrop (the settings host's): this one fades while it is up.
-    val isBackdropVisible = isVisible && page == CustomizePage.MAIN && customizeState.internalVisible
+    val motion = actions.customizeMotion
+    // The home steps back while the Customize is up, and comes forward as it starts to close (D-32).
+    DisposableEffect(motion, isVisible) {
+        motion?.isReceded = isVisible
+        onDispose { motion?.isReceded = false }
+    }
+
+    // The Appearance brings its own backdrop (the settings host's): this one fades while it is up. It stays while
+    // the sheet grows into "Add widgets", so the home never shows sharp in between.
+    val isBackdropVisible = isVisible &&
+        (page == CustomizePage.ADD_WIDGETS || (page == CustomizePage.MAIN && customizeState.internalVisible))
     CompositionLocalProvider(LocalLeftHanded provides uiState.isLeftHandedMode) {
         Box(modifier = modifier.fillMaxSize()) {
             AnimatedVisibility(
@@ -113,11 +125,14 @@ fun CustomizeBottomSheet(
             }
             CustomizeAddWidgetsScreen(
                 isVisible = isVisible && page == CustomizePage.ADD_WIDGETS,
-                onBack = { page = CustomizePage.MAIN },
-                onAdd = { item ->
-                    actions.addCustomizeItem(item)
-                    isVisible = false
-                },
+                actions = AddWidgetsActions(
+                    onBack = { page = CustomizePage.MAIN },
+                    onAdd = { item ->
+                        actions.addCustomizeItem(item)
+                        isVisible = false
+                    },
+                    onTakeOff = { bounds -> motion?.takeOff(bounds, SystemClock.uptimeMillis()) }
+                ),
                 initialSelected = options.initialAddItem
             )
         }

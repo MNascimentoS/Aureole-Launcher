@@ -52,6 +52,8 @@ data class HomeScreenActions(
     val onReloadSettings: () -> Unit = {},
     /** The hold every component of the home shares (customize-screen-refactor RF-15); null outside the home. */
     val holdController: HomeHoldController? = null,
+    /** The motion the Customize shares with the home (customize-screen-refactor D-32); null outside the home. */
+    val customizeMotion: HomeCustomizeMotion? = null,
     val onDismissWidgetPicker: () -> Unit = {},
     val onDismissReleaseNotes: () -> Unit = {},
     val onOpenWidgetPopup: (Int, Float) -> Unit = { _, _ -> },

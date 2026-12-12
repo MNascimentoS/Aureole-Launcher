@@ -17,9 +17,6 @@ object CustomizeMetrics {
     /** Alpha of the `surfaceVariant` background of rows and cards. */
     const val CARD_ALPHA = 0.5f
 
-    /** Slide of the "Add widgets" screen in and out, as the app's screens. */
-    const val SCREEN_SLIDE_MS = 300
-
     /** Height of the preview area of the action sheet (RF-18). */
     val PREVIEW_HEIGHT = 200.dp
 
