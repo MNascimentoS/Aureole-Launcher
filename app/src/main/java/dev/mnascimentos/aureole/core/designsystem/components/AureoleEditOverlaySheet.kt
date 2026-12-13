@@ -4,6 +4,7 @@ import androidx.compose.animation.EnterExitState
 import androidx.compose.animation.core.FastOutLinearInEasing
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -106,7 +107,7 @@ internal fun OverlayContentBox(
 
         val state = AnchoredSheetState(bounds, motion, stateData.isExpanded)
         val maxSheetWidth = params.config.host.maxSheetWidth
-        val hiddenFraction = rememberSheetHiddenFraction(stateData)
+        val hiddenFraction = rememberSheetHiddenFraction(stateData, isInPlace = params.config.entrance != null)
         // Above the sheet the preview only fades as it expands (D-04); next to it (clock-round-13 RF-11) or pinned
         // (clock-round-14 RF-01), never.
         val pins = params.config.pinsPreview && params.previewContent != null
@@ -177,14 +178,17 @@ private fun Modifier.fadeWith(stateData: OverlaySheetStateData): Modifier {
 
 /**
  * How much of the sheet is still below the screen while the overlay opens (1 → 0) or closes (0 → 1). Read in the
- * layout, so the slide only moves the sheet and the preview. Always 0 when animations are off.
+ * layout, so the slide only moves the sheet and the preview. Always 0 when animations are off; opening [isInPlace] it
+ * goes to 0 at once.
  */
 @Composable
-private fun rememberSheetHiddenFraction(stateData: OverlaySheetStateData): () -> Float {
+private fun rememberSheetHiddenFraction(stateData: OverlaySheetStateData, isInPlace: Boolean): () -> Float {
     if (!stateData.effectiveAnimated) return { 0f }
     val shown = stateData.animScope.transition.animateFloat(
         transitionSpec = {
-            if (targetState == EnterExitState.Visible) {
+            if (targetState == EnterExitState.Visible && isInPlace) {
+                snap()
+            } else if (targetState == EnterExitState.Visible) {
                 spring(
                     dampingRatio = Spring.DampingRatioNoBouncy,
                     stiffness = Spring.StiffnessMediumLow,

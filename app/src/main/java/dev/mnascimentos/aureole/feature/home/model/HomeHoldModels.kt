@@ -115,8 +115,11 @@ class HomeHoldHandle(
             startPx = HomeHoldMetrics.WAVE_START.toPx(),
             overshootPx = HomeHoldMetrics.WAVE_OVERSHOOT.toPx()
         ) ?: return Offset.Zero
+        val item = Rect(place.positionInWindow(), place.size.toSize())
+        // The waves of a hold under the sheet's edge never get to what is above it (D-36).
+        if (!controller.ring.limit.overlaps(item)) return Offset.Zero
         holdWavePush(
-            item = Rect(place.positionInWindow(), place.size.toSize()),
+            item = item,
             center = at,
             radiusPx = radius,
             bandPx = HomeHoldMetrics.WAVE_PUSH_BAND.toPx(),

@@ -52,13 +52,15 @@ import dev.mnascimentos.aureole.feature.home.components.overlays.model.Customize
 
 /**
  * "Adjust" and the four rows of the Customize sheet, one per line (RF-01, RF-07, print 32). Mirrored in the
- * left-handed mode: the icon goes to the right and the chevron to the left (RF-08).
+ * left-handed mode: the icon goes to the right and the chevron to the left (RF-08). They come in as a cascade, unless
+ * the sheet opens from the waves of the hold (D-36).
  */
 @Composable
 internal fun CustomizeRowsSection(
     onRow: (CustomizeAdjustItem) -> Unit,
     isLeftHanded: Boolean,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    cascades: Boolean = true
 ) {
     Column(modifier = modifier.fillMaxWidth()) {
         AureoleMenuSectionLabel(text = stringResource(R.string.home_customize_section_adjust))
@@ -69,7 +71,11 @@ internal fun CustomizeRowsSection(
                         item = item,
                         isLeftHanded = isLeftHanded,
                         onClick = { onRow(item) },
-                        modifier = Modifier.cascadeIn(index, CustomizeMotionSpec.ROWS_CASCADE_DELAY_MS)
+                        modifier = if (cascades) {
+                            Modifier.cascadeIn(index, CustomizeMotionSpec.ROWS_CASCADE_DELAY_MS)
+                        } else {
+                            Modifier
+                        }
                     )
                 }
             }

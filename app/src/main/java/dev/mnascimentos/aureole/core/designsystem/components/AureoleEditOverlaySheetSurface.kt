@@ -93,6 +93,9 @@ internal fun SheetSurface(
             .onSizeChanged { size ->
                 if (motion.fixedHeight(isExpanded, bounds) == null) motion.restHeight = size.height.toFloat()
             }
+            .reportsRestBounds(config.onRestBounds, WindowInsets.safeDrawing.getBottom(LocalDensity.current)) {
+                motion.fixedHeight(isExpanded, bounds) == null
+            }
             // Locked (a showcase), the sheet stays put: no resize by scrolling or dragging.
             .then(if (config.isLocked) Modifier else Modifier.nestedScroll(nestedScrollConnection))
             .draggable(
@@ -111,7 +114,7 @@ internal fun SheetSurface(
         color = AureoleDS.colors.surface,
         contentColor = AureoleDS.colors.onSurfaceMedium
     ) {
-        SheetTitleBandBox {
+        SheetTitleBandBox(modifier = Modifier.sheetEntrance(config.entrance)) {
             OverlaySheetBody(
                 title = config.title,
                 onSettingsClick = config.onSettingsClick,

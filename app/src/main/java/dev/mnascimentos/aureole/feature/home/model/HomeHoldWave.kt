@@ -44,6 +44,31 @@ class HomeHoldRing(val isStill: Boolean = false) {
     /** The home, in window coordinates: how far the waves go. */
     var bounds by mutableStateOf(Rect.Zero)
 
+    /** Where the Customize sheet rests (D-36), and the home it was measured in: another home (rotated) is a guess. */
+    private var measuredSheet by mutableStateOf<Pair<Rect, Rect>?>(null)
+    val sheet: Rect
+        get() = measuredSheet?.takeIf { (_, home) -> home == bounds }?.first ?: estimatedSheet(bounds)
+
+    /** The hold is under the sheet's edge: the waves stop there, and fill just the sheet (D-36). */
+    val isUnderSheet: Boolean
+        get() = center?.let { sheet.contains(it) } == true
+
+    /** How far the waves go: the sheet for a hold under its edge, the whole home otherwise. */
+    val limit: Rect
+        get() = if (isUnderSheet) sheet else bounds
+
+    /** The waves became the Customize sheet (D-36), which now draws them; null until it takes them. */
+    var flood by mutableStateOf<HomeFlood?>(null)
+        private set
+
+    /** The hold completed and its waves wait for the Customize. */
+    val canFlood: Boolean
+        get() = !isStill && center != null && end == HomeHoldEnd.CLOSED
+
+    /** How dark the home is behind the waves; nothing once the Customize brings its own backdrop. */
+    val dim: Float
+        get() = if (center == null || isStill || flood != null) 0f else floodHoldDim(progress) * (1f - endFraction)
+
     /** Bounds of the component the hold marked (D-33), outlined until the waves take over; null with none. */
     var mark by mutableStateOf<Rect?>(null)
 
@@ -74,19 +99,33 @@ class HomeHoldRing(val isStill: Boolean = false) {
         endFraction = fraction
     }
 
+    fun measureSheet(at: Rect) {
+        measuredSheet = at to bounds
+    }
+
+    /** The Customize takes the waves: from here on [flood] drains to the sheet. */
+    fun startFlood() {
+        if (canFlood) flood = HomeFlood(ms = 0f, from = limit, to = sheet, startsAtSheet = isUnderSheet)
+    }
+
+    fun drain(ms: Float) {
+        flood = flood?.let { HomeFlood(ms = ms, from = it.from, to = sheet, startsAtSheet = it.startsAtSheet) }
+    }
+
     fun hide() {
         center = null
         progress = 0f
         end = null
         endFraction = 0f
+        flood = null
     }
 
-    /** Radius of the front wave, from [startPx] to the farthest corner; null with nothing to draw. */
+    /** Radius of the front wave, from [startPx] to the farthest corner of [limit]; null with nothing to draw. */
     fun waveRadius(startPx: Float, overshootPx: Float): Float? {
         val at = center
         if (at == null || isStill) return null
         val overshoot = if (end == HomeHoldEnd.CLOSED) overshootPx * endFraction else 0f
-        return holdWaveRadius(shownProgress, startPx, holdWaveReach(at, bounds)) + overshoot
+        return holdWaveRadius(shownProgress, startPx, holdWaveReach(at, limit)) + overshoot
     }
 
     private companion object {
@@ -120,8 +159,16 @@ fun holdWavePush(item: Rect, center: Offset, radiusPx: Float, bandPx: Float, pus
 
 private const val WAVE_EASE = 1.7f
 
-/** The waves at one moment: the front's radius, how far the hold is (0 to 1) and how much the ripples [turn]. */
-class HomeHoldFront(val radiusPx: Float, val progress: Float, val turn: Float = progress)
+/**
+ * The waves at one moment: the front's radius, how far the hold is (0 to 1), how much the ripples [turn] and the
+ * [limit] they flatten against, in the canvas; null with none.
+ */
+class HomeHoldFront(
+    val radiusPx: Float,
+    val progress: Float,
+    val turn: Float = progress,
+    val limit: Rect? = null
+)
 
 /** One crest behind the front: how far, how visible and how thick. */
 class HomeHoldCrest(val offset: Dp, val alpha: Float, val stroke: Dp)

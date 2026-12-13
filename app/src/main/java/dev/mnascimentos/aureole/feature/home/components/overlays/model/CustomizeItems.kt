@@ -5,6 +5,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.FloatState
 import dev.mnascimentos.aureole.R
 import dev.mnascimentos.aureole.core.data.model.LauncherItemType
+import dev.mnascimentos.aureole.feature.home.model.HomeHoldRing
 
 /** Columns of the grid on the "Add widgets" screen (RF-03). */
 const val CUSTOMIZE_ADD_COLUMNS = 2
@@ -107,12 +108,16 @@ enum class CustomizePage {
  * What the Customize sheet needs from its host: visibility, how to hide it and the pages it can open.
  *
  * @property showcaseProgress The showcase countdown (0 to 1) when the sheet is only shown (RF-01); null otherwise.
+ * @property ring The home's hold, whose waves become the sheet (D-36); null with no home behind.
+ * @property isFlooding The sheet is opening from those waves.
  */
 data class CustomizeOverlayParams(
     val isVisible: Boolean,
     val onHide: () -> Unit,
     val onOpenPage: (CustomizePage) -> Unit,
-    val showcaseProgress: FloatState? = null
+    val showcaseProgress: FloatState? = null,
+    val ring: HomeHoldRing? = null,
+    val isFlooding: Boolean = false
 )
 
 /**

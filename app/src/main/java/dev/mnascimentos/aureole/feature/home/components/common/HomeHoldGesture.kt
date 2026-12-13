@@ -9,15 +9,16 @@ import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.indication
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.PressInteraction
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.PointerEventPass
@@ -38,12 +39,15 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import dev.mnascimentos.aureole.R
 import dev.mnascimentos.aureole.composable.appitem.model.AppItemRowActions
-import dev.mnascimentos.aureole.core.designsystem.theme.AureoleDS
+import dev.mnascimentos.aureole.core.designsystem.components.AureoleOverlayBackdrop
+import dev.mnascimentos.aureole.core.designsystem.utils.LocalHazeState
+import dev.mnascimentos.aureole.feature.home.model.HomeFloodMetrics
 import dev.mnascimentos.aureole.feature.home.model.HomeHoldCallbacks
 import dev.mnascimentos.aureole.feature.home.model.HomeHoldController
 import dev.mnascimentos.aureole.feature.home.model.HomeHoldEnd
 import dev.mnascimentos.aureole.feature.home.model.HomeHoldHandle
 import dev.mnascimentos.aureole.feature.home.model.HomeHoldMetrics
+import dev.mnascimentos.aureole.feature.home.model.HomeHoldPaths
 import dev.mnascimentos.aureole.feature.home.model.HomeHoldRing
 import dev.mnascimentos.aureole.feature.home.model.HomeHoldStage
 import dev.mnascimentos.aureole.feature.home.model.HomeScreenActions
@@ -52,6 +56,7 @@ import dev.mnascimentos.aureole.feature.home.model.demoHoldStage
 import dev.mnascimentos.aureole.feature.home.model.emptyHoldStage
 import dev.mnascimentos.aureole.feature.home.model.homeHoldStage
 import dev.mnascimentos.aureole.feature.home.model.tutorialHoldStage
+import kotlinx.coroutines.delay
 
 /**
  * The home's hold controller (RF-15, RF-16): one ring for the whole home, [onCustomize] when it closes, the
@@ -181,15 +186,20 @@ fun homeHoldPress(): @Composable (onClick: () -> Unit, onLongClick: () -> Unit) 
 
 /**
  * Draws the hold's effect (RF-15, D-29, D-34), in `onSurfaceHigh`: the outline of the marked component (D-33), then
- * the waves that cross the home on the way to the Customize. When the hold ends it runs the way out, then hides
- * [ring].
+ * the waves that flood the home, darker and blurred, with the color of the Customize sheet (D-36). It goes over the
+ * home, outside what the backdrop blurs. Let go, the waves draw back and hide [ring]; completed, the Customize takes
+ * them ([HomeHoldFloodLayer]).
  */
 @Composable
 fun HomeHoldRingLayer(ring: HomeHoldRing, modifier: Modifier = Modifier) {
-    val color = AureoleDS.colors.onSurfaceHigh
-    val path = remember { Path() }
-    LaunchedEffect(ring, ring.end) {
+    val look = holdLook()
+    val paths = remember { HomeHoldPaths() }
+    val isFlooding by remember(ring) { derivedStateOf { ring.flood != null } }
+    LaunchedEffect(ring, ring.end, isFlooding) {
         val end = ring.end ?: return@LaunchedEffect
+        // A completed hold waits, full, for the Customize to take its waves (D-36).
+        if (isFlooding) return@LaunchedEffect
+        if (end == HomeHoldEnd.CLOSED) delay(HomeFloodMetrics.HANDOFF_TIMEOUT_MS)
         animate(initialValue = 0f, targetValue = 1f, animationSpec = tween(end.durationMs)) { value, _ ->
             ring.fade(value)
         }
@@ -200,13 +210,23 @@ fun HomeHoldRingLayer(ring: HomeHoldRing, modifier: Modifier = Modifier) {
         animationSpec = tween(HomeHoldMetrics.MARK_FADE_MS),
         label = "holdMark"
     )
-    Canvas(modifier = modifier.fillMaxSize().onGloballyPositioned { ring.bounds = it.boundsInWindow() }) {
-        ring.mark?.let { mark ->
-            val ink = color.copy(alpha = color.alpha * markIn * ring.markAlpha)
-            drawHoldMark(bounds = mark.translate(-ring.bounds.topLeft), color = ink)
+    val isDimmed by remember(ring) { derivedStateOf { ring.dim > 0f } }
+    Box(modifier = modifier.fillMaxSize().onGloballyPositioned { ring.bounds = it.boundsInWindow() }) {
+        if (isDimmed) {
+            AureoleOverlayBackdrop(
+                hazeState = LocalHazeState.current,
+                modifier = Modifier.fillMaxSize().graphicsLayer { alpha = ring.dim },
+                scrimsPreview = true
+            )
         }
-        val center = ring.center ?: return@Canvas
-        drawHoldWave(ring = ring, center = center - ring.bounds.topLeft, color = color, path = path)
+        Canvas(modifier = Modifier.fillMaxSize()) {
+            ring.mark?.let { mark ->
+                val ink = look.wave.copy(alpha = look.wave.alpha * markIn * ring.markAlpha)
+                drawHoldMark(bounds = mark.translate(-ring.bounds.topLeft), color = ink)
+            }
+            val center = ring.center ?: return@Canvas
+            if (ring.flood == null) drawHoldWave(ring, center - ring.bounds.topLeft, look, paths)
+        }
     }
 }
 

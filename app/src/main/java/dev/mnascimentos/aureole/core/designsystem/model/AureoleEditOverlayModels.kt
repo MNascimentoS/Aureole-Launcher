@@ -9,6 +9,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import dev.chrisbanes.haze.HazeState
@@ -133,6 +134,10 @@ data class AureoleEditOverlayConfig(
     val followsContentHeight: Boolean = false,
     val contentEndMargin: Dp = 0.dp,
     val pinsPreview: Boolean = true,
+    /** The sheet is already in its place when it opens, its content coming in as this says; null slides it up. */
+    val entrance: OverlaySheetEntrance? = null,
+    /** Where the sheet rests, in the window, each time it is laid out at rest. */
+    val onRestBounds: ((Rect) -> Unit)? = null
 )
 
 /**

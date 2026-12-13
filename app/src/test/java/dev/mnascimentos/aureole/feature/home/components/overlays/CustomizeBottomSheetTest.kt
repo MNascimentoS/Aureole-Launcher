@@ -1,5 +1,7 @@
 package dev.mnascimentos.aureole.feature.home.components.overlays
 
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -12,11 +14,18 @@ import dev.mnascimentos.aureole.core.data.model.LauncherItemType
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleLauncherTheme
 import dev.mnascimentos.aureole.feature.home.components.overlays.model.CustomizeAppearanceRequest
 import dev.mnascimentos.aureole.feature.home.components.overlays.model.CustomizeSheetOptions
+import dev.mnascimentos.aureole.feature.home.model.HomeCustomizeMotion
+import dev.mnascimentos.aureole.feature.home.model.HomeHoldEnd
+import dev.mnascimentos.aureole.feature.home.model.HomeHoldRing
 import dev.mnascimentos.aureole.feature.home.model.HomeScreenActions
 import dev.mnascimentos.aureole.feature.home.model.MainUiState
 import dev.mnascimentos.aureole.feature.home.model.createDefaultHomeScreenActions
+import dev.mnascimentos.aureole.feature.home.model.estimatedSheet
 import dev.mnascimentos.aureole.testing.closeOverlayWithBack
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -335,5 +344,36 @@ class CustomizeBottomSheetTest {
     private fun addFromScreen(label: String) {
         openSheet(label)
         composeTestRule.onNodeWithContentDescription("Add to home, $label").performClick()
+    }
+
+    @Test
+    fun `the waves of a completed hold become the sheet, in its place, and leave (D-36)`() {
+        val ring = HomeHoldRing().apply {
+            bounds = Rect(0f, 0f, 320f, 470f)
+            show(Offset(100f, 20f), 1f)
+            finish(HomeHoldEnd.CLOSED)
+        }
+        composeTestRule.mainClock.autoAdvance = false
+        show(actions = createDefaultHomeScreenActions().copy(customizeMotion = HomeCustomizeMotion(ring)))
+
+        composeTestRule.mainClock.advanceTimeBy(200)
+        assertNotNull(ring.flood)
+        val opening = composeTestRule.onNodeWithText("Layout").getUnclippedBoundsInRoot().top
+
+        composeTestRule.mainClock.advanceTimeBy(1500)
+        assertNull(ring.flood)
+        assertNull(ring.center)
+        val rest = composeTestRule.onNodeWithText("Layout").getUnclippedBoundsInRoot().top
+        assertTrue((rest - opening).value in 0f..18f)
+        assertNotEquals(estimatedSheet(ring.bounds), ring.sheet)
+    }
+
+    @Test
+    fun `opened with no hold, the sheet has no waves (D-36)`() {
+        val ring = HomeHoldRing()
+        show(actions = createDefaultHomeScreenActions().copy(customizeMotion = HomeCustomizeMotion(ring)))
+
+        composeTestRule.onNodeWithText("Layout").assertIsDisplayed()
+        assertNull(ring.flood)
     }
 }

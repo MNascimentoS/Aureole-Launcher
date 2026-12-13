@@ -237,7 +237,14 @@ private fun BoxScope.HomeScreenBody(
     // home get the blur by hand there. On a device `previewBlurSource` is a no-op.
     val isHomeBlurredByOnboarding = onboarding.isChoosingPreset || onboarding.activePicker != null ||
         (onboarding.stage == OnboardingStage.CHECKLIST && onboarding.isChecklistExpanded)
-    val customizeMotion = remember { HomeCustomizeMotion() }
+    // One hold for the whole home: components and empty spots open the Customize when the ring closes (RF-15).
+    val isLandscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
+    val holdController = rememberHomeHoldController(
+        onCustomize = config.actions.onOpenCustomizeBottomSheet,
+        isTutorial = config.uiState.isHoldTutorial(isLandscape),
+        isDemo = config.uiState.isHoldDemo
+    )
+    val customizeMotion = remember(holdController) { HomeCustomizeMotion(holdController.ring) }
     val homeContentHazeModifier = Modifier
         .then(if (isHomeBlurredByOnboarding) Modifier.previewBlurSource() else Modifier)
         .hazeSource(state = config.hazeState)
@@ -255,13 +262,6 @@ private fun BoxScope.HomeScreenBody(
             hazeState = config.hazeState
         )
 
-        // One hold for the whole home: components and empty spots open the Customize when the ring closes (RF-15).
-        val isLandscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
-        val holdController = rememberHomeHoldController(
-            onCustomize = config.actions.onOpenCustomizeBottomSheet,
-            isTutorial = config.uiState.isHoldTutorial(isLandscape),
-            isDemo = config.uiState.isHoldDemo
-        )
         // No global spinner: the grid comes from preferences at once, and app lists show their own
         // skeleton until the first app sync lands (FUE-24).
         Box(modifier = Modifier.fillMaxSize().drawerPullScale(config.drawerDrag).customizeRecede(customizeMotion)) {
@@ -275,9 +275,10 @@ private fun BoxScope.HomeScreenBody(
                     hazeState = config.hazeState,
                 )
             }
-            HomeHoldRingLayer(ring = holdController.ring)
         }
     }
+    // Over the home and outside it: its backdrop blurs the home (D-36).
+    HomeHoldRingLayer(ring = holdController.ring)
 
     val overlaysConfig = HomeOverlaysConfig(
         uiState = config.uiState,

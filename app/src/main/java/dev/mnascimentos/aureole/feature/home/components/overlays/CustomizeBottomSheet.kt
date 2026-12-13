@@ -2,6 +2,7 @@ package dev.mnascimentos.aureole.feature.home.components.overlays
 
 import android.os.SystemClock
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -23,6 +24,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameMillis
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.stringResource
 import dev.mnascimentos.aureole.R
 import dev.mnascimentos.aureole.core.designsystem.components.AureoleEditOverlay
@@ -39,6 +41,9 @@ import dev.mnascimentos.aureole.core.designsystem.theme.AureoleLauncherTheme
 import dev.mnascimentos.aureole.core.designsystem.utils.AureolePreview
 import dev.mnascimentos.aureole.core.designsystem.utils.LocalHazeState
 import dev.mnascimentos.aureole.core.designsystem.utils.reportsSheetScroll
+import dev.mnascimentos.aureole.feature.home.components.common.HomeHoldFloodLayer
+import dev.mnascimentos.aureole.feature.home.components.common.floodEntrance
+import dev.mnascimentos.aureole.feature.home.components.common.rememberCustomizeFlood
 import dev.mnascimentos.aureole.feature.home.components.overlays.extensions.addCustomizeItem
 import dev.mnascimentos.aureole.feature.home.components.overlays.extensions.blockingTouches
 import dev.mnascimentos.aureole.feature.home.components.overlays.extensions.openCustomizeRow
@@ -49,8 +54,10 @@ import dev.mnascimentos.aureole.feature.home.components.overlays.model.Customize
 import dev.mnascimentos.aureole.feature.home.components.overlays.model.CustomizePage
 import dev.mnascimentos.aureole.feature.home.components.overlays.model.CustomizeSheetOptions
 import dev.mnascimentos.aureole.feature.home.components.overlays.model.customizeShowcaseProgress
+import dev.mnascimentos.aureole.feature.home.model.HomeHoldRing
 import dev.mnascimentos.aureole.feature.home.model.HomeScreenActions
 import dev.mnascimentos.aureole.feature.home.model.MainUiState
+import dev.mnascimentos.aureole.feature.home.model.floodOpenDim
 import kotlinx.coroutines.delay
 
 /** Lets the sheet slide out before the caller removes it. */
@@ -90,19 +97,15 @@ fun CustomizeBottomSheet(
         onDispose { motion?.isReceded = false }
     }
 
+    val isFlooding = rememberCustomizeFlood(ring = motion?.ring, isVisible = isVisible)
+
     // The Appearance brings its own backdrop (the settings host's): this one fades while it is up. It stays while
     // the sheet grows into "Add widgets", so the home never shows sharp in between.
     val isBackdropVisible = isVisible &&
         (page == CustomizePage.ADD_WIDGETS || (page == CustomizePage.MAIN && customizeState.internalVisible))
     CompositionLocalProvider(LocalLeftHanded provides uiState.isLeftHandedMode) {
         Box(modifier = modifier.fillMaxSize()) {
-            AnimatedVisibility(
-                visible = isBackdropVisible,
-                enter = fadeIn(tween(BACKDROP_FADE_MS)),
-                exit = fadeOut(tween(BACKDROP_FADE_MS))
-            ) {
-                AureoleOverlayBackdrop(hazeState = LocalHazeState.current, modifier = Modifier.fillMaxSize())
-            }
+            CustomizeBackdrop(isVisible = isBackdropVisible, isFlooding = isFlooding, ring = motion?.ring)
             CustomizeOverlay(
                 uiState = uiState,
                 actions = actions,
@@ -110,7 +113,9 @@ fun CustomizeBottomSheet(
                     isVisible = isVisible && page == CustomizePage.MAIN,
                     onHide = { isVisible = false },
                     onOpenPage = { page = it },
-                    showcaseProgress = showcaseProgress
+                    showcaseProgress = showcaseProgress,
+                    ring = motion?.ring,
+                    isFlooding = isFlooding
                 ),
                 state = customizeState
             )
@@ -137,6 +142,25 @@ fun CustomizeBottomSheet(
             )
         }
     }
+}
+
+/**
+ * The home blurred and dark behind the Customize, and the waves of [ring] that become its sheet. While [isFlooding] the
+ * waves already darkened the home (D-36): the backdrop goes on from there instead of fading in.
+ */
+@Composable
+private fun CustomizeBackdrop(isVisible: Boolean, isFlooding: Boolean, ring: HomeHoldRing?) {
+    AnimatedVisibility(
+        visible = isVisible,
+        enter = if (isFlooding) EnterTransition.None else fadeIn(tween(BACKDROP_FADE_MS)),
+        exit = fadeOut(tween(BACKDROP_FADE_MS))
+    ) {
+        AureoleOverlayBackdrop(
+            hazeState = LocalHazeState.current,
+            modifier = Modifier.fillMaxSize().graphicsLayer { alpha = ring?.flood?.let { floodOpenDim(it.ms) } ?: 1f }
+        )
+    }
+    ring?.let { HomeHoldFloodLayer(ring = it) }
 }
 
 /** Once hidden, waits for the sheet to slide out, then asks to be removed. */
@@ -191,10 +215,13 @@ private fun CustomizeOverlay(
                 showHeaderAction = isShowcase,
                 hasExternalBackdrop = true,
                 isLocked = isShowcase,
-                headerAccessory = showcaseProgress?.let { progress -> { CustomizeShowcaseRing(progress) } }
+                headerAccessory = showcaseProgress?.let { progress -> { CustomizeShowcaseRing(progress) } },
+                entrance = params.ring?.takeIf { params.isFlooding }?.let { remember(it) { floodEntrance(it) } },
+                onRestBounds = params.ring?.let { it::measureSheet }
             ),
             sheetContent = {
                 val scrollState = rememberScrollState()
+                val cascades = remember { !params.isFlooding }
                 Column(
                     modifier = Modifier
                         .blockingTouches(isShowcase)
@@ -206,7 +233,8 @@ private fun CustomizeOverlay(
                             if (isShowcase) return@CustomizeRowsSection
                             actions.openCustomizeRow(item, onOpenPage = params.onOpenPage, onHide = onHide)
                         },
-                        isLeftHanded = uiState.isLeftHandedMode
+                        isLeftHanded = uiState.isLeftHandedMode,
+                        cascades = cascades
                     )
                 }
             }
