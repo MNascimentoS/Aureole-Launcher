@@ -58,6 +58,7 @@ import dev.mnascimentos.aureole.core.designsystem.utils.AureolePreview
 import dev.mnascimentos.aureole.core.designsystem.utils.LocalHazeState
 import dev.mnascimentos.aureole.core.designsystem.utils.previewAlphaOf
 import dev.mnascimentos.aureole.core.designsystem.utils.scrimTapToDismiss
+import kotlin.math.min
 
 private const val ANIMATION_DURATION_MS = 300
 
@@ -66,6 +67,11 @@ private const val SHEET_EXIT_MS = 250
 
 /** Lets the entry spring settle to the pixel instead of stopping 1% short. */
 private const val SHEET_SLIDE_THRESHOLD = 0.001f
+private val OpeningSpec = spring(
+    dampingRatio = Spring.DampingRatioNoBouncy,
+    stiffness = Spring.StiffnessMediumLow,
+    visibilityThreshold = SHEET_SLIDE_THRESHOLD
+)
 
 @Composable
 internal fun OverlayContentBox(
@@ -81,6 +87,8 @@ internal fun OverlayContentBox(
     } else {
         Modifier
     }
+    val isInPlace = params.config.entrance != null
+    val opening = rememberSheetOpening(isAnimated = stateData.effectiveAnimated && !isInPlace, spec = OpeningSpec)
     BoxWithConstraints(
         modifier = Modifier
             .fillMaxSize()
@@ -91,7 +99,7 @@ internal fun OverlayContentBox(
                 hazeState = effectiveHazeState,
                 modifier = Modifier
                     .fillMaxSize()
-                    .fadeWith(stateData)
+                    .fadeWith(stateData, opening)
             )
         }
         val density = LocalDensity.current
@@ -107,13 +115,13 @@ internal fun OverlayContentBox(
 
         val state = AnchoredSheetState(bounds, motion, stateData.isExpanded)
         val maxSheetWidth = params.config.host.maxSheetWidth
-        val hiddenFraction = rememberSheetHiddenFraction(stateData, isInPlace = params.config.entrance != null)
+        val hiddenFraction = rememberSheetHiddenFraction(stateData, isInPlace, opening)
         // Above the sheet the preview only fades as it expands (D-04); next to it (clock-round-13 RF-11) or pinned
         // (clock-round-14 RF-01), never.
         val pins = params.config.pinsPreview && params.previewContent != null
         val alpha: () -> Float = { previewAlphaOf(overlayLayout, motion, stateData.isExpanded, bounds, pins) }
         val preview: @Composable () -> Unit = {
-            PreviewSlot(params.previewContent, alpha, overlayLayout, Modifier.fadeWith(stateData))
+            PreviewSlot(params.previewContent, alpha, overlayLayout, Modifier.fadeWith(stateData, opening))
         }
         val sheet: @Composable () -> Unit = { SheetSurface(stateData, params, bounds, motion) }
         when (overlayLayout) {
@@ -163,8 +171,8 @@ private fun stackedMaxSheetWidthPx(hostMaxSheetWidth: Dp, isLandscape: Boolean):
     )
 }
 
-/** Fades with the overlay as it opens and closes; nothing when animations are off. */
-private fun Modifier.fadeWith(stateData: OverlaySheetStateData): Modifier {
+/** Fades with the overlay as it opens, no further than [opening], and closes; nothing when animations are off. */
+private fun Modifier.fadeWith(stateData: OverlaySheetStateData, opening: () -> Float): Modifier {
     if (!stateData.effectiveAnimated) return this
     return then(
         with(stateData.animScope) {
@@ -173,34 +181,34 @@ private fun Modifier.fadeWith(stateData: OverlaySheetStateData): Modifier {
                 exit = fadeOut(tween(ANIMATION_DURATION_MS))
             )
         }
-    )
+    ).graphicsLayer { alpha = opening().coerceIn(0f, 1f) }
 }
 
 /**
  * How much of the sheet is still below the screen while the overlay opens (1 → 0) or closes (0 → 1). Read in the
- * layout, so the slide only moves the sheet and the preview. Always 0 when animations are off; opening [isInPlace] it
- * goes to 0 at once.
+ * layout, so the slide only moves the sheet and the preview. It never gets ahead of [opening], which skips nothing.
+ * Always 0 when animations are off; opening [isInPlace] it goes to 0 at once.
  */
 @Composable
-private fun rememberSheetHiddenFraction(stateData: OverlaySheetStateData, isInPlace: Boolean): () -> Float {
+private fun rememberSheetHiddenFraction(
+    stateData: OverlaySheetStateData,
+    isInPlace: Boolean,
+    opening: () -> Float
+): () -> Float {
     if (!stateData.effectiveAnimated) return { 0f }
     val shown = stateData.animScope.transition.animateFloat(
         transitionSpec = {
             if (targetState == EnterExitState.Visible && isInPlace) {
                 snap()
             } else if (targetState == EnterExitState.Visible) {
-                spring(
-                    dampingRatio = Spring.DampingRatioNoBouncy,
-                    stiffness = Spring.StiffnessMediumLow,
-                    visibilityThreshold = SHEET_SLIDE_THRESHOLD
-                )
+                OpeningSpec
             } else {
                 tween(durationMillis = SHEET_EXIT_MS, easing = FastOutLinearInEasing)
             }
         },
         label = "sheetSlide"
     ) { state -> if (state == EnterExitState.Visible) 1f else 0f }
-    return remember(shown) { { 1f - shown.value } }
+    return remember(shown, opening) { { 1f - min(shown.value, opening()) } }
 }
 
 /**
