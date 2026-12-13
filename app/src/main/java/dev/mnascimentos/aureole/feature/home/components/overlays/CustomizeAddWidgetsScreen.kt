@@ -7,7 +7,6 @@ import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -15,12 +14,11 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -30,14 +28,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
@@ -47,7 +42,6 @@ import dev.mnascimentos.aureole.R
 import dev.mnascimentos.aureole.core.designsystem.components.AureoleOverlayBackdrop
 import dev.mnascimentos.aureole.core.designsystem.components.AureoleText
 import dev.mnascimentos.aureole.core.designsystem.components.AureoleTextFormatParams
-import dev.mnascimentos.aureole.core.designsystem.icons.ChevronLeft
 import dev.mnascimentos.aureole.core.designsystem.model.LocalLeftHanded
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleDS
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleLauncherTheme
@@ -62,10 +56,10 @@ import dev.mnascimentos.aureole.feature.home.components.overlays.model.SheetReve
 
 /**
  * The "Add widgets" screen (RF-03, print 32): full screen over the home on the theme `background`, a fixed top bar
- * with the round back button and the centered title, and the grid of [CustomizeAddGrid] scrolling below it. It
- * grows out of the Customize sheet and shrinks back into it while [isVisible] changes (D-32); back (button or system)
- * calls [AddWidgetsActions.onBack]. Tapping a card opens its action sheet over the blurred screen, growing from the
- * card, which stays marked (RF-18); its button tells
+ * with just the centered title (D-39), and the grid of [CustomizeAddGrid] scrolling below it. It grows out of the
+ * Customize sheet and shrinks back into it while [isVisible] changes (D-32); the system back calls
+ * [AddWidgetsActions.onBack]. Tapping a card opens its action sheet over the blurred screen, growing from the card,
+ * which stays marked (RF-18); its button tells
  * [AddWidgetsActions.onTakeOff] where the preview is, in the window, then calls [AddWidgetsActions.onAdd]; closing it
  * adds nothing. [initialSelected] opens on a sheet (screenshot tests).
  */
@@ -103,7 +97,6 @@ fun CustomizeAddWidgetsScreen(
             haze = haze,
             isLeftHanded = isLeftHanded,
             selected = selected,
-            onBack = actions.onBack,
             grid = AddWidgetsGridCallbacks(onItem = { selected = it }, onItemBounds = { origin = it })
         )
         AnimatedVisibility(visible = selected != null, enter = fadeIn(), exit = fadeOut()) {
@@ -123,7 +116,6 @@ private fun AddWidgetsContent(
     haze: HazeState,
     isLeftHanded: Boolean,
     selected: CustomizeAddItem?,
-    onBack: () -> Unit,
     grid: AddWidgetsGridCallbacks
 ) {
     Column(
@@ -135,7 +127,7 @@ private fun AddWidgetsContent(
             .pointerInput(Unit) { detectTapGestures { } }
             .statusBarsPadding()
     ) {
-        AddWidgetsTopBar(onBack = onBack)
+        AddWidgetsTopBar()
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -155,37 +147,18 @@ private fun AddWidgetsContent(
 }
 
 @Composable
-private fun AddWidgetsTopBar(onBack: () -> Unit) {
+private fun AddWidgetsTopBar() {
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(vertical = AureoleDS.dimens.xSmall),
+            .padding(horizontal = AureoleDS.dimens.medium, vertical = AureoleDS.dimens.xSmall)
+            .heightIn(min = AureoleDS.dimens.controlHeight),
         contentAlignment = Alignment.Center
     ) {
-        // The back button stays where the system puts an app's back, in both hands (RF-08): the bar is not mirrored.
-        val backDescription = stringResource(R.string.overlay_sheet_page_back)
-        Box(
-            modifier = Modifier
-                .align(Alignment.CenterStart)
-                .padding(start = AureoleDS.dimens.medium)
-                .size(AureoleDS.dimens.controlHeight)
-                .clip(CircleShape)
-                .background(AureoleDS.colors.surfaceVariant)
-                .clickable(role = Role.Button, onClick = onBack)
-                .semantics { contentDescription = backDescription },
-            contentAlignment = Alignment.Center
-        ) {
-            AureoleDS.icons.ChevronLeft(
-                modifier = Modifier.size(AureoleDS.dimens.iconLarge),
-                tint = AureoleDS.colors.onSurfaceHigh
-            )
-        }
         AureoleText(
             text = stringResource(R.string.home_customize_add_widgets_title),
             color = AureoleDS.colors.onSurfaceHigh,
-            modifier = Modifier
-                .padding(horizontal = AureoleDS.dimens.minTouchTarget + AureoleDS.dimens.medium)
-                .semantics { heading() },
+            modifier = Modifier.semantics { heading() },
             format = AureoleTextFormatParams(
                 style = AureoleDS.typography.titleLarge,
                 textAlign = TextAlign.Center,

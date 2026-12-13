@@ -109,21 +109,23 @@ class HomeHoldHandle(
 
     /** How much the hold's wave pushes the component now (D-29), in pixels; zero with no wave on the home. */
     fun wavePush(density: Density): Offset = with(density) {
-        val at = controller.ring.center ?: return Offset.Zero
+        // Still on a weak device, and once the Customize takes the waves: its backdrop blurs a still home (D-37).
+        val ring = controller.ring.takeIf { it.hasWaves && !it.isLight && it.flood == null } ?: return Offset.Zero
+        val at = ring.center ?: return Offset.Zero
         val place = coordinates?.takeIf { it.isAttached } ?: return Offset.Zero
-        val radius = controller.ring.waveRadius(
-            startPx = HomeHoldMetrics.WAVE_START.toPx(),
+        val radius = ring.waveRadius(
+            startPx = HomeHoldMetrics.RING_RADIUS.toPx(),
             overshootPx = HomeHoldMetrics.WAVE_OVERSHOOT.toPx()
         ) ?: return Offset.Zero
         val item = Rect(place.positionInWindow(), place.size.toSize())
         // The waves of a hold under the sheet's edge never get to what is above it (D-36).
-        if (!controller.ring.limit.overlaps(item)) return Offset.Zero
+        if (!ring.limit.overlaps(item)) return Offset.Zero
         holdWavePush(
             item = item,
             center = at,
             radiusPx = radius,
             bandPx = HomeHoldMetrics.WAVE_PUSH_BAND.toPx(),
             pushPx = HomeHoldMetrics.WAVE_PUSH.toPx()
-        ) * controller.ring.alpha
+        ) * (1f - ring.endFraction)
     }
 }

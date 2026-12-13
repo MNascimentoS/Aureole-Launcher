@@ -12,6 +12,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Rect
@@ -19,12 +20,14 @@ import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.graphicsLayer
+import dev.mnascimentos.aureole.core.designsystem.components.overlayBackdropScrim
 import dev.mnascimentos.aureole.core.designsystem.model.OverlaySheetEntrance
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleDS
+import dev.mnascimentos.aureole.core.designsystem.utils.LocalHazeState
 import dev.mnascimentos.aureole.feature.home.model.HomeFlood
 import dev.mnascimentos.aureole.feature.home.model.HomeFloodMetrics
 import dev.mnascimentos.aureole.feature.home.model.HomeHoldLook
-import dev.mnascimentos.aureole.feature.home.model.HomeHoldMetrics
 import dev.mnascimentos.aureole.feature.home.model.HomeHoldPaths
 import dev.mnascimentos.aureole.feature.home.model.HomeHoldRing
 import dev.mnascimentos.aureole.feature.home.model.cornerDrop
@@ -38,6 +41,7 @@ import kotlin.math.min
 @Composable
 internal fun holdLook(): HomeHoldLook = HomeHoldLook(
     wave = AureoleDS.colors.onSurfaceHigh,
+    scrim = overlayBackdropScrim(hasBlur = LocalHazeState.current != null),
     surface = AureoleDS.colors.surface,
     sheetRadius = AureoleDS.dimens.radiusLarge
 )
@@ -50,8 +54,9 @@ internal fun holdLook(): HomeHoldLook = HomeHoldLook(
 internal fun HomeHoldFloodLayer(ring: HomeHoldRing, modifier: Modifier = Modifier) {
     val look = holdLook()
     val paths = remember { HomeHoldPaths() }
-    Canvas(modifier = modifier.fillMaxSize()) {
-        ring.flood?.let { drawFlood(it, ring.bounds, look, paths) }
+    // In a layer of its own: a frame of the flood records nothing else again.
+    Canvas(modifier = modifier.fillMaxSize().graphicsLayer()) {
+        ring.flood?.let { drawFlood(it, ring, look, paths) }
     }
 }
 
@@ -70,6 +75,7 @@ internal fun rememberCustomizeFlood(ring: HomeHoldRing?, isVisible: Boolean): Bo
     }
     LaunchedEffect(ring, isVisible) {
         if (isVisible) {
+            repeat(HomeFloodMetrics.SETTLE_FRAMES) { withFrameNanos { } }
             val end = HomeFloodMetrics.END_MS
             animate(0f, end.toFloat(), animationSpec = tween(end, easing = LinearEasing)) { ms, _ -> ring.drain(ms) }
         }
@@ -87,7 +93,8 @@ internal fun floodEntrance(ring: HomeHoldRing) = OverlaySheetEntrance(
     }
 )
 
-private fun DrawScope.drawFlood(flood: HomeFlood, home: Rect, look: HomeHoldLook, paths: HomeHoldPaths) {
+private fun DrawScope.drawFlood(flood: HomeFlood, ring: HomeHoldRing, look: HomeHoldLook, paths: HomeHoldPaths) {
+    val home = ring.bounds
     val rise = HomeFloodMetrics.DRAIN_RISE.toPx()
     val region = flood.region(rise).translate(-home.topLeft)
     val radius = flood.radius(look.sheetRadius.toPx())
@@ -104,12 +111,13 @@ private fun DrawScope.drawFlood(flood: HomeFlood, home: Rect, look: HomeHoldLook
     drawPath(paths.wave, look.surface)
 
     // A hold under the sheet's edge has no lines behind the front: they all stopped at the same edge.
-    val lines = if (flood.startsAtSheet) HomeHoldMetrics.CRESTS.take(1) else HomeHoldMetrics.CRESTS
+    val lines = if (flood.startsAtSheet) ring.crests.take(1) else ring.crests
     lines.forEachIndexed { index, line ->
         val alpha = line.alpha * floodLineAlpha(index, flood.ms)
         if (alpha <= 0f) return@forEachIndexed
         val lag = index * HomeFloodMetrics.LINE_LAG * HomeFloodMetrics.OPEN_MS
-        val behind = min(0f, flood.region(rise, lag).top - home.top - region.top)
+        // On the edge, not across it: the sheet would cover half the line as it shows.
+        val behind = min(0f, flood.region(rise, lag).top - home.top - region.top) - line.stroke.toPx() / 2
         paths.wave.setToEdge(region, step) { x -> edge(x) + behind }
         drawPath(paths.wave, look.wave.copy(alpha = look.wave.alpha * alpha), style = Stroke(line.stroke.toPx()))
     }

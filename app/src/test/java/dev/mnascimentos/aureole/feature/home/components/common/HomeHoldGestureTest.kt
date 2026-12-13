@@ -11,9 +11,13 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.unit.dp
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleLauncherTheme
+import dev.mnascimentos.aureole.feature.home.model.HomeHoldMetrics
+import dev.mnascimentos.aureole.feature.home.model.HomeHoldRing
 import dev.mnascimentos.aureole.feature.home.model.LocalHomeActions
 import dev.mnascimentos.aureole.feature.home.model.createDefaultHomeScreenActions
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -30,7 +34,9 @@ class HomeHoldGestureTest {
     private var menus = 0
     private var customizes = 0
 
-    private fun show(isTutorial: Boolean = false, isDemo: Boolean = false) {
+    private lateinit var ring: HomeHoldRing
+
+    private fun show(isTutorial: Boolean = false, isDemo: Boolean = false, hasLayer: Boolean = false) {
         composeTestRule.setContent {
             AureoleLauncherTheme {
                 val controller = rememberHomeHoldController(
@@ -38,6 +44,7 @@ class HomeHoldGestureTest {
                     isTutorial = isTutorial,
                     isDemo = isDemo
                 )
+                ring = controller.ring
                 CompositionLocalProvider(
                     LocalHomeActions provides createDefaultHomeScreenActions().copy(holdController = controller)
                 ) {
@@ -45,6 +52,7 @@ class HomeHoldGestureTest {
                         val hold = rememberHomeHold(onMenu = { menus++ }, onClick = { taps++ })
                         Box(modifier = Modifier.size(100.dp).testTag(ITEM).homeHold(hold, customizeLabel = "Customize"))
                     }
+                    if (hasLayer) HomeHoldRingLayer(ring = controller.ring, onWavesArrive = controller.onCustomize)
                 }
             }
         }
@@ -91,6 +99,38 @@ class HomeHoldGestureTest {
         show()
         hold(ITEM, 1_400)
         assertCalls(tap = 0, menu = 0, customize = 1)
+    }
+
+    @Test
+    fun `on the home, the closed circle runs its waves before the Customize opens (D-37)`() {
+        show(hasLayer = true)
+        composeTestRule.mainClock.autoAdvance = false
+        composeTestRule.onNodeWithTag(ITEM).performTouchInput {
+            down(center)
+            advanceEventTime(1_400)
+            up()
+        }
+        composeTestRule.mainClock.advanceTimeBy(HomeHoldMetrics.WAVE_MS / 2L)
+        assertTrue(ring.isTakingHome)
+        assertCalls(tap = 0, menu = 0, customize = 0)
+
+        composeTestRule.mainClock.advanceTimeBy(HomeHoldMetrics.WAVE_MS.toLong())
+        assertTrue(ring.canFlood)
+        assertCalls(tap = 0, menu = 0, customize = 1)
+
+        // Nobody took them: they leave on their own.
+        composeTestRule.mainClock.advanceTimeBy(2_000)
+        assertNull(ring.center)
+        assertCalls(tap = 0, menu = 0, customize = 1)
+    }
+
+    @Test
+    fun `on the home, letting go while the circle fills draws it back with no waves`() {
+        show(hasLayer = true)
+        hold(EMPTY, 1_000)
+
+        assertNull(ring.center)
+        assertCalls(tap = 0, menu = 0, customize = 0)
     }
 
     @Test

@@ -22,11 +22,12 @@ class HomeHoldFloodTest {
     private fun HomeHoldRing.completeAt(at: Offset) {
         show(at, 1f)
         finish(HomeHoldEnd.CLOSED)
+        run(1f)
     }
 
     @Test
     fun `a hold over the sheet floods the whole home`() {
-        ring.show(Offset(150f, 20f), 1f)
+        ring.completeAt(Offset(150f, 20f))
 
         assertFalse(ring.isUnderSheet)
         assertEquals(home, ring.limit)
@@ -35,7 +36,7 @@ class HomeHoldFloodTest {
 
     @Test
     fun `a hold under the edge of the sheet goes only to its limits`() {
-        ring.show(Offset(150f, 380f), 1f)
+        ring.completeAt(Offset(150f, 380f))
 
         assertTrue(ring.isUnderSheet)
         assertEquals(rest, ring.limit)
@@ -67,6 +68,17 @@ class HomeHoldFloodTest {
     }
 
     @Test
+    fun `the Customize takes the waves only once they arrived`() {
+        ring.show(Offset(150f, 20f), 1f)
+        ring.finish(HomeHoldEnd.CLOSED)
+        ring.run(0.9f)
+        assertFalse(ring.canFlood)
+
+        ring.run(1f)
+        assertTrue(ring.canFlood)
+    }
+
+    @Test
     fun `with the system animations off the sheet opens on its own`() {
         val still = HomeHoldRing(isStill = true).apply { bounds = home }
         still.completeAt(Offset(150f, 20f))
@@ -76,24 +88,42 @@ class HomeHoldFloodTest {
     }
 
     @Test
-    fun `the home darkens with the waves, comes back when let go and leaves the rest to the Customize`() {
-        ring.show(Offset(150f, 20f), 0.5f)
-        val half = ring.dim
+    fun `the home darkens with the waves and comes back when nobody takes them`() {
         ring.show(Offset(150f, 20f), 1f)
+        assertEquals(0f, ring.dim, 0f)
+        ring.finish(HomeHoldEnd.CLOSED)
+        ring.run(0.5f)
+        val half = ring.dim
+        ring.run(1f)
         assertTrue(half > 0f && half < ring.dim)
         assertEquals(HomeFloodMetrics.HOLD_DIM, ring.dim, 0.001f)
-        assertEquals(ring.dim, floodOpenDim(0f), 0.001f)
-        assertEquals(1f, floodOpenDim(500f), 0f)
 
-        ring.finish(HomeHoldEnd.CLOSED)
-        ring.startFlood()
-        assertEquals(0f, ring.dim, 0f)
-
-        ring.hide()
-        assertNull(ring.flood)
-        ring.show(Offset(150f, 20f), 1f)
-        ring.finish(HomeHoldEnd.RELEASED)
         ring.fade(1f)
+        assertEquals(0f, ring.dim, 0f)
+    }
+
+    @Test
+    fun `under a flood of the whole home the backdrop is there from the start`() {
+        ring.completeAt(Offset(150f, 20f))
+        ring.startFlood()
+
+        assertEquals(1f, checkNotNull(ring.flood).backdropAlpha, 0f)
+        assertEquals(0f, ring.dim, 0f)
+    }
+
+    @Test
+    fun `over a home in sight the backdrop fades in and the home stays dark until then`() {
+        ring.completeAt(Offset(150f, 380f))
+        ring.startFlood()
+        assertEquals(0f, checkNotNull(ring.flood).backdropAlpha, 0f)
+        assertEquals(HomeFloodMetrics.HOLD_DIM, ring.dim, 0f)
+
+        ring.drain(HomeFloodMetrics.BACKDROP_MS / 2f)
+        assertEquals(0.5f, checkNotNull(ring.flood).backdropAlpha, 0.01f)
+        assertEquals(HomeFloodMetrics.HOLD_DIM, ring.dim, 0f)
+
+        ring.drain(HomeFloodMetrics.BACKDROP_MS.toFloat())
+        assertEquals(1f, checkNotNull(ring.flood).backdropAlpha, 0f)
         assertEquals(0f, ring.dim, 0f)
     }
 

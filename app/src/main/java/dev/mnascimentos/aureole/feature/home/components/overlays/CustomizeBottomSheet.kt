@@ -57,7 +57,6 @@ import dev.mnascimentos.aureole.feature.home.components.overlays.model.customize
 import dev.mnascimentos.aureole.feature.home.model.HomeHoldRing
 import dev.mnascimentos.aureole.feature.home.model.HomeScreenActions
 import dev.mnascimentos.aureole.feature.home.model.MainUiState
-import dev.mnascimentos.aureole.feature.home.model.floodOpenDim
 import kotlinx.coroutines.delay
 
 /** Lets the sheet slide out before the caller removes it. */
@@ -67,7 +66,7 @@ private const val DISMISS_DELAY_MS = 300L
 private const val BACKDROP_FADE_MS = 300
 
 /**
- * Customize sheet: "Adjust" with Layout, Appearance, "Add widgets to home" and Settings (RF-01). Appearance opens its
+ * Customize sheet: Layout, Appearance, "Add widgets to home" and Settings (RF-01). Appearance opens its
  * list in place of the sheet and "Add widgets to home" the full-screen "Add widgets" ([CustomizePage]); closing
  * either comes back to the sheet, at rest.
  *
@@ -157,7 +156,7 @@ private fun CustomizeBackdrop(isVisible: Boolean, isFlooding: Boolean, ring: Hom
     ) {
         AureoleOverlayBackdrop(
             hazeState = LocalHazeState.current,
-            modifier = Modifier.fillMaxSize().graphicsLayer { alpha = ring?.flood?.let { floodOpenDim(it.ms) } ?: 1f }
+            modifier = Modifier.fillMaxSize().graphicsLayer { alpha = ring?.flood?.backdropAlpha ?: 1f }
         )
     }
     ring?.let { HomeHoldFloodLayer(ring = it) }

@@ -65,13 +65,13 @@ class CustomizeBottomSheetTest {
     }
 
     @Test
-    fun `when rendered, should show Adjust and the four rows in order, with nothing after Settings`() {
+    fun `when rendered, should show the four rows in order, with nothing after Settings`() {
         show()
 
         composeTestRule.onNodeWithText("Customize").assertIsDisplayed()
         composeTestRule.onNodeWithText("ADD TO HOME").assertDoesNotExist()
-        val tops = listOf("ADJUST") + ROWS_IN_ORDER
-        val positions = tops.map { composeTestRule.onNodeWithText(it).getUnclippedBoundsInRoot().top }
+        composeTestRule.onNodeWithText("ADJUST").assertDoesNotExist()
+        val positions = ROWS_IN_ORDER.map { composeTestRule.onNodeWithText(it).getUnclippedBoundsInRoot().top }
         assertEquals(positions.sorted(), positions)
         composeTestRule.onNodeWithText("Aureole settings").assertDoesNotExist()
     }
@@ -125,12 +125,12 @@ class CustomizeBottomSheetTest {
         composeTestRule.waitForIdle()
 
         assertEquals(true, appearanceRequest?.isOpen)
-        composeTestRule.onNodeWithText("ADJUST").assertDoesNotExist()
+        composeTestRule.onNodeWithText("Layout").assertDoesNotExist()
 
         composeTestRule.runOnIdle { appearanceRequest?.onClosed?.invoke() }
         composeTestRule.mainClock.advanceTimeBy(DISMISS_WAIT_MS)
 
-        composeTestRule.onNodeWithText("ADJUST").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Layout").assertIsDisplayed()
         assertEquals(0, dismissed)
     }
 
@@ -160,7 +160,7 @@ class CustomizeBottomSheetTest {
         composeTestRule.onNodeWithText("Add widgets").assertIsDisplayed()
         composeTestRule.onNodeWithText("CLOCKS & SYSTEM").assertExists()
         composeTestRule.onNodeWithText("APPS & FOLDERS").assertExists()
-        composeTestRule.onNodeWithText("ADJUST").assertDoesNotExist()
+        composeTestRule.onNodeWithText("Layout").assertDoesNotExist()
         val clocks = composeTestRule.onNodeWithText("CLOCKS & SYSTEM").getUnclippedBoundsInRoot().top
         val apps = composeTestRule.onNodeWithText("APPS & FOLDERS").getUnclippedBoundsInRoot().top
         val quick = composeTestRule.onNodeWithText("Quick button").getUnclippedBoundsInRoot().top
@@ -169,16 +169,17 @@ class CustomizeBottomSheetTest {
     }
 
     @Test
-    fun `when the screen's back is clicked, should come back to the sheet without adding`() {
+    fun `going back from Add widgets, which has no back button, should come back to the sheet without adding`() {
         var dismissed = 0
         show(onDismiss = { dismissed++ })
         composeTestRule.onNodeWithText("Add widgets to home").performScrollTo().performClick()
 
-        composeTestRule.onNodeWithContentDescription("Back").performClick()
+        composeTestRule.onNodeWithContentDescription("Back").assertDoesNotExist()
+        composeTestRule.closeOverlayWithBack()
         composeTestRule.mainClock.advanceTimeBy(DISMISS_WAIT_MS)
 
         composeTestRule.onNodeWithText("Add widgets").assertDoesNotExist()
-        composeTestRule.onNodeWithText("ADJUST").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Layout").assertIsDisplayed()
         assertEquals(0, dismissed)
     }
 
@@ -352,6 +353,7 @@ class CustomizeBottomSheetTest {
             bounds = Rect(0f, 0f, 320f, 470f)
             show(Offset(100f, 20f), 1f)
             finish(HomeHoldEnd.CLOSED)
+            run(1f)
         }
         composeTestRule.mainClock.autoAdvance = false
         show(actions = createDefaultHomeScreenActions().copy(customizeMotion = HomeCustomizeMotion(ring)))

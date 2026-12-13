@@ -36,7 +36,8 @@ object OnboardingMotionSpec {
     const val HAND_EDGE_PULL_END = 0.30f
     const val HAND_EDGE_SLIDE_START = 0.38f
     const val HAND_EDGE_SLIDE_END = 0.83f
-    const val HAND_PRESS_LOOP_MS = 1800
+    const val HAND_PRESS_LOOP_MS = 2400
+    const val HAND_HOLD_LOOP_MS = 1800
 
     // After the right gesture, "Nice!" stays this long and then shrinks into the "Go back" chip (RF-E2, D-04).
     const val COACH_SUCCESS_CARD_MS = 2_000L

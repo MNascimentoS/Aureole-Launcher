@@ -59,7 +59,7 @@ private fun CustomizeCase(
 /**
  * Padrão.
  *
- * "Ajustar" com as quatro linhas: Layout, Aparência, Adicionar widgets à home e Configurações.
+ * As quatro linhas: Layout, Aparência, Adicionar widgets à home e Configurações.
  *
  * @en Default
  */

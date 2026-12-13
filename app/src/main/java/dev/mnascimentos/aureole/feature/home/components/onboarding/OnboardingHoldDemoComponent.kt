@@ -94,7 +94,7 @@ fun OnboardingHoldDemoCard(
 @Composable
 fun OnboardingHoldDemoHand(modifier: Modifier = Modifier) {
     val loopsEnabled = rememberOnboardingLoopsEnabled()
-    val loopMs = OnboardingMotionSpec.HAND_PRESS_LOOP_MS
+    val loopMs = OnboardingMotionSpec.HAND_HOLD_LOOP_MS
     val phase = rememberInfiniteTransition(label = "holdDemoHand").animateFloat(
         initialValue = if (loopsEnabled) 0f else SETTLED_PHASE,
         targetValue = if (loopsEnabled) 1f else SETTLED_PHASE,

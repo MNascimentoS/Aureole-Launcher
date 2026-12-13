@@ -32,7 +32,6 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
-import dev.mnascimentos.aureole.R
 import dev.mnascimentos.aureole.composable.menu.AureoleMenuSectionLabel
 import dev.mnascimentos.aureole.composable.mirror.LeftHandMirror
 import dev.mnascimentos.aureole.core.designsystem.components.AureoleText
@@ -51,7 +50,7 @@ import dev.mnascimentos.aureole.feature.home.components.overlays.model.Customize
 import dev.mnascimentos.aureole.feature.home.components.overlays.model.CustomizeMotionSpec
 
 /**
- * "Adjust" and the four rows of the Customize sheet, one per line (RF-01, RF-07, print 32). Mirrored in the
+ * The four rows of the Customize sheet, one per line, with no label above them (RF-01, RF-07, D-38). Mirrored in the
  * left-handed mode: the icon goes to the right and the chevron to the left (RF-08). They come in as a cascade, unless
  * the sheet opens from the waves of the hold (D-36).
  */
@@ -62,8 +61,7 @@ internal fun CustomizeRowsSection(
     modifier: Modifier = Modifier,
     cascades: Boolean = true
 ) {
-    Column(modifier = modifier.fillMaxWidth()) {
-        AureoleMenuSectionLabel(text = stringResource(R.string.home_customize_section_adjust))
+    Column(modifier = modifier.fillMaxWidth().padding(top = AureoleDS.dimens.small)) {
         LeftHandMirror(isLeftHanded) {
             Column(verticalArrangement = Arrangement.spacedBy(AureoleDS.dimens.xSmall)) {
                 CustomizeAdjustItem.entries.forEachIndexed { index, item ->

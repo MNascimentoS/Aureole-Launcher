@@ -277,8 +277,8 @@ private fun BoxScope.HomeScreenBody(
             }
         }
     }
-    // Over the home and outside it: its backdrop blurs the home (D-36).
-    HomeHoldRingLayer(ring = holdController.ring)
+    // Over the home and outside it, so it is never in what the backdrops blur (D-36).
+    HomeHoldRingLayer(ring = holdController.ring, onWavesArrive = holdController.onCustomize)
 
     val overlaysConfig = HomeOverlaysConfig(
         uiState = config.uiState,

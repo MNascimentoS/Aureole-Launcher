@@ -39,7 +39,7 @@ class HomeTopGrabZoneTest {
     }
 
     @Test
-    fun `when letting go before the waves take the screen, should not open customize`() {
+    fun `when letting go before the circle closes, should not open customize`() {
         var opened = 0
         composeTestRule.setContent {
             AureoleLauncherTheme { HomeTopGrabZone(enabled = true, onCustomize = { opened++ }) }
@@ -51,7 +51,7 @@ class HomeTopGrabZoneTest {
     }
 
     @Test
-    fun `when holding the top zone, should show the home's waves`() {
+    fun `when holding the top zone, should show the home's circle`() {
         lateinit var controller: HomeHoldController
         composeTestRule.setContent {
             AureoleLauncherTheme {

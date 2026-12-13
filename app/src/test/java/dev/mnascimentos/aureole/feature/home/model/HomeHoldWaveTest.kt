@@ -3,11 +3,12 @@ package dev.mnascimentos.aureole.feature.home.model
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** The hold's waves and outline (customize-screen-refactor RF-15, D-29, D-34). */
+/** The hold's circle, waves and outline (customize-screen-refactor RF-15, D-29, D-37). */
 class HomeHoldWaveTest {
 
     private val home = Rect(0f, 0f, 300f, 400f)
@@ -36,17 +37,79 @@ class HomeHoldWaveTest {
     }
 
     @Test
-    fun `closing keeps the progress full and runs the wave off the screen`() {
-        ring.show(Offset.Zero, 1f)
+    fun `while the circle fills there are no waves and the home is as it was`() {
+        ring.show(Offset.Zero, 0.9f)
+
+        assertNull(ring.waveRadius(64f, 160f))
+        assertEquals(0f, ring.dim, 0f)
+        assertFalse(ring.hasWaves)
+        assertFalse(ring.isTakingHome)
+    }
+
+    @Test
+    fun `the closed circle becomes the waves, which cross the home on their own`() {
+        ring.show(Offset.Zero, 0.97f)
         ring.finish(HomeHoldEnd.CLOSED)
         // The end of the gesture comes next and does not turn it into a release.
         ring.finish(HomeHoldEnd.RELEASED)
-        ring.fade(0.5f)
 
         assertEquals(HomeHoldEnd.CLOSED, ring.end)
         assertEquals(1f, ring.shownProgress, 0f)
-        assertEquals(0.5f, ring.alpha, 0.01f)
-        assertEquals(580f, checkNotNull(ring.waveRadius(58f, 160f)), 0.01f)
+        assertTrue(ring.isTakingHome)
+        assertEquals(64f, checkNotNull(ring.waveRadius(64f, 160f)), 0.01f)
+
+        ring.run(1f)
+        assertEquals(500f, checkNotNull(ring.waveRadius(64f, 160f)), 0.01f)
+    }
+
+    @Test
+    fun `waves nobody took run off the screen and let the home go`() {
+        ring.show(Offset.Zero, 1f)
+        ring.finish(HomeHoldEnd.CLOSED)
+        ring.run(1f)
+        ring.fade(0.5f)
+
+        assertEquals(580f, checkNotNull(ring.waveRadius(64f, 160f)), 0.01f)
+        assertFalse(ring.isTakingHome)
+    }
+
+    @Test
+    fun `a new hold starts with no waves`() {
+        ring.show(Offset.Zero, 1f)
+        ring.finish(HomeHoldEnd.CLOSED)
+        ring.run(0.7f)
+        ring.show(Offset.Zero, 0.1f)
+
+        assertEquals(0f, ring.wave, 0f)
+        assertFalse(ring.hasWaves)
+    }
+
+    @Test
+    fun `with nothing to draw them there are no waves`() {
+        val alone = HomeHoldRing()
+        alone.show(Offset.Zero, 1f)
+        alone.finish(HomeHoldEnd.CLOSED)
+
+        assertFalse(alone.hasWaves)
+    }
+
+    @Test
+    fun `a weak device draws fewer lines`() {
+        assertEquals(HomeHoldMetrics.CRESTS, ring.crests)
+        assertEquals(HomeHoldMetrics.CRESTS.take(2), HomeHoldRing(isLight = true).crests)
+    }
+
+    @Test
+    fun `the front leaves as the circle and is a wave soon after`() {
+        assertEquals(0f, HomeHoldFront(64f, 0f).lift, 0f)
+        assertEquals(1f, HomeHoldFront(64f, 0.5f).lift, 0f)
+    }
+
+    @Test
+    fun `what follows the front is gone when it arrives`() {
+        assertEquals(0f, HomeHoldFront(64f, 0f).wake, 0f)
+        assertEquals(1f, HomeHoldFront(64f, 0.5f).wake, 0f)
+        assertEquals(0f, HomeHoldFront(64f, 1f).wake, 0f)
     }
 
     @Test
@@ -71,9 +134,12 @@ class HomeHoldWaveTest {
 
     @Test
     fun `with the system animations off there are no waves and the outline stays`() {
-        val still = HomeHoldRing(isStill = true)
+        val still = HomeHoldRing(isStill = true).apply { bounds = home }
         still.show(Offset.Zero, 0.6f)
+        assertEquals(0.6f, still.shownProgress, 0f)
+        still.finish(HomeHoldEnd.CLOSED)
 
+        assertFalse(still.hasWaves)
         assertEquals(1f, still.markAlpha, 0f)
         assertNull(still.waveRadius(58f, 160f))
     }
@@ -89,7 +155,7 @@ class HomeHoldWaveTest {
     }
 
     @Test
-    fun `the outline is whole while the component is marked and gone by half of the waves`() {
+    fun `the outline is whole while the component is marked and gone by half of the circle`() {
         ring.mark = Rect(10f, 10f, 60f, 40f)
         assertEquals(1f, ring.markAlpha, 0f)
 

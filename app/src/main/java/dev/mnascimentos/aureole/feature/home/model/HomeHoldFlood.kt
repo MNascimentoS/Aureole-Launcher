@@ -25,9 +25,15 @@ object HomeFloodMetrics {
     /** The flood is as opaque as the sheet past this share of the waves. */
     const val FILL_AT = 0.75f
 
-    /** The home is this dark when the waves arrive, and fully dark this long after the Customize opens. */
+    /**
+     * The home is this dark when the waves arrive, with no blur: it would be redone at every frame of a moving home.
+     * Blurred and fully dark, the backdrop of the Customize comes in this long after it opens, over a still home.
+     */
     const val HOLD_DIM = 0.85f
-    const val DIM_MS = 160
+    const val BACKDROP_MS = 160
+
+    /** The flood waits for the first frames of the Customize, the heaviest ones, before it drains. */
+    const val SETTLE_FRAMES = 2
 
     /** The content of the sheet comes in while the flood drains, from a little above its place. */
     const val CONTENT_DELAY_MS = 157
@@ -56,8 +62,8 @@ object HomeFloodMetrics {
     const val SHEET_SHARE = 0.58f
 }
 
-/** The color of the waves, and the color and top corners of the sheet they become. */
-data class HomeHoldLook(val wave: Color, val surface: Color, val sheetRadius: Dp)
+/** The color of the waves, what darkens the home behind them, and the color and top corners of the sheet. */
+data class HomeHoldLook(val wave: Color, val scrim: Color, val surface: Color, val sheetRadius: Dp)
 
 /** Paths the hold draws with, reused from frame to frame. */
 class HomeHoldPaths {
@@ -81,10 +87,6 @@ fun floodDrain(ms: Float): Float {
 
 /** How dark the home is while the waves cross it, at [progress] (0 to 1). */
 fun floodHoldDim(progress: Float): Float = HomeFloodMetrics.HOLD_DIM * smoothStep(progress)
-
-/** How dark the home is [ms] after the Customize opened. */
-fun floodOpenDim(ms: Float): Float =
-    HomeFloodMetrics.HOLD_DIM + (1f - HomeFloodMetrics.HOLD_DIM) * (ms / HomeFloodMetrics.DIM_MS).coerceIn(0f, 1f)
 
 /** How opaque the flood is while the waves cross the home. */
 fun floodFill(progress: Float): Float = smoothStep(progress / HomeFloodMetrics.FILL_AT)
@@ -110,6 +112,17 @@ fun estimatedSheet(home: Rect): Rect =
  * ripples.
  */
 class HomeFlood(val ms: Float, val from: Rect, val to: Rect, val startsAtSheet: Boolean) {
+    /**
+     * How visible the backdrop of the Customize is. Under a flood of the whole home it is there from the start, with
+     * nobody seeing it arrive; over a home still in sight it fades in.
+     */
+    val backdropAlpha: Float
+        get() = if (startsAtSheet) (ms / HomeFloodMetrics.BACKDROP_MS).coerceIn(0f, 1f) else 1f
+
+    /** How dark the waves keep the home, until that backdrop covers it. */
+    val holdDim: Float
+        get() = if (backdropAlpha < 1f) HomeFloodMetrics.HOLD_DIM else 0f
+
     /** What the flood covers now, its edge still flat; [lagMs] behind for the lines that follow it. */
     fun region(risePx: Float, lagMs: Float = 0f): Rect {
         val start = if (startsAtSheet) from else from.copy(top = from.top - risePx)

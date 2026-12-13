@@ -85,7 +85,7 @@ enum class CustomizeAddItem(
 }
 
 /**
- * The rows of the Customize sheet under "Adjust", in order (RF-01, print 32).
+ * The rows of the Customize sheet, in order (RF-01, print 32).
  *
  * @property labelRes Name of the row.
  * @property descriptionRes One-line description under the name.

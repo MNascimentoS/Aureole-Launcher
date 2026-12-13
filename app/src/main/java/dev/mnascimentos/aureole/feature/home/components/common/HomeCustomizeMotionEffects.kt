@@ -8,6 +8,7 @@ import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -29,11 +30,17 @@ import dev.mnascimentos.aureole.feature.home.model.HomeMotionMetrics
 import dev.mnascimentos.aureole.feature.home.model.landingStart
 import kotlinx.coroutines.flow.first
 
-/** The home steps back while the Customize is up, and comes forward when it closes (D-32). */
+/**
+ * The home steps back while the Customize is up, and comes forward when it closes (D-32). With the waves of a hold it
+ * steps back under them, so it is still by the time the Customize blurs it (D-37).
+ */
 @Composable
 fun Modifier.customizeRecede(motion: HomeCustomizeMotion): Modifier {
+    val isReceded by remember(motion) {
+        derivedStateOf { motion.isReceded || motion.ring?.isTakingHome == true }
+    }
     val scale by animateFloatAsState(
-        targetValue = if (motion.isReceded) HomeMotionMetrics.RECEDE_SCALE else 1f,
+        targetValue = if (isReceded) HomeMotionMetrics.RECEDE_SCALE else 1f,
         animationSpec = tween(HomeMotionMetrics.RECEDE_MS, easing = FastOutSlowInEasing),
         label = "customizeRecede"
     )

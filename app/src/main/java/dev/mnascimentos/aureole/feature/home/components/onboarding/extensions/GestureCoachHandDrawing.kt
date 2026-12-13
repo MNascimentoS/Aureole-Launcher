@@ -8,6 +8,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import dev.mnascimentos.aureole.feature.home.components.common.drawHoldCircle
 import dev.mnascimentos.aureole.feature.home.components.common.drawHoldFront
 import dev.mnascimentos.aureole.feature.home.components.common.drawHoldMark
 import dev.mnascimentos.aureole.feature.home.components.onboarding.model.EdgeScrubPath
@@ -25,6 +26,9 @@ private const val SWIPE_START_Y = 0.78f
 /** Below the coach card, so the finger and its trail never pass under it. */
 private const val PRESS_Y = 0.6f
 private const val FADE_OUT_START = 0.8f
+
+/** When the circle of the "touch and hold" closes; the waves take the rest of the loop. */
+private const val PRESS_CLOSE = 0.55f
 
 /** The "hold and let go" loop (D-33): when the outline of the item shows, and when the finger lifts. */
 private const val HOLD_MARK_START = 0.25f
@@ -88,14 +92,22 @@ internal fun DrawScope.drawEdgeScrub(phase: State<Float>, isLeftHandedMode: Bool
     drawFinger(finger, alpha, color)
 }
 
-/** A finger holds an empty spot and the home's own waves leave it (customize-screen-refactor RF-16, D-34). */
+/**
+ * A finger holds an empty spot: the home's own circle fills around it and, closed, becomes the waves
+ * (customize-screen-refactor RF-16, D-37).
+ */
 internal fun DrawScope.drawPressAndHold(phase: State<Float>, loopMs: Int, color: Color, path: Path) {
     val center = Offset(size.width / 2, size.height * PRESS_Y)
-    val progress = (phase.value / FADE_OUT_START).coerceIn(0f, 1f)
     val alpha = fadeFor(phase.value, loopMs)
-    val reach = holdWaveReach(center, Rect(Offset.Zero, size))
-    val radius = holdWaveRadius(progress, HomeHoldMetrics.WAVE_START.toPx(), reach)
-    drawHoldFront(HomeHoldFront(radius, progress), center, color.copy(alpha = alpha), path)
+    val ink = color.copy(alpha = alpha)
+    if (phase.value < PRESS_CLOSE) {
+        drawHoldCircle(center, phase.value / PRESS_CLOSE, ink)
+    } else {
+        val progress = ((phase.value - PRESS_CLOSE) / (1f - PRESS_CLOSE)).coerceIn(0f, 1f)
+        val reach = holdWaveReach(center, Rect(Offset.Zero, size))
+        val radius = holdWaveRadius(progress, HomeHoldMetrics.RING_RADIUS.toPx(), reach)
+        drawHoldFront(HomeHoldFront(radius, progress), center, ink, path)
+    }
     drawFinger(center, alpha, color)
 }
 
