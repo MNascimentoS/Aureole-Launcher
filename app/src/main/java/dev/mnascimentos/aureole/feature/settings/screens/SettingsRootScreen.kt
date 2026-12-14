@@ -216,9 +216,12 @@ private fun SettingsTwoPanes(
                 .heightIn(min = areaHeight),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.Center) {
+            // The room left goes around the list: a weight on the list itself would squash the last card, not scroll.
+            Spacer(modifier = Modifier.weight(1f))
+            Box(modifier = Modifier.padding(vertical = AureoleDS.dimens.medium)) {
                 SettingsNavigationList(navigation)
             }
+            Spacer(modifier = Modifier.weight(1f))
             SecretThankYou(
                 shine = header.shine,
                 modifier = header.secret.thankYou.padding(
