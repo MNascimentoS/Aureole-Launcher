@@ -46,7 +46,7 @@ Caminhos relativos a `app/src/main/java/dev/mnascimentos/aureole/` (`M/`). Só e
 | 6 | `FolderAppPickerDialog`, `EditFolderDialog` | `isAddAppToFolderDialogVisible`, `isRenameFolderDialogVisible` | idem |
 | 7 | `AppItemBottomSheet` (container/pasta), `ContainerFolderBottomSheet`, `WidgetStackBottomSheet` | `activeContainerAppBottomSheet`, `activeFolderAppBottomSheet`, `activeContainerFolderBottomSheet`, `activeWidgetStackBottomSheet` | HomeScreenFolderOverlayComponents.kt |
 | 8 | `QuickButtonSettings/Appearance` e `ShortcutSelection` sheets | `showQuickButton*`, `showShortcutSelectionBottomSheet` | components/quickbutton/HomeScreenQuickButtonOverlays.kt |
-| 9 | `CustomizeBottomSheet`, `EditClockBottomSheet` | `showCustomizeBottomSheet`, `showEditClockBottomSheet` | HomeScreen.kt (`HomeOverlaysDialogsAndErrors`) |
+| 9 | `CustomizeBottomSheet`, `EditClockBottomSheet` | `showCustomizeBottomSheet` (deixa de contar como camada com `isCustomizeLeaving`, quando só o "Desfazer" fica), `showEditClockBottomSheet` | HomeScreen.kt (`HomeOverlaysDialogsAndErrors`) |
 | 10 | `EditWidgetGroupScreen`/`EditGridItemDialog`, `EditContainerScreen` (sheet do grupo; abre sozinha ao adicionar um grupo, `editingContainerIsNew`) | `editingGridItem`, `isEditContainerDialogVisible` | idem |
 | 11 | `AddContainerDialog` ("Adicionar componente", subtítulos, "Comece aqui" com `!isContainerTipsSeen`; por último, sobre as sheets de edição) | `showAddContainerDialog` | idem |
 | 12 | `HomeUndoSnackbar` | `undoSnackbar` | HomeScreen.kt |

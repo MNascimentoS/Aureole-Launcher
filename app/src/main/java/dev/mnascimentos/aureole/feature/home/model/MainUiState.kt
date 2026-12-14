@@ -131,6 +131,8 @@ data class MainUiState(
     val editingGridItem: LauncherItemState? = null,
     val showAddContainerDialog: Boolean = false,
     val showCustomizeBottomSheet: Boolean = false,
+    /** The Customize is sliding out, or only its Undo is left: nothing of it covers the home any more. */
+    val isCustomizeLeaving: Boolean = false,
     val showEditClockBottomSheet: Boolean = false,
     /** The grid item id of the clock the clock editor changes; null edits the clock fields above (the default). */
     val editingClockId: String? = null,
@@ -237,7 +239,7 @@ private val MainUiState.hasOverlayBesidesDrawer: Boolean
             isAddAppToFolderDialogVisible ||
             isRenameFolderDialogVisible
         val isFolderOrSheetActive = showReleaseNotesBottomSheet ||
-            showCustomizeBottomSheet ||
+            (showCustomizeBottomSheet && !isCustomizeLeaving) ||
             showEditClockBottomSheet ||
             showQuickButtonSettingsBottomSheet ||
             showQuickButtonAppearanceBottomSheet ||

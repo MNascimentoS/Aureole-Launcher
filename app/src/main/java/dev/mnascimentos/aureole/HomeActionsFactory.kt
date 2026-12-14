@@ -82,6 +82,7 @@ import dev.mnascimentos.aureole.feature.home.extensions.changePalette
 import dev.mnascimentos.aureole.feature.home.extensions.onUndo
 import dev.mnascimentos.aureole.feature.home.extensions.onUndoExpired
 import dev.mnascimentos.aureole.feature.home.extensions.setAllAppsDrawerOpen
+import dev.mnascimentos.aureole.feature.home.extensions.setCustomizeLeaving
 import dev.mnascimentos.aureole.feature.home.extensions.setShowCustomizeBottomSheet
 import dev.mnascimentos.aureole.feature.home.grid.extensions.addGridItem
 import dev.mnascimentos.aureole.feature.home.grid.extensions.cancelGridEditMode
@@ -238,6 +239,7 @@ class HomeActionsFactory(
             onSetShowLabels = { listId, show -> viewModel.setShowLabels(listId, show) },
             onOpenCustomizeBottomSheet = { viewModel.setShowCustomizeBottomSheet(true) },
             onCloseCustomizeBottomSheet = { viewModel.setShowCustomizeBottomSheet(false) },
+            onCustomizeLeaving = { viewModel.setCustomizeLeaving(it) },
             onOpenEditClockBottomSheet = { clockId -> viewModel.openEditClockBottomSheet(clockId) },
             onCloseEditClockBottomSheet = { viewModel.closeEditClockBottomSheet() },
             onDismissClockSaveHint = { viewModel.dismissClockSaveHint() },

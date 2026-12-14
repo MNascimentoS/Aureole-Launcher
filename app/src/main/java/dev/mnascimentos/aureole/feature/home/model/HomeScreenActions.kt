@@ -103,6 +103,8 @@ data class HomeScreenActions(
 
     val onOpenCustomizeBottomSheet: () -> Unit = {},
     val onCloseCustomizeBottomSheet: () -> Unit = {},
+    /** Whether the Customize is sliding out; [onCloseCustomizeBottomSheet] comes once it, and its Undo, are gone. */
+    val onCustomizeLeaving: (Boolean) -> Unit = {},
 
     // Clock Customization Actions
     /** Opens the clock editor for the clock with this grid item id; null edits the default clock look. */
