@@ -35,6 +35,7 @@ import dev.mnascimentos.aureole.core.designsystem.model.AureoleEditOverlayParams
 import dev.mnascimentos.aureole.core.designsystem.model.AureoleEditOverlayState
 import dev.mnascimentos.aureole.core.designsystem.model.LOGO_RING_LOGO_FRACTION_LARGE
 import dev.mnascimentos.aureole.core.designsystem.model.LocalLeftHanded
+import dev.mnascimentos.aureole.core.designsystem.model.OverlayHostSpec
 import dev.mnascimentos.aureole.core.designsystem.model.rememberAureoleEditOverlayState
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleDS
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleLauncherTheme
@@ -65,6 +66,9 @@ private const val DISMISS_DELAY_MS = 300L
 
 /** Same fade as the backdrop of a single sheet. */
 private const val BACKDROP_FADE_MS = 300
+
+/** Most of the screen the sheet takes, at rest and expanded. */
+private const val CUSTOMIZE_HEIGHT_FRACTION = 0.9f
 
 /**
  * Customize sheet: Layout, Appearance, Behavior, "Add widgets to home" and Settings (RF-01, D-43). Appearance and
@@ -232,6 +236,11 @@ private fun CustomizeOverlay(
                 // for the countdown ring.
                 showHeaderAction = isShowcase,
                 hasExternalBackdrop = true,
+                // It opens showing every row, no taller than them: at rest up to the height of an expanded sheet, and
+                // in landscape all the height there is (D-47).
+                restHeightFraction = CUSTOMIZE_HEIGHT_FRACTION,
+                expandedHeightFraction = CUSTOMIZE_HEIGHT_FRACTION,
+                host = OverlayHostSpec(isTallInLandscape = true),
                 isLocked = isShowcase,
                 headerAccessory = showcaseProgress?.let { progress -> { CustomizeShowcaseRing(progress) } },
                 entrance = params.ring?.takeIf { params.isFlooding }?.let { remember(it) { floodEntrance(it) } },

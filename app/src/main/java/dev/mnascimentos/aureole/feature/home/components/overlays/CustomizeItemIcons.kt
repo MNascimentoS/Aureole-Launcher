@@ -54,11 +54,11 @@ internal fun CustomizeItemIcon(item: CustomizeAdjustItem, tint: Color, modifier:
         // The same icon as the Behavior card of the settings.
         CustomizeAdjustItem.BEHAVIOR -> icons.Star(modifier, tint)
         CustomizeAdjustItem.ADD_WIDGETS -> icons.AddNew(modifier, tint)
-        // The wide Aureole logo ignores the square size and keeps its own proportion at the icon box width.
+        // The wide Aureole logo ignores the square size and keeps its own proportion, with air inside the icon box.
         CustomizeAdjustItem.SETTINGS -> icons.Logo(
             modifier = modifier
                 .wrapContentSize(unbounded = true)
-                .width(AureoleDS.dimens.iconHuge)
+                .width(AureoleDS.dimens.iconXLargeMedium)
                 .aspectRatio(LOGO_ASPECT_RATIO),
             tint = tint
         )

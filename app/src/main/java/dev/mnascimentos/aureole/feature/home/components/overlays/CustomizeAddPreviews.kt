@@ -3,7 +3,6 @@ package dev.mnascimentos.aureole.feature.home.components.overlays
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -13,7 +12,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.wrapContentSize
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
@@ -33,8 +32,6 @@ import dev.mnascimentos.aureole.core.data.model.QuickButtonModel
 import dev.mnascimentos.aureole.core.data.repository.SettingsRepository
 import dev.mnascimentos.aureole.core.designsystem.components.AureoleText
 import dev.mnascimentos.aureole.core.designsystem.components.AureoleTextFormatParams
-import dev.mnascimentos.aureole.core.designsystem.icons.Folder
-import dev.mnascimentos.aureole.core.designsystem.icons.Plus
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleDS
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleLauncherTheme
 import dev.mnascimentos.aureole.core.designsystem.utils.AureolePreview
@@ -49,13 +46,14 @@ private const val PREVIEW_APPS = 3
 /**
  * The preview of [item] in its action sheet (RF-18, D-18 A): the component itself, with the current theme, font and
  * glass, at its real size and with no touch, over the home's dark background, cut at [CustomizeMetrics.PREVIEW_HEIGHT].
+ * The group and the calendar, shorter than that, take their own height, so no empty band is left around them (D-48).
  */
 @Composable
 internal fun CustomizeAddPreview(item: CustomizeAddItem, modifier: Modifier = Modifier) {
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .height(CustomizeMetrics.PREVIEW_HEIGHT)
+            .then(if (item.hugsPreview) Modifier else Modifier.height(CustomizeMetrics.PREVIEW_HEIGHT))
             .clip(RoundedCornerShape(AureoleDS.dimens.radiusMedium))
             .background(AureoleDS.colors.background),
         contentAlignment = Alignment.Center
@@ -81,46 +79,25 @@ internal fun CustomizeAddPreview(item: CustomizeAddItem, modifier: Modifier = Mo
     }
 }
 
-/** The group editor's tiles in a row: the apps, a folder and the dashed "+", inside the dashed outline. */
+/** The items whose preview is as tall as what it shows. */
+private val CustomizeAddItem.hugsPreview: Boolean
+    get() = this == CustomizeAddItem.CONTAINER || this == CustomizeAddItem.WIDGETS
+
+/** The group's items in a row, all the same size: the apps and a folder, spread inside the dashed outline. */
 @Composable
 private fun GroupPreview(apps: List<AppInfo>) {
     Row(
         modifier = Modifier
+            .fillMaxWidth()
+            .padding(AureoleDS.dimens.xSmall)
             .aureoleDashedBorder()
-            .padding(AureoleDS.dimens.xSmall),
-        horizontalArrangement = Arrangement.spacedBy(AureoleDS.dimens.xSmall)
+            .padding(AureoleDS.dimens.small),
+        horizontalArrangement = Arrangement.SpaceEvenly
     ) {
-        apps.forEach { app -> GroupTile { AureoleAppIcon(app = app, size = AureoleDS.dimens.iconHuge) } }
-        GroupTile {
-            AureoleDS.icons.Folder(
-                modifier = Modifier.size(AureoleDS.dimens.iconLarge),
-                tint = AureoleDS.colors.onSurfaceHigh
-            )
-        }
-        Box(
-            modifier = Modifier
-                .size(CustomizeMetrics.GROUP_TILE)
-                .aureoleDashedBorder(),
-            contentAlignment = Alignment.Center
-        ) {
-            AureoleDS.icons.Plus(
-                modifier = Modifier.size(AureoleDS.dimens.iconMedium),
-                tint = AureoleDS.colors.onSurfaceMedium
-            )
-        }
+        val tile = Modifier.weight(1f, fill = false)
+        apps.forEach { app -> GroupTile(tile) { AureoleAppIcon(app = app, size = AureoleDS.dimens.iconHuge) } }
+        GroupTile(tile) { FolderGlyph() }
     }
-}
-
-@Composable
-private fun GroupTile(content: @Composable BoxScope.() -> Unit) {
-    Box(
-        modifier = Modifier
-            .size(CustomizeMetrics.GROUP_TILE)
-            .clip(RoundedCornerShape(AureoleDS.dimens.radiusMedium))
-            .background(AureoleDS.colors.surfaceVariant),
-        contentAlignment = Alignment.Center,
-        content = content
-    )
 }
 
 /** The glass card of the apps list: "FAVORITES" and the first apps. */
@@ -144,22 +121,18 @@ private fun ScrollGroupPreview(apps: List<AppInfo>) {
                 HomeClockHeader(
                     config = ClockHeaderConfig(style = SettingsRepository.DEFAULT_CLOCK_STYLE),
                     isCentered = true,
-                    modifier = Modifier.height(CustomizeMetrics.GROUP_TILE * 2)
+                    modifier = Modifier.height(CustomizeMetrics.SCROLL_CLOCK_HEIGHT)
                 )
             }
             ScrollBlock {
                 Row(horizontalArrangement = Arrangement.spacedBy(AureoleDS.dimens.xSmall)) {
                     apps.forEach { app -> AureoleAppIcon(app = app, size = AureoleDS.dimens.iconHuge) }
-                    GroupTile {
-                        AureoleDS.icons.Folder(
-                            modifier = Modifier.size(AureoleDS.dimens.iconMedium),
-                            tint = AureoleDS.colors.onSurfaceHigh
-                        )
-                    }
+                    // As big as the apps next to it.
+                    GroupTile(Modifier.size(AureoleDS.dimens.iconHuge)) { FolderGlyph() }
                 }
             }
             ScrollBlock {
-                Column {
+                Column(modifier = Modifier.fillMaxWidth()) {
                     PreviewSectionLabel()
                     apps.take(2).forEach { app -> AppLine(app) }
                 }
@@ -212,7 +185,7 @@ private fun AppLine(app: AppInfo) {
 private fun CutPreview(hasScrollbar: Boolean = false, content: @Composable () -> Unit) {
     val background = AureoleDS.colors.background
     Box(modifier = Modifier.fillMaxSize()) {
-        Box(modifier = Modifier.fillMaxWidth().wrapContentSize(Alignment.TopCenter, unbounded = true)) { content() }
+        Box(modifier = Modifier.fillMaxWidth().wrapContentHeight(Alignment.Top, unbounded = true)) { content() }
         Box(
             modifier = Modifier
                 .align(Alignment.BottomCenter)
@@ -224,7 +197,8 @@ private fun CutPreview(hasScrollbar: Boolean = false, content: @Composable () ->
             Box(
                 modifier = Modifier
                     .align(Alignment.TopEnd)
-                    .padding(AureoleDS.dimens.xSmall)
+                    // In the margin the card leaves, not over it.
+                    .padding(horizontal = AureoleDS.dimens.xxSmall, vertical = AureoleDS.dimens.medium)
                     .width(CustomizeMetrics.SCROLLBAR_WIDTH)
                     .fillMaxHeight(CustomizeMetrics.SCROLLBAR_FRACTION)
                     .clip(CircleShape)

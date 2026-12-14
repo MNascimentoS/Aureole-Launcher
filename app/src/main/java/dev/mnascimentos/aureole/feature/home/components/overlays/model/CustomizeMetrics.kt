@@ -1,7 +1,6 @@
 package dev.mnascimentos.aureole.feature.home.components.overlays.model
 
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 
 /** Sizes of the Customize flow with no design-system token (RF-01, RF-03, RF-18; print 08). */
 object CustomizeMetrics {
@@ -23,8 +22,8 @@ object CustomizeMetrics {
     /** Tile of an item in the group preview, the group editor's. */
     val GROUP_TILE = 52.dp
 
-    /** Clock line in the small clock of the scrolling group preview. */
-    val SCROLL_CLOCK_TEXT = 28.sp
+    /** The small clock of the scrolling group preview: low enough for the next components to show under it (D-48). */
+    val SCROLL_CLOCK_HEIGHT = 56.dp
 
     /** Width of the scrollbar of the scrolling group preview. */
     val SCROLLBAR_WIDTH = 3.dp

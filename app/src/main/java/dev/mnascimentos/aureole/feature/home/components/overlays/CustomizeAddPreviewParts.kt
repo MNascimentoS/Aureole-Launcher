@@ -2,10 +2,12 @@ package dev.mnascimentos.aureole.feature.home.components.overlays
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
@@ -16,6 +18,7 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.text.style.TextAlign
 import dev.mnascimentos.aureole.core.designsystem.components.AureoleText
 import dev.mnascimentos.aureole.core.designsystem.components.AureoleTextFormatParams
+import dev.mnascimentos.aureole.core.designsystem.icons.Folder
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleDS
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleLauncherTheme
 import dev.mnascimentos.aureole.core.designsystem.utils.AureolePreview
@@ -28,7 +31,7 @@ import java.text.DateFormatSymbols
 internal fun CalendarWidgetPreview() {
     val locale = LocalConfiguration.current.locales[0]
     val symbols = DateFormatSymbols.getInstance(locale)
-    GlassCard(modifier = Modifier.padding(AureoleDS.dimens.small)) {
+    GlassCard {
         AureoleText(
             text = symbols.months.first(),
             color = AureoleDS.colors.onSurfaceHigh,
@@ -73,19 +76,41 @@ private fun CalendarRow(cells: List<String>, isHeader: Boolean = false) {
     }
 }
 
-/** The glass card the apps list and widgets sit on. */
+/** The glass card the apps list and widgets sit on: it fills the preview area, with the same thin margin all round. */
 @Composable
 internal fun GlassCard(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = AureoleDS.dimens.medium, vertical = AureoleDS.dimens.small)
-            .clip(RoundedCornerShape(AureoleDS.dimens.radiusLarge))
+            .padding(AureoleDS.dimens.xSmall)
+            .clip(RoundedCornerShape(AureoleDS.dimens.radiusSmall))
             .background(AureoleDS.colors.surfaceVariant.copy(alpha = CustomizeMetrics.GLASS_ALPHA))
             .padding(AureoleDS.dimens.small)
     ) {
         content()
     }
+}
+
+/** The square an item of a group sits on. */
+@Composable
+internal fun GroupTile(modifier: Modifier = Modifier, content: @Composable BoxScope.() -> Unit) {
+    Box(
+        modifier = modifier
+            .size(CustomizeMetrics.GROUP_TILE)
+            .clip(RoundedCornerShape(AureoleDS.dimens.radiusMedium))
+            .background(AureoleDS.colors.surfaceVariant),
+        contentAlignment = Alignment.Center,
+        content = content
+    )
+}
+
+/** The folder of a group preview. */
+@Composable
+internal fun FolderGlyph() {
+    AureoleDS.icons.Folder(
+        modifier = Modifier.size(AureoleDS.dimens.iconLarge),
+        tint = AureoleDS.colors.onSurfaceHigh
+    )
 }
 
 @AureolePreview

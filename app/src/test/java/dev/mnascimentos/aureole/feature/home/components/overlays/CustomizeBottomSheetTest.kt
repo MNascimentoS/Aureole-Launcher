@@ -9,6 +9,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.unit.dp
 import dev.mnascimentos.aureole.core.data.model.LauncherItemState
 import dev.mnascimentos.aureole.core.data.model.LauncherItemType
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleLauncherTheme
@@ -32,6 +33,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
 class CustomizeBottomSheetTest {
@@ -75,6 +77,24 @@ class CustomizeBottomSheetTest {
         val positions = ROWS_IN_ORDER.map { composeTestRule.onNodeWithText(it).getUnclippedBoundsInRoot().top }
         assertEquals(positions.sorted(), positions)
         composeTestRule.onNodeWithText("Aureole settings").assertDoesNotExist()
+    }
+
+    @Test
+    @Config(qualifiers = "w411dp-h740dp")
+    fun `at rest every row shows, and the sheet is no taller than them (D-47)`() {
+        show()
+
+        composeTestRule.onNodeWithText("Settings").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Everything else in Aureole").assertIsDisplayed()
+        assertTrue(composeTestRule.onNodeWithText("Customize").getUnclippedBoundsInRoot().top > 100.dp)
+    }
+
+    @Test
+    @Config(qualifiers = "w891dp-h411dp-land")
+    fun `in landscape the sheet opens as tall as it gets (D-47)`() {
+        show()
+
+        assertTrue(composeTestRule.onNodeWithText("Customize").getUnclippedBoundsInRoot().top < 70.dp)
     }
 
     @Test
