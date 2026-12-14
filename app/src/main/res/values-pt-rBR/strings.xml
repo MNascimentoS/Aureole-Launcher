@@ -107,7 +107,7 @@
     <string name="settings_appearance_color_palette">Paleta de cores</string>
     <string name="settings_appearance_hide_sheet_handle">Ocultar a alça das sheets</string>
     <string name="settings_appearance_themed_icons">Ícones temáticos</string>
-    <string name="settings_appearance_themed_icons_description">Os ícones dos apps viram desenhos simples, nas cores da paleta</string>
+    <string name="settings_appearance_themed_icons_description">Troca as cores dos ícones dos apps pelas cores do tema</string>
     <string name="settings_appearance_image_scale">Escala da imagem</string>
     <string name="settings_appearance_custom_framing">Enquadramento personalizado</string>
     <string name="undo_wallpaper_adjusted">Foto do fundo ajustada</string>
