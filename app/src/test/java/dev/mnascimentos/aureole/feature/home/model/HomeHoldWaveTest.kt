@@ -2,6 +2,7 @@ package dev.mnascimentos.aureole.feature.home.model
 
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.unit.dp
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -156,7 +157,7 @@ class HomeHoldWaveTest {
 
     @Test
     fun `the outline is whole while the component is marked and gone by half of the circle`() {
-        ring.mark = Rect(10f, 10f, 60f, 40f)
+        ring.mark = HomeHoldMark(Rect(10f, 10f, 60f, 40f), 16.dp)
         assertEquals(1f, ring.markAlpha, 0f)
 
         ring.show(Offset(32f, 22f), 0.25f)

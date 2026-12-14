@@ -50,7 +50,6 @@ import dev.mnascimentos.aureole.feature.home.components.overlays.model.AddSheetM
 import dev.mnascimentos.aureole.feature.home.components.overlays.model.AddWidgetsActions
 import dev.mnascimentos.aureole.feature.home.components.overlays.model.AddWidgetsGridCallbacks
 import dev.mnascimentos.aureole.feature.home.components.overlays.model.CustomizeAddItem
-import dev.mnascimentos.aureole.feature.home.components.overlays.model.CustomizeMetrics
 import dev.mnascimentos.aureole.feature.home.components.overlays.model.CustomizeMotionSpec
 import dev.mnascimentos.aureole.feature.home.components.overlays.model.SheetRevealShape
 
@@ -74,7 +73,8 @@ fun CustomizeAddWidgetsScreen(
     var selected by remember { mutableStateOf(initialSelected) }
     var origin by remember { mutableStateOf<Rect?>(null) }
     val reveal = remember { Animatable(if (isVisible) 1f else 0f) }
-    val radiusPx = with(LocalDensity.current) { CustomizeMetrics.SHEET_RADIUS.toPx() }
+    val radius = AureoleDS.dimens.radiusLarge
+    val radiusPx = with(LocalDensity.current) { radius.toPx() }
     LaunchedEffect(isVisible) {
         reveal.animateTo(
             targetValue = if (isVisible) 1f else 0f,

@@ -53,8 +53,13 @@ fun QuickButtonGridItem(
 
     val backgroundColor = model.appearance.backgroundColor.resolve(AureoleDS.colors)
 
+    // The name (or the click action) is what TalkBack reads for the button (botao-rapido RF-01).
+    val name = model.displayTitle(appInfo?.label)
+
     val baseModifier = modifier
         .fillMaxSize()
+        .semantics { contentDescription = name }
+        .homeHold(hold, customizeLabel = stringResource(R.string.home_menu_customize_home), showsPress = false)
         .clip(shape)
         .background(backgroundColor)
 
@@ -64,13 +69,8 @@ fun QuickButtonGridItem(
         baseModifier
     }
 
-    // The name (or the click action) is what TalkBack reads for the button (botao-rapido RF-01).
-    val name = model.displayTitle(appInfo?.label)
-
     Box(
-        modifier = strokeModifier
-            .semantics { contentDescription = name }
-            .homeHold(hold, customizeLabel = stringResource(R.string.home_menu_customize_home), showsPress = false),
+        modifier = strokeModifier,
         contentAlignment = Alignment.Center
     ) {
         val clickShortcut = model.shortcuts.click

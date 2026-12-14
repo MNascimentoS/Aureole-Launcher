@@ -24,6 +24,7 @@ import dev.mnascimentos.aureole.composable.tips.model.TipCardMetrics
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleDS
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleLauncherTheme
 import dev.mnascimentos.aureole.core.designsystem.utils.AureolePreview
+import dev.mnascimentos.aureole.core.designsystem.utils.outsetCorner
 import dev.mnascimentos.aureole.core.designsystem.utils.rememberSystemAnimationsEnabled
 
 /**
@@ -56,7 +57,7 @@ fun TipPulse(
         modifier = modifier.drawBehind {
             val progress = beat.value
             val grow = size.minDimension * TipCardMetrics.PULSE_GROWTH * progress
-            val radius = cornerRadius.toPx() + grow
+            val radius = outsetCorner(cornerRadius.toPx(), grow)
             drawRoundRect(
                 color = color.copy(alpha = TipCardMetrics.PULSE_START_ALPHA * (1f - progress)),
                 topLeft = Offset(-grow, -grow),

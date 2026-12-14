@@ -90,14 +90,14 @@ class HomeHoldGestureTest {
     @Test
     fun `letting go while the ring fills still opens the menu`() {
         show()
-        hold(ITEM, 1_000)
+        hold(ITEM, 1_400)
         assertCalls(tap = 0, menu = 1, customize = 0)
     }
 
     @Test
     fun `holding until the ring closes opens the Customize and not the menu`() {
         show()
-        hold(ITEM, 1_400)
+        hold(ITEM, 1_900)
         assertCalls(tap = 0, menu = 0, customize = 1)
     }
 
@@ -107,7 +107,7 @@ class HomeHoldGestureTest {
         composeTestRule.mainClock.autoAdvance = false
         composeTestRule.onNodeWithTag(ITEM).performTouchInput {
             down(center)
-            advanceEventTime(1_400)
+            advanceEventTime(1_900)
             up()
         }
         composeTestRule.mainClock.advanceTimeBy(HomeHoldMetrics.WAVE_MS / 2L)
@@ -136,7 +136,7 @@ class HomeHoldGestureTest {
     @Test
     fun `moving past the touch slop cancels everything`() {
         show()
-        hold(ITEM, 1_400, move = Offset(200f, 0f))
+        hold(ITEM, 1_900, move = Offset(200f, 0f))
         assertCalls(tap = 0, menu = 0, customize = 0)
     }
 
@@ -174,6 +174,29 @@ class HomeHoldGestureTest {
         hold(ITEM, 50)
         hold(EMPTY, 1_400)
         assertCalls(tap = 0, menu = 0, customize = 0)
+    }
+
+    @Test
+    fun `the outline goes around the component as it shrinks, as round as it is (D-41)`() {
+        show()
+        composeTestRule.onNodeWithTag(ITEM).performTouchInput {
+            down(center)
+            advanceEventTime(500)
+            moveBy(Offset.Zero)
+        }
+
+        val mark = requireNotNull(ring.mark)
+        val density = composeTestRule.density.density
+        val inset = 100 * density * (1f - HomeHoldMetrics.MARKED_SCALE) / 2
+        assertEquals(inset, mark.bounds.left, 0.5f)
+        assertEquals(inset, mark.bounds.top, 0.5f)
+        assertEquals(100 * density - inset, mark.bounds.right, 0.5f)
+        assertEquals(100 * density - inset, mark.bounds.bottom, 0.5f)
+        assertEquals(16f * HomeHoldMetrics.MARKED_SCALE, mark.cornerRadius.value, 0.01f)
+
+        composeTestRule.onNodeWithTag(ITEM).performTouchInput { up() }
+        composeTestRule.waitForIdle()
+        assertNull(ring.mark)
     }
 
     private companion object {

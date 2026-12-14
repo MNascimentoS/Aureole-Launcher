@@ -88,8 +88,8 @@ class HomeHoldRing(val isStill: Boolean = false, val isLight: Boolean = false) {
     val crests: List<HomeHoldCrest>
         get() = if (isLight) HomeHoldMetrics.LIGHT_CRESTS else HomeHoldMetrics.CRESTS
 
-    /** Bounds of the component the hold marked (D-33), outlined until the circle takes over; null with none. */
-    var mark by mutableStateOf<Rect?>(null)
+    /** The component the hold marked (D-33), outlined until the circle takes over; null with none. */
+    var mark by mutableStateOf<HomeHoldMark?>(null)
 
     /** How visible the outline of the marked component is: whole until the circle starts, gone by half of it. */
     val markAlpha: Float
@@ -215,9 +215,8 @@ object HomeHoldMetrics {
     /** A marked component shrinks a little under the finger. */
     const val MARKED_SCALE = 0.97f
 
-    /** The outline of the marked component (D-33): how far outside it, how round and how thick. */
+    /** The outline of the marked component (D-33): how far outside it and how thick; as round as it is (D-41). */
     val MARK_OUTSET = 6.dp
-    val MARK_RADIUS = 22.dp
     val MARK_STROKE = 2.dp
     const val MARK_FADE_MS = 140
 

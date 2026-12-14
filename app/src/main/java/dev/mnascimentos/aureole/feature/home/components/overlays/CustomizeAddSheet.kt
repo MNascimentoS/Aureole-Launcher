@@ -131,7 +131,7 @@ fun CustomizeAddSheet(
 @Composable
 private fun CustomizeAddSheetCard(item: CustomizeAddItem, morph: (Float) -> SheetMorphFrame, actions: AddSheetActions) {
     val name = stringResource(item.labelRes)
-    val shape = RoundedCornerShape(CustomizeMetrics.SHEET_RADIUS)
+    val shape = RoundedCornerShape(AureoleDS.dimens.radiusLarge)
     val dismissPx = with(LocalDensity.current) { CustomizeMetrics.SHEET_DISMISS_DRAG.toPx() }
     var dragY by remember(item) { mutableFloatStateOf(0f) }
     var preview by remember { mutableStateOf<Rect?>(null) }

@@ -11,8 +11,10 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipPath
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.lerp
 import androidx.compose.ui.util.lerp
+import dev.mnascimentos.aureole.core.designsystem.utils.outsetCorner
 import dev.mnascimentos.aureole.feature.home.model.HomeHoldFront
 import dev.mnascimentos.aureole.feature.home.model.HomeHoldLook
 import dev.mnascimentos.aureole.feature.home.model.HomeHoldMetrics
@@ -135,14 +137,17 @@ internal fun DrawScope.drawHoldFront(
     }
 }
 
-/** The outline of the marked component at [bounds] (D-33): "this item", before the circle makes it the whole home. */
-internal fun DrawScope.drawHoldMark(bounds: Rect, color: Color) {
+/**
+ * The outline of the marked component at [bounds] (D-33): "this item", before the circle makes it the whole home. The
+ * same gap all around, corners included: its corners share the center of the component's, of [cornerRadius] (D-41).
+ */
+internal fun DrawScope.drawHoldMark(bounds: Rect, cornerRadius: Dp, color: Color) {
     val outset = HomeHoldMetrics.MARK_OUTSET.toPx()
     drawRoundRect(
         color = color,
         topLeft = Offset(bounds.left - outset, bounds.top - outset),
         size = Size(bounds.width + outset * 2, bounds.height + outset * 2),
-        cornerRadius = CornerRadius(HomeHoldMetrics.MARK_RADIUS.toPx()),
+        cornerRadius = CornerRadius(outsetCorner(cornerRadius.toPx(), outset)),
         style = Stroke(HomeHoldMetrics.MARK_STROKE.toPx())
     )
 }

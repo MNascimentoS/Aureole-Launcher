@@ -176,7 +176,7 @@ fun ContainerFolderButton(
     val clickModifier = if (onLongClick != null) {
         Modifier.homeHold(hold, customizeLabel = customizeHomeLabel).semantics(mergeDescendants = true) {}
     } else {
-        Modifier.clickable(
+        Modifier.clip(RoundedCornerShape(cornerRadius)).clickable(
             onClick = onClick,
             role = Role.Button
         ).semantics(mergeDescendants = true) {}
@@ -185,12 +185,12 @@ fun ContainerFolderButton(
     Box(
         modifier = modifier
             .size(buttonSize)
-            .clip(RoundedCornerShape(cornerRadius))
-            .background(folderOwnColor(params.folder) ?: params.containerColor)
             .onGloballyPositioned { coordinates ->
                 onPositionedY(coordinates.positionInWindow().y)
             }
-            .then(clickModifier),
+            .then(clickModifier)
+            .clip(RoundedCornerShape(cornerRadius))
+            .background(folderOwnColor(params.folder) ?: params.containerColor),
         contentAlignment = Alignment.Center
     ) {
         if (showGridPreview) {
@@ -278,10 +278,10 @@ fun ContainerAppItem(
         Box(
             modifier = Modifier
                 .size(buttonSize)
-                .clip(RoundedCornerShape(cornerRadius))
-                .background(containerItemColor(params.itemColorRef))
                 .homeHold(appHold, customizeLabel = stringResource(R.string.home_menu_customize_home))
                 .semantics(mergeDescendants = true) {}
+                .clip(RoundedCornerShape(cornerRadius))
+                .background(containerItemColor(params.itemColorRef))
                 .padding(imgPadding),
             contentAlignment = Alignment.Center
         ) {

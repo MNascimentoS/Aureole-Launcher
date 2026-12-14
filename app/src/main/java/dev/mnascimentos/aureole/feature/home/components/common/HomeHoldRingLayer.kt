@@ -53,7 +53,7 @@ fun HomeHoldRingLayer(ring: HomeHoldRing, onWavesArrive: () -> Unit, modifier: M
         if (dim > 0f) drawRect(look.scrim.copy(alpha = look.scrim.alpha * dim))
         ring.mark?.let { mark ->
             val ink = look.wave.copy(alpha = look.wave.alpha * markIn * ring.markAlpha)
-            drawHoldMark(bounds = mark.translate(-ring.bounds.topLeft), color = ink)
+            drawHoldMark(mark.bounds.translate(-ring.bounds.topLeft), mark.cornerRadius, ink)
         }
         val center = ring.center ?: return@Canvas
         if (ring.flood == null) drawHold(ring, center - ring.bounds.topLeft, look, paths)

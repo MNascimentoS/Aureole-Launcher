@@ -20,9 +20,6 @@ object CustomizeMetrics {
     /** Height of the preview area of the action sheet (RF-18). */
     val PREVIEW_HEIGHT = 200.dp
 
-    /** Corners of the floating action sheet, the four of them (print 30). */
-    val SHEET_RADIUS = 28.dp
-
     /** Tile of an item in the group preview, the group editor's. */
     val GROUP_TILE = 52.dp
 

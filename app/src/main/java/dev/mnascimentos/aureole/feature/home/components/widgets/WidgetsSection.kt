@@ -136,7 +136,10 @@ private fun WidgetHostItem(
     appWidgetHost: AppWidgetHost? = null
 ) {
     val actions = LocalHomeActions.current
-    val widgetHold = rememberHomeHold(onMenu = { actions.onOpenWidgetStackBottomSheet(widgetId, stackId) })
+    val widgetHold = rememberHomeHold(
+        onMenu = { actions.onOpenWidgetStackBottomSheet(widgetId, stackId) },
+        cornerRadius = AureoleDS.dimens.radiusLarge
+    )
 
     val sharedTransitionScope = LocalSharedTransitionScope.current
     val animatedVisibilityScope = LocalAnimatedVisibilityScope.current
@@ -155,8 +158,6 @@ private fun WidgetHostItem(
     Box(
         modifier = modifier
             .fillMaxSize()
-            .clip(RoundedCornerShape(AureoleDS.dimens.radiusLarge))
-            .then(sharedModifier)
             // The widget's view takes the touches, so the hold listens first (Initial pass); same hold as every
             // component, with no early long press (RF-15).
             .homeHold(
@@ -165,6 +166,8 @@ private fun WidgetHostItem(
                 pass = PointerEventPass.Initial,
                 showsPress = false
             )
+            .clip(RoundedCornerShape(AureoleDS.dimens.radiusLarge))
+            .then(sharedModifier)
     ) {
         SizedWidgetView(
             widgetId = widgetId,

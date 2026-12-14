@@ -102,7 +102,8 @@ fun OnboardingHoldDemoHand(modifier: Modifier = Modifier) {
         label = "holdDemoHandPhase"
     )
     val color = AureoleDS.colors.onSurfaceHigh
-    Canvas(modifier = modifier) { drawHoldAndRelease(phase, loopMs, color) }
+    val radius = AureoleDS.dimens.radiusMedium
+    Canvas(modifier = modifier) { drawHoldAndRelease(phase, loopMs, color, radius) }
 }
 
 @AureolePreview

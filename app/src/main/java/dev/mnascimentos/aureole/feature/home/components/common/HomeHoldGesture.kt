@@ -5,6 +5,7 @@ import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.indication
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.PressInteraction
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -28,8 +29,10 @@ import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.onLongClick
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.Dp
 import dev.mnascimentos.aureole.R
 import dev.mnascimentos.aureole.composable.appitem.model.AppItemRowActions
+import dev.mnascimentos.aureole.core.designsystem.theme.AureoleDS
 import dev.mnascimentos.aureole.core.designsystem.utils.HazeUtils
 import dev.mnascimentos.aureole.feature.home.model.HomeHoldCallbacks
 import dev.mnascimentos.aureole.feature.home.model.HomeHoldController
@@ -76,25 +79,31 @@ fun rememberHomeHoldController(
 /**
  * One component's hold (RF-15): [onClick] on a tap, [onMenu] when let go after the mark, the Customize when the ring
  * closes. Outside the home (no [HomeScreenActions.holdController]) it keeps a controller of its own, with no
- * Customize.
+ * Customize. [cornerRadius] is how round the component is: its press and its outline follow it (D-41).
  */
 @Composable
-fun rememberHomeHold(onMenu: () -> Unit, onClick: (() -> Unit)? = null): HomeHoldHandle {
+fun rememberHomeHold(
+    onMenu: () -> Unit,
+    onClick: (() -> Unit)? = null,
+    cornerRadius: Dp = AureoleDS.dimens.radiusMedium
+): HomeHoldHandle {
     val controller = LocalHomeActions.current.holdController
         ?: rememberHomeHoldController(onCustomize = {}, isTutorial = false)
     val currentOnMenu = rememberUpdatedState(onMenu)
     val currentOnClick = rememberUpdatedState(onClick)
     val indication = LocalIndication.current
-    return remember(controller, indication) {
-        HomeHoldHandle(controller, currentOnClick, currentOnMenu, MutableInteractionSource(), indication)
+    return remember(controller, indication, cornerRadius) {
+        HomeHoldHandle(controller, currentOnClick, currentOnMenu, MutableInteractionSource(), indication, cornerRadius)
     }
 }
 
 /**
  * The hold of a component (RF-15, D-09 D): marked and vibrating at the system long press, its menu when let go, and
- * the ring under the finger 250 ms later, which opens the Customize when it closes. Moving past the touch slop
+ * the ring under the finger 750 ms later (D-42), which opens the Customize when it closes. Moving past the touch slop
  * cancels. TalkBack gets the tap, the menu ([menuLabel]) and "Customize home" ([customizeLabel]). Widgets listen on
- * the [PointerEventPass.Initial] pass, since their view takes the touches. [showsPress] draws the press ripple.
+ * the [PointerEventPass.Initial] pass, since their view takes the touches. [showsPress] draws the press ripple,
+ * clipped as it shrinks with the component. It goes before the component's own clip and background, so the whole of it
+ * shrinks (D-41).
  */
 fun Modifier.homeHold(
     handle: HomeHoldHandle,
@@ -111,6 +120,8 @@ fun Modifier.homeHold(
         val push = handle.wavePush(this)
         translationX = push.x
         translationY = push.y
+        shape = RoundedCornerShape(handle.cornerRadius)
+        clip = showsPress
     }
     .then(if (showsPress) Modifier.indication(handle.interactionSource, handle.indication) else Modifier)
     .semantics {
@@ -185,7 +196,7 @@ private suspend fun PointerInputScope.detectComponentHold(handle: HomeHoldHandle
         onStage = { stage, at ->
             handle.isMarked = stage == HomeHoldStage.Marked || stage is HomeHoldStage.Ring
             if (stage == HomeHoldStage.Marked) controller.onMarked()
-            if (handle.isMarked && controller.ring.mark == null) controller.ring.mark = handle.windowBounds()
+            if (handle.isMarked && controller.ring.mark == null) controller.ring.mark = handle.mark()
             controller.showStage(stage, handle.coordinates.toWindow(at))
         },
         onRelease = { stage ->

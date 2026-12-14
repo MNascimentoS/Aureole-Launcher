@@ -9,25 +9,24 @@ class HomeHoldTimingTest {
     private val longPress = 400L
 
     @Test
-    fun `over a component, idle until the long press, marked for 250 ms, then the ring fills in 600 ms`() {
+    fun `over a component, idle until the long press, marked for 750 ms, then the ring fills in 600 ms`() {
         assertEquals(HomeHoldStage.Idle, homeHoldStage(0, longPress))
         assertEquals(HomeHoldStage.Idle, homeHoldStage(399, longPress))
         assertEquals(HomeHoldStage.Marked, homeHoldStage(400, longPress))
-        assertEquals(HomeHoldStage.Marked, homeHoldStage(649, longPress))
-        assertEquals(HomeHoldStage.Ring(0f), homeHoldStage(650, longPress))
-        assertEquals(HomeHoldStage.Ring(0.5f), homeHoldStage(950, longPress))
-        assertEquals(HomeHoldStage.Customize, homeHoldStage(1_250, longPress))
+        assertEquals(HomeHoldStage.Marked, homeHoldStage(1_149, longPress))
+        assertEquals(HomeHoldStage.Ring(0f), homeHoldStage(1_150, longPress))
+        assertEquals(HomeHoldStage.Ring(0.5f), homeHoldStage(1_450, longPress))
+        assertEquals(HomeHoldStage.Customize, homeHoldStage(1_750, longPress))
         assertEquals(HomeHoldStage.Customize, homeHoldStage(5_000, longPress))
     }
 
     @Test
-    fun `on an empty spot, nothing until 650 ms and the ring closes at the same 1_25 s`() {
+    fun `on an empty spot, nothing until 650 ms and the ring closes at 1_25 s`() {
         assertEquals(HomeHoldStage.Idle, emptyHoldStage(0))
         assertEquals(HomeHoldStage.Idle, emptyHoldStage(649))
         assertEquals(HomeHoldStage.Ring(0f), emptyHoldStage(650))
         assertEquals(HomeHoldStage.Ring(0.5f), emptyHoldStage(950))
         assertEquals(HomeHoldStage.Customize, emptyHoldStage(1_250))
-        assertEquals(homeHoldStage(1_250, longPress), emptyHoldStage(1_250))
     }
 
     @Test
@@ -45,7 +44,7 @@ class HomeHoldTimingTest {
 
     @Test
     fun `the times are the ones of the spec`() {
-        assertEquals(250L, HOLD_RING_DELAY_MS)
+        assertEquals(750L, HOLD_RING_DELAY_MS)
         assertEquals(600L, HOLD_RING_FILL_MS)
         assertEquals(650L, EMPTY_HOLD_RING_START_MS)
     }

@@ -14,6 +14,7 @@ import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.toSize
 
 /** Step of the hold loop: how often the ring is redrawn while the finger stays down. */
@@ -87,9 +88,21 @@ class HomeHoldTracker(private val stageOf: (Long) -> HomeHoldStage, start: Offse
     }
 }
 
+/** What the outline of a hold goes around (D-33): [bounds] in window coordinates, and how round the component is. */
+data class HomeHoldMark(val bounds: Rect, val cornerRadius: Dp)
+
+/** This rectangle at [scale] of its size, around the same center. */
+internal fun Rect.scaled(scale: Float): Rect =
+    Rect(
+        left = center.x - width * scale / 2,
+        top = center.y - height * scale / 2,
+        right = center.x + width * scale / 2,
+        bottom = center.y + height * scale / 2
+    )
+
 /**
  * One component's hold: the shared [controller], its own tap and menu (kept current by the composition), the press
- * feedback and whether it is marked now.
+ * feedback, how round it is ([cornerRadius]) and whether it is marked now.
  */
 @Stable
 class HomeHoldHandle(
@@ -97,15 +110,23 @@ class HomeHoldHandle(
     val onClick: State<(() -> Unit)?>,
     val onMenu: State<() -> Unit>,
     val interactionSource: MutableInteractionSource,
-    val indication: Indication?
+    val indication: Indication?,
+    val cornerRadius: Dp
 ) {
     var isMarked by mutableStateOf(false)
 
     /** Where the component is, to put the ring under the finger in window coordinates. */
     var coordinates: LayoutCoordinates? = null
 
-    /** The component in window coordinates, as the hold's outline draws it (D-33); null when it is not on screen. */
-    fun windowBounds(): Rect? = coordinates?.takeIf { it.isAttached }?.boundsInWindow()
+    /** The marked component as it shows: shrunk, and only what is on screen (D-41); null when it is not there. */
+    fun mark(): HomeHoldMark? {
+        val place = coordinates?.takeIf { it.isAttached } ?: return null
+        val shown = Rect(place.positionInWindow(), place.size.toSize()).scaled(HomeHoldMetrics.MARKED_SCALE)
+        return HomeHoldMark(
+            bounds = shown.intersect(place.boundsInWindow()),
+            cornerRadius = cornerRadius * HomeHoldMetrics.MARKED_SCALE
+        )
+    }
 
     /** How much the hold's wave pushes the component now (D-29), in pixels; zero with no wave on the home. */
     fun wavePush(density: Density): Offset = with(density) {

@@ -8,6 +8,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.unit.Dp
 import dev.mnascimentos.aureole.feature.home.components.common.drawHoldCircle
 import dev.mnascimentos.aureole.feature.home.components.common.drawHoldFront
 import dev.mnascimentos.aureole.feature.home.components.common.drawHoldMark
@@ -115,10 +116,10 @@ internal fun DrawScope.drawPressAndHold(phase: State<Float>, loopMs: Int, color:
  * A finger holds the middle of the item, the item gets the outline of a marked component, and the finger lifts
  * (customize-screen-refactor D-33): the hold that opens a component's own options, with no waves.
  */
-internal fun DrawScope.drawHoldAndRelease(phase: State<Float>, loopMs: Int, color: Color) {
+internal fun DrawScope.drawHoldAndRelease(phase: State<Float>, loopMs: Int, color: Color, cornerRadius: Dp) {
     val alpha = fadeFor(phase.value, loopMs)
     val marked = ((phase.value - HOLD_MARK_START) / HOLD_RAMP).coerceIn(0f, 1f)
     val lifted = ((phase.value - HOLD_LIFT_START) / HOLD_RAMP).coerceIn(0f, 1f)
-    drawHoldMark(bounds = Rect(Offset.Zero, size), color = color.copy(alpha = alpha * marked))
+    drawHoldMark(Rect(Offset.Zero, size), cornerRadius, color.copy(alpha = alpha * marked))
     drawFinger(Offset(size.width / 2, size.height / 2), alpha * (1f - lifted), color)
 }

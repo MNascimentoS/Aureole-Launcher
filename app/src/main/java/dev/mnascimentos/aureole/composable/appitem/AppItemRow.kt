@@ -49,16 +49,13 @@ fun AppItemRow(
 ) {
     var showMenu by remember { mutableStateOf(false) }
     // The home gives its own hold (customize-screen-refactor RF-15); elsewhere, tap and long press as always.
-    val pressModifier = actions.press?.invoke(onClick) { showMenu = true } ?: Modifier.combinedClickable(
-        onClick = onClick,
-        onLongClick = { showMenu = true },
-        role = Role.Button
-    )
+    val pressModifier = actions.press?.invoke(onClick) { showMenu = true } ?: Modifier
+        .clip(RoundedCornerShape(AureoleDS.dimens.radiusMedium))
+        .combinedClickable(onClick = onClick, onLongClick = { showMenu = true }, role = Role.Button)
     Box(modifier = modifier.fillMaxWidth()) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(AureoleDS.dimens.radiusMedium))
                 .then(pressModifier)
                 .semantics(mergeDescendants = true) {}
                 .padding(horizontal = AureoleDS.dimens.medium, vertical = AureoleDS.dimens.small),

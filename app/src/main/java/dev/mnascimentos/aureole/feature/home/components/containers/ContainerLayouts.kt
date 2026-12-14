@@ -99,7 +99,10 @@ internal fun ContainerColumn(
     // Holding the group opens "Customize group" (RF-B9); TalkBack reads it as the long press action.
     val customizeLabel = stringResource(R.string.home_container_edit_title)
     val customizeHomeLabel = stringResource(R.string.home_menu_customize_home)
-    val groupHold = rememberHomeHold(onMenu = { actions.onOpenEditContainerDialog(config.panelId) })
+    val groupHold = rememberHomeHold(
+        onMenu = { actions.onOpenEditContainerDialog(config.panelId) },
+        cornerRadius = AureoleDS.dimens.radiusLarge
+    )
 
     val paddingHorizontal = if (config.isBackgroundEnabled) AureoleDS.dimens.smallCompact else AureoleDS.dimens.minimal
     val paddingVertical = if (config.isBackgroundEnabled) AureoleDS.dimens.xSmall else AureoleDS.dimens.xxSmall
@@ -109,11 +112,11 @@ internal fun ContainerColumn(
         verticalArrangement = columnConfig.verticalArrangement,
         modifier = Modifier
             .then(if (columnConfig.shouldExpand) Modifier.fillMaxSize() else Modifier)
+            .homeHold(groupHold, customizeLabel = customizeHomeLabel, menuLabel = customizeLabel, showsPress = false)
             // The glass goes before the clip: its outline is drawn just outside the shape.
             .then(modifier)
             .clip(RoundedCornerShape(AureoleDS.dimens.radiusLarge))
             .background(columnConfig.backgroundColor)
-            .homeHold(groupHold, customizeLabel = customizeHomeLabel, menuLabel = customizeLabel, showsPress = false)
             .semantics(mergeDescendants = true) {}
             .fadingEdges(scrollState, edgeLength = ContainerEffectMetrics.FadingEdgeLength)
             .verticalScroll(scrollState)
@@ -201,7 +204,10 @@ internal fun ContainerRow(
     // Holding the group opens "Customize group" (RF-B9); TalkBack reads it as the long press action.
     val customizeLabel = stringResource(R.string.home_container_edit_title)
     val customizeHomeLabel = stringResource(R.string.home_menu_customize_home)
-    val groupHold = rememberHomeHold(onMenu = { actions.onOpenEditContainerDialog(config.panelId) })
+    val groupHold = rememberHomeHold(
+        onMenu = { actions.onOpenEditContainerDialog(config.panelId) },
+        cornerRadius = AureoleDS.dimens.radiusLarge
+    )
 
     val paddingHorizontal = if (config.isBackgroundEnabled) AureoleDS.dimens.xSmall else AureoleDS.dimens.xxSmall
     val paddingVertical = if (config.isBackgroundEnabled) AureoleDS.dimens.smallCompact else AureoleDS.dimens.minimal
@@ -211,11 +217,11 @@ internal fun ContainerRow(
         horizontalArrangement = rowConfig.horizontalArrangement,
         modifier = Modifier
             .then(if (rowConfig.shouldExpand) Modifier.fillMaxSize() else Modifier)
+            .homeHold(groupHold, customizeLabel = customizeHomeLabel, menuLabel = customizeLabel, showsPress = false)
             // The glass goes before the clip: its outline is drawn just outside the shape.
             .then(modifier)
             .clip(RoundedCornerShape(AureoleDS.dimens.radiusLarge))
             .background(rowConfig.backgroundColor)
-            .homeHold(groupHold, customizeLabel = customizeHomeLabel, menuLabel = customizeLabel, showsPress = false)
             .semantics(mergeDescendants = true) {}
             .fadingEdges(scrollState, edgeLength = ContainerEffectMetrics.FadingEdgeLength)
             .horizontalScroll(scrollState)

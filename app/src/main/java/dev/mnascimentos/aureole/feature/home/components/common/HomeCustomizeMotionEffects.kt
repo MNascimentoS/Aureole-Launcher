@@ -25,6 +25,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleDS
+import dev.mnascimentos.aureole.core.designsystem.utils.outsetCorner
 import dev.mnascimentos.aureole.feature.home.model.HomeCustomizeMotion
 import dev.mnascimentos.aureole.feature.home.model.HomeMotionMetrics
 import dev.mnascimentos.aureole.feature.home.model.landingStart
@@ -93,7 +94,7 @@ fun Modifier.homeLanding(motion: HomeCustomizeMotion?): Modifier {
                     color = color.copy(alpha = HomeMotionMetrics.PULSE_ALPHA * (1f - opened)),
                     topLeft = Offset(-grown, -grown),
                     size = Size(size.width + grown * 2, size.height + grown * 2),
-                    cornerRadius = CornerRadius(radius.toPx() + grown),
+                    cornerRadius = CornerRadius(outsetCorner(radius.toPx(), grown)),
                     style = Stroke(HomeMotionMetrics.PULSE_STROKE.toPx())
                 )
             }
