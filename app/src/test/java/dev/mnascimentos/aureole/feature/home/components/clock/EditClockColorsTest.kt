@@ -104,7 +104,7 @@ class EditClockColorsTest {
     }
 
     @Test
-    fun `Card background marks what the card is, on the card color page only (D-44, D-46)`() {
+    fun `Card background marks what the card is, on the card color page only (D-44, D-52)`() {
         val picked = mutableListOf<String>()
         var uiState by mutableStateOf(MainUiState(isHazeEnabled = true))
         var role by mutableStateOf(ComponentColorRole.CARD)
@@ -115,11 +115,19 @@ class EditClockColorsTest {
         }
         val glass = composeTestRule.onNodeWithText(string(R.string.home_clock_card_fill_glass))
         val solid = composeTestRule.onNodeWithText(string(R.string.home_clock_card_fill_solid))
+        val none = composeTestRule.onNodeWithText(string(R.string.home_clock_color_none))
         glass.assertIsNotSelected()
         solid.assertIsNotSelected()
+        none.assertIsSelected()
+        // The three on one line, the same size (D-52).
+        val tiles = listOf(none, glass, solid).map { it.fetchSemanticsNode().boundsInRoot }
+        assertEquals(1, tiles.map { it.top }.distinct().size)
+        assertEquals(1, tiles.map { it.height }.distinct().size)
+        assertEquals(tiles, tiles.sortedBy { it.left })
 
         uiState = uiState.copy(clockBackgroundColorRef = CLOCK_CARD_THEME_REF.toJson())
         glass.assertIsSelected()
+        none.assertIsNotSelected()
         solid.performClick()
         uiState = uiState.copy(clockCardFill = "SOLID")
         solid.assertIsSelected()
@@ -128,9 +136,22 @@ class EditClockColorsTest {
 
         role = ComponentColorRole.TEXT
         solid.assertDoesNotExist()
-        role = ComponentColorRole.CARD
-        uiState = uiState.copy(isHazeSupported = false)
-        solid.assertDoesNotExist()
+    }
+
+    @Test
+    fun `where the device cannot blur, None is alone above the colors`() {
+        composeTestRule.setContent {
+            AureoleLauncherTheme {
+                EditClockColorPage(
+                    uiState = MainUiState(isHazeSupported = false),
+                    role = ComponentColorRole.CARD,
+                    onPick = {}
+                )
+            }
+        }
+
+        composeTestRule.onNodeWithText(string(R.string.home_clock_color_none)).assertIsSelected()
+        composeTestRule.onNodeWithText(string(R.string.home_clock_card_fill_solid)).assertDoesNotExist()
     }
 
     @Test

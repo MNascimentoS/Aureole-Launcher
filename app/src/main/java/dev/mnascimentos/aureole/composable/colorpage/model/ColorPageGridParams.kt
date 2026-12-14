@@ -10,7 +10,7 @@ import dev.mnascimentos.aureole.composable.sheets.model.ComponentColorRole
  * @property role Which tone of each palette the page saves (text: `onSurfaceMedium`; card and backgrounds:
  * `surfaceVariant`); the strip of each tile shows it.
  * @property tiles "Theme", "Current" when there is one, then the palettes, in the order of `allPalettes`.
- * @property hasNone Whether the page offers "None" (a card that can be off), on its own line above the grid.
+ * @property hasNone Whether the page offers "None" (a card that can be off), on a line above the grid.
  * @property markedKey Key of the marked tile ("None" or one of [tiles]): one mark at a time.
  * @property themeColor The component's theme color, the strip of "Theme".
  * @property onSelect Called with the picked tile; the page stays open.

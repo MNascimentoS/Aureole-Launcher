@@ -3,18 +3,18 @@ package dev.mnascimentos.aureole.feature.home.components.clock
 import androidx.compose.foundation.background
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import dev.mnascimentos.aureole.R
 import dev.mnascimentos.aureole.composable.colorpage.ColorPageGrid
+import dev.mnascimentos.aureole.composable.colorpage.model.ColorPageFill
+import dev.mnascimentos.aureole.composable.colorpage.model.ColorPageFills
 import dev.mnascimentos.aureole.composable.colorpage.model.ColorPageGridParams
-import dev.mnascimentos.aureole.composable.controls.AureoleSegmentedControl
-import dev.mnascimentos.aureole.composable.controls.model.SegmentStyle
+import dev.mnascimentos.aureole.composable.colorpage.model.glassStripOf
 import dev.mnascimentos.aureole.composable.sheets.model.ComponentColorRole
 import dev.mnascimentos.aureole.core.designsystem.palette.ThemeColorRef
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleDS
@@ -31,10 +31,11 @@ import dev.mnascimentos.aureole.feature.home.model.MainUiState
 /**
  * The color page of the clock editor, shown in the sheet itself in place of the tabs (RF-E4, D-02). Every tile is the
  * tile of the loose color picker (clock-round-10-2 RF-13, D-17 A): the background and the name of its palette, the
- * strip in the color it saves. The card page has "None" on its own line above the grid (RF-14, D-18 B); the grid starts
+ * strip in the color it saves. The card page has "None" on a line above the grid (RF-14, D-18 B); the grid starts
  * with "Theme", "Current" when the saved color is in no palette, then the palettes, as on the text page. A tap keeps
- * the page open and reports the color through [onPick] (null: "None" or the text "Theme"). The card page starts with
- * "Card background", glass or solid ([onFillChange], D-46); it is not there where the device cannot blur.
+ * the page open and reports the color through [onPick] (null: "None" or the text "Theme"). On the card page the line
+ * of "None" is "Card background": None, Glass and Solid ([onFillChange], D-52); "None" is alone there where the device
+ * cannot blur.
  */
 @Composable
 internal fun EditClockColorPage(
@@ -57,27 +58,32 @@ internal fun EditClockColorPage(
             onSelect = { tile -> onPick(tile.toClockColorRef(role)) }
         ),
         modifier = Modifier.padding(horizontal = AureoleDS.dimens.small),
-        header = if (role == ComponentColorRole.CARD && uiState.isHazeSupported) {
-            { EditClockCardFill(uiState = uiState, onFillChange = onFillChange) }
+        fills = if (role == ComponentColorRole.CARD && uiState.isHazeSupported) {
+            clockCardFills(uiState = uiState, onFillChange = onFillChange)
         } else {
             null
         }
     )
 }
 
-/** "Card background": glass or solid, with none marked while the clock has no card; a pick then gives it one. */
+/** Glass and solid, in the color the card has or, with no card, in the one a tap gives it: the theme's. */
 @Composable
-private fun EditClockCardFill(uiState: MainUiState, onFillChange: (String) -> Unit) {
-    Column {
-        EditClockSectionHeader(title = stringResource(R.string.home_clock_card_fill))
-        AureoleSegmentedControl(
-            options = ClockCardFillOption.entries.map { stringResource(it.labelRes) },
-            selectedIndex = ClockCardFillOption.indexFor(uiState),
-            onSelect = { onFillChange(ClockCardFillOption.entries[it].fill.key) },
-            // A choice of one value, read as "selected, 1 of 2", as "Alignment".
-            style = SegmentStyle(role = Role.RadioButton)
-        )
-    }
+@ReadOnlyComposable
+private fun clockCardFills(uiState: MainUiState, onFillChange: (String) -> Unit): ColorPageFills {
+    val role = ComponentColorRole.CARD
+    val color = clockColorRefFor(uiState, role)?.resolve(AureoleDS.colors) ?: clockDefaultColor(role)
+    val marked = ClockCardFillOption.markedFor(uiState)
+    return ColorPageFills(
+        label = stringResource(R.string.home_clock_card_fill),
+        options = ClockCardFillOption.entries.map { option ->
+            ColorPageFill(
+                name = stringResource(option.labelRes),
+                strip = if (option == ClockCardFillOption.GLASS) glassStripOf(color) else listOf(color),
+                isSelected = option == marked,
+                onSelect = { onFillChange(option.fill.key) }
+            )
+        }
+    )
 }
 
 @AureolePreview
