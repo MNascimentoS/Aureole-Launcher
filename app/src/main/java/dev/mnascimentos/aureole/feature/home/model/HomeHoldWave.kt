@@ -26,7 +26,8 @@ enum class HomeHoldEnd(val durationMs: Int) {
  * The hold's effect (RF-15, D-29, D-37): the circle that fills around the finger and, once it closes, the waves that
  * leave it and take the home. In window coordinates; hidden while [center] is null.
  *
- * @property isStill With the system animations off: no waves, only the circle and the outline of the component.
+ * @property isStill With the animations off (in the app or in the system): no waves, only the circle and the
+ * outline of the component.
  * @property isLight On a weak device: fewer lines, no glow, and the components stay where they are.
  */
 @Stable

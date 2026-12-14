@@ -8,6 +8,7 @@ import dev.mnascimentos.aureole.core.data.repository.AppRepository
 import dev.mnascimentos.aureole.core.data.repository.FolderRepository
 import dev.mnascimentos.aureole.core.data.repository.GridRepository
 import dev.mnascimentos.aureole.core.data.repository.SettingsRepository
+import dev.mnascimentos.aureole.core.data.repository.isAnimationsDisabled
 import dev.mnascimentos.aureole.core.data.repository.migrateVividBackground
 import dev.mnascimentos.aureole.core.designsystem.model.TextResource
 import dev.mnascimentos.aureole.core.designsystem.model.glassLevelOf
@@ -98,6 +99,7 @@ class SettingsViewModel(
                 isAlphabetScrubberDisabled = settingsRepository.isAlphabetScrubberDisabled,
                 isSwipeDownNotificationsEnabled = settingsRepository.isSwipeDownNotificationsEnabled,
                 isSwipeUpAllAppsEnabled = settingsRepository.isSwipeUpAllAppsEnabled,
+                isAnimationsDisabled = settingsRepository.isAnimationsDisabled,
                 showSettingsButtonInAllApps = settingsRepository.showSettingsButtonInAllApps,
                 showSearchBarInAllApps = settingsRepository.showSearchBarInAllApps,
                 headerOffsetPercent = settingsRepository.headerOffsetPercent,

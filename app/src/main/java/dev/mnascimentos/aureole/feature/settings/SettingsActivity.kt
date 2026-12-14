@@ -12,6 +12,8 @@ import dev.mnascimentos.aureole.core.designsystem.palette.getPaletteByName
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleDimens
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleLauncherTheme
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleThemeConfig
+import dev.mnascimentos.aureole.core.designsystem.utils.motionCompositionContext
+import dev.mnascimentos.aureole.core.lifecycle.MotionLifecycleObserver
 import dev.mnascimentos.aureole.core.lifecycle.SettingsLifecycleObserver
 import dev.mnascimentos.aureole.feature.settings.screens.SettingsRoute
 import org.koin.androidx.viewmodel.ext.android.viewModel
@@ -25,8 +27,9 @@ class SettingsActivity : ComponentActivity() {
         enableEdgeToEdge()
 
         lifecycle.addObserver(SettingsLifecycleObserver(viewModel))
+        lifecycle.addObserver(MotionLifecycleObserver(this))
 
-        setContent {
+        setContent(parent = motionCompositionContext()) {
             val uiState by viewModel.uiState.collectAsState()
 
             val isDarkTheme = isSystemInDarkTheme()

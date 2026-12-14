@@ -1,5 +1,7 @@
 package dev.mnascimentos.aureole.feature.settings.extensions
 
+import dev.mnascimentos.aureole.core.data.repository.isAnimationsDisabled
+import dev.mnascimentos.aureole.core.designsystem.utils.AppMotion
 import dev.mnascimentos.aureole.feature.settings.SettingsViewModel
 import dev.mnascimentos.aureole.feature.settings.model.SettingToggle
 
@@ -25,6 +27,7 @@ internal object SettingsToggleManager {
             SettingToggle.HIDE_SHEET_HANDLE,
             SettingToggle.SWIPE_DOWN_NOTIFICATIONS,
             SettingToggle.SWIPE_UP_ALL_APPS -> toggleGroupThree(vm, toggle)
+            SettingToggle.DISABLE_ANIMATIONS -> toggleAnimations(vm)
         }
     }
 
@@ -104,6 +107,14 @@ internal object SettingsToggleManager {
             }
             else -> {}
         }
+    }
+
+    /** Every animation of the app follows the switch at once ([AppMotion]), the home's included. */
+    private fun toggleAnimations(vm: SettingsViewModel) {
+        val newValue = !vm.uiState.value.isAnimationsDisabled
+        vm.settingsRepository.isAnimationsDisabled = newValue
+        AppMotion.isDisabled = newValue
+        vm.updateUiState { it.copy(isAnimationsDisabled = newValue) }
     }
 
     private fun toggleGroupThree(vm: SettingsViewModel, toggle: SettingToggle) {

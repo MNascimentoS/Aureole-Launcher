@@ -1,6 +1,5 @@
 package dev.mnascimentos.aureole.composable.appitem
 
-import android.animation.ValueAnimator
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
@@ -17,11 +16,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
@@ -33,6 +30,7 @@ import dev.mnascimentos.aureole.core.designsystem.components.AureoleTextFormatPa
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleDS
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleLauncherTheme
 import dev.mnascimentos.aureole.core.designsystem.utils.AureolePreview
+import dev.mnascimentos.aureole.core.designsystem.utils.areAnimationsEnabled
 
 private const val SHIMMER_MS = 900
 private const val SHIMMER_LOW = 0.45f
@@ -50,9 +48,7 @@ fun AppListSkeletonComponent(
     modifier: Modifier = Modifier,
     rowCount: Int = DEFAULT_ROW_COUNT
 ) {
-    val isInspection = LocalInspectionMode.current
-    val isAnimated = remember(isInspection) { !isInspection && ValueAnimator.areAnimatorsEnabled() }
-    val shimmer = if (isAnimated) {
+    val shimmer = if (areAnimationsEnabled()) {
         rememberInfiniteTransition(label = "appListSkeleton").animateFloat(
             initialValue = SHIMMER_LOW,
             targetValue = SHIMMER_HIGH,

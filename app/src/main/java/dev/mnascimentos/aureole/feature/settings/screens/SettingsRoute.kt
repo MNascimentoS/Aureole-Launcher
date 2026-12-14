@@ -143,6 +143,7 @@ private fun applyToggleActions(viewModel: SettingsViewModel, base: SettingsScree
         onToggleDisableAlphabetScrubber = { viewModel.toggleSetting(SettingToggle.DISABLE_ALPHABET_SCRUBBER) },
         onToggleSwipeDownNotifications = { viewModel.toggleSetting(SettingToggle.SWIPE_DOWN_NOTIFICATIONS) },
         onToggleSwipeUpAllApps = { viewModel.toggleSetting(SettingToggle.SWIPE_UP_ALL_APPS) },
+        onToggleDisableAnimations = { viewModel.toggleSetting(SettingToggle.DISABLE_ANIMATIONS) },
         onToggleShowSettingsButtonInAllApps = {
             viewModel.toggleSetting(
                 SettingToggle.SHOW_SETTINGS_BUTTON_IN_ALL_APPS

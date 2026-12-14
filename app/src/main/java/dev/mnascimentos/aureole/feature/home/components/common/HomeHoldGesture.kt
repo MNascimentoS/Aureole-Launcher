@@ -1,6 +1,5 @@
 package dev.mnascimentos.aureole.feature.home.components.common
 
-import android.provider.Settings
 import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.indication
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -33,6 +32,7 @@ import androidx.compose.ui.unit.Dp
 import dev.mnascimentos.aureole.R
 import dev.mnascimentos.aureole.composable.appitem.model.AppItemRowActions
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleDS
+import dev.mnascimentos.aureole.core.designsystem.utils.AppMotion
 import dev.mnascimentos.aureole.core.designsystem.utils.HazeUtils
 import dev.mnascimentos.aureole.feature.home.model.HomeHoldCallbacks
 import dev.mnascimentos.aureole.feature.home.model.HomeHoldController
@@ -64,10 +64,10 @@ fun rememberHomeHoldController(
     val currentOnCustomize by rememberUpdatedState(onCustomize)
     val tutorial = rememberUpdatedState(isTutorial)
     val demo = rememberUpdatedState(isDemo)
-    return remember(haptic, context) {
-        val scale = Settings.Global.getFloat(context.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f)
+    val isStill = !AppMotion.areAnimationsEnabled
+    return remember(haptic, context, isStill) {
         HomeHoldController(
-            ring = HomeHoldRing(isStill = scale == 0f, isLight = !HazeUtils.isDeviceHazeSupported(context)),
+            ring = HomeHoldRing(isStill = isStill, isLight = !HazeUtils.isDeviceHazeSupported(context)),
             onCustomize = { currentOnCustomize() },
             isTutorial = tutorial,
             onMarked = { haptic.performHapticFeedback(HapticFeedbackType.LongPress) },

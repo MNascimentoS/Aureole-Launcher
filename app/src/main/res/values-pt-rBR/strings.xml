@@ -95,6 +95,8 @@
     <string name="settings_behavior_swipe_up_all_apps">Deslizar para cima abre todos os apps</string>
     <string name="settings_behavior_swipe_down_notifications">Deslizar para baixo abre notificações</string>
     <string name="settings_behavior_check_for_updates">Verificar atualizações</string>
+    <string name="settings_behavior_disable_animations">Desativar animações</string>
+    <string name="settings_behavior_disable_animations_description">Telas e folhas abrem na hora, sem movimento</string>
     <string name="settings_behavior_header_offset">Deslocamento do cabeçalho</string>
 
     <!-- Settings Appearance -->

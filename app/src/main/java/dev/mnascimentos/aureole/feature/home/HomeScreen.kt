@@ -1,6 +1,5 @@
 package dev.mnascimentos.aureole.feature.home
 
-import android.animation.ValueAnimator
 import android.appwidget.AppWidgetHost
 import android.content.res.Configuration
 import android.widget.Toast
@@ -46,6 +45,7 @@ import dev.mnascimentos.aureole.core.data.model.OnboardingStage
 import dev.mnascimentos.aureole.core.designsystem.model.asString
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleDS
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleLauncherTheme
+import dev.mnascimentos.aureole.core.designsystem.utils.AppMotion
 import dev.mnascimentos.aureole.core.designsystem.utils.AureolePreview
 import dev.mnascimentos.aureole.core.designsystem.utils.HOME_CONTENT_HAZE_LAYER
 import dev.mnascimentos.aureole.core.designsystem.utils.LocalHazeState
@@ -93,11 +93,17 @@ import dev.mnascimentos.aureole.feature.home.model.toCallbacks
 private const val DEFAULT_APP_WIDGET_HOST_ID = 1024
 
 @Composable
+private fun rememberDrawerDrag(): DrawerDragState {
+    val isAnimated = AppMotion.areAnimationsEnabled
+    return remember(isAnimated) { DrawerDragState(isAnimated = isAnimated) }
+}
+
+@Composable
 fun HomeScreen(
     appWidgetHost: AppWidgetHost?,
     modifier: Modifier = Modifier,
-    // With the system animations removed the drawer ends a drag at its final state, with no animation (RF-08).
-    drawerDrag: DrawerDragState = remember { DrawerDragState(isAnimated = ValueAnimator.areAnimatorsEnabled()) }
+    // With the animations off the drawer ends a drag at its final state, with no animation (RF-08).
+    drawerDrag: DrawerDragState = rememberDrawerDrag()
 ) {
     val uiState = LocalHomeUiState.current
     val actions = LocalHomeActions.current

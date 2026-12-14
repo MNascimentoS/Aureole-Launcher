@@ -50,6 +50,7 @@ class SettingsInventoryTest {
         "Home opens all apps",
         "All apps on left side",
         "Disable alphabet scrubber",
+        "Disable animations",
         "Header offset"
     )
     private val advancedItems = listOf(
@@ -60,7 +61,7 @@ class SettingsInventoryTest {
     private val rootItems = listOf("Appearance", "Behavior", "Advanced")
 
     @Test
-    fun `the three sections and the root still show all 25 items`() {
+    fun `the three sections and the root still show all 26 items`() {
         composeTestRule.setContent {
             AureoleLauncherTheme {
                 Column(Modifier.verticalScroll(rememberScrollState())) {
@@ -80,7 +81,7 @@ class SettingsInventoryTest {
         }
         val all = appearanceItems + behaviorItems + advancedItems
         all.forEach { composeTestRule.onNodeWithText(it).assertExists() }
-        assertEquals(22, all.size)
+        assertEquals(23, all.size)
     }
 
     @Test
@@ -91,7 +92,7 @@ class SettingsInventoryTest {
             }
         }
         rootItems.forEach { composeTestRule.onNodeWithText(it).assertExists() }
-        assertEquals(25, appearanceItems.size + behaviorItems.size + advancedItems.size + rootItems.size)
+        assertEquals(26, appearanceItems.size + behaviorItems.size + advancedItems.size + rootItems.size)
     }
 
     @Test

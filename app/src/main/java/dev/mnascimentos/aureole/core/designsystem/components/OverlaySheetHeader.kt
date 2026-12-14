@@ -51,7 +51,7 @@ import dev.mnascimentos.aureole.core.designsystem.model.headerLogoPose
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleDS
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleLauncherTheme
 import dev.mnascimentos.aureole.core.designsystem.utils.AureolePreview
-import dev.mnascimentos.aureole.core.designsystem.utils.rememberSystemAnimationsEnabled
+import dev.mnascimentos.aureole.core.designsystem.utils.areAnimationsEnabled
 
 /**
  * Title line of the overlay sheet (RF-05, RF-19). With an [action] (the logo), the line is a Row of a 48 dp slot,
@@ -187,7 +187,7 @@ internal fun OverlaySheetHeaderLogo(
 ) {
     val interaction = remember { MutableInteractionSource() }
     val isPressed by interaction.collectIsPressedAsState()
-    val pose = headerLogoPose(isPressed, rememberSystemAnimationsEnabled())
+    val pose = headerLogoPose(isPressed, areAnimationsEnabled())
     val scale by animateFloatAsState(pose.scale, logoSpec(isPressed), label = "headerLogoScale")
     val rotation by animateFloatAsState(pose.rotation, logoSpec(isPressed), label = "headerLogoRotation")
     val haloAlpha by animateFloatAsState(pose.haloAlpha, tween(HEADER_LOGO_PRESS_MS), label = "headerLogoHalo")

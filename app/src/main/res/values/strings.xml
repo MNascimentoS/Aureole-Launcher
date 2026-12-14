@@ -95,6 +95,8 @@
     <string name="settings_behavior_swipe_up_all_apps">Swipe up for all apps</string>
     <string name="settings_behavior_swipe_down_notifications">Swipe down for notifications</string>
     <string name="settings_behavior_check_for_updates">Check for updates</string>
+    <string name="settings_behavior_disable_animations">Disable animations</string>
+    <string name="settings_behavior_disable_animations_description">Screens and sheets open at once, with no movement</string>
     <string name="settings_behavior_header_offset">Header offset</string>
 
     <!-- Settings Appearance -->

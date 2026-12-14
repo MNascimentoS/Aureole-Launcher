@@ -11,7 +11,7 @@ Caminhos relativos a `app/src/main/java/dev/mnascimentos/aureole/` (`M/`). Não 
 | FolderRepository | Pastas no Room; migra o JSON legado das prefs |
 | GridRepository | Layout da grade em JSON por orientação (prefs) |
 | ClockConfigRepository | Config de relógio por item (JSON por `itemId`); `configs` é StateFlow |
-| SettingsRepository | ~50 configurações (`var` com getter/setter), wallpaper custom, reset de fábrica, `updateSecretBestScore` |
+| SettingsRepository | ~50 configurações (`var` com getter/setter), wallpaper custom, reset de fábrica, `updateSecretBestScore`; a chave `animations_disabled` é a extensão `isAnimationsDisabled` (`MotionPreferences.kt`) |
 | WidgetRepository | IDs de widgets, altura da linha, dots por stack; `cachedAvailableWidgets` em memória (`preloadAvailableWidgets`), o seletor abre nela e atualiza por trás |
 | OnboardingPreferences | Progresso do onboarding (recebe `prefsProvider`; mesmo arquivo das configurações) |
 | ReleaseNotesRepository | `object` com notas de versão (`ReleaseNotesData*.kt`) |
@@ -58,6 +58,7 @@ Caminhos relativos a `app/src/main/java/dev/mnascimentos/aureole/` (`M/`). Não 
 | UpdateLifecycleObserver | Listener de install state, checa update in-app no onResume | MainActivity |
 | WidgetLifecycleObserver | `appWidgetHost.startListening/stopListening` | MainActivity |
 | SettingsLifecycleObserver | onResume: `checkDefaultLauncher` e `loadSettings` | SettingsActivity |
+| MotionLifecycleObserver | onCreate/onStart: relê a escala de animação do sistema (`AppMotion`) | MainActivity, SettingsActivity |
 - `OrientationChange.kt` (`OrientationSync`) não é observer. `SecretGameOverlay.kt` registra outro observer.
 
 ## Outros
