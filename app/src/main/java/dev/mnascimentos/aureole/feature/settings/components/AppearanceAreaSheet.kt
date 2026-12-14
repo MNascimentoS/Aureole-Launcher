@@ -79,8 +79,8 @@ internal fun AppearanceAreaSheet(
             dispatch(SettingsSheetEvent.Back)
         }
     )
-    // An expanded list goes back to rest as a picker opens, so its preview has room above the sheet.
-    LaunchedEffect(spec.inner) { if (spec.inner != null) state.collapse() }
+    // The sheet goes back to rest as a picker opens, so its preview has room above, and as the list comes back (D-59).
+    LaunchedEffect(spec.inner) { state.collapse() }
     AppearanceDraftTheme(draft = draft) {
         Box {
             AreaSheet(
