@@ -1,6 +1,10 @@
 package dev.mnascimentos.aureole.composable.menu
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.down
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
@@ -8,8 +12,11 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.up
+import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import dev.mnascimentos.aureole.composable.ProvideHomeUiState
 import dev.mnascimentos.aureole.composable.menu.model.MENU_HOLD_MS
@@ -18,6 +25,7 @@ import dev.mnascimentos.aureole.composable.menu.model.MenuRowParams
 import dev.mnascimentos.aureole.composable.menu.model.MenuSheetParams
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleLauncherTheme
 import dev.mnascimentos.aureole.feature.home.model.MainUiState
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -65,6 +73,26 @@ class AureoleMenuTest {
         composeTestRule.onNodeWithText("Go").assertIsDisplayed()
         composeTestRule.onNodeWithText("SECTION").assertIsDisplayed()
         composeTestRule.onNodeWithText("note").assertIsDisplayed()
+    }
+
+    @Test
+    fun `the section label sits on the side of the hand`() {
+        var isLeftHanded by mutableStateOf(false)
+        composeTestRule.setContent {
+            Themed(isLeftHanded = isLeftHanded) { AureoleMenuSectionLabel(text = "section") }
+        }
+        assertEquals(TextAlign.Start, labelAlign())
+
+        isLeftHanded = true
+        composeTestRule.waitForIdle()
+        assertEquals(TextAlign.End, labelAlign())
+    }
+
+    private fun labelAlign(): TextAlign {
+        val layouts = mutableListOf<TextLayoutResult>()
+        composeTestRule.onNodeWithText("SECTION")
+            .performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(layouts) }
+        return layouts.single().layoutInput.style.textAlign
     }
 
     @Test

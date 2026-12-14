@@ -23,6 +23,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.style.TextOverflow
 import dev.mnascimentos.aureole.composable.actions.holdToConfirm
@@ -34,6 +35,7 @@ import dev.mnascimentos.aureole.core.designsystem.components.AureoleTextFormatPa
 import dev.mnascimentos.aureole.core.designsystem.icons.ChevronRight
 import dev.mnascimentos.aureole.core.designsystem.icons.Delete
 import dev.mnascimentos.aureole.core.designsystem.icons.Settings
+import dev.mnascimentos.aureole.core.designsystem.model.LocalLeftHanded
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleDS
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleLauncherTheme
 import dev.mnascimentos.aureole.core.designsystem.utils.AureolePreview
@@ -145,12 +147,14 @@ private fun MenuRowChevron() {
     )
 }
 
-/** Small caps section label above a group of rows ("ACTIONS", "FOLDER"). */
+/** Small caps section label above a group of rows ("ACTIONS", "FOLDER"); on their side in the left-handed mode. */
 @Composable
 fun AureoleMenuSectionLabel(
     text: String,
     modifier: Modifier = Modifier
 ) {
+    // The paragraph follows its own text, so its side is set explicitly.
+    val align = if (LocalLeftHanded.current) TextAlign.End else TextAlign.Start
     LeftHandMirror {
         AureoleText(
             text = text.uppercase(),
@@ -164,7 +168,8 @@ fun AureoleMenuSectionLabel(
                 ),
             format = AureoleTextFormatParams(
                 style = AureoleDS.typography.labelSmall.copy(textDirection = TextDirection.Content),
-                fontWeight = FontWeight.Bold
+                fontWeight = FontWeight.Bold,
+                textAlign = align
             )
         )
     }
