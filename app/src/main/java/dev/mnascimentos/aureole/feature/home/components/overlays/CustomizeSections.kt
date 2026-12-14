@@ -34,6 +34,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import dev.mnascimentos.aureole.composable.menu.AureoleMenuSectionLabel
 import dev.mnascimentos.aureole.composable.mirror.LeftHandMirror
+import dev.mnascimentos.aureole.composable.sheets.model.SheetRevealSpec
 import dev.mnascimentos.aureole.core.designsystem.components.AureoleText
 import dev.mnascimentos.aureole.core.designsystem.components.AureoleTextFormatParams
 import dev.mnascimentos.aureole.core.designsystem.icons.ChevronLeft
@@ -190,7 +191,7 @@ private fun AddCardRow(
                 modifier = Modifier
                     .weight(1f)
                     .fillMaxHeight()
-                    .cascadeIn(item.ordinal, CustomizeMotionSpec.GRID_CASCADE_DELAY_MS),
+                    .cascadeIn(item.ordinal, SheetRevealSpec.CASCADE_DELAY_MS),
                 onBounds = onItemBounds
             )
         }

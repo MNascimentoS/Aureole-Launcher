@@ -93,14 +93,18 @@ class CustomizeActionsTest {
         val log = mutableListOf<String>()
         val actions = createDefaultHomeScreenActions().copy(
             onEnterGridEditMode = { log += "grid" },
-            onSettingsClick = { log += "settings" },
             onAddGridItem = { _, _, _ -> log += "added" }
         )
 
         CustomizeAdjustItem.entries.forEach { row ->
-            actions.openCustomizeRow(row, onOpenPage = { log += it.name }, onHide = { log += "hide" })
+            actions.openCustomizeRow(
+                row = row,
+                onOpenPage = { log += it.name },
+                onHide = { log += "hide" },
+                onOpenSettings = { log += "settings" }
+            )
         }
 
-        assertEquals(listOf("grid", "hide", "APPEARANCE", "BEHAVIOR", "ADD_WIDGETS", "settings", "hide"), log)
+        assertEquals(listOf("grid", "hide", "APPEARANCE", "BEHAVIOR", "ADD_WIDGETS", "settings"), log)
     }
 }

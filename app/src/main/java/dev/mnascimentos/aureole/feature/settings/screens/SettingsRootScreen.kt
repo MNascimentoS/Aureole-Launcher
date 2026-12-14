@@ -36,6 +36,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import dev.mnascimentos.aureole.R
 import dev.mnascimentos.aureole.composable.sheets.ReleaseNotesBottomSheet
+import dev.mnascimentos.aureole.composable.sheets.cascadeInWhileRevealing
 import dev.mnascimentos.aureole.core.designsystem.components.AureoleText
 import dev.mnascimentos.aureole.core.designsystem.components.AureoleTextFormatParams
 import dev.mnascimentos.aureole.core.designsystem.icons.Advanced
@@ -275,19 +276,22 @@ private fun SettingsNavigationList(navigation: SettingsNavigationActions) {
             icon = { m, c -> AureoleDS.icons.Edit(modifier = m, tint = c) },
             title = stringResource(R.string.settings_root_appearance_title),
             subtitle = stringResource(R.string.settings_root_appearance_subtitle),
-            onClick = navigation.onNavigateToAppearance
+            onClick = navigation.onNavigateToAppearance,
+            modifier = Modifier.cascadeInWhileRevealing(0)
         )
         SettingsAreaCard(
             icon = { m, c -> AureoleDS.icons.Star(modifier = m, tint = c) },
             title = stringResource(R.string.settings_root_behavior_title),
             subtitle = stringResource(R.string.settings_root_behavior_subtitle),
-            onClick = navigation.onNavigateToBehavior
+            onClick = navigation.onNavigateToBehavior,
+            modifier = Modifier.cascadeInWhileRevealing(1)
         )
         SettingsAreaCard(
             icon = { m, c -> AureoleDS.icons.Advanced(modifier = m, tint = c) },
             title = stringResource(R.string.settings_root_advanced_title),
             subtitle = stringResource(R.string.settings_root_advanced_subtitle),
-            onClick = navigation.onNavigateToAdvanced
+            onClick = navigation.onNavigateToAdvanced,
+            modifier = Modifier.cascadeInWhileRevealing(2)
         )
     }
 }

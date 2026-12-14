@@ -30,6 +30,7 @@ import dev.mnascimentos.aureole.core.designsystem.utils.LocalHazeState
 import dev.mnascimentos.aureole.feature.home.components.common.HomeHoldFloodLayer
 import dev.mnascimentos.aureole.feature.home.components.common.rememberCustomizeFlood
 import dev.mnascimentos.aureole.feature.home.components.overlays.extensions.addCustomizeItem
+import dev.mnascimentos.aureole.feature.home.components.overlays.extensions.rememberOpenSettings
 import dev.mnascimentos.aureole.feature.home.components.overlays.model.AddWidgetsActions
 import dev.mnascimentos.aureole.feature.home.components.overlays.model.CUSTOMIZE_SHOWCASE_MS
 import dev.mnascimentos.aureole.feature.home.components.overlays.model.CustomizeAddItem
@@ -99,6 +100,7 @@ fun CustomizeBottomSheet(
                     // The rows still slide away under a page: only the first tap counts.
                     onOpenPage = { if (page == CustomizePage.MAIN) page = it },
                     frame = frame,
+                    onOpenSettings = rememberOpenSettings(actions.onSettingsClick, onCovered = onDismissRequest),
                     showcaseProgress = showcaseProgress,
                     ring = motion?.ring,
                     isFlooding = isFlooding

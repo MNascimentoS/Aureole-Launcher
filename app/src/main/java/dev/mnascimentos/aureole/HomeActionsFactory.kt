@@ -104,7 +104,7 @@ import dev.mnascimentos.aureole.feature.home.grid.extensions.updateScrollViewOri
 import dev.mnascimentos.aureole.feature.home.grid.model.GridItemSpec
 import dev.mnascimentos.aureole.feature.home.model.AllAppsOpenSource
 import dev.mnascimentos.aureole.feature.home.model.HomeScreenActions
-import dev.mnascimentos.aureole.feature.settings.SettingsActivity
+import dev.mnascimentos.aureole.feature.settings.extensions.openAureoleSettings
 import dev.mnascimentos.aureole.util.IntentUtils
 
 class HomeActionsFactory(
@@ -175,7 +175,7 @@ class HomeActionsFactory(
 
     private fun openSettings() {
         viewModel.onOnboardingSignal(OnboardingSignal.SETTINGS_OPENED)
-        context.startActivity(Intent(context, SettingsActivity::class.java))
+        context.openAureoleSettings()
     }
 
     private fun attachGridActions(base: HomeScreenActions): HomeScreenActions {

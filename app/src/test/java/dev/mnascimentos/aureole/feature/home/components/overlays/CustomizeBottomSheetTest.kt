@@ -107,22 +107,6 @@ class CustomizeBottomSheetTest {
     }
 
     @Test
-    fun `when settings is clicked, should open the Aureole settings and dismiss`() {
-        var opened = 0
-        var dismissed = 0
-        show(
-            createDefaultHomeScreenActions().copy(onSettingsClick = { opened++ }),
-            onDismiss = { dismissed++ }
-        )
-
-        composeTestRule.onNodeWithText("Settings").performScrollTo().performClick()
-        composeTestRule.mainClock.advanceTimeBy(DISMISS_WAIT_MS)
-
-        assertEquals(1, opened)
-        assertEquals(1, dismissed)
-    }
-
-    @Test
     fun `the header should not show the logo, Settings is the last row`() {
         show(createDefaultHomeScreenActions())
 

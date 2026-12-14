@@ -2,8 +2,6 @@ package dev.mnascimentos.aureole.feature.home.components.overlays
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
@@ -21,7 +19,6 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -29,9 +26,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Rect
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -39,6 +34,7 @@ import androidx.compose.ui.text.style.TextAlign
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.hazeSource
 import dev.mnascimentos.aureole.R
+import dev.mnascimentos.aureole.composable.sheets.SheetReveal
 import dev.mnascimentos.aureole.core.designsystem.components.AureoleOverlayBackdrop
 import dev.mnascimentos.aureole.core.designsystem.components.AureoleText
 import dev.mnascimentos.aureole.core.designsystem.components.AureoleTextFormatParams
@@ -50,8 +46,6 @@ import dev.mnascimentos.aureole.feature.home.components.overlays.model.AddSheetM
 import dev.mnascimentos.aureole.feature.home.components.overlays.model.AddWidgetsActions
 import dev.mnascimentos.aureole.feature.home.components.overlays.model.AddWidgetsGridCallbacks
 import dev.mnascimentos.aureole.feature.home.components.overlays.model.CustomizeAddItem
-import dev.mnascimentos.aureole.feature.home.components.overlays.model.CustomizeMotionSpec
-import dev.mnascimentos.aureole.feature.home.components.overlays.model.SheetRevealShape
 
 /**
  * The "Add widgets" screen (RF-03, print 32): full screen over the home on the theme `background`, a fixed top bar
@@ -72,27 +66,9 @@ fun CustomizeAddWidgetsScreen(
     val isLeftHanded = LocalLeftHanded.current
     var selected by remember { mutableStateOf(initialSelected) }
     var origin by remember { mutableStateOf<Rect?>(null) }
-    val reveal = remember { Animatable(if (isVisible) 1f else 0f) }
-    val radius = AureoleDS.dimens.radiusLarge
-    val radiusPx = with(LocalDensity.current) { radius.toPx() }
-    LaunchedEffect(isVisible) {
-        reveal.animateTo(
-            targetValue = if (isVisible) 1f else 0f,
-            animationSpec = tween(CustomizeMotionSpec.REVEAL_MS, easing = CustomizeMotionSpec.EMPHASIZED)
-        )
-    }
     val haze = remember { HazeState() }
     BackHandler(enabled = isVisible && selected == null, onBack = actions.onBack)
-    if (!isVisible && reveal.value == 0f) return
-    Box(
-        modifier = modifier
-            .fillMaxSize()
-            .graphicsLayer {
-                alpha = (reveal.value / CustomizeMotionSpec.REVEAL_OPAQUE_AT).coerceAtMost(1f)
-                shape = SheetRevealShape(reveal.value, radiusPx)
-                clip = true
-            }
-    ) {
+    SheetReveal(isVisible = isVisible, modifier = modifier) {
         AddWidgetsContent(
             haze = haze,
             isLeftHanded = isLeftHanded,

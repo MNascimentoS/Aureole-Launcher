@@ -6,6 +6,8 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Outline
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
+import dev.mnascimentos.aureole.composable.sheets.model.SheetRevealShape
+import dev.mnascimentos.aureole.composable.sheets.model.SheetRevealSpec
 import dev.mnascimentos.aureole.core.designsystem.model.CASCADE_STEP_MS
 import dev.mnascimentos.aureole.core.designsystem.model.cascadeDelayMs
 import org.junit.Assert.assertEquals
@@ -29,7 +31,7 @@ class CustomizeMotionTest {
     fun `when the screen starts growing, should show only the sheet's part, with its rounded top`() {
         val closed = revealAt(0f)
 
-        assertEquals(2000f * CustomizeMotionSpec.REVEAL_START, closed.top, 0.01f)
+        assertEquals(2000f * SheetRevealSpec.START, closed.top, 0.01f)
         assertEquals(2000f, closed.bottom, 0.01f)
         assertEquals(80f, closed.topLeftCornerRadius.x, 0.01f)
         assertEquals(0f, closed.bottomLeftCornerRadius.x, 0.01f)

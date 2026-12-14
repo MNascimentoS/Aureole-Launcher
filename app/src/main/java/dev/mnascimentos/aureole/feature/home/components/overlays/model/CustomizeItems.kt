@@ -124,12 +124,14 @@ enum class CustomizePage {
  * @property ring The home's hold, whose waves become the sheet (D-36); null with no home behind.
  * @property isFlooding The sheet is opening from those waves.
  * @property frame Where an area of the settings puts its page, which slides in inside this sheet (D-50).
+ * @property onOpenSettings Opens the Aureole settings, which grow out of this sheet (D-54).
  */
 data class CustomizeOverlayParams(
     val isVisible: Boolean,
     val onHide: () -> Unit,
     val onOpenPage: (CustomizePage) -> Unit,
     val frame: AreaSheetFrame,
+    val onOpenSettings: () -> Unit = {},
     val showcaseProgress: FloatState? = null,
     val ring: HomeHoldRing? = null,
     val isFlooding: Boolean = false

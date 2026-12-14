@@ -132,7 +132,12 @@ private fun CustomizeRowsPage(
         CustomizeRowsSection(
             onRow = { item ->
                 if (isShowcase || params.frame.page != null) return@CustomizeRowsSection
-                actions.openCustomizeRow(item, onOpenPage = params.onOpenPage, onHide = params.onHide)
+                actions.openCustomizeRow(
+                    row = item,
+                    onOpenPage = params.onOpenPage,
+                    onHide = params.onHide,
+                    onOpenSettings = params.onOpenSettings
+                )
             },
             isLeftHanded = uiState.isLeftHandedMode,
             cascades = cascades
