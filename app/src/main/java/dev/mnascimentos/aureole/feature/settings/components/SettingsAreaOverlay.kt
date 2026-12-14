@@ -25,14 +25,14 @@ import dev.mnascimentos.aureole.feature.settings.model.SettingsSheetHostParams
 import dev.mnascimentos.aureole.feature.settings.model.SettingsUiState
 
 /**
- * Settings › Appearance drawn over another screen (the home's Customize, customize-screen-refactor RF-02, RF-13,
- * D-25): the same sheet as in the settings, with its pickers, "Set background", the photo editor and "Cards and
- * glass", over the blurred screen. While [isOpen] the sheets are up; closing the last one calls [onClosed]. The
- * Undo of a change stays at the bottom while it is offered, even after the sheets close.
+ * An [area] of the settings drawn over another screen (the home's Customize, customize-screen-refactor RF-02, RF-13,
+ * D-25, D-43): the same sheet as in the settings, Appearance with its pickers, "Set background", the photo editor and
+ * "Cards and glass", over the blurred screen. The sheets are up while there is an [area]; closing the last
+ * one calls [onClosed]. The Undo of a change stays at the bottom while it is offered, even after the sheets close.
  */
 @Composable
-fun SettingsAppearanceOverlay(
-    isOpen: Boolean,
+fun SettingsAreaOverlay(
+    area: SettingsArea?,
     uiState: SettingsUiState,
     actions: SettingsScreenActions,
     onClosed: () -> Unit,
@@ -41,13 +41,13 @@ fun SettingsAppearanceOverlay(
     // Over another screen, its blur source ([LocalHazeState]) is the one blurred.
     val blurSource = LocalHazeState.current ?: remember { HazeState() }
     Box(modifier = modifier.fillMaxSize()) {
-        if (isOpen) {
+        if (area != null) {
             SettingsSheetHost(
                 params = SettingsSheetHostParams(
                     uiState = uiState,
                     actions = actions,
                     onNavigateToLicenses = {},
-                    initialSheet = SettingsSheet.Area(SettingsArea.APPEARANCE),
+                    initialSheet = SettingsSheet.Area(area),
                     hazeState = blurSource,
                     onAllClosed = onClosed
                 ),
@@ -69,10 +69,10 @@ fun SettingsAppearanceOverlay(
 
 @AureolePreview
 @Composable
-private fun SettingsAppearanceOverlayPreview() {
+private fun SettingsAreaOverlayPreview() {
     AureoleLauncherTheme {
-        SettingsAppearanceOverlay(
-            isOpen = true,
+        SettingsAreaOverlay(
+            area = SettingsArea.APPEARANCE,
             uiState = SettingsUiState(),
             actions = SettingsScreenActions(),
             onClosed = {}

@@ -14,6 +14,7 @@ import dev.mnascimentos.aureole.core.data.model.WallpaperAdjustments
 import dev.mnascimentos.aureole.core.designsystem.model.TextResource
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleLauncherTheme
 import dev.mnascimentos.aureole.core.undo.UndoController
+import dev.mnascimentos.aureole.feature.settings.model.SettingsArea
 import dev.mnascimentos.aureole.feature.settings.model.SettingsScreenActions
 import dev.mnascimentos.aureole.feature.settings.model.SettingsUiState
 import dev.mnascimentos.aureole.feature.settings.model.wallpaperEditorCloseOf
@@ -57,8 +58,8 @@ class SettingsAppearanceOverlayBackgroundTest {
         uiState = initial
         composeTestRule.setContent {
             AureoleLauncherTheme {
-                SettingsAppearanceOverlay(
-                    isOpen = isOpen,
+                SettingsAreaOverlay(
+                    area = SettingsArea.APPEARANCE.takeIf { isOpen },
                     uiState = uiState,
                     actions = actions,
                     onClosed = {

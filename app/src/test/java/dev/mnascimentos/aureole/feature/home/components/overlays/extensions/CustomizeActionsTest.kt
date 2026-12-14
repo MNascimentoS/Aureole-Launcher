@@ -101,6 +101,6 @@ class CustomizeActionsTest {
             actions.openCustomizeRow(row, onOpenPage = { log += it.name }, onHide = { log += "hide" })
         }
 
-        assertEquals(listOf("grid", "hide", "APPEARANCE", "ADD_WIDGETS", "settings", "hide"), log)
+        assertEquals(listOf("grid", "hide", "APPEARANCE", "BEHAVIOR", "ADD_WIDGETS", "settings", "hide"), log)
     }
 }

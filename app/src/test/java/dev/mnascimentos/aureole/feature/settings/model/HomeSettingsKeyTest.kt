@@ -7,7 +7,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Test
 
-class SettingsAppearanceKeyTest {
+class HomeSettingsKeyTest {
 
     private val base = SettingsUiState()
 
@@ -25,15 +25,21 @@ class SettingsAppearanceKeyTest {
             base.copy(cornerRadiusDp = base.cornerRadiusDp + 1),
             base.copy(isHazeEnabled = !base.isHazeEnabled),
             base.copy(hazeOpacity = base.hazeOpacity / 2),
-            base.copy(hazeBlurLevel = GlassLevel.NONE)
-        ).forEach { assertNotEquals(base.appearanceKey(), it.appearanceKey()) }
+            base.copy(hazeBlurLevel = GlassLevel.NONE),
+            base.copy(homeButtonOpensAllApps = !base.homeButtonOpensAllApps),
+            base.copy(isLeftHandedMode = !base.isLeftHandedMode),
+            base.copy(isAlphabetScrubberDisabled = !base.isAlphabetScrubberDisabled),
+            base.copy(isSwipeUpAllAppsEnabled = !base.isSwipeUpAllAppsEnabled),
+            base.copy(isSwipeDownNotificationsEnabled = !base.isSwipeDownNotificationsEnabled),
+            base.copy(headerOffsetPercent = base.headerOffsetPercent + 1)
+        ).forEach { assertNotEquals(base.homeSettingsKey(), it.homeSettingsKey()) }
     }
 
     @Test
     fun `when only an undo offer or the apps change, the key stays`() {
         val offered = base.copy(undoSnackbar = UndoSnackbarState(id = 1L, message = TextResource.Raw("x")))
 
-        assertEquals(base.appearanceKey(), offered.appearanceKey())
-        assertEquals(base.appearanceKey(), base.copy(allApps = emptyList()).appearanceKey())
+        assertEquals(base.homeSettingsKey(), offered.homeSettingsKey())
+        assertEquals(base.homeSettingsKey(), base.copy(allApps = emptyList()).homeSettingsKey())
     }
 }

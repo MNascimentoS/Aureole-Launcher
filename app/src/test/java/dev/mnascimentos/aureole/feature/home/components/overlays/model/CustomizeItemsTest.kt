@@ -8,11 +8,12 @@ import org.junit.Test
 class CustomizeItemsTest {
 
     @Test
-    fun `when listing the rows, should be Layout, Appearance, Add widgets to home and Settings in order`() {
+    fun `when listing the rows, should be Layout, Appearance, Behavior, Add widgets to home and Settings`() {
         assertEquals(
             listOf(
                 CustomizeAdjustItem.LAYOUT,
                 CustomizeAdjustItem.APPEARANCE,
+                CustomizeAdjustItem.BEHAVIOR,
                 CustomizeAdjustItem.ADD_WIDGETS,
                 CustomizeAdjustItem.SETTINGS
             ),
@@ -21,8 +22,9 @@ class CustomizeItemsTest {
     }
 
     @Test
-    fun `when reading the Appearance row, should reuse the settings appearance title`() {
+    fun `when reading the rows of the settings' areas, should reuse their titles`() {
         assertEquals(R.string.settings_appearance_title, CustomizeAdjustItem.APPEARANCE.labelRes)
+        assertEquals(R.string.settings_behavior_title, CustomizeAdjustItem.BEHAVIOR.labelRes)
     }
 
     @Test

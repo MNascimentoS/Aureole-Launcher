@@ -22,7 +22,8 @@ fun HomeScreenActions.addCustomizeItem(item: CustomizeAddItem) {
 
 /**
  * Runs what tapping [row] of the Customize sheet does (RF-01): Layout enters the grid edit mode and Settings opens the
- * Aureole settings, both closing the sheet through [onHide]; Appearance and "Add widgets to home" open their page.
+ * Aureole settings, both closing the sheet through [onHide]; Appearance, Behavior and "Add widgets to home" open their
+ * page.
  */
 fun HomeScreenActions.openCustomizeRow(
     row: CustomizeAdjustItem,
@@ -35,6 +36,7 @@ fun HomeScreenActions.openCustomizeRow(
             onHide()
         }
         CustomizeAdjustItem.APPEARANCE -> onOpenPage(CustomizePage.APPEARANCE)
+        CustomizeAdjustItem.BEHAVIOR -> onOpenPage(CustomizePage.BEHAVIOR)
         CustomizeAdjustItem.ADD_WIDGETS -> onOpenPage(CustomizePage.ADD_WIDGETS)
         CustomizeAdjustItem.SETTINGS -> {
             onSettingsClick()

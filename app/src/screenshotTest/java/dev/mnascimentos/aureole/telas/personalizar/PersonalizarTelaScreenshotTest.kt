@@ -16,13 +16,13 @@ import dev.mnascimentos.aureole.feature.home.components.overlays.CustomizeBottom
 import dev.mnascimentos.aureole.feature.home.components.overlays.model.CustomizeAddItem
 import dev.mnascimentos.aureole.feature.home.components.overlays.model.CustomizePage
 import dev.mnascimentos.aureole.feature.home.components.overlays.model.CustomizeSheetOptions
-import dev.mnascimentos.aureole.feature.settings.components.SettingsAppearanceOverlay
+import dev.mnascimentos.aureole.feature.settings.components.SettingsAreaOverlay
 import dev.mnascimentos.aureole.feature.settings.model.SettingsScreenActions
 import dev.mnascimentos.aureole.feature.settings.model.SettingsUiState
 import dev.mnascimentos.aureole.fixtures.HomeBehindCase
 import dev.mnascimentos.aureole.fixtures.createSampleHomeData
 
-/** O Customize com a página [page] na frente; a Appearance é a das Configurações, com o estado de exemplo (D-25). */
+/** O Customize com a página [page] na frente; Aparência e Comportamento são os das Configurações (D-25). */
 @Composable
 private fun CustomizeCase(
     isLeftHanded: Boolean,
@@ -39,9 +39,9 @@ private fun CustomizeCase(
             options = CustomizeSheetOptions(
                 initialPage = page,
                 initialAddItem = addItem,
-                appearance = { request ->
-                    SettingsAppearanceOverlay(
-                        isOpen = request.isOpen,
+                settings = { request ->
+                    SettingsAreaOverlay(
+                        area = request.area.takeIf { request.isOpen },
                         uiState = SettingsUiState(
                             selectedThemeName = uiState.selectedThemeName,
                             selectedFontName = uiState.selectedFontName,
@@ -59,7 +59,7 @@ private fun CustomizeCase(
 /**
  * Padrão.
  *
- * As quatro linhas: Layout, Aparência, Adicionar widgets à home e Configurações.
+ * As cinco linhas: Layout, Aparência, Comportamento, Adicionar widgets à home e Configurações.
  *
  * @en Default
  */
@@ -92,6 +92,18 @@ private fun CanhotoScreenshotTest() = CustomizeCase(isLeftHanded = true)
 @AureolePreview
 @Composable
 private fun AppearanceScreenshotTest() = CustomizeCase(isLeftHanded = false, page = CustomizePage.APPEARANCE)
+
+/**
+ * Comportamento.
+ *
+ * A lista de Configurações › Comportamento aberta pela linha.
+ *
+ * @en Behavior
+ */
+@PreviewTest
+@AureolePreview
+@Composable
+private fun BehaviorScreenshotTest() = CustomizeCase(isLeftHanded = false, page = CustomizePage.BEHAVIOR)
 
 /**
  * Adicionar widgets.

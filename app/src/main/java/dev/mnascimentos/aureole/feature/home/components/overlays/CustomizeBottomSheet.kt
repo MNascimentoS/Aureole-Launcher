@@ -49,14 +49,15 @@ import dev.mnascimentos.aureole.feature.home.components.overlays.extensions.bloc
 import dev.mnascimentos.aureole.feature.home.components.overlays.extensions.openCustomizeRow
 import dev.mnascimentos.aureole.feature.home.components.overlays.model.AddWidgetsActions
 import dev.mnascimentos.aureole.feature.home.components.overlays.model.CUSTOMIZE_SHOWCASE_MS
-import dev.mnascimentos.aureole.feature.home.components.overlays.model.CustomizeAppearanceRequest
 import dev.mnascimentos.aureole.feature.home.components.overlays.model.CustomizeOverlayParams
 import dev.mnascimentos.aureole.feature.home.components.overlays.model.CustomizePage
+import dev.mnascimentos.aureole.feature.home.components.overlays.model.CustomizeSettingsRequest
 import dev.mnascimentos.aureole.feature.home.components.overlays.model.CustomizeSheetOptions
 import dev.mnascimentos.aureole.feature.home.components.overlays.model.customizeShowcaseProgress
 import dev.mnascimentos.aureole.feature.home.model.HomeHoldRing
 import dev.mnascimentos.aureole.feature.home.model.HomeScreenActions
 import dev.mnascimentos.aureole.feature.home.model.MainUiState
+import dev.mnascimentos.aureole.feature.settings.model.SettingsArea
 import kotlinx.coroutines.delay
 
 /** Lets the sheet slide out before the caller removes it. */
@@ -66,9 +67,9 @@ private const val DISMISS_DELAY_MS = 300L
 private const val BACKDROP_FADE_MS = 300
 
 /**
- * Customize sheet: Layout, Appearance, "Add widgets to home" and Settings (RF-01). Appearance opens its
- * list in place of the sheet and "Add widgets to home" the full-screen "Add widgets" ([CustomizePage]); closing
- * either comes back to the sheet, at rest.
+ * Customize sheet: Layout, Appearance, Behavior, "Add widgets to home" and Settings (RF-01, D-43). Appearance and
+ * Behavior open their list of the settings in place of the sheet and "Add widgets to home" the full-screen
+ * "Add widgets" ([CustomizePage]); closing any of them comes back to the sheet, at rest.
  *
  * With [CustomizeSheetOptions.isShowcase] (the onboarding's customize step) the same sheet is only shown: no row
  * responds, back, drag-down and tap-outside do nothing, and the ring on the header logo fills in
@@ -84,7 +85,6 @@ fun CustomizeBottomSheet(
 ) {
     var isVisible by remember { mutableStateOf(true) }
     var page by remember { mutableStateOf(options.initialPage) }
-    var keepsAppearance by remember { mutableStateOf(false) }
     val customizeState = rememberAureoleEditOverlayState()
     val showcaseProgress = rememberShowcaseCountdown(options.isShowcase) { isVisible = false }
     DismissAfterSlide(isVisible = isVisible, onDismissRequest = onDismissRequest)
@@ -98,8 +98,8 @@ fun CustomizeBottomSheet(
 
     val isFlooding = rememberCustomizeFlood(ring = motion?.ring, isVisible = isVisible)
 
-    // The Appearance brings its own backdrop (the settings host's): this one fades while it is up. It stays while
-    // the sheet grows into "Add widgets", so the home never shows sharp in between.
+    // An area of the settings brings its own backdrop (the settings host's): this one fades while it is up. It stays
+    // while the sheet grows into "Add widgets", so the home never shows sharp in between.
     val isBackdropVisible = isVisible &&
         (page == CustomizePage.ADD_WIDGETS || (page == CustomizePage.MAIN && customizeState.internalVisible))
     CompositionLocalProvider(LocalLeftHanded provides uiState.isLeftHandedMode) {
@@ -118,15 +118,13 @@ fun CustomizeBottomSheet(
                 ),
                 state = customizeState
             )
-            if (page == CustomizePage.APPEARANCE || keepsAppearance) {
-                val request = CustomizeAppearanceRequest(
-                    isOpen = isVisible && page == CustomizePage.APPEARANCE,
-                    onClosed = { page = CustomizePage.MAIN },
-                    onKeepAlive = { keepsAppearance = it }
-                )
-                options.appearance?.invoke(request)
-                    ?: CustomizeAppearanceHost(request = request, onSettingsChanged = actions.onReloadSettings)
-            }
+            CustomizeSettingsPage(
+                area = page.settingsArea,
+                isVisible = isVisible,
+                onClosed = { page = CustomizePage.MAIN },
+                onSettingsChanged = actions.onReloadSettings,
+                settings = options.settings
+            )
             CustomizeAddWidgetsScreen(
                 isVisible = isVisible && page == CustomizePage.ADD_WIDGETS,
                 actions = AddWidgetsActions(
@@ -141,6 +139,27 @@ fun CustomizeBottomSheet(
             )
         }
     }
+}
+
+/** The [area] of the settings the Customize has open (D-25, D-43); with none, only while an Undo is offered. */
+@Composable
+private fun CustomizeSettingsPage(
+    area: SettingsArea?,
+    isVisible: Boolean,
+    onClosed: () -> Unit,
+    onSettingsChanged: () -> Unit,
+    settings: (@Composable (CustomizeSettingsRequest) -> Unit)?
+) {
+    var keepsSettings by remember { mutableStateOf(false) }
+    if (area == null && !keepsSettings) return
+    val request = CustomizeSettingsRequest(
+        // With none open, no sheet is up and the area does not matter.
+        area = area ?: SettingsArea.APPEARANCE,
+        isOpen = isVisible && area != null,
+        onClosed = onClosed,
+        onKeepAlive = { keepsSettings = it }
+    )
+    settings?.invoke(request) ?: CustomizeSettingsHost(request = request, onSettingsChanged = onSettingsChanged)
 }
 
 /**

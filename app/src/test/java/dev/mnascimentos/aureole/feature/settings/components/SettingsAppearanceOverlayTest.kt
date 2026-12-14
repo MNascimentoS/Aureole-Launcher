@@ -6,6 +6,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import dev.mnascimentos.aureole.core.designsystem.palette.allPalettes
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleLauncherTheme
+import dev.mnascimentos.aureole.feature.settings.model.SettingsArea
 import dev.mnascimentos.aureole.feature.settings.model.SettingsScreenActions
 import dev.mnascimentos.aureole.feature.settings.model.SettingsUiState
 import dev.mnascimentos.aureole.testing.closeOverlayWithBack
@@ -27,8 +28,8 @@ class SettingsAppearanceOverlayTest {
     private fun show(actions: SettingsScreenActions = SettingsScreenActions()) {
         composeTestRule.setContent {
             AureoleLauncherTheme {
-                SettingsAppearanceOverlay(
-                    isOpen = true,
+                SettingsAreaOverlay(
+                    area = SettingsArea.APPEARANCE,
                     uiState = SettingsUiState(),
                     actions = actions,
                     onClosed = { closed++ }

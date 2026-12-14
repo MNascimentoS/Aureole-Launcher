@@ -6,6 +6,7 @@ import androidx.compose.runtime.FloatState
 import dev.mnascimentos.aureole.R
 import dev.mnascimentos.aureole.core.data.model.LauncherItemType
 import dev.mnascimentos.aureole.feature.home.model.HomeHoldRing
+import dev.mnascimentos.aureole.feature.settings.model.SettingsArea
 
 /** Columns of the grid on the "Add widgets" screen (RF-03). */
 const val CUSTOMIZE_ADD_COLUMNS = 2
@@ -93,15 +94,25 @@ enum class CustomizeAddItem(
 enum class CustomizeAdjustItem(@StringRes val labelRes: Int, @StringRes val descriptionRes: Int) {
     LAYOUT(R.string.home_customize_adjust_layout, R.string.home_customize_adjust_layout_description),
     APPEARANCE(R.string.settings_appearance_title, R.string.home_customize_adjust_appearance_description),
+    BEHAVIOR(R.string.settings_behavior_title, R.string.settings_root_behavior_subtitle),
     ADD_WIDGETS(R.string.home_customize_adjust_add_widgets, R.string.home_customize_adjust_add_widgets_description),
     SETTINGS(R.string.home_customize_adjust_settings, R.string.home_customize_adjust_settings_description)
 }
 
-/** Which page of the Customize flow is in front: the sheet, the Appearance list or the "Add widgets" screen. */
+/** Which page of the Customize flow is in front: the sheet, an area of the settings or "Add widgets". */
 enum class CustomizePage {
     MAIN,
     APPEARANCE,
-    ADD_WIDGETS
+    BEHAVIOR,
+    ADD_WIDGETS;
+
+    /** The area of the settings this page shows (D-25, D-43); null for the pages of the Customize itself. */
+    val settingsArea: SettingsArea?
+        get() = when (this) {
+            APPEARANCE -> SettingsArea.APPEARANCE
+            BEHAVIOR -> SettingsArea.BEHAVIOR
+            MAIN, ADD_WIDGETS -> null
+        }
 }
 
 /**
@@ -121,13 +132,15 @@ data class CustomizeOverlayParams(
 )
 
 /**
- * What the Appearance of the Customize gets from the sheet (RF-02, D-25).
+ * What an area of the settings in the Customize gets from the sheet (RF-02, D-25, D-43).
  *
- * @property isOpen The Appearance sheets are up (the row was tapped and they were not closed yet).
- * @property onClosed The last Appearance sheet closed: back to the Customize.
- * @property onKeepAlive True while an Undo is offered, so the Appearance stays composed after its sheets close.
+ * @property area The area to show.
+ * @property isOpen Its sheets are up (the row was tapped and they were not closed yet).
+ * @property onClosed The last of its sheets closed: back to the Customize.
+ * @property onKeepAlive True while an Undo is offered, so the area stays composed after its sheets close.
  */
-data class CustomizeAppearanceRequest(
+data class CustomizeSettingsRequest(
+    val area: SettingsArea,
     val isOpen: Boolean,
     val onClosed: () -> Unit,
     val onKeepAlive: (Boolean) -> Unit
@@ -139,12 +152,12 @@ data class CustomizeAppearanceRequest(
  * @property isShowcase The onboarding's showcase: shown only, nothing responds, and it closes itself.
  * @property initialPage The page in front when it opens (screenshot tests).
  * @property initialAddItem The action sheet open on the "Add widgets" screen when it opens (screenshot tests).
- * @property appearance Draws the Appearance in place of the settings' (tests and screenshot tests); null for the real
+ * @property settings Draws the area of the settings in their place (tests and screenshot tests); null for the real
  * one, on the settings view model (D-25).
  */
 data class CustomizeSheetOptions(
     val isShowcase: Boolean = false,
     val initialPage: CustomizePage = CustomizePage.MAIN,
     val initialAddItem: CustomizeAddItem? = null,
-    val appearance: (@Composable (CustomizeAppearanceRequest) -> Unit)? = null
+    val settings: (@Composable (CustomizeSettingsRequest) -> Unit)? = null
 )

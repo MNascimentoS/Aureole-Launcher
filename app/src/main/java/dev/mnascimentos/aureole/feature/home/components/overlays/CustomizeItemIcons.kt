@@ -20,6 +20,7 @@ import dev.mnascimentos.aureole.core.designsystem.icons.Layout
 import dev.mnascimentos.aureole.core.designsystem.icons.Logo
 import dev.mnascimentos.aureole.core.designsystem.icons.MultipleView
 import dev.mnascimentos.aureole.core.designsystem.icons.ScrollGroup
+import dev.mnascimentos.aureole.core.designsystem.icons.Star
 import dev.mnascimentos.aureole.core.designsystem.icons.VerticalContainer
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleDS
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleLauncherTheme
@@ -50,6 +51,8 @@ internal fun CustomizeItemIcon(item: CustomizeAdjustItem, tint: Color, modifier:
     when (item) {
         CustomizeAdjustItem.LAYOUT -> icons.Layout(modifier, tint)
         CustomizeAdjustItem.APPEARANCE -> icons.ColorFill(modifier, tint)
+        // The same icon as the Behavior card of the settings.
+        CustomizeAdjustItem.BEHAVIOR -> icons.Star(modifier, tint)
         CustomizeAdjustItem.ADD_WIDGETS -> icons.AddNew(modifier, tint)
         // The wide Aureole logo ignores the square size and keeps its own proportion at the icon box width.
         CustomizeAdjustItem.SETTINGS -> icons.Logo(
