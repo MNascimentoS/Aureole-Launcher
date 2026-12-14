@@ -60,9 +60,8 @@ fun ClockHeader(
     isCentered: Boolean = false
 ) {
     val hazeStateRef = hazeConfig.hazeState ?: LocalHazeState.current
-    val isHazeEnabled = hazeConfig.isHazeEnabled
-    val hasGlass = hasClockGlass(isHazeEnabled, hazeConfig.isBackgroundEnabled)
-    val hazeOpacity = hazeConfig.hazeOpacity
+    // What the glass blurs; null when the card has none.
+    val glass = hazeStateRef.takeIf { hasClockGlass(hazeConfig.isHazeEnabled, hazeConfig.isBackgroundEnabled) }
     val defaultTextColor = AureoleDS.colors.onSurfaceHigh
     val colorPrimaryInt = if (resolvedConfig.textColor != 0) resolvedConfig.textColor else defaultTextColor.toArgb()
     val colorPrimaryCompose = if (resolvedConfig.textColor != 0) Color(resolvedConfig.textColor) else defaultTextColor
@@ -81,9 +80,9 @@ fun ClockHeader(
 
     val containerBgColor = resolveClockBgColor(
         isBgEnabled = hazeConfig.isBackgroundEnabled,
-        isHazeEnabled = isHazeEnabled,
+        isHazeEnabled = hazeConfig.isHazeEnabled,
         bgColorInt = resolvedConfig.backgroundColor,
-        hazeOpacity = hazeOpacity,
+        hazeOpacity = hazeConfig.hazeOpacity,
         surfaceColor = surfaceColor
     )
 
@@ -101,9 +100,9 @@ fun ClockHeader(
             modifier = Modifier
                 .fillMaxWidth()
                 .then(if (isCentered && constraints.hasBoundedHeight) Modifier.fillMaxHeight() else Modifier)
-                .clockHazeEffect(hasGlass, hazeStateRef, hazeBlurRadius, containerBgColor, shape)
+                .clockHazeEffect(glass, hazeBlurRadius, containerBgColor, shape, hazeConfig.blursWallpaperOnly)
                 .clip(shape)
-                .background(if (hasGlass && hazeStateRef != null) Color.Transparent else containerBgColor)
+                .background(if (glass != null) Color.Transparent else containerBgColor)
                 .clockLongPressOf(onLongClick)
                 // Inner room: 24 dp on the sides; above and below the trimmed lines, the edge share of the time, plus
                 // the room that makes the visible top margin match the bottom one (clock-round-10 RF-07).

@@ -47,6 +47,7 @@ import dev.mnascimentos.aureole.core.designsystem.model.asString
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleDS
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleLauncherTheme
 import dev.mnascimentos.aureole.core.designsystem.utils.AureolePreview
+import dev.mnascimentos.aureole.core.designsystem.utils.HOME_CONTENT_HAZE_LAYER
 import dev.mnascimentos.aureole.core.designsystem.utils.LocalHazeState
 import dev.mnascimentos.aureole.core.designsystem.utils.LocalSharedTransitionScope
 import dev.mnascimentos.aureole.core.designsystem.utils.previewBlurSource
@@ -90,9 +91,6 @@ import dev.mnascimentos.aureole.feature.home.model.isOverlayActive
 import dev.mnascimentos.aureole.feature.home.model.toCallbacks
 
 private const val DEFAULT_APP_WIDGET_HOST_ID = 1024
-
-/** Blur layer of the home content; the wallpaper is on layer 0. */
-private const val HOME_CONTENT_HAZE_LAYER = 1f
 
 @Composable
 fun HomeScreen(
@@ -250,8 +248,7 @@ private fun BoxScope.HomeScreenBody(
     val customizeMotion = remember(holdController) { HomeCustomizeMotion(holdController.ring) }
     val homeContentHazeModifier = Modifier
         .then(if (isHomeBlurredByOnboarding) Modifier.previewBlurSource() else Modifier)
-        // One layer above the wallpaper, a source too: a glass card in the home only blurs what is in a lower layer, so
-        // on the same one it would draw nothing, not even its color (D-44).
+        // One layer above the wallpaper, a source too, so the glass cards in the home have it to blur.
         .hazeSource(state = config.hazeState, zIndex = HOME_CONTENT_HAZE_LAYER)
 
     Box(

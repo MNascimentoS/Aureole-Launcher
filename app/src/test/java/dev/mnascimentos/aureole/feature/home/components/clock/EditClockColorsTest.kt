@@ -7,12 +7,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isSelectable
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollToNode
 import androidx.test.core.app.ApplicationProvider
 import dev.mnascimentos.aureole.R
 import dev.mnascimentos.aureole.composable.sheets.model.ComponentColorRole
@@ -102,11 +104,14 @@ class EditClockColorsTest {
     }
 
     @Test
-    fun `Card background marks what the card is, none without a card, and reports the pick (D-44)`() {
+    fun `Card background marks what the card is, on the card color page only (D-44, D-46)`() {
         val picked = mutableListOf<String>()
         var uiState by mutableStateOf(MainUiState(isHazeEnabled = true))
+        var role by mutableStateOf(ComponentColorRole.CARD)
         composeTestRule.setContent {
-            AureoleLauncherTheme { EditClockColorsSection(uiState = uiState, onFillChange = { picked += it }) }
+            AureoleLauncherTheme {
+                EditClockColorPage(uiState = uiState, role = role, onFillChange = { picked += it }, onPick = {})
+            }
         }
         val glass = composeTestRule.onNodeWithText(string(R.string.home_clock_card_fill_glass))
         val solid = composeTestRule.onNodeWithText(string(R.string.home_clock_card_fill_solid))
@@ -121,6 +126,9 @@ class EditClockColorsTest {
         glass.performClick()
         assertEquals(listOf("SOLID", "GLASS"), picked)
 
+        role = ComponentColorRole.TEXT
+        solid.assertDoesNotExist()
+        role = ComponentColorRole.CARD
         uiState = uiState.copy(isHazeSupported = false)
         solid.assertDoesNotExist()
     }
@@ -138,6 +146,7 @@ class EditClockColorsTest {
         composeTestRule.onNodeWithText("Only for this clock").assertDoesNotExist()
         composeTestRule.onNode(hasText(string(R.string.home_clock_color_none)) and isSelectable()).assertIsSelected()
         composeTestRule.onNodeWithText("Format").assertDoesNotExist()
+        composeTestRule.onNode(hasScrollToNodeAction()).performScrollToNode(hasText(frostbitePalette.name))
         composeTestRule.onNodeWithText(frostbitePalette.name).performClick()
         advance()
 

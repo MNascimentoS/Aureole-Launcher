@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.key
@@ -19,10 +20,13 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 import dev.mnascimentos.aureole.composable.clock.model.ClockHeaderContentParams
+import dev.mnascimentos.aureole.composable.clock.model.ClockLineRooms
 import dev.mnascimentos.aureole.composable.clock.model.ClockTimeDisplayParams
 import dev.mnascimentos.aureole.composable.clock.model.DATE_TRIM_BOTTOM
 import dev.mnascimentos.aureole.composable.clock.model.DATE_TRIM_TOP
@@ -30,9 +34,11 @@ import dev.mnascimentos.aureole.composable.clock.model.GREETING_TRIM_BOTTOM
 import dev.mnascimentos.aureole.composable.clock.model.GREETING_TRIM_TOP
 import dev.mnascimentos.aureole.composable.clock.model.TIME_TRIM_BOTTOM
 import dev.mnascimentos.aureole.composable.clock.model.TIME_TRIM_TOP
+import dev.mnascimentos.aureole.composable.clock.model.clockCenterShift
 import dev.mnascimentos.aureole.composable.clock.model.clockLineGap
 import dev.mnascimentos.aureole.composable.clock.model.resolveClockSizing
 import dev.mnascimentos.aureole.composable.clock.model.shownLines
+import dev.mnascimentos.aureole.composable.clock.model.topPaddingDp
 import dev.mnascimentos.aureole.core.data.model.ClockFontChoice
 import dev.mnascimentos.aureole.core.data.model.ClockLayout
 import dev.mnascimentos.aureole.core.data.model.ClockLine
@@ -42,6 +48,7 @@ import dev.mnascimentos.aureole.core.designsystem.components.AureoleTextFormatPa
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleLauncherTheme
 import dev.mnascimentos.aureole.core.designsystem.theme.model.FONT_KEY_LAUNCHER
 import dev.mnascimentos.aureole.core.designsystem.utils.AureolePreview
+import kotlin.math.roundToInt
 
 private const val GREETING_CROSSFADE_DURATION_MS = 500
 
@@ -88,9 +95,12 @@ private fun ClockLines(
     val rooms = rememberClockLineRooms(font, sizes)
     val density = LocalDensity.current
     val visibleGapPx = with(density) { params.sizing.metrics.visibleGapDp.dp.toPx() }
-    Column(modifier = Modifier.fillMaxWidth(), horizontalAlignment = horizontalAlignment) {
-        // The lines follow the layout, top to bottom; the message only shows when it fits (resolveClockSizing).
-        val lines = params.sizing.shownLines(params.layout.lines)
+    // The lines follow the layout, top to bottom; the message only shows when it fits (resolveClockSizing).
+    val lines = params.sizing.shownLines(params.layout.lines)
+    Column(
+        modifier = Modifier.fillMaxWidth().offset { IntOffset(0, centerShiftPx(params, lines, rooms)) },
+        horizontalAlignment = horizontalAlignment
+    ) {
         lines.forEachIndexed { index, line ->
             // Keyed by line, so a layout change moves the TextClocks instead of rebuilding them.
             key(line) {
@@ -119,6 +129,21 @@ private fun ClockLines(
             }
         }
     }
+}
+
+/** [clockCenterShift] of these [lines] in the paddings the card gives them (`ClockHeader`). */
+private fun Density.centerShiftPx(
+    params: ClockHeaderContentParams,
+    lines: List<ClockLine>,
+    rooms: ClockLineRooms
+): Int {
+    if (lines.isEmpty()) return 0
+    return clockCenterShift(
+        topPadding = params.sizing.topPaddingDp(params.layout.lines, fontScale).dp.toPx(),
+        bottomPadding = params.sizing.metrics.edgeDp.dp.toPx(),
+        first = rooms.of(lines.first()),
+        last = rooms.of(lines.last())
+    ).roundToInt()
 }
 
 /** The message line, in the clock's family and in [ClockFontChoice.messageWeight] (bold with the switch, RF-04). */

@@ -21,7 +21,7 @@ Caminhos relativos a `app/src/main/java/dev/mnascimentos/aureole/` (`M/`). Só e
 | Pasta | Conteúdo |
 |---|---|
 | appsdrawer | Lista/drawer de apps, `appitem/`, busca |
-| clock | `ClockContainer`, `HomeClockHeader`, `EditClockBottomSheet` (pager, abas, estilos, fontes, cores; "Fundo do cartão" vidro ou chapado por relógio: `ClockCardFill`, D-44). Vidro na home: o conteúdo é fonte do desfoque uma camada acima do papel de parede (`HOME_CONTENT_HAZE_LAYER`), senão o cartão não desenha nada |
+| clock | `ClockContainer`, `HomeClockHeader`, `EditClockBottomSheet` (pager, abas, estilos, fontes, cores; "Fundo do cartão" vidro ou chapado por relógio, na página "Cor do cartão": `ClockCardFill`, D-44, D-46). Vidro na home: o conteúdo é fonte do desfoque uma camada acima do papel de parede (`HOME_CONTENT_HAZE_LAYER`), senão o cartão não desenha nada |
 | common | Overlays de pasta e de sheets de app, `WallpaperBackground`, `WallpaperFramedImage` |
 | containers | `Container`, `EditContainerScreen` ("Personalizar grupo": abas Itens/Layout/Aparência no rodapé, páginas na mesma sheet via `GroupSheetNav`/`GroupSheetPage`, prévia no tamanho da home por `containerSizes`/`onContainerMeasured`, dicas `GroupTipFlow`, fechar decide por `groupCloseOutcome`); `folder/` com `OpenedFolderPopup` |
 | content | `GridItemContent` (despacha o tipo do item), `HomeScreenScrollContent` |

@@ -66,16 +66,14 @@ internal fun hasClockGlass(isHazeEnabled: Boolean, isBackgroundEnabled: Boolean)
     isHazeEnabled && isBackgroundEnabled
 
 /**
- * Glass of the clock, under [tintColor] (the card color with its opacity); returns this modifier untouched when the
- * glass is off or there is nothing to blur.
+ * Glass of the clock, under [tintColor] (the card color with its opacity); returns this modifier untouched with no
+ * [hazeState], when the glass is off or there is nothing to blur. [blursWallpaperOnly]: see [glassSurface].
  */
 internal fun Modifier.clockHazeEffect(
-    isHazeEnabled: Boolean,
-    hazeStateRef: HazeState?,
+    hazeState: HazeState?,
     blurRadius: Dp,
     tintColor: Color,
-    shape: RoundedCornerShape
-): Modifier {
-    if (!isHazeEnabled || hazeStateRef == null) return this
-    return glassSurface(hazeStateRef, blurRadius, tintColor, shape)
-}
+    shape: RoundedCornerShape,
+    blursWallpaperOnly: Boolean
+): Modifier =
+    if (hazeState == null) this else glassSurface(hazeState, blurRadius, tintColor, shape, blursWallpaperOnly)

@@ -157,4 +157,13 @@ class ClockSpacingTest {
         /** The digits stand a little under the baseline, so the time keeps less room below what is drawn. */
         const val TIME_BOTTOM_ROOM = 0.273f
     }
+
+    @Test
+    fun `the lines move by half of what their visible margins differ (D-46)`() {
+        val loose = ClockLineRoom(top = 20f, bottom = 2f)
+        // 10 + 20 above the ink, 10 + 2 below it: up by 9, so both margins are 21.
+        assertEquals(-9f, clockCenterShift(topPadding = 10f, bottomPadding = 10f, first = loose, last = loose), 0f)
+        // A padding that already makes up for the rooms of the font moves nothing.
+        assertEquals(0f, clockCenterShift(topPadding = 4f, bottomPadding = 22f, first = loose, last = loose), 0f)
+    }
 }

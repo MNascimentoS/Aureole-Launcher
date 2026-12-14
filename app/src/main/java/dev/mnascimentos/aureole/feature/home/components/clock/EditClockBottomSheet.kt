@@ -281,7 +281,8 @@ internal fun EditClockPreviewCard(
                 isHazeEnabled = uiState.isHazeEnabled,
                 hazeState = hazeState,
                 hazeOpacity = uiState.hazeOpacity,
-                isBackgroundEnabled = uiState.isClockBackgroundEnabled
+                isBackgroundEnabled = uiState.isClockBackgroundEnabled,
+                blursWallpaperOnly = true
             ),
             config = config
         )

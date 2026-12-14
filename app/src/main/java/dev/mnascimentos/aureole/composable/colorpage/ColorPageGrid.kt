@@ -20,6 +20,7 @@ import dev.mnascimentos.aureole.core.designsystem.theme.AureoleDS
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleLauncherTheme
 import dev.mnascimentos.aureole.core.designsystem.utils.AureolePreview
 
+private const val HEADER_KEY = "color_page_header"
 private const val NONE_KEY_DIVIDER = "color_page_none_divider"
 private const val NONE_KEY_LABEL = "color_page_none_label"
 
@@ -28,10 +29,14 @@ private const val NONE_KEY_LABEL = "color_page_none_label"
  * ([ComponentColorChip]), so a palette has the same background, name and place on every page. With "None"
  * ([ColorPageGridParams.hasNone]) the page reads: "None" alone on its line, a divider, the section label, then the
  * grid, all scrolling together so nothing takes fixed room in landscape (D-18 B); without it the label stays fixed
- * above the grid, as in every picker.
+ * above the grid, as in every picker. A [header] goes first, across the page, and scrolls with the rest.
  */
 @Composable
-fun ColorPageGrid(params: ColorPageGridParams, modifier: Modifier = Modifier) {
+fun ColorPageGrid(
+    params: ColorPageGridParams,
+    modifier: Modifier = Modifier,
+    header: (@Composable () -> Unit)? = null
+) {
     ThemePickerGrid(
         params = ThemePickerGridParams(
             label = params.label,
@@ -40,6 +45,9 @@ fun ColorPageGrid(params: ColorPageGridParams, modifier: Modifier = Modifier) {
         ),
         modifier = modifier
     ) {
+        if (header != null) {
+            item(key = HEADER_KEY, span = { GridItemSpan(maxLineSpan) }, contentType = "header") { header() }
+        }
         if (params.hasNone) {
             item(key = ColorPageTile.None.key, contentType = "color_none") {
                 NoneColorTile(

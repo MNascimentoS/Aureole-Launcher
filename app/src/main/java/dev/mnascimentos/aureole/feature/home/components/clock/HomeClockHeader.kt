@@ -107,7 +107,8 @@ internal fun resolveClockHazeConfig(
         isHazeEnabled = uiState.isHazeSupported && fill.isGlass(hazeConfig.isHazeEnabled || uiState.isHazeEnabled),
         hazeOpacity = if (hazeConfig.isHazeEnabled) hazeConfig.hazeOpacity else uiState.hazeOpacity,
         isBackgroundEnabled = hazeConfig.isBackgroundEnabled &&
-            (config.isBackgroundEnabled ?: uiState.isClockBackgroundEnabled)
+            (config.isBackgroundEnabled ?: uiState.isClockBackgroundEnabled),
+        blursWallpaperOnly = hazeConfig.blursWallpaperOnly
     )
 }
 
