@@ -7,6 +7,7 @@ import androidx.compose.ui.test.performScrollTo
 import dev.mnascimentos.aureole.core.designsystem.palette.allPalettes
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleLauncherTheme
 import dev.mnascimentos.aureole.feature.settings.model.SettingsArea
+import dev.mnascimentos.aureole.feature.settings.model.SettingsAreaRequest
 import dev.mnascimentos.aureole.feature.settings.model.SettingsScreenActions
 import dev.mnascimentos.aureole.feature.settings.model.SettingsUiState
 import dev.mnascimentos.aureole.testing.closeOverlayWithBack
@@ -29,10 +30,9 @@ class SettingsAppearanceOverlayTest {
         composeTestRule.setContent {
             AureoleLauncherTheme {
                 SettingsAreaOverlay(
-                    area = SettingsArea.APPEARANCE,
+                    request = SettingsAreaRequest(SettingsArea.APPEARANCE, onClosed = { closed++ }),
                     uiState = SettingsUiState(),
-                    actions = actions,
-                    onClosed = { closed++ }
+                    actions = actions
                 )
             }
         }
@@ -40,10 +40,10 @@ class SettingsAppearanceOverlayTest {
     }
 
     @Test
-    fun `opens straight on the whole Appearance list with the mini-home above`() {
+    fun `opens straight on the whole Appearance list, with nothing above (D-49)`() {
         show()
 
-        composeTestRule.onNodeWithText("09:41").assertExists()
+        composeTestRule.onNodeWithText("09:41").assertDoesNotExist()
         listOf("Color palette", "Change font", "Themed icons", "Hide sheet drag handle", "Set background")
             .forEach { composeTestRule.onNodeWithText(it).assertExists() }
         composeTestRule.onNodeWithText("Glass effect").performScrollTo().assertExists()

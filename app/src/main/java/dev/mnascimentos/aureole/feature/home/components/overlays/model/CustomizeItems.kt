@@ -6,7 +6,9 @@ import androidx.compose.runtime.FloatState
 import dev.mnascimentos.aureole.R
 import dev.mnascimentos.aureole.core.data.model.LauncherItemType
 import dev.mnascimentos.aureole.feature.home.model.HomeHoldRing
+import dev.mnascimentos.aureole.feature.settings.model.AreaSheetFrame
 import dev.mnascimentos.aureole.feature.settings.model.SettingsArea
+import dev.mnascimentos.aureole.feature.settings.model.SettingsAreaRequest
 
 /** Columns of the grid on the "Add widgets" screen (RF-03). */
 const val CUSTOMIZE_ADD_COLUMNS = 2
@@ -121,11 +123,13 @@ enum class CustomizePage {
  * @property showcaseProgress The showcase countdown (0 to 1) when the sheet is only shown (RF-01); null otherwise.
  * @property ring The home's hold, whose waves become the sheet (D-36); null with no home behind.
  * @property isFlooding The sheet is opening from those waves.
+ * @property frame Where an area of the settings puts its page, which slides in inside this sheet (D-50).
  */
 data class CustomizeOverlayParams(
     val isVisible: Boolean,
     val onHide: () -> Unit,
     val onOpenPage: (CustomizePage) -> Unit,
+    val frame: AreaSheetFrame,
     val showcaseProgress: FloatState? = null,
     val ring: HomeHoldRing? = null,
     val isFlooding: Boolean = false
@@ -135,16 +139,21 @@ data class CustomizeOverlayParams(
  * What an area of the settings in the Customize gets from the sheet (RF-02, D-25, D-43).
  *
  * @property area The area to show.
- * @property isOpen Its sheets are up (the row was tapped and they were not closed yet).
- * @property onClosed The last of its sheets closed: back to the Customize.
- * @property onKeepAlive True while an Undo is offered, so the area stays composed after its sheets close.
+ * @property isOpen It is in front (the row was tapped and it was not closed yet).
+ * @property frame The Customize sheet, which shows the area as one of its pages (D-50).
+ * @property onClosed The area was left: back to the rows of the Customize.
+ * @property onKeepAlive True while an Undo is offered, so the area stays composed after it closes.
  */
 data class CustomizeSettingsRequest(
     val area: SettingsArea,
     val isOpen: Boolean,
+    val frame: AreaSheetFrame,
     val onClosed: () -> Unit,
     val onKeepAlive: (Boolean) -> Unit
-)
+) {
+    /** What the settings draw for it: nothing but an Undo once it closed. */
+    fun toAreaRequest() = SettingsAreaRequest(area = area.takeIf { isOpen }, onClosed = onClosed, frame = frame)
+}
 
 /**
  * How the Customize opens (RF-09, RF-11).

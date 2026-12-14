@@ -7,7 +7,6 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -29,11 +28,8 @@ import androidx.compose.ui.res.stringResource
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.hazeSource
 import dev.mnascimentos.aureole.R
-import dev.mnascimentos.aureole.core.designsystem.components.AureoleEditOverlay
 import dev.mnascimentos.aureole.core.designsystem.components.AureoleOverlayBackdrop
 import dev.mnascimentos.aureole.core.designsystem.components.AureoleText
-import dev.mnascimentos.aureole.core.designsystem.model.AureoleEditOverlayConfig
-import dev.mnascimentos.aureole.core.designsystem.model.AureoleEditOverlayParams
 import dev.mnascimentos.aureole.core.designsystem.model.AureoleEditOverlayState
 import dev.mnascimentos.aureole.core.designsystem.model.LocalLeftHanded
 import dev.mnascimentos.aureole.core.designsystem.model.OverlayHostSpec
@@ -60,7 +56,6 @@ import dev.mnascimentos.aureole.feature.settings.model.area
 import dev.mnascimentos.aureole.feature.settings.model.areaDismissReturnsToList
 import dev.mnascimentos.aureole.feature.settings.model.reduceSettingsSheet
 import dev.mnascimentos.aureole.feature.settings.model.settingsAreaHasInner
-import dev.mnascimentos.aureole.feature.settings.model.settingsSheetTitle
 import dev.mnascimentos.aureole.feature.settings.sections.AdvancedSections
 import dev.mnascimentos.aureole.feature.settings.sections.AppearanceSections
 import dev.mnascimentos.aureole.feature.settings.sections.BehaviorSections
@@ -95,7 +90,8 @@ fun SettingsSheetHost(
     val dispatch: (SettingsSheetEvent) -> Unit = { event -> sheet = reduceSettingsSheet(sheet, event) }
     val area = sheet.area
     // One overlay state and one scroll per opening of an area: a child swapped in keeps both for the way back.
-    val areaState = remember(area) { AureoleEditOverlayState() }
+    val ownAreaState = remember(area) { AureoleEditOverlayState() }
+    val areaState = params.frame?.state ?: ownAreaState
     // A plain array, not a state: saving the scroll must not recompose the host on every pixel.
     val areaScroll = rememberSaveable(area) { intArrayOf(params.initialScroll) }
     val ownHaze = remember { HazeState() }
@@ -109,11 +105,7 @@ fun SettingsSheetHost(
         onOpened = actions.onWallpaperEditorOpened
     )
 
-    // The open sheet handles back itself; this one catches a second back while the area is sliding out, so it
-    // does not leave the settings. A child sliding out is left alone: it still has to save.
-    BackHandler(enabled = sheet != null) {
-        if (sheet is SettingsSheet.Area) dispatch(SettingsSheetEvent.Back)
-    }
+    SecondBack(sheet = sheet, isInFrame = params.frame != null, dispatch = dispatch)
 
     Box(modifier = modifier.fillMaxSize()) {
         // Over another screen, that screen is the blur source and there is no root to draw.
@@ -127,7 +119,8 @@ fun SettingsSheetHost(
             LocalLeftHanded provides uiState.isLeftHandedMode
         ) {
             AnimatedVisibility(
-                visible = isBackdropVisible(sheet, areaState.internalVisible),
+                // In the sheet of another screen, the backdrop is that screen's.
+                visible = params.frame == null && isBackdropVisible(sheet, areaState.internalVisible),
                 enter = fadeIn(tween(BACKDROP_FADE_MS)),
                 exit = fadeOut(tween(BACKDROP_FADE_MS))
             ) {
@@ -139,7 +132,8 @@ fun SettingsSheetHost(
                         area = area,
                         inner = (sheet as? SettingsSheet.Area)?.inner,
                         isVisible = sheet is SettingsSheet.Area,
-                        overlayHost = overlayHost
+                        overlayHost = overlayHost,
+                        frame = params.frame
                     ),
                     host = params,
                     state = areaState,
@@ -153,6 +147,18 @@ fun SettingsSheetHost(
             }
             (sheet as? SettingsSheet.Child)?.let { child -> OpenChild(child, params, overlayHost, dispatch) }
         }
+    }
+}
+
+/**
+ * The open sheet handles back itself; this one catches a second back while the area is sliding out, so it does not
+ * leave the settings. A child sliding out is left alone: it still has to save. In the sheet of another screen
+ * ([isInFrame]), the back of the area is that sheet's.
+ */
+@Composable
+private fun SecondBack(sheet: SettingsSheet?, isInFrame: Boolean, dispatch: (SettingsSheetEvent) -> Unit) {
+    BackHandler(enabled = sheet != null && (!isInFrame || sheet is SettingsSheet.Child)) {
+        if (sheet is SettingsSheet.Area) dispatch(SettingsSheetEvent.Back)
     }
 }
 
@@ -185,7 +191,7 @@ private fun isBackdropVisible(sheet: SettingsSheet?, isAreaShown: Boolean): Bool
     null -> false
 }
 
-/** The open area sheet: Appearance, with its pickers and preview ([AppearanceAreaSheet]), or a plain list. */
+/** The open area sheet: Appearance, with its pickers and their preview ([AppearanceAreaSheet]), or a plain list. */
 @Composable
 private fun OpenArea(
     spec: AreaSheetSpec,
@@ -204,48 +210,6 @@ private fun OpenArea(
         state = state,
         events = AreaSheetEvents(onClosed = { dispatch(SettingsSheetEvent.CloseArea(area)) }, onBackFromInner = {}),
         content = { list() }
-    )
-}
-
-/**
- * The area sheet in its overlay. With a picker inside, back brings the list back; tap outside and drag close the
- * sheet, except on the background picker, where they also bring the list back ([areaDismissReturnsToList]): the
- * sheet slides out and comes back up on the list.
- */
-@Composable
-internal fun AreaSheet(
-    spec: AreaSheetSpec,
-    state: AureoleEditOverlayState,
-    events: AreaSheetEvents,
-    preview: (@Composable BoxScope.() -> Unit)? = null,
-    content: @Composable (SettingsInnerKind?) -> Unit
-) {
-    val isLeftHanded = LocalLeftHanded.current
-    val onDismiss = if (areaDismissReturnsToList(spec.inner)) {
-        {
-            state.internalVisible = true
-            events.onBackFromInner()
-        }
-    } else {
-        events.onClosed
-    }
-    AureoleEditOverlay(
-        state = state,
-        onDismissRequest = events.onClosed,
-        params = AureoleEditOverlayParams(
-            config = AureoleEditOverlayConfig(
-                title = stringResource(settingsSheetTitle(spec.area, spec.inner)),
-                isVisible = spec.isVisible,
-                isLeftHanded = isLeftHanded,
-                host = spec.overlayHost,
-                onBackPress = if (spec.inner != null) events.onBackFromInner else null,
-                onDismiss = onDismiss,
-                showHeaderAction = false,
-                hasExternalBackdrop = true
-            ),
-            previewContent = preview,
-            sheetContent = { content(spec.inner) }
-        )
     )
 }
 

@@ -13,7 +13,6 @@ import androidx.compose.ui.unit.dp
 import dev.mnascimentos.aureole.core.data.model.LauncherItemState
 import dev.mnascimentos.aureole.core.data.model.LauncherItemType
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleLauncherTheme
-import dev.mnascimentos.aureole.feature.home.components.overlays.model.CustomizeSettingsRequest
 import dev.mnascimentos.aureole.feature.home.components.overlays.model.CustomizeSheetOptions
 import dev.mnascimentos.aureole.feature.home.model.HomeCustomizeMotion
 import dev.mnascimentos.aureole.feature.home.model.HomeHoldEnd
@@ -22,7 +21,6 @@ import dev.mnascimentos.aureole.feature.home.model.HomeScreenActions
 import dev.mnascimentos.aureole.feature.home.model.MainUiState
 import dev.mnascimentos.aureole.feature.home.model.createDefaultHomeScreenActions
 import dev.mnascimentos.aureole.feature.home.model.estimatedSheet
-import dev.mnascimentos.aureole.feature.settings.model.SettingsArea
 import dev.mnascimentos.aureole.testing.closeOverlayWithBack
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
@@ -41,9 +39,6 @@ class CustomizeBottomSheetTest {
     @get:Rule
     val composeTestRule = createComposeRule()
 
-    /** What the area of the settings was last asked; the real one needs the settings view model (D-25). */
-    private var settingsRequest: CustomizeSettingsRequest? = null
-
     private fun show(
         actions: HomeScreenActions = createDefaultHomeScreenActions(),
         uiState: MainUiState = MainUiState(),
@@ -58,10 +53,8 @@ class CustomizeBottomSheetTest {
                     uiState = uiState,
                     actions = actions,
                     onDismissRequest = onDismiss,
-                    options = CustomizeSheetOptions(
-                        isShowcase = isShowcase,
-                        settings = { settingsRequest = it }
-                    )
+                    // The real settings need their view model (D-25); their pages are in CustomizeSettingsPageTest.
+                    options = CustomizeSheetOptions(isShowcase = isShowcase, settings = {})
                 )
             }
         }
@@ -134,58 +127,6 @@ class CustomizeBottomSheetTest {
         show(createDefaultHomeScreenActions())
 
         composeTestRule.onNodeWithContentDescription("Aureole settings").assertDoesNotExist()
-    }
-
-    @Test
-    fun `when Appearance is clicked, should open it in place of the sheet and come back when it closes`() {
-        var dismissed = 0
-        show(onDismiss = { dismissed++ })
-        assertEquals(null, settingsRequest)
-
-        composeTestRule.onNodeWithText("Appearance").performClick()
-        composeTestRule.waitForIdle()
-
-        assertEquals(true, settingsRequest?.isOpen)
-        composeTestRule.onNodeWithText("Layout").assertDoesNotExist()
-
-        composeTestRule.runOnIdle { settingsRequest?.onClosed?.invoke() }
-        composeTestRule.mainClock.advanceTimeBy(DISMISS_WAIT_MS)
-
-        composeTestRule.onNodeWithText("Layout").assertIsDisplayed()
-        assertEquals(0, dismissed)
-    }
-
-    @Test
-    fun `when each area of the settings is clicked, should open that one (D-43)`() {
-        show()
-
-        composeTestRule.onNodeWithText("Behavior").performScrollTo().performClick()
-        composeTestRule.waitForIdle()
-        assertEquals(SettingsArea.BEHAVIOR, settingsRequest?.area)
-        assertEquals(true, settingsRequest?.isOpen)
-
-        composeTestRule.runOnIdle { settingsRequest?.onClosed?.invoke() }
-        composeTestRule.mainClock.advanceTimeBy(DISMISS_WAIT_MS)
-        composeTestRule.onNodeWithText("Appearance").performClick()
-        composeTestRule.waitForIdle()
-        assertEquals(SettingsArea.APPEARANCE, settingsRequest?.area)
-    }
-
-    @Test
-    fun `while an undo is offered, the Appearance should stay composed after it closes`() {
-        show()
-        composeTestRule.onNodeWithText("Appearance").performClick()
-        composeTestRule.waitForIdle()
-        val opened = settingsRequest
-
-        composeTestRule.runOnIdle {
-            opened?.onKeepAlive?.invoke(true)
-            opened?.onClosed?.invoke()
-        }
-        composeTestRule.waitForIdle()
-
-        assertEquals(false, settingsRequest?.isOpen)
-        assertTrue(settingsRequest !== opened)
     }
 
     @Test

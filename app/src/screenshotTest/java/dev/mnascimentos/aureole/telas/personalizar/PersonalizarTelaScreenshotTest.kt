@@ -8,21 +8,32 @@
  */
 package dev.mnascimentos.aureole.telas.personalizar
 
+import dev.mnascimentos.aureole.core.designsystem.utils.LocalHazeState
+import androidx.compose.ui.Modifier
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import com.android.tools.screenshot.PreviewTest
+import dev.mnascimentos.aureole.core.designsystem.components.AureoleOverlayBackdrop
+import dev.mnascimentos.aureole.core.designsystem.model.rememberAureoleEditOverlayState
 import dev.mnascimentos.aureole.core.designsystem.utils.AureoleLandscapePreview
 import dev.mnascimentos.aureole.core.designsystem.utils.AureolePreview
 import dev.mnascimentos.aureole.feature.home.components.overlays.CustomizeBottomSheet
+import dev.mnascimentos.aureole.feature.home.components.overlays.CustomizeOverlay
 import dev.mnascimentos.aureole.feature.home.components.overlays.model.CustomizeAddItem
+import dev.mnascimentos.aureole.feature.home.components.overlays.model.CustomizeOverlayParams
 import dev.mnascimentos.aureole.feature.home.components.overlays.model.CustomizePage
 import dev.mnascimentos.aureole.feature.home.components.overlays.model.CustomizeSheetOptions
 import dev.mnascimentos.aureole.feature.settings.components.SettingsAreaOverlay
+import dev.mnascimentos.aureole.feature.settings.model.AreaSheetFrame
+import dev.mnascimentos.aureole.feature.settings.model.SettingsArea
+import dev.mnascimentos.aureole.feature.settings.model.SettingsAreaRequest
 import dev.mnascimentos.aureole.feature.settings.model.SettingsScreenActions
 import dev.mnascimentos.aureole.feature.settings.model.SettingsUiState
 import dev.mnascimentos.aureole.fixtures.HomeBehindCase
 import dev.mnascimentos.aureole.fixtures.createSampleHomeData
 
-/** O Customize com a página [page] na frente; Aparência e Comportamento são os das Configurações (D-25). */
+/** O Customize aberto em [page]: as linhas ou "Adicionar widgets". */
 @Composable
 private fun CustomizeCase(
     isLeftHanded: Boolean,
@@ -36,22 +47,35 @@ private fun CustomizeCase(
             uiState = uiState,
             actions = sampleData.actions,
             onDismissRequest = {},
-            options = CustomizeSheetOptions(
-                initialPage = page,
-                initialAddItem = addItem,
-                settings = { request ->
-                    SettingsAreaOverlay(
-                        area = request.area.takeIf { request.isOpen },
-                        uiState = SettingsUiState(
-                            selectedThemeName = uiState.selectedThemeName,
-                            selectedFontName = uiState.selectedFontName,
-                            isLeftHandedMode = isLeftHanded
-                        ),
-                        actions = SettingsScreenActions(),
-                        onClosed = request.onClosed
-                    )
-                }
-            )
+            options = CustomizeSheetOptions(initialPage = page, initialAddItem = addItem)
+        )
+    }
+}
+
+/**
+ * Uma área das Configurações como página da folha do Customize (D-50). O print é de uma composição só: a área vem antes
+ * da folha, para a página já estar nela.
+ */
+@Composable
+private fun CustomizeAreaCase(area: SettingsArea) {
+    val sampleData = createSampleHomeData()
+    val state = rememberAureoleEditOverlayState()
+    val frame = remember(state) { AreaSheetFrame(state = state, onDismissed = {}) }
+    HomeBehindCase(sampleData.uiState) {
+        AureoleOverlayBackdrop(hazeState = LocalHazeState.current, modifier = Modifier.fillMaxSize())
+        SettingsAreaOverlay(
+            request = SettingsAreaRequest(area = area, onClosed = {}, frame = frame),
+            uiState = SettingsUiState(
+                selectedThemeName = sampleData.uiState.selectedThemeName,
+                selectedFontName = sampleData.uiState.selectedFontName
+            ),
+            actions = SettingsScreenActions()
+        )
+        CustomizeOverlay(
+            uiState = sampleData.uiState,
+            actions = sampleData.actions,
+            params = CustomizeOverlayParams(isVisible = true, onHide = {}, onOpenPage = {}, frame = frame),
+            state = state
         )
     }
 }
@@ -84,26 +108,26 @@ private fun CanhotoScreenshotTest() = CustomizeCase(isLeftHanded = true)
 /**
  * Aparência.
  *
- * A lista de Configurações › Aparência aberta pela linha, com a mini-home acima.
+ * A lista de Configurações › Aparência aberta pela linha, na mesma folha.
  *
  * @en Appearance
  */
 @PreviewTest
 @AureolePreview
 @Composable
-private fun AppearanceScreenshotTest() = CustomizeCase(isLeftHanded = false, page = CustomizePage.APPEARANCE)
+private fun AppearanceScreenshotTest() = CustomizeAreaCase(SettingsArea.APPEARANCE)
 
 /**
  * Comportamento.
  *
- * A lista de Configurações › Comportamento aberta pela linha.
+ * A lista de Configurações › Comportamento aberta pela linha, na mesma folha.
  *
  * @en Behavior
  */
 @PreviewTest
 @AureolePreview
 @Composable
-private fun BehaviorScreenshotTest() = CustomizeCase(isLeftHanded = false, page = CustomizePage.BEHAVIOR)
+private fun BehaviorScreenshotTest() = CustomizeAreaCase(SettingsArea.BEHAVIOR)
 
 /**
  * Adicionar widgets.
