@@ -34,6 +34,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import kotlin.math.abs
 
 private const val CLOSE_STEP_MS = 500L
 private const val CLOSE_STEPS = 4
@@ -202,27 +203,38 @@ class CustomizeSettingsPageTest {
         assertEquals(1, dismissed)
     }
 
-    @Test
-    @Config(qualifiers = "w411dp-h914dp")
-    fun `the sheet goes from the height of the rows to the one of the page without a jump`() {
+    /** Top of the sheet's title on each frame: "Customize", or the page's, above the row of that name. */
+    private fun titleTops(): List<Float> = List(FRAMES_TO_SETTLE) {
+        composeTestRule.mainClock.advanceTimeByFrame()
+        composeTestRule.waitForIdle()
+        listOf("Customize", "Appearance", "Behavior")
+            .flatMap { composeTestRule.onAllNodesWithText(it).fetchSemanticsNodes() }
+            .minOf { it.boundsInRoot.top }
+    }
+
+    private fun assertSheetKeepsItsHeight(row: String) {
         show()
         composeTestRule.waitForIdle()
+        val rest = composeTestRule.onNodeWithText("Customize").fetchSemanticsNode().boundsInRoot.top
         composeTestRule.mainClock.autoAdvance = false
-        composeTestRule.onNodeWithText("Behavior").performClick()
 
-        val tops = List(FRAMES_TO_SETTLE) {
-            composeTestRule.mainClock.advanceTimeByFrame()
-            composeTestRule.waitForIdle()
-            // The title of the sheet: "Customize" at first, then "Behavior", above the row of that name.
-            listOf("Customize", "Behavior")
-                .flatMap { composeTestRule.onAllNodesWithText(it).fetchSemanticsNodes() }
-                .minOf { it.boundsInRoot.top }
-        }
+        composeTestRule.onNodeWithText(row).performClick()
+        val opening = titleTops()
+        composeTestRule.closeOverlayWithBack()
+        val closing = titleTops()
 
-        val steps = tops.zipWithNext { from, to -> to - from }
-        assertTrue("$tops", tops.last() > tops.first())
-        assertTrue("$tops", steps.all { it in 0f..(tops.last() - tops.first()) / 2 })
+        assertTrue("$rest opening $opening", opening.all { abs(it - rest) <= 1f })
+        assertTrue("$rest closing $closing", closing.all { abs(it - rest) <= 1f })
     }
+
+    @Test
+    @Config(qualifiers = "w411dp-h914dp")
+    fun `the sheet keeps its height as Behavior comes and goes (D-53)`() = assertSheetKeepsItsHeight("Behavior")
+
+    @Test
+    @Config(qualifiers = "w360dp-h640dp")
+    fun `the sheet keeps its height on a short screen, where the rows take most of it (D-53)`() =
+        assertSheetKeepsItsHeight("Appearance")
 
     private companion object {
         const val FRAMES_TO_SETTLE = 40

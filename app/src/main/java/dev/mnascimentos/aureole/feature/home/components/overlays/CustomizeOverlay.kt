@@ -55,7 +55,11 @@ internal fun CustomizeOverlay(
     val config = page?.config?.let { pageConfig ->
         pageConfig.copy(
             isVisible = params.isVisible && pageConfig.isVisible,
-            restHeightFraction = rememberPageRestFraction(page.area, pageConfig.restHeightFraction) { rowsHeight[0] }
+            restHeightFraction = rememberPageRestFraction(
+                rowsHeightPx = rowsHeight[0],
+                hasPreview = page.preview != null,
+                fallback = pageConfig.restHeightFraction
+            )
         )
     } ?: customizeRowsConfig(uiState, params) { rowsHeight[0] = it }
     AppearanceDraftTheme(draft = page?.draft ?: AppearanceDraft()) {

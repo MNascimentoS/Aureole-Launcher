@@ -5,20 +5,25 @@ import org.junit.Test
 
 class CustomizePageHeightTest {
 
+    private fun fraction(rows: Float, safe: Float = 1_000f, hasPreview: Boolean = false) =
+        pageRestFraction(rowsHeightPx = rows, safeHeightPx = safe, hasPreview = hasPreview, fallback = 0.6f)
+
     @Test
-    fun `a page starts as tall as rows that are taller than it`() {
-        assertEquals(0.7f, pageStartFraction(rowsHeightPx = 700f, safeHeightPx = 1_000f, target = 0.6f), 0.001f)
+    fun `a page is as tall as the rows, shorter or taller than its own height`() {
+        assertEquals(0.45f, fraction(rows = 450f), 0.001f)
+        assertEquals(0.8f, fraction(rows = 800f), 0.001f)
+        assertEquals(1f, fraction(rows = 1_200f), 0.001f)
     }
 
     @Test
-    fun `a page starts at its own height when the rows are shorter or were not measured`() {
-        assertEquals(0.6f, pageStartFraction(rowsHeightPx = 400f, safeHeightPx = 1_000f, target = 0.6f), 0.001f)
-        assertEquals(0.6f, pageStartFraction(rowsHeightPx = 0f, safeHeightPx = 1_000f, target = 0.6f), 0.001f)
-        assertEquals(0.6f, pageStartFraction(rowsHeightPx = 400f, safeHeightPx = 0f, target = 0.6f), 0.001f)
+    fun `a picker keeps that height too, up to where its preview fits`() {
+        assertEquals(0.55f, fraction(rows = 550f, hasPreview = true), 0.001f)
+        assertEquals(0.66f, fraction(rows = 800f, hasPreview = true), 0.001f)
     }
 
     @Test
-    fun `a page never starts taller than the screen`() {
-        assertEquals(1f, pageStartFraction(rowsHeightPx = 1_200f, safeHeightPx = 1_000f, target = 0.6f), 0.001f)
+    fun `with the rows not measured a page has its own height`() {
+        assertEquals(0.6f, fraction(rows = 0f), 0.001f)
+        assertEquals(0.6f, fraction(rows = 400f, safe = 0f), 0.001f)
     }
 }
