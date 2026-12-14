@@ -1,5 +1,7 @@
 package dev.mnascimentos.aureole.core.designsystem.model
 
+import androidx.compose.runtime.staticCompositionLocalOf
+
 /** Share of the free width the sheet takes next to the preview (the prototype splits 1 : 1.15). */
 /** Gaps across the width: before the preview, between the two and after the sheet. */
 private const val GAPS_ACROSS = 3
@@ -14,6 +16,9 @@ enum class OverlayLayout {
     /** Landscape with a preview: the preview on the left, centered, and the sheet on the right. */
     SIDE_BY_SIDE
 }
+
+/** How the overlay around this preview is laid out; the preview grows to its column side by side (RF-12). */
+val LocalOverlayLayout = staticCompositionLocalOf { OverlayLayout.STACKED }
 
 /** The layout for a screen of [width] x [height] (any unit): side by side only in landscape with a preview. */
 fun overlayLayoutFor(width: Float, height: Float, hasPreview: Boolean): OverlayLayout =
@@ -58,19 +63,19 @@ fun sideBySideColumns(
 }
 
 /**
- * Fraction of the screen height the sheet takes at rest: [expanded] next to a preview (nothing above it to leave
- * room for) and, when the host asks ([OverlayHostSpec.isTallInLandscape]), in any landscape screen; otherwise [rest].
+ * Whether the sheet takes the whole height it can in landscape: next to a preview, or a host that asks for it
+ * ([OverlayHostSpec.isTallInLandscape]: Settings, release notes).
  */
-fun sheetRestFraction(
-    layout: OverlayLayout,
-    isLandscape: Boolean,
-    host: OverlayHostSpec,
-    fractions: Pair<Float, Float>
-): Float {
-    val (rest, expanded) = fractions
-    val isTall = layout == OverlayLayout.SIDE_BY_SIDE || (isLandscape && host.isTallInLandscape)
-    return if (isTall) expanded else rest
-}
+fun isTallSheet(layout: OverlayLayout, isLandscape: Boolean, host: OverlayHostSpec): Boolean =
+    layout == OverlayLayout.SIDE_BY_SIDE || (isLandscape && host.isTallInLandscape)
+
+/**
+ * Fraction of the safe height ([safeHeightPx], below the status bar and the top cutout) a tall sheet takes in
+ * landscape, at rest and expanded: all of it but a fixed [topMarginPx] above the sheet (`AureoleDS.dimens.small`,
+ * clock-round-14 RF-10, D-07 B, D-08 B). A screen with no height keeps the whole of it.
+ */
+fun landscapeSheetFraction(safeHeightPx: Float, topMarginPx: Float): Float =
+    if (safeHeightPx <= 0f) 1f else ((safeHeightPx - topMarginPx) / safeHeightPx).coerceIn(0f, 1f)
 
 /** Width left between the side insets ([insets]: left, right) of a screen [width] wide, never negative. */
 private fun safeWidth(width: Int, insets: Pair<Int, Int>): Int = (width - insets.first - insets.second).coerceAtLeast(0)

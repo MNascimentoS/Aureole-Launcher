@@ -37,8 +37,11 @@ internal class OverlaySheetMotion {
     /** Height the sheet measured last time it hugged its content. Zero until it is measured. */
     var restHeight = 0f
 
-    /** Height of the whole sheet slot at rest, bottom inset included. Sizes the preview above it. */
-    var restOuterHeight = 0
+    /**
+     * Height of the whole sheet slot at rest, bottom inset included. Sizes the preview above it; a state, so the
+     * preview measured before the sheet (clock-round-14) is measured again when it changes.
+     */
+    var restOuterHeight by mutableStateOf(0)
 
     /**
      * Height the sheet would take to show all of its content, measured at rest; null while unknown or when the
@@ -58,6 +61,18 @@ internal class OverlaySheetMotion {
      */
     var pendingResettleFrom by mutableStateOf<Float?>(null)
 
+    /**
+     * The preview above the sheet still fits on the screen with the sheet expanded (`previewFitsExpanded`), so it
+     * does not fade; measured by the layout that anchors it (clock-round-13 D-19).
+     */
+    var previewFitsExpanded by mutableStateOf(false)
+
+    /**
+     * Tallest the sheet may get below a pinned preview (`pinnedExpandedCeiling`), set by the layout that anchors the
+     * preview before it measures the sheet; null when the preview is not pinned (clock-round-14 RF-03).
+     */
+    var previewCeilingPx by mutableStateOf<Float?>(null)
+
     var settleJob: Job? = null
 
     /** Finger height behind the elastic stretch, and the stretched height it produced. */
@@ -70,7 +85,9 @@ internal class OverlaySheetMotion {
 
     /** Height the sheet expands to, or null when its content already fits at rest. */
     fun expandedHeight(bounds: SheetBounds): Float? {
-        return expandTarget(restOrFallback(bounds), bounds.expandedPx, contentFullHeight, bounds.fitSlackPx)
+        val rest = restOrFallback(bounds)
+        val ceiling = expandedCeilingOrNull(bounds.expandedPx, previewCeilingPx, rest) ?: return null
+        return expandTarget(rest, ceiling, contentFullHeight, bounds.fitSlackPx)
     }
 
     fun canExpand(bounds: SheetBounds): Boolean = expandedHeight(bounds) != null

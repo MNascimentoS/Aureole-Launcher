@@ -1,6 +1,5 @@
 package dev.mnascimentos.aureole.feature.home
 
-import android.animation.ValueAnimator
 import android.appwidget.AppWidgetHost
 import android.content.res.Configuration
 import android.widget.Toast
@@ -46,13 +45,18 @@ import dev.mnascimentos.aureole.core.data.model.OnboardingStage
 import dev.mnascimentos.aureole.core.designsystem.model.asString
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleDS
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleLauncherTheme
+import dev.mnascimentos.aureole.core.designsystem.utils.AppMotion
 import dev.mnascimentos.aureole.core.designsystem.utils.AureolePreview
+import dev.mnascimentos.aureole.core.designsystem.utils.HOME_CONTENT_HAZE_LAYER
 import dev.mnascimentos.aureole.core.designsystem.utils.LocalHazeState
 import dev.mnascimentos.aureole.core.designsystem.utils.LocalSharedTransitionScope
 import dev.mnascimentos.aureole.core.designsystem.utils.previewBlurSource
 import dev.mnascimentos.aureole.feature.home.components.clock.EditClockBottomSheet
+import dev.mnascimentos.aureole.feature.home.components.common.HomeHoldRingLayer
 import dev.mnascimentos.aureole.feature.home.components.common.HomeScreenFolderOverlays
 import dev.mnascimentos.aureole.feature.home.components.common.WallpaperBackground
+import dev.mnascimentos.aureole.feature.home.components.common.customizeRecede
+import dev.mnascimentos.aureole.feature.home.components.common.rememberHomeHoldController
 import dev.mnascimentos.aureole.feature.home.components.containers.EditContainerScreen
 import dev.mnascimentos.aureole.feature.home.components.containers.model.EditContainerScreenParams
 import dev.mnascimentos.aureole.feature.home.components.overlays.CustomizeBottomSheet
@@ -60,6 +64,7 @@ import dev.mnascimentos.aureole.feature.home.components.overlays.HomeOverlaysCon
 import dev.mnascimentos.aureole.feature.home.components.overlays.drawerPullDim
 import dev.mnascimentos.aureole.feature.home.components.overlays.drawerPullScale
 import dev.mnascimentos.aureole.feature.home.components.overlays.homeDragGestures
+import dev.mnascimentos.aureole.feature.home.components.overlays.model.CustomizeSheetOptions
 import dev.mnascimentos.aureole.feature.home.components.overlays.model.isCustomizeShowcase
 import dev.mnascimentos.aureole.feature.home.components.overlays.rememberSwipeDownNested
 import dev.mnascimentos.aureole.feature.home.components.overlays.rememberSwipeUpNested
@@ -72,6 +77,7 @@ import dev.mnascimentos.aureole.feature.home.extensions.rememberHomeScreenExclus
 import dev.mnascimentos.aureole.feature.home.grid.AddContainerDialog
 import dev.mnascimentos.aureole.feature.home.grid.EditGridItemDialog
 import dev.mnascimentos.aureole.feature.home.model.DrawerDragState
+import dev.mnascimentos.aureole.feature.home.model.HomeCustomizeMotion
 import dev.mnascimentos.aureole.feature.home.model.HomeDragParams
 import dev.mnascimentos.aureole.feature.home.model.HomeOverlaysConfig
 import dev.mnascimentos.aureole.feature.home.model.HomeScreenActions
@@ -79,17 +85,25 @@ import dev.mnascimentos.aureole.feature.home.model.HomeScreenBodyConfig
 import dev.mnascimentos.aureole.feature.home.model.LocalHomeActions
 import dev.mnascimentos.aureole.feature.home.model.MainUiState
 import dev.mnascimentos.aureole.feature.home.model.getWidgetIdsForStack
+import dev.mnascimentos.aureole.feature.home.model.isHoldDemo
+import dev.mnascimentos.aureole.feature.home.model.isHoldTutorial
 import dev.mnascimentos.aureole.feature.home.model.isOverlayActive
 import dev.mnascimentos.aureole.feature.home.model.toCallbacks
 
 private const val DEFAULT_APP_WIDGET_HOST_ID = 1024
 
 @Composable
+private fun rememberDrawerDrag(): DrawerDragState {
+    val isAnimated = AppMotion.areAnimationsEnabled
+    return remember(isAnimated) { DrawerDragState(isAnimated = isAnimated) }
+}
+
+@Composable
 fun HomeScreen(
     appWidgetHost: AppWidgetHost?,
     modifier: Modifier = Modifier,
-    // With the system animations removed the drawer ends a drag at its final state, with no animation (RF-08).
-    drawerDrag: DrawerDragState = remember { DrawerDragState(isAnimated = ValueAnimator.areAnimatorsEnabled()) }
+    // With the animations off the drawer ends a drag at its final state, with no animation (RF-08).
+    drawerDrag: DrawerDragState = rememberDrawerDrag()
 ) {
     val uiState = LocalHomeUiState.current
     val actions = LocalHomeActions.current
@@ -230,9 +244,18 @@ private fun BoxScope.HomeScreenBody(
     // home get the blur by hand there. On a device `previewBlurSource` is a no-op.
     val isHomeBlurredByOnboarding = onboarding.isChoosingPreset || onboarding.activePicker != null ||
         (onboarding.stage == OnboardingStage.CHECKLIST && onboarding.isChecklistExpanded)
+    // One hold for the whole home: components and empty spots open the Customize when the ring closes (RF-15).
+    val isLandscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
+    val holdController = rememberHomeHoldController(
+        onCustomize = config.actions.onOpenCustomizeBottomSheet,
+        isTutorial = config.uiState.isHoldTutorial(isLandscape),
+        isDemo = config.uiState.isHoldDemo
+    )
+    val customizeMotion = remember(holdController) { HomeCustomizeMotion(holdController.ring) }
     val homeContentHazeModifier = Modifier
         .then(if (isHomeBlurredByOnboarding) Modifier.previewBlurSource() else Modifier)
-        .hazeSource(state = config.hazeState)
+        // One layer above the wallpaper, a source too, so the glass cards in the home have it to blur.
+        .hazeSource(state = config.hazeState, zIndex = HOME_CONTENT_HAZE_LAYER)
 
     Box(
         modifier = Modifier
@@ -249,19 +272,25 @@ private fun BoxScope.HomeScreenBody(
 
         // No global spinner: the grid comes from preferences at once, and app lists show their own
         // skeleton until the first app sync lands (FUE-24).
-        Box(modifier = Modifier.fillMaxSize().drawerPullScale(config.drawerDrag)) {
-            MainHomeLayout(
-                appWidgetHost = config.appWidgetHost ?: AppWidgetHost(LocalContext.current, DEFAULT_APP_WIDGET_HOST_ID),
-                currentHeightPx = config.currentHeightPx,
-                favListState = config.favListState,
-                hazeState = config.hazeState,
-            )
+        Box(modifier = Modifier.fillMaxSize().drawerPullScale(config.drawerDrag).customizeRecede(customizeMotion)) {
+            val widgetHost = config.appWidgetHost ?: AppWidgetHost(LocalContext.current, DEFAULT_APP_WIDGET_HOST_ID)
+            val homeActions = config.actions.copy(holdController = holdController, customizeMotion = customizeMotion)
+            CompositionLocalProvider(LocalHomeActions provides homeActions) {
+                MainHomeLayout(
+                    appWidgetHost = widgetHost,
+                    currentHeightPx = config.currentHeightPx,
+                    favListState = config.favListState,
+                    hazeState = config.hazeState,
+                )
+            }
         }
     }
+    // Over the home and outside it, so it is never in what the backdrops blur (D-36).
+    HomeHoldRingLayer(ring = holdController.ring, onWavesArrive = holdController.onCustomize)
 
     val overlaysConfig = HomeOverlaysConfig(
         uiState = config.uiState,
-        actions = config.actions,
+        actions = config.actions.copy(customizeMotion = customizeMotion),
         listState = config.listState,
         hazeState = config.hazeState,
         externalTouchY = config.externalTouchY,
@@ -289,7 +318,7 @@ private fun HomeOverlaysDialogsAndErrors(config: HomeOverlaysConfig) {
             uiState = config.uiState,
             actions = config.actions,
             onDismissRequest = config.actions.onCloseCustomizeBottomSheet,
-            isShowcase = config.uiState.isCustomizeShowcase
+            options = CustomizeSheetOptions(isShowcase = config.uiState.isCustomizeShowcase)
         )
     }
 
@@ -297,7 +326,7 @@ private fun HomeOverlaysDialogsAndErrors(config: HomeOverlaysConfig) {
         EditClockBottomSheet(
             uiState = config.uiState,
             actions = config.actions,
-            hazeState = if (config.uiState.isHazeEnabled) config.hazeState else null,
+            hazeState = config.hazeState,
             onDismissRequest = config.actions.onCloseEditClockBottomSheet
         )
     }
@@ -310,9 +339,9 @@ private fun HomeOverlaysDialogsAndErrors(config: HomeOverlaysConfig) {
         AddContainerDialog(
             onDismissRequest = config.actions.onCloseAddContainerDialog,
             onSelectType = { type ->
-                if (type == LauncherItemType.SINGLE_APP_WIDGET) {
-                    config.actions.onSetIsAddingSingleWidget(true)
-                    config.actions.onAddWidgetClick(null)
+                // "Widgets" opens the widget picker; the group comes with the widget picked (widgets-refactor RF-02).
+                if (type == LauncherItemType.WIDGET_LIST) {
+                    config.actions.onAddWidgetGroup()
                     config.actions.onCloseAddContainerDialog()
                 } else {
                     config.actions.onAddGridItem(type, null, null)
@@ -336,9 +365,7 @@ private fun HomeOverlaysDialogsAndErrors(config: HomeOverlaysConfig) {
 @Composable
 private fun HomeEditGridItemOverlay(config: HomeOverlaysConfig) {
     config.uiState.editingGridItem?.let { editingItem ->
-        val isWidgetType = editingItem.type == LauncherItemType.WIDGET_LIST ||
-            editingItem.type == LauncherItemType.SINGLE_APP_WIDGET
-        if (isWidgetType) {
+        if (editingItem.type == LauncherItemType.WIDGET_LIST) {
             EditWidgetGroupScreen(
                 params = EditWidgetGroupParams(
                     item = editingItem,
@@ -353,7 +380,8 @@ private fun HomeEditGridItemOverlay(config: HomeOverlaysConfig) {
                     onAddWidgetClick = { config.actions.onAddWidgetClick(editingItem.id) },
                     onDismissRequest = config.actions.onCloseEditGridItemDialog,
                     onReorderWidgets = { config.actions.onReorderWidgets(it, editingItem.id) },
-                    onSettingsClick = config.actions.onSettingsClick
+                    onSettingsClick = config.actions.onSettingsClick,
+                    onReconfigure = config.actions.onReconfigureWidget
                 )
             )
         } else {

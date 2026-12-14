@@ -66,14 +66,9 @@ fun SecretBestScoreCard(
             tint = AureoleDS.colors.onSurfaceHigh,
             modifier = Modifier.size(AureoleDS.dimens.sizeLarge)
         )
-        AureoleText(
-            text = stringResource(R.string.secret_game_best_score, bestScore),
-            color = AureoleDS.colors.onSurfaceHigh,
-            format = AureoleTextFormatParams(
-                style = AureoleDS.typography.titleLarge,
-                fontWeight = FontWeight.Bold
-            )
-        )
+        // The label and the score, centered one above the other: a long label never pushes the score to the side.
+        BestScoreLine(text = stringResource(R.string.secret_game_best_score_label))
+        BestScoreLine(text = bestScore.toString())
         AureoleText(
             text = stringResource(R.string.secret_game_play_prompt),
             color = AureoleDS.colors.onSurfaceMedium,
@@ -96,6 +91,20 @@ fun SecretBestScoreCard(
             )
         )
     }
+}
+
+@Composable
+private fun BestScoreLine(text: String) {
+    AureoleText(
+        text = text,
+        color = AureoleDS.colors.onSurfaceHigh,
+        modifier = Modifier.fillMaxWidth(),
+        format = AureoleTextFormatParams(
+            style = AureoleDS.typography.titleLarge,
+            fontWeight = FontWeight.Bold,
+            textAlign = TextAlign.Center
+        )
+    )
 }
 
 @Composable

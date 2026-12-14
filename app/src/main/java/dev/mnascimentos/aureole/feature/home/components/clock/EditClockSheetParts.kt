@@ -93,9 +93,12 @@ internal fun EditClockSheetBody(
     // The page slides in over the tabs and back, as in Settings (clock-round-11 RF-07, D-06 A).
     SheetPageSwitch(page = page, isOnTabs = { it == null }) { shown ->
         when (shown) {
-            is ClockSheetPage.Color -> EditClockColorPage(uiState = params.uiState, role = shown.role) {
-                onColorPicked(shown.role, it)
-            }
+            is ClockSheetPage.Color -> EditClockColorPage(
+                uiState = params.uiState,
+                role = shown.role,
+                onFillChange = params.actions.onUpdateClockCardFill,
+                onPick = { onColorPicked(shown.role, it) }
+            )
             ClockSheetPage.Font -> EditClockFontPage(
                 uiState = params.uiState,
                 actions = params.actions,

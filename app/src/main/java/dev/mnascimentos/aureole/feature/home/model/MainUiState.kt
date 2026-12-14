@@ -53,6 +53,8 @@ data class MainUiState(
     val clockBackgroundColor: Int = 0,
     val clockTextColorRef: String? = null,
     val clockBackgroundColorRef: String? = null,
+    /** A `ClockCardFill` key: glass, solid or as the launcher. */
+    val clockCardFill: String = ClockConfig.DEFAULT_CARD_FILL,
     /** The look of each clock on the grid by item id; a clock missing here uses the clock fields above. */
     val clockConfigs: Map<String, ClockConfig> = emptyMap(),
     val showContainerAddFolderButton: Boolean = true,
@@ -149,7 +151,11 @@ data class MainUiState(
     val editingShortcutType: String? = null,
     val targetParentContainerId: String? = null,
     val gridErrorMessage: TextResource? = null,
-    val isAddingSingleWidget: Boolean = false,
+    /**
+     * The widget picker is open to start a new "Widgets" group (widgets-refactor RF-02): the widget picked becomes a
+     * new group, in the scroll group of [targetParentContainerId] when set, and its editor opens.
+     */
+    val isAddingWidgetGroup: Boolean = false,
 
     // Side Panels
     val containers: Map<String, ContainerModel> = emptyMap(),

@@ -15,8 +15,13 @@ fun HomeViewModel.removeWidgetWithUndo(widgetId: Int, targetStackId: String? = n
     val stackId = resolveTargetStackId(targetStackId)
     val previous = currentWidgetIds(stackId)
     if (widgetId !in previous) return
+    val previousDots = dotsOf(stackId)
     removeWidgetId(widgetId, stackId)
-    showUndo(TextResource.fromResId(R.string.home_undo_widget_removed)) { reorderWidgets(previous, stackId) }
+    // Undo puts the widget back and the dots as they were, before the removal turned them off (RF-04).
+    showUndo(TextResource.fromResId(R.string.home_undo_widget_removed)) {
+        reorderWidgets(previous, stackId)
+        restoreDots(previousDots)
+    }
 }
 
 /**

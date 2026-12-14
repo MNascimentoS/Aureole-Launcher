@@ -43,7 +43,7 @@ fun AureoleTipCard(content: TipCardContent, modifier: Modifier = Modifier) {
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(TipCardMetrics.CornerRadius))
+            .clip(RoundedCornerShape(AureoleDS.dimens.radiusMediumLarge))
             .background(AureoleDS.colors.surfaceVariant)
             .semantics {
                 paneTitle = region

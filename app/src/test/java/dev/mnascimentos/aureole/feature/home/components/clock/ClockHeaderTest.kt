@@ -2,6 +2,7 @@ package dev.mnascimentos.aureole.feature.home.components.clock
 
 import android.graphics.Color
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
@@ -25,7 +26,6 @@ import dev.mnascimentos.aureole.feature.home.model.HomeScreenActions
 import dev.mnascimentos.aureole.feature.home.model.LocalHomeActions
 import dev.mnascimentos.aureole.feature.home.model.MainUiState
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -72,7 +72,7 @@ class ClockHeaderTest {
     }
 
     @Test
-    fun `when clock header has a long press, should offer only it, with no button role or tap action`() {
+    fun `when clock header has a long press, should offer it and the tap that opens the clock app`() {
         // Arrange & Act
         composeTestRule.setContent {
             AureoleLauncherTheme {
@@ -83,8 +83,8 @@ class ClockHeaderTest {
         // Assert
         val node = composeTestRule.onNode(hasLongClickAction()).fetchSemanticsNode()
         assertEquals("Customize clock", node.config[SemanticsActions.OnLongClick].label)
-        assertFalse(node.config.contains(SemanticsProperties.Role))
-        composeTestRule.onAllNodes(hasClickAction()).assertCountEquals(0)
+        assertEquals(Role.Button, node.config[SemanticsProperties.Role])
+        composeTestRule.onAllNodes(hasClickAction()).assertCountEquals(1)
     }
 
     @Test

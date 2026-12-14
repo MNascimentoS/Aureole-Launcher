@@ -37,6 +37,14 @@ fun HomeViewModel.startGridTask(task: OnboardingTask): String? {
 }
 
 /**
+ * The clock step, before its editor (D-33): shows how to hold [itemId] and let go, which is how a component's own
+ * options open, as opposed to the longer hold of the Customize. The editor opening ends it (see the reducer).
+ */
+fun HomeViewModel.startHoldDemo(itemId: String) {
+    updateUiState { it.copy(onboarding = it.onboarding.copy(holdDemoItemId = itemId)) }
+}
+
+/**
  * Runs after every state update. A task's screen (or the grid edit mode) closing is the moment to judge the
  * pending task, whether the user saved or not.
  */

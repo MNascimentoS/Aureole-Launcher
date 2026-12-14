@@ -36,7 +36,7 @@ fun AureoleAppIcon(
     params: AureoleAppIconParams = AureoleAppIconParams()
 ) {
     val sized = if (size == Dp.Unspecified) modifier else modifier.size(size)
-    val themed = themedIconStyleOf(AureoleDS.colors.surfaceVariant, AureoleDS.colors.onSurfaceMedium)
+    val themed = themedIconStyleOf(AureoleDS.colors.surfaceVariant, AureoleDS.colors.onSurfaceHigh)
     val bitmap = app.getDisplayIconBitmap(isThemed = params.isThemed, tintColor = themed.tint)
 
     if (params.isThemed && params.showThemedBox) {

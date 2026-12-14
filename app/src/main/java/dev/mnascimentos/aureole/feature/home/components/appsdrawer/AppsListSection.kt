@@ -27,9 +27,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import dev.chrisbanes.haze.HazeState
-import dev.chrisbanes.haze.HazeStyle
-import dev.chrisbanes.haze.HazeTint
-import dev.chrisbanes.haze.hazeEffect
 import dev.mnascimentos.aureole.R
 import dev.mnascimentos.aureole.composable.LocalHomeUiState
 import dev.mnascimentos.aureole.composable.appitem.AppListSkeletonComponent
@@ -40,6 +37,7 @@ import dev.mnascimentos.aureole.core.designsystem.components.AureoleSearchBarSta
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleDS
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleLauncherTheme
 import dev.mnascimentos.aureole.core.designsystem.utils.AureolePreview
+import dev.mnascimentos.aureole.core.designsystem.utils.backdropBlur
 import dev.mnascimentos.aureole.core.designsystem.utils.fadingEdges
 import dev.mnascimentos.aureole.core.designsystem.utils.glassBlurRadius
 import dev.mnascimentos.aureole.feature.home.components.appsdrawer.model.AppsDrawerMetrics
@@ -147,17 +145,7 @@ private fun Modifier.buildDrawerHaze(
         DRAWER_HAZE_MIN_ALPHA,
         DRAWER_HAZE_MAX_ALPHA
     )
-    return this.then(
-        Modifier.hazeEffect(
-            state = hazeState,
-            style = HazeStyle(
-                blurRadius = blurRadius,
-                tint = HazeTint(baseBgColor.copy(alpha = tintAlpha))
-            )
-        ) {
-            blurEnabled = true
-        }
-    )
+    return backdropBlur(hazeState, blurRadius, baseBgColor.copy(alpha = tintAlpha))
 }
 
 @AureolePreview

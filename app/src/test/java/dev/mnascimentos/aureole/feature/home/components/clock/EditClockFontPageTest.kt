@@ -1,5 +1,6 @@
 package dev.mnascimentos.aureole.feature.home.components.clock
 
+import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasText
@@ -25,6 +26,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 /** "Change font" opens the "Clock font" page inside the clock editor (clock-round-11 RF-05, RF-06). */
+@OptIn(ExperimentalTestApi::class)
 @RunWith(RobolectricTestRunner::class)
 class EditClockFontPageTest {
 
@@ -56,14 +58,19 @@ class EditClockFontPageTest {
         composeTestRule.waitForIdle()
     }
 
+    /** Opens the font page from the expanded sheet: it stays expanded (clock-round-14 RF-04, D-05 A). */
+    private fun openFontPageExpanded() {
+        composeTestRule.onNodeWithText("Change font").performScrollTo().performClick()
+        advance()
+    }
+
     private fun countOf(text: String) = composeTestRule.onAllNodes(hasText(text)).fetchSemanticsNodes().size
 
     @Test
     fun `Change font opens the Clock font page in the sheet, without the tab bar and without a back arrow`() {
         setSheet()
 
-        composeTestRule.onNodeWithText("Change font").performScrollTo().performClick()
-        advance()
+        openFontPageExpanded()
 
         composeTestRule.onNodeWithText("Clock font").assertIsDisplayed()
         composeTestRule.onNodeWithText("CLOCK FONT").assertIsDisplayed()
@@ -75,6 +82,8 @@ class EditClockFontPageTest {
     }
 
     @Test
+    // A phone-sized screen: the sheet now stops below the pinned clock (clock-round-14 RF-03).
+    @Config(qualifiers = "w411dp-h891dp")
     fun `picking a font and a size applies at once and stays on the page, and back returns to Style`() {
         val fonts = mutableListOf<String>()
         val sizes = mutableListOf<String>()
@@ -83,8 +92,7 @@ class EditClockFontPageTest {
             onUpdateClockTextSize = { sizes += it }
         )
         setSheet(actions)
-        composeTestRule.onNodeWithText("Change font").performScrollTo().performClick()
-        advance()
+        openFontPageExpanded()
 
         composeTestRule.onNodeWithText("Roboto").performClick()
         composeTestRule.onNodeWithText("Large").performClick()

@@ -18,8 +18,8 @@ import dev.mnascimentos.aureole.feature.home.model.LocalHomeActions
 import dev.mnascimentos.aureole.feature.home.model.MainUiState
 
 /**
- * The clock [clockId] of the grid, drawn with its own config (or the default one when it has none); a long press
- * opens the clock editor for it.
+ * The clock [clockId] of the grid, drawn with its own config (or the default one when it has none); a tap
+ * opens the clock app of the device and a long press the clock editor for it.
  */
 @Composable
 fun ClockContainer(

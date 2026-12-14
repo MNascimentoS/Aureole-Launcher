@@ -24,7 +24,8 @@ import dev.mnascimentos.aureole.composable.tips.model.TipCardMetrics
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleDS
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleLauncherTheme
 import dev.mnascimentos.aureole.core.designsystem.utils.AureolePreview
-import dev.mnascimentos.aureole.core.designsystem.utils.rememberSystemAnimationsEnabled
+import dev.mnascimentos.aureole.core.designsystem.utils.areAnimationsEnabled
+import dev.mnascimentos.aureole.core.designsystem.utils.outsetCorner
 
 /**
  * Draws [content] with a ring that pulses around it while [isActive] (grupo-apps-pastas RF-F3): the target of the
@@ -38,7 +39,7 @@ fun TipPulse(
     cornerRadius: Dp = AureoleDS.dimens.radiusMedium,
     content: @Composable BoxScope.() -> Unit
 ) {
-    val showsPulse = isActive && rememberSystemAnimationsEnabled()
+    val showsPulse = isActive && areAnimationsEnabled()
     if (!showsPulse) {
         Box(modifier = modifier, content = content)
         return
@@ -56,7 +57,7 @@ fun TipPulse(
         modifier = modifier.drawBehind {
             val progress = beat.value
             val grow = size.minDimension * TipCardMetrics.PULSE_GROWTH * progress
-            val radius = cornerRadius.toPx() + grow
+            val radius = outsetCorner(cornerRadius.toPx(), grow)
             drawRoundRect(
                 color = color.copy(alpha = TipCardMetrics.PULSE_START_ALPHA * (1f - progress)),
                 topLeft = Offset(-grow, -grow),

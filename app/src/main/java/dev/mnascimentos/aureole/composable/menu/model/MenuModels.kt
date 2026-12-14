@@ -1,6 +1,7 @@
 package dev.mnascimentos.aureole.composable.menu.model
 
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import dev.mnascimentos.aureole.core.designsystem.model.OverlayHostSpec
@@ -21,6 +22,8 @@ const val MENU_HOLD_MS = 1000L
  *   For actions the system does not confirm again.
  * @property subtitleMaxLines Lines the subtitle may take before it is cut with an ellipsis. One line fits a count
  *   ("4 components"); a warning the user must read in full (Reset) needs more.
+ * @property iconAlignment Where the icon column sits against the texts: centered on them (every menu row), or with
+ *   its top on the title's top ([Alignment.Top], the color rows, clock-round-13 RF-10). The chevron stays centered.
  */
 data class MenuRowParams(
     val title: String,
@@ -30,7 +33,8 @@ data class MenuRowParams(
     val showChevron: Boolean = false,
     val subtitle: String? = null,
     val requiresHold: Boolean = false,
-    val subtitleMaxLines: Int = 1
+    val subtitleMaxLines: Int = 1,
+    val iconAlignment: Alignment.Vertical = Alignment.CenterVertically
 )
 
 /** Slots of the menu sheet that depend on the caller. */

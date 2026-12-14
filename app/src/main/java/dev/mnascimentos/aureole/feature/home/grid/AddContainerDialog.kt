@@ -71,7 +71,7 @@ fun AddContainerDialog(
             AddGroupRow(showsStartHere = showsGroupStartHere) { select(LauncherItemType.SHORTCUTS_CONTAINER) }
         }
         AddContainerRow(
-            CustomizeAddItem.WIDGET_GROUP,
+            CustomizeAddItem.WIDGETS,
             R.string.home_container_add_widget_list,
             R.string.home_container_add_widget_list_subtitle
         ) { select(LauncherItemType.WIDGET_LIST) }

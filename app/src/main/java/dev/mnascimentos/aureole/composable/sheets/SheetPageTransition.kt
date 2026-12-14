@@ -6,10 +6,12 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.ContentTransform
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.SizeTransform
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.FastOutLinearInEasing
 import androidx.compose.animation.core.LinearOutSlowInEasing
 import androidx.compose.animation.core.MutableTransitionState
+import androidx.compose.animation.core.TweenSpec
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
@@ -41,6 +43,9 @@ private val SheetPageEasing = CubicBezierEasing(
     SHEET_PAGE_EASING_Y2
 )
 
+/** The time and the curve of a page sliding in or out of a sheet, for whatever moves along with it. */
+fun <T> sheetPageTween(): TweenSpec<T> = tween(SHEET_PAGE_SLIDE_MS, easing = SheetPageEasing)
+
 /**
  * The slide of a page inside a sheet (the Settings pickers, the clock and group pages; clock-round-11 D-06 A, D-07 B),
  * as the Material shared axis: [isForward] (into a page) the content shifts a little to the left and the new one comes
@@ -48,7 +53,7 @@ private val SheetPageEasing = CubicBezierEasing(
  * the new one fades in over the rest of [SHEET_PAGE_SLIDE_MS], so the two never sit on each other.
  */
 fun <S> AnimatedContentTransitionScope<S>.sheetPageSlide(isForward: Boolean): ContentTransform {
-    val slide = tween<IntOffset>(SHEET_PAGE_SLIDE_MS, easing = SheetPageEasing)
+    val slide = sheetPageTween<IntOffset>()
     val direction = if (isForward) 1 else -1
     val enter = slideInHorizontally(slide) { width -> direction * shift(width) } +
         fadeIn(
@@ -60,7 +65,12 @@ fun <S> AnimatedContentTransitionScope<S>.sheetPageSlide(isForward: Boolean): Co
         )
     val exit = slideOutHorizontally(slide) { width -> -direction * shift(width) } +
         fadeOut(tween(SHEET_PAGE_FADE_OUT_MS, easing = FastOutLinearInEasing))
-    return enter togetherWith exit
+    // The content changes size on the same curve and in the same time as the tab bar that shrinks or grows with it
+    // (SheetTabBarVisibility), so a sheet that hugs both goes from one height to the other in one curve. With the
+    // default size spring, the bar went first and the sheet dipped (or rose) before heading to its new height: the
+    // "jump" when opening and closing a page (clock-round-13 RF-13).
+    val resize = SizeTransform { _, _ -> sheetPageTween() }
+    return (enter togetherWith exit) using resize
 }
 
 private fun shift(width: Int): Int = (width * SHEET_PAGE_SLIDE_FRACTION).roundToInt()
@@ -120,9 +130,9 @@ fun ColumnScope.SheetTabBarVisibility(
     AnimatedVisibility(
         visibleState = state,
         modifier = modifier,
-        enter = expandVertically(tween(SHEET_PAGE_SLIDE_MS, easing = SheetPageEasing)) +
+        enter = expandVertically(sheetPageTween()) +
             fadeIn(tween(SHEET_PAGE_SLIDE_MS)),
-        exit = shrinkVertically(tween(SHEET_PAGE_SLIDE_MS, easing = SheetPageEasing)) +
+        exit = shrinkVertically(sheetPageTween()) +
             fadeOut(tween(SHEET_PAGE_FADE_OUT_MS))
     ) {
         Column(content = content)

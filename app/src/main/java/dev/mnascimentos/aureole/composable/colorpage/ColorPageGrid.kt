@@ -5,6 +5,7 @@ import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import dev.mnascimentos.aureole.composable.colorpage.model.ColorPageFills
 import dev.mnascimentos.aureole.composable.colorpage.model.ColorPageGridParams
 import dev.mnascimentos.aureole.composable.colorpage.model.ColorPageMetrics
 import dev.mnascimentos.aureole.composable.colorpage.model.ColorPageTile
@@ -20,6 +21,8 @@ import dev.mnascimentos.aureole.core.designsystem.theme.AureoleDS
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleLauncherTheme
 import dev.mnascimentos.aureole.core.designsystem.utils.AureolePreview
 
+private const val FILLS_KEY_LABEL = "color_page_fills_label"
+private const val FILL_KEY = "color_page_fill_"
 private const val NONE_KEY_DIVIDER = "color_page_none_divider"
 private const val NONE_KEY_LABEL = "color_page_none_label"
 
@@ -28,10 +31,15 @@ private const val NONE_KEY_LABEL = "color_page_none_label"
  * ([ComponentColorChip]), so a palette has the same background, name and place on every page. With "None"
  * ([ColorPageGridParams.hasNone]) the page reads: "None" alone on its line, a divider, the section label, then the
  * grid, all scrolling together so nothing takes fixed room in landscape (D-18 B); without it the label stays fixed
- * above the grid, as in every picker.
+ * above the grid, as in every picker. With [fills] (what the card is made of, D-52) their label goes first and their
+ * tiles sit on the line of "None".
  */
 @Composable
-fun ColorPageGrid(params: ColorPageGridParams, modifier: Modifier = Modifier) {
+fun ColorPageGrid(
+    params: ColorPageGridParams,
+    modifier: Modifier = Modifier,
+    fills: ColorPageFills? = null
+) {
     ThemePickerGrid(
         params = ThemePickerGridParams(
             label = params.label,
@@ -41,12 +49,24 @@ fun ColorPageGrid(params: ColorPageGridParams, modifier: Modifier = Modifier) {
         modifier = modifier
     ) {
         if (params.hasNone) {
+            if (fills != null) {
+                item(key = FILLS_KEY_LABEL, span = { GridItemSpan(maxLineSpan) }, contentType = "label") {
+                    ThemePickerGridLabel(text = fills.label)
+                }
+            }
             item(key = ColorPageTile.None.key, contentType = "color_none") {
                 NoneColorTile(
                     name = colorPageTileName(ColorPageTile.None),
                     isSelected = params.markedKey == ColorPageTile.None.key,
                     onSelect = { params.onSelect(ColorPageTile.None) }
                 )
+            }
+            if (fills != null) {
+                items(
+                    items = fills.options,
+                    key = { FILL_KEY + it.name },
+                    contentType = { "color_fill" }
+                ) { fill -> ColorPageFillTile(fill) }
             }
             item(key = NONE_KEY_DIVIDER, span = { GridItemSpan(maxLineSpan) }, contentType = "divider") {
                 AureoleDivider()

@@ -1,9 +1,5 @@
 package dev.mnascimentos.aureole.feature.home.components.widgets
 
-import android.appwidget.AppWidgetHostView
-import android.appwidget.AppWidgetManager
-import android.appwidget.AppWidgetProviderInfo
-import android.content.ComponentName
 import android.content.Context
 import android.graphics.Color
 import android.view.Gravity
@@ -169,26 +165,5 @@ class WidgetsSectionTest {
 
         assertTrue(view is TextView)
         assertEquals("Widget indisponível", (view as TextView).text.toString())
-    }
-
-    @Test
-    fun `when applyWidgetOptionsIfNeeded is called twice, should skip update on second call if tag matches`() {
-        val context = RuntimeEnvironment.getApplication()
-        val hostView = AppWidgetHostView(context)
-        hostView.layout(0, 0, 300, 200)
-        val appWidgetManager = AppWidgetManager.getInstance(context)
-        val info = AppWidgetProviderInfo().apply {
-            provider = ComponentName("com.example", "com.example.Widget")
-            minWidth = 100
-            minHeight = 100
-        }
-
-        applyWidgetOptionsIfNeeded(hostView, widgetId = 1, appWidgetManager = appWidgetManager, appWidgetInfo = info)
-        val tagAfterFirstCall = hostView.tag
-        assertNotNull(tagAfterFirstCall)
-
-        // Second call with same dimensions should retain tag and skip updating options
-        applyWidgetOptionsIfNeeded(hostView, widgetId = 1, appWidgetManager = appWidgetManager, appWidgetInfo = info)
-        assertEquals(tagAfterFirstCall, hostView.tag)
     }
 }

@@ -1,7 +1,6 @@
 package dev.mnascimentos.aureole.feature.home.components.widgets
 
 import android.content.Context
-import android.content.Intent
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -26,7 +25,7 @@ import dev.mnascimentos.aureole.core.designsystem.utils.AureolePreview
 import dev.mnascimentos.aureole.feature.home.components.widgets.extensions.resolveWidgetPackage
 import dev.mnascimentos.aureole.feature.home.components.widgets.model.WidgetStackBottomSheetParams
 import dev.mnascimentos.aureole.feature.home.model.LocalHomeActions
-import dev.mnascimentos.aureole.feature.settings.SettingsActivity
+import dev.mnascimentos.aureole.feature.settings.extensions.openAureoleSettings
 import dev.mnascimentos.aureole.util.IntentUtils
 
 /**
@@ -51,7 +50,7 @@ internal fun WidgetStackBottomSheet(
         modifier = modifier,
         params = MenuSheetParams(
             titleIcon = { m -> AureoleDS.icons.MultipleView(modifier = m, tint = AureoleDS.colors.onSurfaceMedium) },
-            onSettingsClick = { context.startActivity(Intent(context, SettingsActivity::class.java)) }
+            onSettingsClick = { context.openAureoleSettings() }
         )
     ) { dismiss ->
         widgetStackEntries(params, widgetAppPackage, context, dismiss, onCustomize)

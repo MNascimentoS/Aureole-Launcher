@@ -31,9 +31,6 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
-import dev.chrisbanes.haze.HazeStyle
-import dev.chrisbanes.haze.HazeTint
-import dev.chrisbanes.haze.hazeEffect
 import dev.mnascimentos.aureole.R
 import dev.mnascimentos.aureole.composable.LocalHomeUiState
 import dev.mnascimentos.aureole.composable.appitem.AureoleAppIcon
@@ -46,13 +43,16 @@ import dev.mnascimentos.aureole.core.designsystem.theme.AureoleLauncherTheme
 import dev.mnascimentos.aureole.core.designsystem.utils.AureolePreview
 import dev.mnascimentos.aureole.core.designsystem.utils.LocalHazeState
 import dev.mnascimentos.aureole.core.designsystem.utils.glassBlurRadius
+import dev.mnascimentos.aureole.core.designsystem.utils.glassSurface
 import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.FolderPopupActions
 import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.FolderPopupMetrics
 import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.GridFolderPopupParams
 import dev.mnascimentos.aureole.feature.home.model.LocalHomeActions
 
 private const val GRID_COLUMNS = 4
-private const val POPUP_HAZE_ALPHA = 0.55f
+
+/** App names go over the glass: the tint keeps them legible on any wallpaper. */
+private const val POPUP_GLASS_ALPHA = 0.72f
 
 @NonRestartableComposable
 @Composable
@@ -71,27 +71,23 @@ private fun GridFolderContainer(
     val effectiveHazeState = params.hazeState ?: LocalHazeState.current
     val containerShape = RoundedCornerShape(AureoleDS.dimens.radiusLarge)
 
-    val hazeModifier = if (params.isHazeEnabled && effectiveHazeState != null) {
-        Modifier.hazeEffect(
-            state = effectiveHazeState,
-            style = HazeStyle(
-                blurRadius = glassBlurRadius(FolderPopupMetrics.HazeBlurRadius),
-                tint = HazeTint(Color.Black.copy(alpha = POPUP_HAZE_ALPHA))
-            )
-        ) { blurEnabled = true }
-    } else {
+    val surface = if (params.isHazeEnabled && effectiveHazeState != null) {
         Modifier
+            .glassSurface(
+                hazeState = effectiveHazeState,
+                blurRadius = glassBlurRadius(FolderPopupMetrics.HazeBlurRadius),
+                tint = AureoleDS.colors.surface.copy(alpha = POPUP_GLASS_ALPHA),
+                shape = containerShape
+            )
+            .clip(containerShape)
+    } else {
+        Modifier.clip(containerShape).background(AureoleDS.colors.surface)
     }
 
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .clip(containerShape)
-            .then(hazeModifier)
-            .background(
-                color = AureoleDS.colors.surface,
-                shape = containerShape
-            )
+            .then(surface)
             .padding(AureoleDS.dimens.medium),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {

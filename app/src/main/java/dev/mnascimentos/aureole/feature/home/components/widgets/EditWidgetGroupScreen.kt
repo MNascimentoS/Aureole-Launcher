@@ -1,10 +1,11 @@
 package dev.mnascimentos.aureole.feature.home.components.widgets
 
-import android.appwidget.AppWidgetManager
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -13,27 +14,31 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import dev.mnascimentos.aureole.R
 import dev.mnascimentos.aureole.composable.LocalHomeUiState
+import dev.mnascimentos.aureole.composable.menu.AureoleMenuRow
 import dev.mnascimentos.aureole.composable.menu.AureoleSwitchRow
+import dev.mnascimentos.aureole.composable.menu.model.MenuRowParams
 import dev.mnascimentos.aureole.composable.menu.model.SwitchRowParams
 import dev.mnascimentos.aureole.composable.preview.AureolePreviewFrame
 import dev.mnascimentos.aureole.composable.showsHomeSheetLogo
 import dev.mnascimentos.aureole.core.data.model.LauncherItemState
 import dev.mnascimentos.aureole.core.designsystem.components.AureoleEditOverlay
 import dev.mnascimentos.aureole.core.designsystem.icons.Dots
+import dev.mnascimentos.aureole.core.designsystem.icons.Settings
 import dev.mnascimentos.aureole.core.designsystem.model.AureoleEditOverlayConfig
 import dev.mnascimentos.aureole.core.designsystem.model.AureoleEditOverlayParams
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleDS
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleLauncherTheme
 import dev.mnascimentos.aureole.core.designsystem.utils.AureolePreview
+import dev.mnascimentos.aureole.core.designsystem.utils.reportsSheetScroll
 import dev.mnascimentos.aureole.feature.home.components.widgets.model.EditWidgetCarouselParams
 import dev.mnascimentos.aureole.feature.home.components.widgets.model.EditWidgetGroupActions
 import dev.mnascimentos.aureole.feature.home.components.widgets.model.EditWidgetGroupParams
 import dev.mnascimentos.aureole.feature.home.components.widgets.model.EditWidgetSheetParams
-import dev.mnascimentos.aureole.feature.home.components.widgets.model.WidgetMoveParams
 import dev.mnascimentos.aureole.feature.home.components.widgets.model.WidgetStackDraft
 import dev.mnascimentos.aureole.feature.home.components.widgets.model.widgetStepTarget
 import kotlinx.coroutines.delay
@@ -56,6 +61,7 @@ fun EditWidgetGroupScreen(
     }
     val scrollState = rememberScrollState()
     val isLeftHanded = LocalHomeUiState.current.isLeftHandedMode
+    val step = rememberWidgetStep(draft, actions.onReorderWidgets)
 
     if (!isVisible) {
         LaunchedEffect(isVisible) {
@@ -76,7 +82,7 @@ fun EditWidgetGroupScreen(
                 isLeftHanded = isLeftHanded
             ),
             previewContent = {
-                AureolePreviewFrame { StackPreview(params, actions, draft, scrollState) }
+                AureolePreviewFrame { StackPreview(params, actions, draft, scrollState, step) }
             },
             bottomBarContent = null,
             sheetContent = {
@@ -86,15 +92,28 @@ fun EditWidgetGroupScreen(
                         selected = draft.selected,
                         isIndicatorEnabled = params.isIndicatorEnabled
                     ),
-                    onToggleIndicator = actions.onToggleIndicator,
-                    onMove = { id, target ->
-                        draft.moveTo(id, target)
-                        actions.onReorderWidgets(draft.widgets)
-                    }
+                    actions = actions,
+                    onStep = step
                 )
             }
         )
     )
+}
+
+/**
+ * One step of a widget, from the ‹ › of the card, the "Move" row or TalkBack: a short tick, then saved (and
+ * undoable) through [onReorder] (widgets-refactor RF-05).
+ */
+@Composable
+private fun rememberWidgetStep(draft: WidgetStackDraft, onReorder: (List<Int>) -> Unit): (Int, Boolean) -> Unit {
+    val haptics = LocalHapticFeedback.current
+    return { id, towardsStart ->
+        widgetStepTarget(draft.widgets, id, towardsStart)?.let { target ->
+            haptics.performHapticFeedback(HapticFeedbackType.SegmentTick)
+            draft.moveTo(id, target)
+            onReorder(draft.widgets)
+        }
+    }
 }
 
 /** The carousel of the stack, wired to the [draft]. */
@@ -103,7 +122,8 @@ private fun StackPreview(
     params: EditWidgetGroupParams,
     actions: EditWidgetGroupActions,
     draft: WidgetStackDraft,
-    scrollState: ScrollState
+    scrollState: ScrollState,
+    onStep: (Int, Boolean) -> Unit
 ) {
     EditWidgetGroupCarousel(
         params = EditWidgetCarouselParams(
@@ -120,57 +140,52 @@ private fun StackPreview(
             revealToken = draft.revealToken,
             onSelectWidget = draft::select,
             onMoveWidget = draft::drag,
-            onMoveEnd = { if (draft.widgets != params.widgets) actions.onReorderWidgets(draft.widgets) }
+            onMoveEnd = { if (draft.widgets != params.widgets) actions.onReorderWidgets(draft.widgets) },
+            onStepWidget = onStep
         )
     )
 }
 
-/** The move row of the selected widget and the position indicator switch. */
+/** The move row and "Reconfigure" of the selected widget, and the position indicator switch. */
 @Composable
 private fun EditWidgetGroupSheetContent(
     params: EditWidgetSheetParams,
-    onToggleIndicator: () -> Unit,
-    onMove: (id: Int, target: Int) -> Unit
+    actions: EditWidgetGroupActions,
+    onStep: (id: Int, towardsStart: Boolean) -> Unit
 ) {
-    Column(modifier = Modifier.padding(bottom = AureoleDS.dimens.xLarge)) {
+    // At rest it fills the sheet's rest height, so the "Widgets" sheet is as tall as the clock's (widgets-refactor
+    // D-12); it scrolls inside when it is taller than that.
+    val sheetScroll = rememberScrollState()
+    Column(
+        modifier = Modifier
+            .fillMaxHeight()
+            .reportsSheetScroll(sheetScroll)
+            .verticalScroll(sheetScroll)
+            .padding(bottom = AureoleDS.dimens.xLarge)
+    ) {
         params.selected?.let { id ->
-            WidgetMoveRow(params = widgetMoveParams(params.widgets, id) { target -> onMove(id, target) })
+            // The row follows the ‹ › of the card: both move the selected widget one step (RF-05, D-04 F).
+            WidgetMoveRow(params = widgetMoveParams(params.widgets, id) { start -> onStep(id, start) })
+            // Only for a widget whose provider can be configured again (RF-08, D-07 A).
+            if (rememberCanReconfigure(id)) {
+                AureoleMenuRow(
+                    MenuRowParams(
+                        title = stringResource(R.string.home_widget_reconfigure),
+                        onClick = { actions.onReconfigure(id) },
+                        icon = { m, c -> AureoleDS.icons.Settings(modifier = m, tint = c) },
+                        showChevron = true
+                    )
+                )
+            }
         }
         AureoleSwitchRow(
             SwitchRowParams(
                 title = stringResource(R.string.home_widget_show_indicator),
                 checked = params.isIndicatorEnabled,
-                onCheckedChange = { onToggleIndicator() },
+                onCheckedChange = { actions.onToggleIndicator() },
                 icon = { m, c -> AureoleDS.icons.Dots(modifier = m, tint = c) }
             )
         )
-    }
-}
-
-/** What the move row shows for [id]; [onMove] receives the index the widget goes to. */
-@Composable
-private fun widgetMoveParams(widgets: List<Int>, id: Int, onMove: (Int) -> Unit): WidgetMoveParams {
-    val name = rememberWidgetName(id)
-    val before = widgetStepTarget(widgets, id, towardsStart = true)
-    val after = widgetStepTarget(widgets, id, towardsStart = false)
-    return WidgetMoveParams(
-        name = name,
-        position = widgets.indexOf(id) + 1,
-        count = widgets.size,
-        onPrevious = before?.let { { onMove(it) } },
-        onNext = after?.let { { onMove(it) } }
-    )
-}
-
-/** The label of the widget's provider, or the generic "Widget" when the system has no info for it. */
-@Composable
-private fun rememberWidgetName(widgetId: Int): String {
-    val context = LocalContext.current
-    val fallback = stringResource(R.string.home_widgets_default_title)
-    return remember(widgetId, fallback) {
-        runCatching {
-            AppWidgetManager.getInstance(context).getAppWidgetInfo(widgetId)?.loadLabel(context.packageManager)
-        }.getOrNull()?.takeIf { it.isNotBlank() } ?: fallback
     }
 }
 

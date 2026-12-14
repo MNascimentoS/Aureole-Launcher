@@ -42,6 +42,15 @@ jobs:
           java-version: '17'
           cache: 'gradle'
 
+      # O Robolectric baixa do Maven, fora do cache do Gradle, um Android por API usada nos testes. Sem este cache, uma
+      # falha de rede nesse download derruba todos os testes de tela.
+      - name: Cache Robolectric Android Jars
+        uses: actions/cache@v4
+        with:
+          path: ~/.m2/repository/org/robolectric
+          key: robolectric-${{ runner.os }}-${{ hashFiles('gradle/libs.versions.toml', 'app/src/test/resources/robolectric.properties') }}
+          restore-keys: robolectric-${{ runner.os }}-
+
       - name: Run Unit Tests & Coverage Gate
         id: unit_tests
         run: ./gradlew testDebugUnitTest jacocoTestCoverageVerification

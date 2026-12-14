@@ -1,14 +1,20 @@
 package dev.mnascimentos.aureole.feature.home.components.clock
 
 import android.content.Context
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isSelectable
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollToNode
 import androidx.test.core.app.ApplicationProvider
 import dev.mnascimentos.aureole.R
 import dev.mnascimentos.aureole.composable.sheets.model.ComponentColorRole
@@ -98,6 +104,57 @@ class EditClockColorsTest {
     }
 
     @Test
+    fun `Card background marks what the card is, on the card color page only (D-44, D-52)`() {
+        val picked = mutableListOf<String>()
+        var uiState by mutableStateOf(MainUiState(isHazeEnabled = true))
+        var role by mutableStateOf(ComponentColorRole.CARD)
+        composeTestRule.setContent {
+            AureoleLauncherTheme {
+                EditClockColorPage(uiState = uiState, role = role, onFillChange = { picked += it }, onPick = {})
+            }
+        }
+        val glass = composeTestRule.onNodeWithText(string(R.string.home_clock_card_fill_glass))
+        val solid = composeTestRule.onNodeWithText(string(R.string.home_clock_card_fill_solid))
+        val none = composeTestRule.onNodeWithText(string(R.string.home_clock_color_none))
+        glass.assertIsNotSelected()
+        solid.assertIsNotSelected()
+        none.assertIsSelected()
+        // The three on one line, the same size (D-52).
+        val tiles = listOf(none, glass, solid).map { it.fetchSemanticsNode().boundsInRoot }
+        assertEquals(1, tiles.map { it.top }.distinct().size)
+        assertEquals(1, tiles.map { it.height }.distinct().size)
+        assertEquals(tiles, tiles.sortedBy { it.left })
+
+        uiState = uiState.copy(clockBackgroundColorRef = CLOCK_CARD_THEME_REF.toJson())
+        glass.assertIsSelected()
+        none.assertIsNotSelected()
+        solid.performClick()
+        uiState = uiState.copy(clockCardFill = "SOLID")
+        solid.assertIsSelected()
+        glass.performClick()
+        assertEquals(listOf("SOLID", "GLASS"), picked)
+
+        role = ComponentColorRole.TEXT
+        solid.assertDoesNotExist()
+    }
+
+    @Test
+    fun `where the device cannot blur, None is alone above the colors`() {
+        composeTestRule.setContent {
+            AureoleLauncherTheme {
+                EditClockColorPage(
+                    uiState = MainUiState(isHazeSupported = false),
+                    role = ComponentColorRole.CARD,
+                    onPick = {}
+                )
+            }
+        }
+
+        composeTestRule.onNodeWithText(string(R.string.home_clock_color_none)).assertIsSelected()
+        composeTestRule.onNodeWithText(string(R.string.home_clock_card_fill_solid)).assertDoesNotExist()
+    }
+
+    @Test
     fun `the card page opens in the sheet with None first, hides the tabs and stays open after a pick`() {
         var picked: ThemeColorRef? = null
         val actions = createDefaultHomeScreenActions().copy(onUpdateClockBackgroundColor = { picked = it })
@@ -110,6 +167,7 @@ class EditClockColorsTest {
         composeTestRule.onNodeWithText("Only for this clock").assertDoesNotExist()
         composeTestRule.onNode(hasText(string(R.string.home_clock_color_none)) and isSelectable()).assertIsSelected()
         composeTestRule.onNodeWithText("Format").assertDoesNotExist()
+        composeTestRule.onNode(hasScrollToNodeAction()).performScrollToNode(hasText(frostbitePalette.name))
         composeTestRule.onNodeWithText(frostbitePalette.name).performClick()
         advance()
 

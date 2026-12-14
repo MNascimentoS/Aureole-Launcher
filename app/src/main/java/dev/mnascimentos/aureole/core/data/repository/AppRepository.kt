@@ -9,6 +9,7 @@ import dev.mnascimentos.aureole.core.data.db.AppInfoDao
 import dev.mnascimentos.aureole.core.data.db.AppInfoEntity
 import dev.mnascimentos.aureole.core.data.model.AppInfo
 import dev.mnascimentos.aureole.core.data.model.PresetCatalog
+import dev.mnascimentos.aureole.core.data.model.planAppSync
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOn
@@ -30,6 +31,7 @@ class AppRepository(
                 packageName = entity.packageName,
                 componentName = componentName,
                 icon = icon,
+                glyphSource = iconCache,
             )
         }
     }.flowOn(Dispatchers.IO)
@@ -44,6 +46,7 @@ class AppRepository(
                     packageName = entity.packageName,
                     componentName = component,
                     icon = iconCache.getIcon(entity.packageName, component),
+                    glyphSource = iconCache,
                 )
             }
         }
@@ -55,49 +58,62 @@ class AppRepository(
                 packageName = entity.packageName,
                 componentName = component,
                 icon = iconCache.getIcon(entity.packageName, component),
+                glyphSource = iconCache,
             )
         }
     }
 
+    /**
+     * Brings the stored apps in line with the installed ones, touching only what changed: an app installed, updated,
+     * renamed or removed. Its icon and its themed glyph are stored again then; an app whose glyph is missing (the
+     * first sync after the launcher is updated) gets it drawn. Coming back to the home with nothing changed writes
+     * nothing, so the list is not emitted again and its icons are not drawn again.
+     */
     suspend fun syncApps() = withContext(Dispatchers.IO) {
         val packageManager = context.packageManager
         val intent = Intent(Intent.ACTION_MAIN, null).apply {
             addCategory(Intent.CATEGORY_LAUNCHER)
         }
-
-        val resolveInfoList = packageManager.queryIntentActivities(intent, 0)
         val ownPackageName = context.packageName
-
-        val entities = mutableListOf<AppInfoEntity>()
-        val packageNames = mutableListOf<String>()
-
-        for (resolveInfo in resolveInfoList) {
+        val resolveInfoList = packageManager.queryIntentActivities(intent, 0)
+            .filter { it.activityInfo.packageName != ownPackageName }
+        val updateTimes = mutableMapOf<String, Long>()
+        val installed = resolveInfoList.map { resolveInfo ->
             val packageName = resolveInfo.activityInfo.packageName
-            if (packageName == ownPackageName) continue
-
-            val label = resolveInfo.loadLabel(packageManager).toString()
-            val activityName = resolveInfo.activityInfo.name
-
-            val icon = resolveInfo.loadIcon(packageManager)
-            iconCache.cacheIcon(packageName, icon)
-
-            packageNames.add(packageName)
-            entities.add(
-                AppInfoEntity(
-                    packageName = packageName,
-                    label = label,
-                    activityName = activityName,
-                )
+            AppInfoEntity(
+                packageName = packageName,
+                label = resolveInfo.loadLabel(packageManager).toString(),
+                activityName = resolveInfo.activityInfo.name,
+                lastUpdated = updateTimes.getOrPut(packageName) { packageUpdateTime(packageName) }
             )
         }
+        val plan = planAppSync(dao.getAllApps(), installed)
+        resolveInfoList.forEach { resolveInfo ->
+            val packageName = resolveInfo.activityInfo.packageName
+            when {
+                packageName in plan.changedIcons ->
+                    iconCache.cacheIcon(packageName, resolveInfo.loadIcon(packageManager))
+                !iconCache.glyphs.has(packageName) ->
+                    iconCache.glyphs.store(packageName, resolveInfo.loadIcon(packageManager))
+            }
+        }
+        plan.removed.forEach(iconCache::removeIcon)
+        if (plan.isChanged) writeApps(plan.entities)
+    }
 
+    private suspend fun writeApps(entities: List<AppInfoEntity>) {
         dao.insertApps(entities)
-        if (packageNames.isNotEmpty()) {
-            dao.deleteAppsNotIn(packageNames)
+        if (entities.isNotEmpty()) {
+            dao.deleteAppsNotIn(entities.map { it.packageName })
         } else {
             dao.clearAll()
         }
     }
+
+    /** When [packageName] was installed or last updated; 0 when the system does not say. */
+    private fun packageUpdateTime(packageName: String): Long = runCatching {
+        context.packageManager.getPackageInfo(packageName, 0).lastUpdateTime
+    }.getOrDefault(0L)
 
     suspend fun syncPackage(packageName: String) = withContext(Dispatchers.IO) {
         if (packageName == context.packageName) return@withContext
@@ -121,6 +137,8 @@ class AppRepository(
                 packageName = packageName,
                 label = label,
                 activityName = activityName,
+                // The package's own update time, so the next full sync sees this app as already up to date.
+                lastUpdated = packageUpdateTime(packageName),
             )
             dao.insertApp(entity)
         } else {

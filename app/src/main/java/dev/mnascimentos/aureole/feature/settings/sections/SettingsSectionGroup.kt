@@ -18,7 +18,8 @@ private const val GROUP_FILL_ALPHA = 0.45f
 
 /**
  * A labeled group of rows on a card, the building block of the Appearance, Behavior and Advanced sections. Every
- * label but the first ([isFirst]) has `large` space above it, so the groups read apart.
+ * label has `large` space above it, so the groups read apart; the first ([isFirst]) has `small`, as the rows of the
+ * Customize sheet do under its title.
  */
 @Composable
 internal fun SettingsSectionGroup(
@@ -31,8 +32,11 @@ internal fun SettingsSectionGroup(
         SheetSectionLabel(
             text = label,
             modifier = Modifier
-                .then(if (isFirst) Modifier else Modifier.padding(top = AureoleDS.dimens.large))
-                .padding(start = AureoleDS.dimens.xxSmall, bottom = AureoleDS.dimens.xSmall)
+                .padding(
+                    start = AureoleDS.dimens.xxSmall,
+                    top = if (isFirst) AureoleDS.dimens.small else AureoleDS.dimens.large,
+                    bottom = AureoleDS.dimens.xSmall
+                )
         )
         Column(
             modifier = Modifier

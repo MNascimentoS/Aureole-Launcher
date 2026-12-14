@@ -2,18 +2,14 @@ package dev.mnascimentos.aureole.composable.clock.model
 
 import dev.mnascimentos.aureole.core.data.model.ClockLine
 import kotlin.math.max
-import kotlin.math.min
 
 /*
  * Everything in the clock card is a share of the time size (relogio-home-sheet D-08), so the card keeps the same
  * organization at any size the user gives it on the grid. The shares are the tokens of `seletores-relogio` D-10 at
- * the large time size (68): `medium` 16 dp of edge, `xxSmall` 4 dp more above the time and 4 dp less below it,
- * `radiusLarge` 24 dp of corner, message 15 sp and date 14 sp.
+ * the large time size (68): `medium` 16 dp of edge, `radiusLarge` 24 dp of corner, message 15 sp and date 14 sp.
  */
 private const val REFERENCE_TIME_SP = 68f
 private const val EDGE_SHARE = 16f / REFERENCE_TIME_SP
-private const val WIDER_SHARE = 4f / REFERENCE_TIME_SP
-private const val TIGHTER_SHARE = 4f / REFERENCE_TIME_SP
 private const val RADIUS_SHARE = 24f / REFERENCE_TIME_SP
 private const val GREETING_SHARE = 15f / REFERENCE_TIME_SP
 private const val DATE_SHARE = 14f / REFERENCE_TIME_SP
@@ -24,12 +20,13 @@ const val CLOCK_MIN_EDGE_DP = 8f
 const val CLOCK_MIN_RADIUS_DP = 12f
 
 /**
- * Empty room the trimmed lines still keep around the glyphs, as a share of each text size: below the digits of
- * the time (descent minus the trimmed band) and above the date. The date is pulled up into that room, never past
- * [CLOCK_MIN_VISIBLE_GAP_DP], so it never touches the time (RF-B4).
+ * The gap the eye sees between two lines of the clock, from the foot of one to the capitals of the next, as a share
+ * of the time size: the same between the message and the time as between the time and the date (clock-round-13
+ * D-16). It is the middle of what the two used to be in the launcher font (about 13 dp above the time and 16 dp
+ * below it at the large size; other fonts were further apart), so a clock with the three lines keeps its height.
+ * Never under [CLOCK_MIN_VISIBLE_GAP_DP], so a small clock keeps its lines apart (RF-B4).
  */
-private const val TIME_BOTTOM_ROOM_SHARE = 0.12f
-private const val DATE_TOP_ROOM_SHARE = 0.045f
+private const val VISIBLE_GAP_SHARE = 0.22f
 const val CLOCK_MIN_VISIBLE_GAP_DP = 2f
 
 /**
@@ -40,28 +37,12 @@ const val CLOCK_MIN_VISIBLE_GAP_DP = 2f
 private const val LINE_TOP_ROOM_SHARE = 0.09f
 private const val LINE_BOTTOM_ROOM_SHARE = 0.29f
 
-/**
- * A space of the clock card (`seletores-relogio` D-10), measured from the visible text: the lines are trimmed of
- * the font's empty bands (`trimVerticalBands`), so only these spaces sit between them. Its size is a share of the
- * time size ([ClockMetrics.gapDp]).
- */
-enum class ClockSpace {
-    /** Room between the card's edge and the first or last line (`medium` at the large size). */
-    EDGE,
-
-    /** No space of its own between two lines. */
-    NONE,
-
-    /** The line above the time: a bit more room (`xxSmall` at the large size). */
-    WIDER,
-
-    /** The line below the time: a bit less room (the lines move closer, `xxSmall` at the large size). */
-    TIGHTER
-}
+/** The digits of the launcher font stand this far under the baseline of its letters, as a share of the time size. */
+private const val TIME_FOOT_SHARE = 0.017f
 
 /**
  * Sizes of a clock card drawn with the time at [timeSp]: message and date sizes (sp), the edge room, the corner
- * radius and the two spaces around the time (dp; [tighterGapDp] is negative, it pulls the date up).
+ * radius and the gap the eye sees between two lines ([visibleGapDp], dp).
  */
 data class ClockMetrics(
     val timeSp: Float,
@@ -69,24 +50,29 @@ data class ClockMetrics(
     val dateSp: Float,
     val edgeDp: Float,
     val radiusDp: Float,
-    val widerGapDp: Float,
-    val tighterGapDp: Float
+    val visibleGapDp: Float
 )
 
 /** The [ClockMetrics] of a card whose time is [timeSp]: every size a share of it, with the legibility floors. */
-fun clockMetrics(timeSp: Float): ClockMetrics {
-    val dateSp = max(timeSp * DATE_SHARE, CLOCK_MIN_TEXT_SP)
-    val room = timeSp * TIME_BOTTOM_ROOM_SHARE + dateSp * DATE_TOP_ROOM_SHARE - CLOCK_MIN_VISIBLE_GAP_DP
-    val pull = min(timeSp * TIGHTER_SHARE, room).coerceAtLeast(0f)
-    return ClockMetrics(
-        timeSp = timeSp,
-        greetingSp = max(timeSp * GREETING_SHARE, CLOCK_MIN_TEXT_SP),
-        dateSp = dateSp,
-        edgeDp = max(timeSp * EDGE_SHARE, CLOCK_MIN_EDGE_DP),
-        radiusDp = max(timeSp * RADIUS_SHARE, CLOCK_MIN_RADIUS_DP),
-        widerGapDp = timeSp * WIDER_SHARE,
-        tighterGapDp = -pull
-    )
+fun clockMetrics(timeSp: Float): ClockMetrics = ClockMetrics(
+    timeSp = timeSp,
+    greetingSp = max(timeSp * GREETING_SHARE, CLOCK_MIN_TEXT_SP),
+    dateSp = max(timeSp * DATE_SHARE, CLOCK_MIN_TEXT_SP),
+    edgeDp = max(timeSp * EDGE_SHARE, CLOCK_MIN_EDGE_DP),
+    radiusDp = max(timeSp * RADIUS_SHARE, CLOCK_MIN_RADIUS_DP),
+    visibleGapDp = max(timeSp * VISIBLE_GAP_SHARE, CLOCK_MIN_VISIBLE_GAP_DP)
+)
+
+/**
+ * The space between the trimmed lines [upper] and [lower] in the launcher font, in dp with the [fontScale]: what is
+ * missing, after the room each line keeps around its glyphs, for the visible gap to be [ClockMetrics.visibleGapDp].
+ * Negative when the font already leaves more than that. It estimates the height of the card
+ * (`clockCardHeightDp`); the card draws the gap from the font it measures (`clockLineGap`).
+ */
+fun clockLineGapDp(upper: ClockLine, lower: ClockLine, metrics: ClockMetrics, fontScale: Float = 1f): Float {
+    val foot = if (upper == ClockLine.TIME) TIME_FOOT_SHARE else 0f
+    val rooms = metrics.textSp(upper) * (LINE_BOTTOM_ROOM_SHARE - foot) + metrics.textSp(lower) * LINE_TOP_ROOM_SHARE
+    return metrics.visibleGapDp - rooms * fontScale
 }
 
 /**
@@ -108,33 +94,3 @@ fun ClockMetrics.textSp(line: ClockLine): Float = when (line) {
     ClockLine.DATE -> dateSp
     ClockLine.MESSAGE -> greetingSp
 }
-
-/** Size of [space] in this card, in dp. */
-fun ClockMetrics.gapDp(space: ClockSpace): Float = when (space) {
-    ClockSpace.EDGE -> edgeDp
-    ClockSpace.NONE -> 0f
-    ClockSpace.WIDER -> widerGapDp
-    ClockSpace.TIGHTER -> tighterGapDp
-}
-
-/**
- * The spaces of a clock card: [above] the first line, [between] each pair of lines (top to bottom, one less than
- * the lines) and [below] the last one.
- */
-data class ClockSpacing(val above: ClockSpace, val between: List<ClockSpace>, val below: ClockSpace)
-
-/**
- * The spaces of a clock drawing [lines], top to bottom (only the lines it shows). The top and the bottom are the
- * same; the line above the time gets a bit more room and the line below it a bit less, in every layout.
- */
-fun clockSpacing(lines: List<ClockLine>): ClockSpacing = ClockSpacing(
-    above = ClockSpace.EDGE,
-    between = lines.zipWithNext { upper, lower ->
-        when {
-            lower == ClockLine.TIME -> ClockSpace.WIDER
-            upper == ClockLine.TIME -> ClockSpace.TIGHTER
-            else -> ClockSpace.NONE
-        }
-    },
-    below = ClockSpace.EDGE
-)

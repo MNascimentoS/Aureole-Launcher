@@ -34,8 +34,7 @@ internal fun handleEditChildClick(
             actions.onOpenEditContainerDialog(child.id)
             onDismissRequest()
         }
-        LauncherItemType.WIDGET_LIST,
-        LauncherItemType.SINGLE_APP_WIDGET -> {
+        LauncherItemType.WIDGET_LIST -> {
             actions.onOpenWidgetStackBottomSheet(null, child.id)
             onDismissRequest()
         }

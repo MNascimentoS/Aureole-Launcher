@@ -19,9 +19,6 @@ data class TipCardContent(
 
 /** Fixed values of the tip card and its pulse that are not design system tokens. */
 object TipCardMetrics {
-    /** Corner radius of the card (the prototype's 18 dp; no token has it). */
-    val CornerRadius: Dp = 18.dp
-
     /** Width of the current step mark; the others are [StepWidth]. */
     val CurrentStepWidth: Dp = 18.dp
     val StepWidth: Dp = 8.dp

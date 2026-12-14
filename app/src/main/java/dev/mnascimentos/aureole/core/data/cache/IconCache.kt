@@ -14,6 +14,7 @@ import androidx.core.graphics.drawable.toDrawable
 import dev.mnascimentos.aureole.core.data.model.AppIconHelper
 import dev.mnascimentos.aureole.core.data.model.FullBleedIconDrawable
 import dev.mnascimentos.aureole.core.data.model.IconCacheNaming
+import dev.mnascimentos.aureole.core.data.model.ThemedGlyphSource
 import java.io.File
 import java.io.FileOutputStream
 
@@ -21,7 +22,7 @@ private const val DEFAULT_ICON_SIZE = 96
 private const val MEMORY_CACHE_SIZE = 100
 private const val PNG_QUALITY = 100
 
-class IconCache(private val context: Context) {
+class IconCache(private val context: Context) : ThemedGlyphSource {
 
     private val packageManager = context.packageManager
     private val memoryCache = LruCache<String, Drawable>(MEMORY_CACHE_SIZE)
@@ -31,6 +32,9 @@ class IconCache(private val context: Context) {
             mkdirs()
         }
     }
+
+    /** The themed glyphs of the apps, stored next to their icons. */
+    val glyphs = ThemedGlyphStore(cacheDir)
 
     fun getIcon(packageName: String, componentName: ComponentName): Drawable {
         val cached = memoryCache[packageName]
@@ -64,13 +68,20 @@ class IconCache(private val context: Context) {
         }
     }
 
+    /** Stores the icon of an app that was installed or updated, and the themed glyph drawn from it. */
     fun cacheIcon(packageName: String, drawable: Drawable) {
         memoryCache.put(packageName, drawable)
         saveIconToDisk(packageName, drawable)
+        glyphs.store(packageName, drawable)
     }
+
+    /** The stored glyph: from memory or the disk, else drawn now from the system icon and stored. */
+    override fun glyphFor(packageName: String, componentName: ComponentName): Bitmap =
+        glyphs.read(packageName) ?: glyphs.store(packageName, loadFromPackageManager(packageName, componentName))
 
     fun removeIcon(packageName: String) {
         memoryCache.remove(packageName)
+        glyphs.remove(packageName)
         getIconFile(packageName, fullBleed = true).delete()
         getIconFile(packageName, fullBleed = false).delete()
     }

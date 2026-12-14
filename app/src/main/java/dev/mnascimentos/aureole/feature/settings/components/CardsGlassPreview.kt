@@ -27,9 +27,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.LayoutDirection
 import dev.chrisbanes.haze.HazeState
-import dev.chrisbanes.haze.HazeStyle
-import dev.chrisbanes.haze.HazeTint
-import dev.chrisbanes.haze.hazeEffect
 import dev.chrisbanes.haze.hazeSource
 import dev.chrisbanes.haze.rememberHazeState
 import dev.mnascimentos.aureole.R
@@ -41,6 +38,7 @@ import dev.mnascimentos.aureole.core.designsystem.theme.AureoleLauncherTheme
 import dev.mnascimentos.aureole.core.designsystem.utils.AureolePreview
 import dev.mnascimentos.aureole.core.designsystem.utils.GlassBaseBlurRadius
 import dev.mnascimentos.aureole.core.designsystem.utils.blurRadius
+import dev.mnascimentos.aureole.core.designsystem.utils.glassSurface
 import dev.mnascimentos.aureole.feature.settings.model.CardsGlassDraft
 import dev.mnascimentos.aureole.feature.settings.model.isHazeEnabled
 
@@ -119,22 +117,24 @@ private fun GlassCard(
     val shape = RoundedCornerShape(AureoleDS.dimens.radiusLarge)
     val surface = AureoleDS.colors.surface
     val glass = if (draft.isHazeEnabled()) {
-        Modifier.hazeEffect(
-            state = hazeState,
-            style = HazeStyle(
+        Modifier
+            .glassSurface(
+                hazeState = hazeState,
                 blurRadius = draft.glass.blurRadius(GlassBaseBlurRadius),
-                tint = HazeTint(surface.copy(alpha = draft.opacity))
+                tint = surface.copy(alpha = draft.opacity),
+                shape = shape
             )
-        ) { blurEnabled = true }
+            .clip(shape)
     } else {
-        Modifier.background(surface)
+        Modifier
+            .clip(shape)
+            .background(surface)
+            .border(AureoleDS.dimens.borderMinimal, AureoleDS.colors.outline.copy(alpha = BORDER_ALPHA), shape)
     }
     Box(
         modifier = modifier
             .fillMaxHeight()
-            .clip(shape)
             .then(glass)
-            .border(AureoleDS.dimens.borderMinimal, AureoleDS.colors.outline.copy(alpha = BORDER_ALPHA), shape)
             .padding(AureoleDS.dimens.small),
         contentAlignment = Alignment.Center
     ) {

@@ -56,6 +56,11 @@ data class OnboardingUiState(
     val peekItemId: String? = null,
     /** The pending task's own screen saved what the task asks for (the container editor's Save). Never persisted. */
     val isPendingTaskSaved: Boolean = false,
+    /**
+     * The clock step is showing how to hold a component (customize-screen-refactor D-33): the item to hold, whose
+     * editor opens when it is held and let go. Never persisted.
+     */
+    val holdDemoItemId: String? = null,
     /** The welcome shows the ready-made layouts ("Use a ready-made layout", RF-F1). Never persisted. */
     val isChoosingPreset: Boolean = false,
     /** The presets worked out for this device, empty while the apps are read. Never persisted. */

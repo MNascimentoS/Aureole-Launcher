@@ -12,9 +12,12 @@ import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -28,9 +31,16 @@ import dev.mnascimentos.aureole.core.designsystem.utils.fadingEdges
 import dev.mnascimentos.aureole.feature.home.components.clock.model.ClockTab
 import dev.mnascimentos.aureole.feature.home.components.clock.model.EditClockPagerParams
 import dev.mnascimentos.aureole.feature.home.components.clock.model.clockFrontPage
+import kotlinx.coroutines.delay
 
 /** Pages kept composed beside the visible one, so every tab is measured and the height can follow the tabs. */
 private const val OFFSCREEN_PAGES = 2
+
+/**
+ * Those pages come in only once the sheet is open: composed with it, they would hold its first frames back. Opened on
+ * a later tab they come at once, since the sheet is as tall as the first ones.
+ */
+private const val OFFSCREEN_PAGES_DELAY_MS = 600L
 
 /**
  * Sheet content of the clock editor: one vertically scrollable page per [ClockTab], swiped sideways.
@@ -48,6 +58,11 @@ internal fun EditClockPager(
     pageHeights: SnapshotStateList<Int> = rememberClockPageHeights()
 ) {
     val frontPage = rememberClockFrontPage(pagerState)
+    var offscreenPages by remember { mutableIntStateOf(if (pagerState.currentPage == 0) 0 else OFFSCREEN_PAGES) }
+    LaunchedEffect(Unit) {
+        delay(OFFSCREEN_PAGES_DELAY_MS)
+        offscreenPages = OFFSCREEN_PAGES
+    }
     HorizontalPager(
         state = pagerState,
         modifier = modifier
@@ -56,7 +71,7 @@ internal fun EditClockPager(
             // revealed from the bottom up instead of moving 1:1 with the finger (ajustes-review-aislan-2 RF-F1).
             .followActivePage(pagerState, pageHeights, params.isExpanded, sessionTallest, frontPage),
         verticalAlignment = Alignment.Top,
-        beyondViewportPageCount = OFFSCREEN_PAGES,
+        beyondViewportPageCount = offscreenPages,
         key = { it }
     ) { page ->
         val tab = ClockTab.fromPage(page)
@@ -106,7 +121,8 @@ private fun ColumnScope.EditClockStylePage(params: EditClockPagerParams) {
         uiState = params.uiState,
         actions = params.actions,
         tempCustomGreeting = params.greeting.text,
-        onGreetingChange = params.greeting.onChange
+        onGreetingChange = params.greeting.onChange,
+        nowMillis = params.nowMillis
     )
     Spacer(modifier = Modifier.height(AureoleDS.dimens.medium))
     EditClockFontSection(uiState = params.uiState, onOpenFontPicker = params.pickers.onFont)

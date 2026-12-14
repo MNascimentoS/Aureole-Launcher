@@ -1,5 +1,6 @@
 package dev.mnascimentos.aureole.composable.clock
 
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontFamily
@@ -64,16 +65,15 @@ class ClockHeaderStyleTest {
     }
 
     @Test
-    fun `clockHazeEffect returns the same modifier when the glass is off or has no state`() {
+    fun `clockHazeEffect returns the same modifier without a state, as when the glass is off`() {
         val base = Modifier
-        assertSame(base, base.clockHazeEffect(false, HazeState(), 0.5f, 16.dp, surface))
-        assertSame(base, base.clockHazeEffect(true, null, 0.5f, 16.dp, surface))
+        assertSame(base, base.clockHazeEffect(null, 16.dp, surface, RoundedCornerShape(8.dp), false))
     }
 
     @Test
-    fun `clockHazeEffect adds the glass when it is on and there is a state`() {
+    fun `clockHazeEffect adds the glass when there is a state`() {
         val base = Modifier
-        assertNotSame(base, base.clockHazeEffect(true, HazeState(), 0.5f, 16.dp, surface))
+        assertNotSame(base, base.clockHazeEffect(HazeState(), 16.dp, surface, RoundedCornerShape(8.dp), false))
     }
 
     @Test
@@ -82,13 +82,6 @@ class ClockHeaderStyleTest {
         assertEquals(false, hasClockGlass(isHazeEnabled = true, isBackgroundEnabled = false))
         assertEquals(false, hasClockGlass(isHazeEnabled = false, isBackgroundEnabled = true))
         assertEquals(false, hasClockGlass(isHazeEnabled = false, isBackgroundEnabled = false))
-    }
-
-    @Test
-    fun `None with the glass on leaves the modifier untouched (clock-round-10-2 RF-01)`() {
-        val base = Modifier
-        val glass = hasClockGlass(isHazeEnabled = true, isBackgroundEnabled = false)
-        assertSame(base, base.clockHazeEffect(glass, HazeState(), 0.5f, 16.dp, surface))
     }
 
     @Test

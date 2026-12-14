@@ -41,9 +41,15 @@ fun HomeViewModel.setAllAppsDrawerOpen(open: Boolean, source: AllAppsOpenSource 
     if (open) {
         onFolderIntent(FolderViewIntent.CloseFolder)
     }
+    val hadFilter = uiState.value.appliedSearchQuery.isNotEmpty() || uiState.value.searchQuery.isNotEmpty()
     updateUiState { it.withAllAppsDrawer(open, source) }
     if (open) {
         updateUiState { it.copy(searchQuery = "") }
+        applySearchFilter("")
+    } else if (hadFilter) {
+        // Closing drops the search (withAllAppsDrawer): a search still waiting must not filter again, and the list
+        // and the alphabet go back to every app.
+        searchJob?.cancel()
         applySearchFilter("")
     }
 }

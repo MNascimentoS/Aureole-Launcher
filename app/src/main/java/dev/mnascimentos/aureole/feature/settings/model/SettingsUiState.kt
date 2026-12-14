@@ -54,6 +54,7 @@ data class SettingsUiState(
     val isAlphabetScrubberDisabled: Boolean = false,
     val isSwipeDownNotificationsEnabled: Boolean = false,
     val isSwipeUpAllAppsEnabled: Boolean = false,
+    val isAnimationsDisabled: Boolean = false,
     val showSettingsButtonInAllApps: Boolean = true,
     val showSearchBarInAllApps: Boolean = true,
     /** The pending "Undo" offer shown at the bottom of the screen. */

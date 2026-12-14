@@ -2,17 +2,13 @@ package dev.mnascimentos.aureole.composable.colorpage
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.Alignment
@@ -25,8 +21,6 @@ import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.font.FontWeight
 import dev.mnascimentos.aureole.R
 import dev.mnascimentos.aureole.composable.colorpage.model.COLOR_ROW_DOT_TAG
 import dev.mnascimentos.aureole.composable.colorpage.model.ColorPageMetrics
@@ -34,8 +28,6 @@ import dev.mnascimentos.aureole.composable.colorpage.model.ColorPageTile
 import dev.mnascimentos.aureole.composable.menu.AureoleMenuRow
 import dev.mnascimentos.aureole.composable.menu.model.MenuRowParams
 import dev.mnascimentos.aureole.composable.sheets.model.ComponentColorEntry
-import dev.mnascimentos.aureole.core.designsystem.components.AureoleText
-import dev.mnascimentos.aureole.core.designsystem.components.AureoleTextFormatParams
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleDS
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleLauncherTheme
 import dev.mnascimentos.aureole.core.designsystem.utils.AureolePreview
@@ -43,9 +35,9 @@ import kotlin.math.sqrt
 
 /**
  * A color row of a component's sheet (the clock's Colors tab, the group's Appearance tab): a 32 dp dot of the
- * current [color] (null: the "None" dot), centered in the 36 dp icon column (clock-round-11 RF-02), the [title], the
- * color's name ([value]) and a chevron; the texts and the row height are those of any menu row. [onClick] opens the
- * color page.
+ * current [color] (null: the "None" dot), centered across the 36 dp icon column (clock-round-11 RF-02) with its top on
+ * the title's top (clock-round-13 RF-10, D-08 A, D-09 B), the [title], the color's name ([value]) and a chevron,
+ * centered on the row; the texts and the row height are those of any menu row. [onClick] opens the color page.
  */
 @Composable
 fun AureoleColorRow(
@@ -62,7 +54,7 @@ fun AureoleColorRow(
             // A 32 dp dot centered in the 36 dp icon column, without the inset of the other dots (clock-round-11 D-03):
             // the given modifier is the 22 dp of the menu icons, so the row passes its own.
             icon = { _, _ ->
-                Box(modifier = Modifier.size(AureoleDS.dimens.iconXLarge), contentAlignment = Alignment.Center) {
+                Box(modifier = Modifier.size(AureoleDS.dimens.iconXLarge), contentAlignment = Alignment.TopCenter) {
                     val dot = Modifier.size(AureoleDS.dimens.iconXLargeDot).testTag(COLOR_ROW_DOT_TAG)
                     if (color == null) {
                         NoneColorDot(modifier = dot, hasInset = false)
@@ -72,7 +64,8 @@ fun AureoleColorRow(
                 }
             },
             showChevron = true,
-            onClick = onClick
+            onClick = onClick,
+            iconAlignment = Alignment.Top
         ),
         modifier = modifier
     )
@@ -87,42 +80,6 @@ fun colorPageTileName(tile: ColorPageTile): String = when (tile) {
         ComponentColorEntry.Theme -> stringResource(R.string.theme_color_swatch_default)
         is ComponentColorEntry.Current -> stringResource(R.string.theme_color_option_current)
         is ComponentColorEntry.Palette -> entry.name
-    }
-}
-
-/**
- * The "None" tile of a color page (clock-round-10-2 RF-13): the dashed dot over the background of the current theme,
- * as the "Theme" tile, with no outline; the selected one has the light border.
- */
-@Composable
-fun NoneColorTile(
-    name: String,
-    isSelected: Boolean,
-    onSelect: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-    val colors = AureoleDS.colors
-    val shape = RoundedCornerShape(AureoleDS.dimens.radiusSmall)
-    Column(
-        modifier = modifier
-            .defaultMinSize(minHeight = AureoleDS.dimens.sizeLarge)
-            .clip(shape)
-            .background(colors.background)
-            .border(AureoleDS.dimens.borderMax, if (isSelected) colors.onSurfaceHigh else Color.Transparent, shape)
-            .selectable(selected = isSelected, role = Role.RadioButton, onClick = onSelect)
-            .padding(AureoleDS.dimens.xSmall),
-        verticalArrangement = Arrangement.spacedBy(AureoleDS.dimens.xSmall)
-    ) {
-        NoneColorDot(modifier = Modifier.size(AureoleDS.dimens.iconMediumSmall))
-        AureoleText(
-            text = name,
-            color = colors.onSurfaceHigh,
-            format = AureoleTextFormatParams(
-                style = AureoleDS.typography.smallTitle,
-                fontWeight = FontWeight.Bold,
-                maxLines = 1
-            )
-        )
     }
 }
 

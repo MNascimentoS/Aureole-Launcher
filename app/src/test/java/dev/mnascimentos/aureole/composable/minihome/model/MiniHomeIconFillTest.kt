@@ -10,7 +10,7 @@ import org.junit.Test
 class MiniHomeIconFillTest {
 
     private val favorite = MiniHomeFavorite(name = "Phone", color = Color.Green)
-    private val themed = themedIconStyleOf(surfaceVariant = Color.Blue, onSurfaceMedium = Color.White)
+    private val themed = themedIconStyleOf(surfaceVariant = Color.Blue, onSurfaceHigh = Color.White)
 
     @Test
     fun `with themed icons off, the icon keeps its own color and no glyph`() {

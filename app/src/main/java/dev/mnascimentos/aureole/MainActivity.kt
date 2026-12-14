@@ -31,7 +31,9 @@ import dev.mnascimentos.aureole.core.designsystem.theme.AureoleLauncherTheme
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleThemeConfig
 import dev.mnascimentos.aureole.core.designsystem.utils.LocalGlassLevel
 import dev.mnascimentos.aureole.core.designsystem.utils.LocalHazeState
+import dev.mnascimentos.aureole.core.designsystem.utils.motionCompositionContext
 import dev.mnascimentos.aureole.core.lifecycle.MainLifecycleObserver
+import dev.mnascimentos.aureole.core.lifecycle.MotionLifecycleObserver
 import dev.mnascimentos.aureole.core.lifecycle.UpdateLifecycleObserver
 import dev.mnascimentos.aureole.core.lifecycle.WidgetLifecycleObserver
 import dev.mnascimentos.aureole.feature.home.HomeViewModel
@@ -74,6 +76,7 @@ class MainActivity : ComponentActivity() {
         lifecycle.addObserver(WidgetLifecycleObserver(appWidgetHost) { wasInBackground = it })
         mainObserver = MainLifecycleObserver(this, viewModel) { wasInBackground = false }
         lifecycle.addObserver(mainObserver)
+        lifecycle.addObserver(MotionLifecycleObserver(this))
 
         setupWindowAndBackHandling()
         setupContent()
@@ -107,7 +110,7 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun setupContent() {
-        setContent {
+        setContent(parent = motionCompositionContext()) {
             val uiState by viewModel.uiState.collectAsState()
             val exclusion = uiState.gestureExclusion()
 

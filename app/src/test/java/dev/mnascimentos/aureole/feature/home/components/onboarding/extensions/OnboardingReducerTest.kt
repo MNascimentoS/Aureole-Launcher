@@ -57,6 +57,23 @@ class OnboardingReducerTest {
         assertSame(nextChecklist, OnboardingReducer.reduce(checklist, nextChecklist))
     }
 
+    @Test
+    fun `when the editor opens or the step is gone, should end the hold demo`() {
+        val base = stateAt(OnboardingStage.CHECKLIST)
+        val demo = base.copy(
+            onboarding = base.onboarding.copy(
+                pendingTask = OnboardingTask.ADD_CLOCK,
+                holdDemoItemId = "clock",
+                isChecklistExpanded = false
+            )
+        )
+
+        assertEquals("clock", OnboardingReducer.reduce(demo, demo.copy(searchQuery = "a")).onboarding.holdDemoItemId)
+        assertNull(OnboardingReducer.reduce(demo, demo.copy(showEditClockBottomSheet = true)).onboarding.holdDemoItemId)
+        val gone = demo.copy(onboarding = demo.onboarding.copy(pendingTask = null))
+        assertNull(OnboardingReducer.reduce(demo, gone).onboarding.holdDemoItemId)
+    }
+
     // endregion
 
     // region gestures
@@ -225,7 +242,7 @@ class OnboardingReducerTest {
             favoriteAppPackages = listOf("a"),
             containers = mapOf("c" to ContainerModel(id = "c", items = listOf(item))),
             widgetStacks = mapOf("stack" to listOf(2)),
-            gridItems = listOf(LauncherItemState(id = "w", type = LauncherItemType.SINGLE_APP_WIDGET, widgetId = 7))
+            gridItems = listOf(LauncherItemState(id = "stack", type = LauncherItemType.WIDGET_LIST))
         )
 
         assertTrue(OnboardingReducer.deriveCompletedTasks(state).isEmpty())

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The settings rising from where the sheet was (SheetRevealSpec), where they cannot grow out of it. -->
+<set xmlns:android="http://schemas.android.com/apk/res/android">
+    <translate
+        android:duration="420"
+        android:fromYDelta="55%p"
+        android:interpolator="@anim/sheet_reveal_easing"
+        android:toYDelta="0" />
+    <alpha
+        android:duration="126"
+        android:fromAlpha="0"
+        android:toAlpha="1" />
+</set>

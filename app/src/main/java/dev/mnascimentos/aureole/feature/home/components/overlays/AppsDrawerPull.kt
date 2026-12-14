@@ -1,6 +1,5 @@
 package dev.mnascimentos.aureole.feature.home.components.overlays
 
-import android.animation.ValueAnimator
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animate
 import androidx.compose.animation.core.spring
@@ -22,6 +21,7 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Velocity
+import dev.mnascimentos.aureole.core.designsystem.utils.AppMotion
 import dev.mnascimentos.aureole.feature.home.model.DRAWER_TRAVEL_FRACTION
 import dev.mnascimentos.aureole.feature.home.model.DrawerDragState
 import dev.mnascimentos.aureole.feature.home.model.DrawerSettle
@@ -54,8 +54,8 @@ fun Modifier.drawerPullDim(drawerDrag: DrawerDragState?): Modifier {
 
 /**
  * A drag down on the open drawer, with its list at the top, takes the drawer down with the finger (RF-05): on release
- * it closes ([onClose]) or comes back, by the same limit and speed as the swipe up, mirrored. With the system
- * animations removed it jumps to its end (RF-08).
+ * it closes ([onClose]) or comes back, by the same limit and speed as the swipe up, mirrored. With the
+ * animations off it jumps to its end (RF-08).
  */
 @Composable
 fun Modifier.drawerCloseDrag(listState: LazyListState, onClose: () -> Unit): Modifier {
@@ -63,8 +63,8 @@ fun Modifier.drawerCloseDrag(listState: LazyListState, onClose: () -> Unit): Mod
     var heightPx by remember { mutableFloatStateOf(0f) }
     val scope = rememberCoroutineScope()
     val density = LocalDensity.current.density
-    val isAnimated = remember { ValueAnimator.areAnimatorsEnabled() }
-    val connection = remember(listState, onClose) {
+    val isAnimated = AppMotion.areAnimationsEnabled
+    val connection = remember(listState, onClose, isAnimated) {
         object : NestedScrollConnection {
             override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
                 // Finger going back up with the drawer pulled down: it gives the room back first.

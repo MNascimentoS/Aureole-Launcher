@@ -32,7 +32,7 @@ import kotlinx.coroutines.flow.filterNotNull
  * are drawn over it.
  */
 @Composable
-internal fun SheetTitleBandBox(content: @Composable () -> Unit) {
+internal fun SheetTitleBandBox(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
     val band = remember { SheetTitleBand() }
     val sheetTop = remember { mutableFloatStateOf(0f) }
     val shown by animateFloatAsState(
@@ -46,7 +46,7 @@ internal fun SheetTitleBandBox(content: @Composable () -> Unit) {
     // sheet still hugs its content.
     Box(
         propagateMinConstraints = true,
-        modifier = Modifier
+        modifier = modifier
             .onGloballyPositioned { sheetTop.floatValue = it.positionInWindow().y }
             .drawBehind {
                 val height = titleBandHeight(sheetTop.floatValue, band.listTopInWindow).coerceAtMost(size.height)

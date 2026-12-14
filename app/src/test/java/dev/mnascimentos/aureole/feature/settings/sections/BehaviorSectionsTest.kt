@@ -53,6 +53,7 @@ class BehaviorSectionsTest {
             "Disable alphabet scrubber",
             "Swipe down for notifications",
             "HOME SCREEN",
+            "Disable animations",
             "Header offset"
         ).forEach { composeTestRule.onNodeWithText(it).assertExists() }
         val gestures = composeTestRule.onNodeWithText("GESTURES AND APP LIST").getUnclippedBoundsInRoot().top
@@ -66,12 +67,14 @@ class BehaviorSectionsTest {
         var left = false
         var scrubber = false
         var swipeDown = false
+        var animations = false
         render(
             SettingsScreenActions(
                 onToggleHomeButtonOpensAllApps = { home = true },
                 onToggleLeftHandedMode = { left = true },
                 onToggleDisableAlphabetScrubber = { scrubber = true },
-                onToggleSwipeDownNotifications = { swipeDown = true }
+                onToggleSwipeDownNotifications = { swipeDown = true },
+                onToggleDisableAnimations = { animations = true }
             )
         )
         composeTestRule.onNodeWithText("Disable alphabet scrubber").performScrollTo().performClick()
@@ -82,6 +85,7 @@ class BehaviorSectionsTest {
         composeTestRule.onNodeWithText("All apps on left side").performScrollTo().performClick()
         composeTestRule.onNodeWithText("Disable alphabet scrubber").performScrollTo().performClick()
         composeTestRule.onNodeWithText("Swipe down for notifications").performScrollTo().performClick()
-        assertTrue(home && left && scrubber && swipeDown)
+        composeTestRule.onNodeWithText("Disable animations").performScrollTo().performClick()
+        assertTrue(home && left && scrubber && swipeDown && animations)
     }
 }

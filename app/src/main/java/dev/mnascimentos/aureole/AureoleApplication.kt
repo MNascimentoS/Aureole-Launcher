@@ -2,8 +2,12 @@ package dev.mnascimentos.aureole
 
 import android.app.Application
 import com.google.firebase.crashlytics.FirebaseCrashlytics
+import dev.mnascimentos.aureole.core.data.repository.SettingsRepository
+import dev.mnascimentos.aureole.core.data.repository.isAnimationsDisabled
+import dev.mnascimentos.aureole.core.designsystem.utils.AppMotion
 import dev.mnascimentos.aureole.di.appModule
 import dev.mnascimentos.aureole.util.WarnLogTree
+import org.koin.android.ext.android.get
 import org.koin.android.ext.koin.androidContext
 import org.koin.android.ext.koin.androidLogger
 import org.koin.core.context.GlobalContext
@@ -26,5 +30,6 @@ class AureoleApplication : Application() {
                 modules(appModule)
             }
         }
+        AppMotion.isDisabled = get<SettingsRepository>().isAnimationsDisabled
     }
 }

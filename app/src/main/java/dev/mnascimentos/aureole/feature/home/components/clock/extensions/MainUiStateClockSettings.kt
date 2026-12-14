@@ -1,6 +1,7 @@
 package dev.mnascimentos.aureole.feature.home.components.clock.extensions
 
 import dev.mnascimentos.aureole.core.data.repository.SettingsRepository
+import dev.mnascimentos.aureole.core.data.repository.clockCardFill
 import dev.mnascimentos.aureole.core.data.repository.clockTextSize
 import dev.mnascimentos.aureole.core.data.repository.isClockSaveHintDismissed
 import dev.mnascimentos.aureole.core.data.repository.isContainerTipsSeen
@@ -21,6 +22,7 @@ fun MainUiState.withClockSettings(settings: SettingsRepository): MainUiState = c
     clockBackgroundColor = settings.clockBackgroundColor,
     clockTextColorRef = settings.clockTextColorRef,
     clockBackgroundColorRef = settings.clockBackgroundColorRef,
+    clockCardFill = settings.clockCardFill,
     isClockSaveHintDismissed = settings.isClockSaveHintDismissed,
     isContainerTipsSeen = settings.isContainerTipsSeen
 )

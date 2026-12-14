@@ -17,10 +17,12 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -45,6 +47,7 @@ import dev.mnascimentos.aureole.core.designsystem.model.OverlaySheetEvents
 import dev.mnascimentos.aureole.core.designsystem.model.OverlaySheetMotion
 import dev.mnascimentos.aureole.core.designsystem.model.OverlaySheetStateData
 import dev.mnascimentos.aureole.core.designsystem.model.SheetBounds
+import dev.mnascimentos.aureole.core.designsystem.model.collapseToRest
 import dev.mnascimentos.aureole.core.designsystem.model.isDismissArmed
 import dev.mnascimentos.aureole.core.designsystem.model.updateContentFullHeight
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleDS
@@ -76,6 +79,7 @@ internal fun SheetSurface(
     val draggableState = rememberDraggableState { delta -> controller.onDrag(delta) }
     val isExpanded = stateData.isExpanded
     FollowContentHeight(controller, motion)
+    CollapseOnRequest(stateData, controller, motion)
     // Flips only when the drag crosses the close height, so the handle does not recompose every frame.
     val isDismissArmed by remember(motion, bounds) { derivedStateOf { motion.isDismissArmed(bounds) } }
     val showsArmed = config.showsDismissFeedback && isDismissArmed
@@ -88,6 +92,9 @@ internal fun SheetSurface(
             .sheetHeight(motion, isExpanded, bounds, config.contentKey, config.followsContentHeight)
             .onSizeChanged { size ->
                 if (motion.fixedHeight(isExpanded, bounds) == null) motion.restHeight = size.height.toFloat()
+            }
+            .reportsRestBounds(config.onRestBounds, WindowInsets.safeDrawing.getBottom(LocalDensity.current)) {
+                motion.fixedHeight(isExpanded, bounds) == null
             }
             // Locked (a showcase), the sheet stays put: no resize by scrolling or dragging.
             .then(if (config.isLocked) Modifier else Modifier.nestedScroll(nestedScrollConnection))
@@ -107,7 +114,7 @@ internal fun SheetSurface(
         color = AureoleDS.colors.surface,
         contentColor = AureoleDS.colors.onSurfaceMedium
     ) {
-        SheetTitleBandBox {
+        SheetTitleBandBox(modifier = Modifier.sheetEntrance(config.entrance)) {
             OverlaySheetBody(
                 title = config.title,
                 onSettingsClick = config.onSettingsClick,
@@ -123,6 +130,20 @@ internal fun SheetSurface(
                 }
             )
         }
+    }
+}
+
+/** While the sheet shows, the overlay state can take it back to rest (`AureoleEditOverlayState.collapse`). */
+@Composable
+private fun CollapseOnRequest(
+    stateData: OverlaySheetStateData,
+    controller: OverlaySheetController,
+    motion: OverlaySheetMotion
+) {
+    val onCollapserChanged by rememberUpdatedState(stateData.onCollapserChanged)
+    DisposableEffect(controller, motion) {
+        onCollapserChanged { controller.collapseToRest(motion) }
+        onDispose { onCollapserChanged(null) }
     }
 }
 

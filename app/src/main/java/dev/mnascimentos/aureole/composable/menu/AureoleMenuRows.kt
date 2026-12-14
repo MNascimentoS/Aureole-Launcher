@@ -66,8 +66,15 @@ fun AureoleMenuRow(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(AureoleDS.dimens.small)
         ) {
-            params.icon?.let { icon -> MenuIconColumn(icon = icon, isDestructive = params.isDestructive) }
-            MenuRowTexts(params = params, titleColor = titleColor, modifier = Modifier.weight(1f))
+            // The icon and the texts share a row of their own, aligned as the params ask; the chevron stays centered.
+            Row(
+                modifier = Modifier.weight(1f),
+                verticalAlignment = params.iconAlignment,
+                horizontalArrangement = Arrangement.spacedBy(AureoleDS.dimens.small)
+            ) {
+                params.icon?.let { icon -> MenuIconColumn(icon = icon, isDestructive = params.isDestructive) }
+                MenuRowTexts(params = params, titleColor = titleColor, modifier = Modifier.weight(1f))
+            }
             if (params.showChevron) MenuRowChevron()
         }
     }

@@ -23,6 +23,7 @@ import dev.mnascimentos.aureole.core.designsystem.icons.AlignRight
 import dev.mnascimentos.aureole.core.designsystem.icons.ArrowDown
 import dev.mnascimentos.aureole.core.designsystem.icons.ArrowUp
 import dev.mnascimentos.aureole.core.designsystem.icons.Header
+import dev.mnascimentos.aureole.core.designsystem.icons.MultipleView
 import dev.mnascimentos.aureole.core.designsystem.icons.Press
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleDS
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleLauncherTheme
@@ -47,54 +48,72 @@ fun BehaviorSections(
     Column(
         modifier = modifier.fillMaxWidth()
     ) {
-        SettingsSectionGroup(label = stringResource(R.string.settings_section_gestures), isFirst = true) {
-            AureoleSwitchRow(
-                SwitchRowParams(
-                    title = stringResource(R.string.settings_behavior_home_opens_all_apps),
-                    checked = uiState.homeButtonOpensAllApps,
-                    onCheckedChange = { if (deliberate()) actions.onToggleHomeButtonOpensAllApps() },
-                    icon = { m, c -> AureoleDS.icons.Press(modifier = m, tint = c) }
-                )
-            )
-            AureoleSwitchRow(
-                SwitchRowParams(
-                    title = stringResource(R.string.settings_behavior_all_apps_left_side),
-                    checked = uiState.isLeftHandedMode,
-                    onCheckedChange = { if (deliberate()) actions.onToggleLeftHandedMode() },
-                    icon = { m, c -> AureoleDS.icons.AlignRight(modifier = m, tint = c) }
-                )
-            )
-            AureoleSwitchRow(
-                SwitchRowParams(
-                    title = stringResource(R.string.settings_behavior_disable_alphabet_scrubber),
-                    checked = uiState.isAlphabetScrubberDisabled,
-                    onCheckedChange = { if (deliberate()) actions.onToggleDisableAlphabetScrubber() },
-                    icon = { m, c -> AureoleDS.icons.AlignRight(modifier = m, tint = c) }
-                )
-            )
-            AureoleSwitchRow(
-                SwitchRowParams(
-                    title = stringResource(R.string.settings_behavior_swipe_up_all_apps),
-                    checked = uiState.isSwipeUpAllAppsEnabled,
-                    onCheckedChange = { if (deliberate()) actions.onToggleSwipeUpAllApps() },
-                    icon = { m, c -> AureoleDS.icons.ArrowUp(modifier = m, tint = c) }
-                )
-            )
-            AureoleSwitchRow(
-                SwitchRowParams(
-                    title = stringResource(R.string.settings_behavior_swipe_down_notifications),
-                    checked = uiState.isSwipeDownNotificationsEnabled,
-                    onCheckedChange = { if (deliberate()) actions.onToggleSwipeDownNotifications() },
-                    icon = { m, c -> AureoleDS.icons.ArrowDown(modifier = m, tint = c) }
-                )
-            )
-        }
+        GesturesGroup(uiState = uiState, actions = actions, deliberate = deliberate)
         SettingsSectionGroup(label = stringResource(R.string.settings_section_home_screen)) {
+            AureoleSwitchRow(
+                SwitchRowParams(
+                    title = stringResource(R.string.settings_behavior_disable_animations),
+                    checked = uiState.isAnimationsDisabled,
+                    onCheckedChange = { if (deliberate()) actions.onToggleDisableAnimations() },
+                    description = stringResource(R.string.settings_behavior_disable_animations_description),
+                    icon = { m, c -> AureoleDS.icons.MultipleView(modifier = m, tint = c) }
+                )
+            )
             HeaderOffsetRow(
                 headerOffsetPercent = uiState.headerOffsetPercent,
                 onOffsetChanged = actions.onHeaderOffsetChanged
             )
         }
+    }
+}
+
+@Composable
+private fun GesturesGroup(
+    uiState: SettingsUiState,
+    actions: SettingsScreenActions,
+    deliberate: () -> Boolean
+) {
+    SettingsSectionGroup(label = stringResource(R.string.settings_section_gestures), isFirst = true) {
+        AureoleSwitchRow(
+            SwitchRowParams(
+                title = stringResource(R.string.settings_behavior_home_opens_all_apps),
+                checked = uiState.homeButtonOpensAllApps,
+                onCheckedChange = { if (deliberate()) actions.onToggleHomeButtonOpensAllApps() },
+                icon = { m, c -> AureoleDS.icons.Press(modifier = m, tint = c) }
+            )
+        )
+        AureoleSwitchRow(
+            SwitchRowParams(
+                title = stringResource(R.string.settings_behavior_all_apps_left_side),
+                checked = uiState.isLeftHandedMode,
+                onCheckedChange = { if (deliberate()) actions.onToggleLeftHandedMode() },
+                icon = { m, c -> AureoleDS.icons.AlignRight(modifier = m, tint = c) }
+            )
+        )
+        AureoleSwitchRow(
+            SwitchRowParams(
+                title = stringResource(R.string.settings_behavior_disable_alphabet_scrubber),
+                checked = uiState.isAlphabetScrubberDisabled,
+                onCheckedChange = { if (deliberate()) actions.onToggleDisableAlphabetScrubber() },
+                icon = { m, c -> AureoleDS.icons.AlignRight(modifier = m, tint = c) }
+            )
+        )
+        AureoleSwitchRow(
+            SwitchRowParams(
+                title = stringResource(R.string.settings_behavior_swipe_up_all_apps),
+                checked = uiState.isSwipeUpAllAppsEnabled,
+                onCheckedChange = { if (deliberate()) actions.onToggleSwipeUpAllApps() },
+                icon = { m, c -> AureoleDS.icons.ArrowUp(modifier = m, tint = c) }
+            )
+        )
+        AureoleSwitchRow(
+            SwitchRowParams(
+                title = stringResource(R.string.settings_behavior_swipe_down_notifications),
+                checked = uiState.isSwipeDownNotificationsEnabled,
+                onCheckedChange = { if (deliberate()) actions.onToggleSwipeDownNotifications() },
+                icon = { m, c -> AureoleDS.icons.ArrowDown(modifier = m, tint = c) }
+            )
+        )
     }
 }
 

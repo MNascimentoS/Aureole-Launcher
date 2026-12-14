@@ -23,7 +23,8 @@ fun SettingsRepository.globalClockConfig(): ClockConfig = ClockConfig(
     textColorRef = clockTextColorRef,
     backgroundColorRef = clockBackgroundColorRef,
     isFontBold = clockFontBold,
-    textSize = clockTextSize
+    textSize = clockTextSize,
+    cardFill = clockCardFill
 ).withMigratedFont()
 
 /** The ids of every clock in [this] layout, including the ones inside scroll views. */

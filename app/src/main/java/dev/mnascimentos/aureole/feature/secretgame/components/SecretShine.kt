@@ -1,6 +1,5 @@
 package dev.mnascimentos.aureole.feature.secretgame.components
 
-import android.provider.Settings
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.EaseInOut
 import androidx.compose.animation.core.tween
@@ -21,7 +20,6 @@ import androidx.compose.ui.graphics.ShaderBrush
 import androidx.compose.ui.graphics.TileMode
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.rotate
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -29,6 +27,7 @@ import dev.mnascimentos.aureole.R
 import dev.mnascimentos.aureole.core.designsystem.components.AureoleText
 import dev.mnascimentos.aureole.core.designsystem.model.AureoleTextFormatParams
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleDS
+import dev.mnascimentos.aureole.core.designsystem.utils.AppMotion
 import dev.mnascimentos.aureole.feature.secretgame.model.SecretShineState
 import dev.mnascimentos.aureole.feature.secretgame.model.secretStarScale
 import kotlinx.coroutines.coroutineScope
@@ -44,15 +43,13 @@ private const val HALF = 0.5f
 
 /**
  * Brilho do "Muito obrigado!" para quem nunca jogou: [enabled] liga uma passada de realce e uma estrela, uma vez por
- * entrada, sem loop. Com "remover animações" do sistema não anima. O resultado muda com o toque via
+ * entrada, sem loop. Com as animações desligadas, no app ou no sistema, não anima. O resultado muda com o toque via
  * [SecretShineState.cancel].
  */
 @Composable
 fun rememberSecretShine(enabled: Boolean): SecretShineState {
     val shine = remember { SecretShineState() }
-    val resolver = LocalContext.current.contentResolver
-    val animate = enabled && !shine.isCancelled &&
-        Settings.Global.getFloat(resolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) != 0f
+    val animate = enabled && !shine.isCancelled && AppMotion.areAnimationsEnabled
     LaunchedEffect(animate) {
         if (!animate) return@LaunchedEffect
         coroutineScope {

@@ -20,7 +20,7 @@ import dev.mnascimentos.aureole.composable.LocalHomeUiState
 import dev.mnascimentos.aureole.core.designsystem.model.LocalLeftHanded
 import dev.mnascimentos.aureole.feature.home.components.onboarding.extensions.refreshDefaultLauncherStatus
 import dev.mnascimentos.aureole.feature.home.components.widgets.WidgetHostManager
-import dev.mnascimentos.aureole.feature.home.components.widgets.extensions.setIsAddingSingleWidget
+import dev.mnascimentos.aureole.feature.home.components.widgets.extensions.cancelAddingWidgetGroup
 import dev.mnascimentos.aureole.feature.home.components.widgets.extensions.setPendingWidgetId
 import dev.mnascimentos.aureole.feature.home.extensions.handleBackNavigation
 import dev.mnascimentos.aureole.feature.home.model.HomeScreenActions
@@ -49,12 +49,18 @@ fun MainRoute(
         appWidgetManager = appWidgetManager
     )
 
-    val homeActions = rememberHomeActions(
+    val baseActions = rememberHomeActions(
         context = context,
         viewModel = viewModel,
         appUpdateManager = appUpdateManager,
         cachedAppUpdateInfo = cachedAppUpdateInfo
     )
+    // Reconfiguring a widget needs the host and the activity, which live here (widgets-refactor RF-08).
+    val homeActions = remember(baseActions, widgetHostManager, context) {
+        baseActions.copy(
+            onReconfigureWidget = { id -> (context as? Activity)?.let { widgetHostManager.reconfigureWidget(it, id) } }
+        )
+    }
 
     CompositionLocalProvider(
         LocalHomeUiState provides uiState,
@@ -120,7 +126,7 @@ private fun handleWidgetResult(
         } else {
             appWidgetHost.deleteAppWidgetId(pendingWidgetId)
             viewModel.setPendingWidgetId(-1)
-            viewModel.setIsAddingSingleWidget(false)
+            viewModel.cancelAddingWidgetGroup()
         }
     }
 }

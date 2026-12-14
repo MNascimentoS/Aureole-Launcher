@@ -16,6 +16,11 @@ enum class LauncherItemType {
      */
     ALL_APPS_LIST,
     SHORTCUTS_CONTAINER,
+
+    /**
+     * The one-widget item of 0.9.80 and older. Kept only to read layouts saved by those versions: loading turns it
+     * into a [WIDGET_LIST] with that widget, once (widgets-refactor RF-03, D-01 A). No code creates it.
+     */
     SINGLE_APP_WIDGET,
     WIDGET_LIST,
     SCROLL_VIEW,

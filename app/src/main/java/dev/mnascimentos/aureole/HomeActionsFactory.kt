@@ -18,6 +18,7 @@ import dev.mnascimentos.aureole.feature.home.components.clock.extensions.recordC
 import dev.mnascimentos.aureole.feature.home.components.clock.extensions.resetClockSettings
 import dev.mnascimentos.aureole.feature.home.components.clock.extensions.updateClockAlignment
 import dev.mnascimentos.aureole.feature.home.components.clock.extensions.updateClockBackgroundColor
+import dev.mnascimentos.aureole.feature.home.components.clock.extensions.updateClockCardFill
 import dev.mnascimentos.aureole.feature.home.components.clock.extensions.updateClockCustomGreeting
 import dev.mnascimentos.aureole.feature.home.components.clock.extensions.updateClockDateFormat
 import dev.mnascimentos.aureole.feature.home.components.clock.extensions.updateClockFontBold
@@ -71,11 +72,11 @@ import dev.mnascimentos.aureole.feature.home.components.widgets.extensions.close
 import dev.mnascimentos.aureole.feature.home.components.widgets.extensions.openWidgetPopup
 import dev.mnascimentos.aureole.feature.home.components.widgets.extensions.removeWidgetWithUndo
 import dev.mnascimentos.aureole.feature.home.components.widgets.extensions.reorderWidgetsWithUndo
-import dev.mnascimentos.aureole.feature.home.components.widgets.extensions.setIsAddingSingleWidget
 import dev.mnascimentos.aureole.feature.home.components.widgets.extensions.setShowWidgetPicker
 import dev.mnascimentos.aureole.feature.home.components.widgets.extensions.setShowWidgetResizeDialog
 import dev.mnascimentos.aureole.feature.home.components.widgets.extensions.setTargetWidgetStackId
 import dev.mnascimentos.aureole.feature.home.components.widgets.extensions.setWidgetRowHeight
+import dev.mnascimentos.aureole.feature.home.components.widgets.extensions.startAddingWidgetGroup
 import dev.mnascimentos.aureole.feature.home.extensions.changeFont
 import dev.mnascimentos.aureole.feature.home.extensions.changePalette
 import dev.mnascimentos.aureole.feature.home.extensions.onUndo
@@ -103,7 +104,7 @@ import dev.mnascimentos.aureole.feature.home.grid.extensions.updateScrollViewOri
 import dev.mnascimentos.aureole.feature.home.grid.model.GridItemSpec
 import dev.mnascimentos.aureole.feature.home.model.AllAppsOpenSource
 import dev.mnascimentos.aureole.feature.home.model.HomeScreenActions
-import dev.mnascimentos.aureole.feature.settings.SettingsActivity
+import dev.mnascimentos.aureole.feature.settings.extensions.openAureoleSettings
 import dev.mnascimentos.aureole.util.IntentUtils
 
 class HomeActionsFactory(
@@ -154,6 +155,7 @@ class HomeActionsFactory(
             onAddClock = { viewModel.addClock() },
             onSelectPalette = { name -> viewModel.changePalette(name) },
             onSelectFont = { name -> viewModel.changeFont(name) },
+            onReloadSettings = { viewModel.loadSettings() },
             onDismissWidgetPicker = { viewModel.setShowWidgetPicker(false) },
             onDismissReleaseNotes = { viewModel.dismissReleaseNotes() },
             onOpenWidgetPopup = { id, y -> viewModel.openWidgetPopup(id, y) },
@@ -173,7 +175,7 @@ class HomeActionsFactory(
 
     private fun openSettings() {
         viewModel.onOnboardingSignal(OnboardingSignal.SETTINGS_OPENED)
-        context.startActivity(Intent(context, SettingsActivity::class.java))
+        context.openAureoleSettings()
     }
 
     private fun attachGridActions(base: HomeScreenActions): HomeScreenActions {
@@ -195,7 +197,7 @@ class HomeActionsFactory(
             onDeleteGridItem = { id -> viewModel.deleteGridItem(id) },
             onRemoveGridItem = { id -> viewModel.removeGridItemWithUndo(id) },
             onDismissGridError = { viewModel.dismissGridError() },
-            onSetIsAddingSingleWidget = { viewModel.setIsAddingSingleWidget(it) },
+            onAddWidgetGroup = { viewModel.startAddingWidgetGroup() },
             onUpdateScrollViewOrientation = { id, o -> viewModel.updateScrollViewOrientation(id, o) },
             onRemoveChildFromScrollView = { pId, cId -> viewModel.removeChildFromScrollView(pId, cId) },
             onMoveChildInScrollView = { pId, cId, moveUp -> viewModel.moveChildInScrollView(pId, cId, moveUp) },
@@ -251,6 +253,7 @@ class HomeActionsFactory(
             onUpdateClockDateFormat = { format -> viewModel.updateClockDateFormat(format) },
             onUpdateClockTextColor = { color -> viewModel.updateClockTextColor(color) },
             onUpdateClockBackgroundColor = { color -> viewModel.updateClockBackgroundColor(color) },
+            onUpdateClockCardFill = { fill -> viewModel.updateClockCardFill(fill) },
             onResetClockSettings = { viewModel.resetClockSettings() },
             onOpenQuickButtonSettings = { id -> viewModel.onOpenQuickButtonSettings(id) },
             onCloseQuickButtonSettings = { viewModel.onCloseQuickButtonSettings() },

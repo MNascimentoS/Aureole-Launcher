@@ -4,9 +4,11 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -39,7 +41,8 @@ private object StyleCardMetrics {
  * time is the thick bar; the date and the message are thin, the message lighter). Stateless: the tapped layout is
  * reported through [onSelect]. The rows are not mirrored in the left-handed mode. The bars follow the clock's
  * [alignment] key (left, center, right; RF-D5); the tile label is always centered
- * (`clock-round-11` D-01).
+ * (`clock-round-11` D-01). The cards of a row share the height of the tallest one, so a one-line label ("Time only")
+ * does not leave its card shorter than its neighbours.
  */
 @Composable
 internal fun EditClockStyleCards(
@@ -56,7 +59,10 @@ internal fun EditClockStyleCards(
         verticalArrangement = Arrangement.spacedBy(AureoleDS.dimens.xSmall)
     ) {
         ClockLayoutOption.rows.forEach { row ->
-            Row(horizontalArrangement = Arrangement.spacedBy(AureoleDS.dimens.xSmall)) {
+            Row(
+                modifier = Modifier.height(IntrinsicSize.Min),
+                horizontalArrangement = Arrangement.spacedBy(AureoleDS.dimens.xSmall)
+            ) {
                 row.forEach { option ->
                     StyleCard(
                         option = option,
@@ -83,7 +89,9 @@ private fun RowScope.StyleCard(
         label = stringResource(option.labelRes),
         selected = isSelected,
         onClick = onClick,
-        modifier = Modifier.weight(1f)
+        modifier = Modifier
+            .weight(1f)
+            .fillMaxHeight()
     )
 }
 

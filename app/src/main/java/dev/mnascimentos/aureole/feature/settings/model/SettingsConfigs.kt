@@ -58,6 +58,7 @@ data class SettingsScreenActions(
     val onToggleDisableAlphabetScrubber: () -> Unit = {},
     val onToggleSwipeDownNotifications: () -> Unit = {},
     val onToggleSwipeUpAllApps: () -> Unit = {},
+    val onToggleDisableAnimations: () -> Unit = {},
     val onConfirmFactoryReset: () -> Unit = {},
     val onToggleShowSettingsButtonInAllApps: () -> Unit = {},
     val onToggleShowSearchBarInAllApps: () -> Unit = {},

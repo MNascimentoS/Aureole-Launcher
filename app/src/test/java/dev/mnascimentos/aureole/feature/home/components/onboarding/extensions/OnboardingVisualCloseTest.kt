@@ -40,6 +40,15 @@ class OnboardingVisualCloseTest {
     }
 
     @Test
+    fun `the themed icons are saved only when the switch was tapped, with no default`() {
+        val untouched = resolveVisualClose(VisualChoice(), isFirstVisit = true, defaults = defaults)
+        val turnedOn = resolveVisualClose(VisualChoice(themedIcons = true), isFirstVisit = false, defaults = defaults)
+
+        assertEquals(null, untouched.themedIcons)
+        assertEquals(true, turnedOn.themedIcons)
+    }
+
+    @Test
     fun `when the checklist creates a container, should save it with no background and no labels but a grid`() {
         val model = onboardingContainerModel(id = "c1", position = "Center", isExpandCell = true)
 

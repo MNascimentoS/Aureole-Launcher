@@ -8,7 +8,9 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Path
 import dev.mnascimentos.aureole.core.data.model.GestureCoachStep
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleDS
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleLauncherTheme
@@ -44,11 +46,12 @@ fun GestureCoachHandComponent(
         label = "coachHandPhase"
     )
     val color = AureoleDS.colors.onSurfaceHigh
+    val path = remember { Path() }
     Canvas(modifier = modifier.fillMaxSize()) {
         when (step) {
             GestureCoachStep.OPEN_APPS -> drawSwipeUp(phase, loopMs, color)
             GestureCoachStep.ALPHABET_SCRUB -> drawEdgeScrub(phase, isLeftHandedMode, color)
-            GestureCoachStep.CUSTOMIZE -> drawPressAndHold(phase, loopMs, color)
+            GestureCoachStep.CUSTOMIZE -> drawPressAndHold(phase, loopMs, color, path)
         }
     }
 }

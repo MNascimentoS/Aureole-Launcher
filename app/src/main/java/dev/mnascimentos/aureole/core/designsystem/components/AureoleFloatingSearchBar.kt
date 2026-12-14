@@ -31,9 +31,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
-import dev.chrisbanes.haze.HazeStyle
-import dev.chrisbanes.haze.HazeTint
-import dev.chrisbanes.haze.hazeEffect
 import dev.mnascimentos.aureole.core.designsystem.icons.Close
 import dev.mnascimentos.aureole.core.designsystem.icons.Search
 import dev.mnascimentos.aureole.core.designsystem.model.AureoleFloatingSearchBarParams
@@ -45,6 +42,7 @@ import dev.mnascimentos.aureole.core.designsystem.theme.AureoleDS
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleLauncherTheme
 import dev.mnascimentos.aureole.core.designsystem.utils.AureolePreview
 import dev.mnascimentos.aureole.core.designsystem.utils.glassBlurRadius
+import dev.mnascimentos.aureole.core.designsystem.utils.glassSurface
 
 typealias AureoleSearchBarHazeConfig = AureoleSearchBarHazeConfig
 typealias AureoleSearchBarSizes = AureoleSearchBarSizes
@@ -82,11 +80,14 @@ fun AureoleFloatingSearchBar(
     }
 
     val surfaceVariant = AureoleDS.colors.surfaceVariant
-    val hazeStyle = HazeStyle(
-        blurRadius = glassBlurRadius(SEARCH_BLUR_RADIUS),
-        tint = HazeTint(surfaceVariant.copy(alpha = params.hazeConfig.opacity)),
-    )
     val backgroundColor = searchBarBackgroundColor(params.hazeConfig, surfaceVariant)
+    val shape = RoundedCornerShape(AureoleDS.dimens.radiusFull)
+    val hazeState = params.hazeConfig.state
+    val surface = if (params.hazeConfig.isEnabled && hazeState != null) {
+        Modifier.glassSurface(hazeState, glassBlurRadius(SEARCH_BLUR_RADIUS), backgroundColor, shape).clip(shape)
+    } else {
+        Modifier.clip(shape).background(backgroundColor)
+    }
 
     AnimatedContent(
         targetState = isExpanded,
@@ -100,20 +101,17 @@ fun AureoleFloatingSearchBar(
             ExpandedSearchRow(
                 state = state,
                 params = ExpandedSearchRowParams(
-                    backgroundColor = backgroundColor,
                     barHeight = params.sizes.barHeight,
                     placeholder = params.placeholder,
                     focusRequester = params.focusRequester
                 ),
-                hazeConfig = params.hazeConfig,
-                hazeStyle = hazeStyle
+                modifier = surface
             )
         } else {
             CollapsedSearchBubble(
                 onExpand = { state.onExpandedChange(true) },
                 params = params,
-                hazeStyle = hazeStyle,
-                backgroundColor = backgroundColor
+                modifier = surface
             )
         }
     }
@@ -123,21 +121,12 @@ fun AureoleFloatingSearchBar(
 private fun ExpandedSearchRow(
     state: AureoleSearchBarState,
     params: ExpandedSearchRowParams,
-    hazeConfig: AureoleSearchBarHazeConfig,
-    hazeStyle: HazeStyle
+    modifier: Modifier = Modifier
 ) {
     val searchBarModifier = Modifier
         .fillMaxWidth()
         .height(params.barHeight)
-        .clip(RoundedCornerShape(AureoleDS.dimens.radiusFull))
-        .then(
-            if (hazeConfig.isEnabled && hazeConfig.state != null) {
-                Modifier.hazeEffect(state = hazeConfig.state, style = hazeStyle) { blurEnabled = true }
-            } else {
-                Modifier
-            }
-        )
-        .background(params.backgroundColor)
+        .then(modifier)
         .padding(horizontal = AureoleDS.dimens.medium)
 
     Row(
@@ -214,20 +203,11 @@ private fun ExpandedSearchInputField(
 private fun CollapsedSearchBubble(
     onExpand: () -> Unit,
     params: AureoleFloatingSearchBarParams,
-    hazeStyle: HazeStyle,
-    backgroundColor: Color
+    modifier: Modifier = Modifier
 ) {
     val bubbleModifier = Modifier
         .size(params.sizes.collapsedSize)
-        .clip(RoundedCornerShape(AureoleDS.dimens.radiusFull))
-        .then(
-            if (params.hazeConfig.isEnabled && params.hazeConfig.state != null) {
-                Modifier.hazeEffect(state = params.hazeConfig.state, style = hazeStyle) { blurEnabled = true }
-            } else {
-                Modifier
-            }
-        )
-        .background(backgroundColor)
+        .then(modifier)
         .clickable(onClick = onExpand, role = Role.Button)
 
     Box(

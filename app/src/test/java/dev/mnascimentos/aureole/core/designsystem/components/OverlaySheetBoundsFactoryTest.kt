@@ -1,6 +1,7 @@
 package dev.mnascimentos.aureole.core.designsystem.components
 
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.dp
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
@@ -27,5 +28,18 @@ class OverlaySheetBoundsFactoryTest {
         assertEquals(128f, bounds.elasticLimitPx, 0.01f)
         assertEquals(48f, bounds.bouncePx, 0.01f)
         assertEquals(16f, bounds.fitSlackPx, 0.01f)
+    }
+
+    @Test
+    fun `the end margin of the content adds to the fit slack (clock-round-13 D-19)`() {
+        val bounds = sheetBoundsFor(
+            density,
+            screenHeightPx = 1000f,
+            restFraction = 0.5f,
+            expandedFraction = 0.9f,
+            contentEndMargin = 16.dp
+        )
+
+        assertEquals(48f, bounds.fitSlackPx, 0.01f)
     }
 }

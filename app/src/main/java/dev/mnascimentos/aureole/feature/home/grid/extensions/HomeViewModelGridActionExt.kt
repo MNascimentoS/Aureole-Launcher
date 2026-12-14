@@ -23,7 +23,7 @@ fun HomeViewModel.setShowAddContainerDialog(show: Boolean) {
     updateUiState {
         it.copy(
             showAddContainerDialog = show,
-            targetParentContainerId = if (show || it.isAddingSingleWidget) it.targetParentContainerId else null
+            targetParentContainerId = if (show || it.isAddingWidgetGroup) it.targetParentContainerId else null
         )
     }
 }
@@ -34,15 +34,17 @@ fun HomeViewModel.setEditingGridItem(item: LauncherItemState?) {
 
 /**
  * Adds an item of [spec] in the largest free slot (or to the scroll view being filled) and enters edit mode. A new
- * clock also gets its own config, a copy of the default look.
+ * clock also gets its own config, a copy of the default look. Returns the id of the new item, or null when there
+ * was no room for it.
  */
-fun HomeViewModel.addGridItem(spec: GridItemSpec) {
+fun HomeViewModel.addGridItem(spec: GridItemSpec): String? {
     val newId = UUID.randomUUID().toString()
     placeGridItem(spec, newId)
     val isPlaced = uiState.value.hasItemOnAnyLayout(newId)
     if (spec.type == LauncherItemType.CLOCK && isPlaced) giveNewClockItsConfig(newId)
     // A new group opens its editor at once (grupo-apps-pastas RF-A4).
     if (spec.type == LauncherItemType.SHORTCUTS_CONTAINER && isPlaced) openNewContainerEditor(newId)
+    return newId.takeIf { isPlaced }
 }
 
 private fun HomeViewModel.placeGridItem(spec: GridItemSpec, newId: String) {

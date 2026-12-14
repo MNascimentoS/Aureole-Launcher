@@ -16,7 +16,7 @@ internal object OnboardingReducer {
 
     fun reduce(previous: MainUiState, next: MainUiState): MainUiState = when (next.onboarding.stage) {
         OnboardingStage.GESTURES -> reduceGestures(previous, next)
-        OnboardingStage.CHECKLIST -> reduceChecklist(previous, next)
+        OnboardingStage.CHECKLIST -> reduceChecklist(previous, next.endingHoldDemo())
         else -> next
     }
 
@@ -90,6 +90,19 @@ internal object OnboardingReducer {
             OnboardingSignal.DEFAULT_HOME_RESULT -> onboarding.onDefaultHomeResult()
         }
         return if (updated == onboarding) state else state.copy(onboarding = updated)
+    }
+
+    /**
+     * The "hold the clock" demo (D-33) is over once the editor it leads to is open, or the step it belongs to is
+     * gone or covered by the list.
+     */
+    private fun MainUiState.endingHoldDemo(): MainUiState {
+        val isOver = isTaskEditorOpen || onboarding.pendingTask == null || onboarding.isChecklistExpanded
+        return if (onboarding.holdDemoItemId != null && isOver) {
+            copy(onboarding = onboarding.copy(holdDemoItemId = null))
+        } else {
+            this
+        }
     }
 
     private fun openedSurfaceStep(previous: MainUiState, next: MainUiState): GestureCoachStep? {

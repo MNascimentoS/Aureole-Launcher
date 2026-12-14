@@ -11,7 +11,7 @@ enum class SettingsChildKind { CARDS_GLASS, RELEASE_NOTES, CONTRIBUTORS, WALLPAP
 
 /**
  * Pickers the Appearance sheet shows inside itself (D-09, RF-01 of polimento-ui): the content of the sheet slides to
- * the picker and the same preview above it shows the choice live.
+ * the picker and the preview above it shows the choice live.
  */
 enum class SettingsInnerKind { PALETTE, FONT, BACKGROUND }
 
@@ -100,7 +100,7 @@ private fun SettingsSheet?.afterBack(): SettingsSheet? = when (this) {
 private fun SettingsSheet.Child.backToArea(): SettingsSheet? = returnTo?.let { SettingsSheet.Area(it, returnInner) }
 
 /**
- * Only the Appearance sheet has pickers inside it (D-09) and the mini-home preview above it (D-04), which shows what
- * those pickers choose.
+ * Only the Appearance sheet has pickers inside it (D-09), with the mini-home preview above them (D-04), which shows
+ * what they choose; its list has none (D-49).
  */
 fun settingsAreaHasInner(area: SettingsArea): Boolean = area == SettingsArea.APPEARANCE

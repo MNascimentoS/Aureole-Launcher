@@ -29,7 +29,7 @@ class GestureCoachCopyTest {
             GestureCoachStep.ALPHABET_SCRUB to
                 (R.string.home_onboarding_coach_scrub_body to R.string.home_onboarding_coach_scrub_done),
             GestureCoachStep.CUSTOMIZE to
-                (R.string.home_onboarding_coach_customize_body to R.string.home_onboarding_coach_customize_done)
+                (R.string.home_onboarding_coach_customize_hold_body to R.string.home_onboarding_coach_customize_done)
         )
 
         expected.forEach { (step, copy) ->

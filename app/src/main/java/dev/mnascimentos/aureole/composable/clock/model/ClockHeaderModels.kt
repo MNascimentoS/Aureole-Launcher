@@ -11,7 +11,9 @@ data class ClockHazeConfig(
     val hazeState: HazeState? = null,
     val isHazeEnabled: Boolean = false,
     val hazeOpacity: Float = 0.5f,
-    val isBackgroundEnabled: Boolean = true
+    val isBackgroundEnabled: Boolean = true,
+    /** The editor preview: the clock of the home, right behind it, must not show through the glass (D-46). */
+    val blursWallpaperOnly: Boolean = false
 )
 
 data class ClockHeaderConfig(
@@ -28,7 +30,8 @@ data class ClockHeaderConfig(
     val backgroundColorRef: String? = null,
     val isBackgroundEnabled: Boolean? = null,
     val isFontBold: Boolean? = null,
-    val textSize: String? = null
+    val textSize: String? = null,
+    val cardFill: String? = null
 )
 
 internal data class ClockHeaderContentParams(

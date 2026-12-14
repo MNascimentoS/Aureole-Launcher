@@ -5,6 +5,7 @@ import androidx.compose.ui.unit.dp
 import com.google.gson.Gson
 import dev.mnascimentos.aureole.composable.clock.model.CLOCK_MAX_TIME_SP
 import dev.mnascimentos.aureole.composable.clock.model.clockCardHeightDp
+import dev.mnascimentos.aureole.composable.clock.model.timeIsShrunk
 import dev.mnascimentos.aureole.core.data.model.ClockConfig
 import dev.mnascimentos.aureole.core.data.model.ClockLayout
 import dev.mnascimentos.aureole.core.data.model.ClockTextSize
@@ -18,6 +19,10 @@ class ClockTextSizeOptionTest {
 
     private val lines = ClockLayout.MSG_TIME_DATE.lines
     private val side = 24f
+    private val plain = ClockTimeText(fontScale = 1f, isTwelveHour = false)
+
+    /** A font whose widest time takes [emWidth] times its size (in dp per sp at font scale 1). */
+    private fun fontOf(emWidth: Float) = ClockTimeText(fontScale = 1f, isTwelveHour = false) { sp -> sp * emWidth }
 
     private fun room(width: Float, height: Float, freeHeight: Boolean = false) =
         ClockRoom(DpSize(width.dp, height.dp), freeHeight, side)
@@ -48,24 +53,52 @@ class ClockTextSizeOptionTest {
 
     @Test
     fun `no notice without a measure or with a size other than Large`() {
-        assertFalse(showsNoRoomToGrow("LARGE", ClockRoom(null, false, side), lines, 1f, false))
-        assertFalse(showsNoRoomToGrow("MEDIUM", room(200f, 60f), lines, 1f, false))
-        assertFalse(showsNoRoomToGrow("SMALL", room(200f, 60f), lines, 1f, false))
+        assertFalse(showsNoRoomToGrow("LARGE", ClockRoom(null, false, side), lines, plain))
+        assertFalse(showsNoRoomToGrow("MEDIUM", room(200f, 60f), lines, plain))
+        assertFalse(showsNoRoomToGrow("SMALL", room(200f, 60f), lines, plain))
     }
 
     @Test
     fun `Large in a tight card shows the notice, in a roomy one it does not`() {
         val tight = clockCardHeightDp(lines, CLOCK_MAX_TIME_SP)
 
-        assertTrue(showsNoRoomToGrow("LARGE", room(400f, tight), lines, 1f, false))
-        assertFalse(showsNoRoomToGrow("LARGE", room(400f, 400f), lines, 1f, false))
+        assertTrue(showsNoRoomToGrow("LARGE", room(400f, tight), lines, plain))
+        assertFalse(showsNoRoomToGrow("LARGE", room(400f, 400f), lines, plain))
     }
 
     @Test
     fun `the list header counts only its width, not the height measured at today's size`() {
         val today = clockCardHeightDp(lines, CLOCK_MAX_TIME_SP)
 
-        assertFalse(showsNoRoomToGrow("LARGE", room(400f, today, freeHeight = true), lines, 1f, false))
-        assertTrue(showsNoRoomToGrow("LARGE", room(180f, today, freeHeight = true), lines, 1f, false))
+        assertFalse(showsNoRoomToGrow("LARGE", room(400f, today, freeHeight = true), lines, plain))
+        assertTrue(showsNoRoomToGrow("LARGE", room(180f, today, freeHeight = true), lines, plain))
+    }
+
+    @Test
+    fun `a wide font shrunk to fit at Large shows the notice (clock-round-13 D-05 B)`() {
+        assertTrue(showsNoRoomToGrow("LARGE", room(400f, 400f), lines, fontOf(WIDE_EM)))
+    }
+
+    @Test
+    fun `the same wide font at Small fits and shows no notice`() {
+        assertFalse(showsNoRoomToGrow("SMALL", room(400f, 400f), lines, fontOf(WIDE_EM)))
+    }
+
+    @Test
+    fun `a narrow font at Large fits and shows no notice`() {
+        assertFalse(showsNoRoomToGrow("LARGE", room(400f, 400f), lines, fontOf(NARROW_EM)))
+    }
+
+    @Test
+    fun `a line is shrunk only when its widest text passes the room`() {
+        assertTrue(timeIsShrunk(sizeSp = 100f, widest = 400f, maxWidth = 300f))
+        assertFalse(timeIsShrunk(sizeSp = 100f, widest = 200f, maxWidth = 300f))
+        assertFalse(timeIsShrunk(sizeSp = 100f, widest = 0f, maxWidth = 300f))
+    }
+
+    private companion object {
+        // Width of "23:58" in ems: a wide face (Michroma-like) and a condensed one (Bebas-like).
+        const val WIDE_EM = 4.6f
+        const val NARROW_EM = 1.6f
     }
 }

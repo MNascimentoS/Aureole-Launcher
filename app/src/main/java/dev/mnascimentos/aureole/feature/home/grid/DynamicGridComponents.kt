@@ -17,7 +17,6 @@ import dev.mnascimentos.aureole.feature.home.grid.model.DragTargetSlot
 private const val GRID_OFFSET_PX = 8f
 private const val GRID_MARGIN_PX = 16f
 private const val GRID_LINE_WIDTH = 2f
-private const val GRID_CORNER_RADIUS = 24f
 private const val DASH_LENGTH_PX = 10f
 
 @Composable
@@ -29,6 +28,7 @@ fun GridBackgroundOverlay(
 ) {
     val primaryColor = AureoleDS.colors.onSurfaceHigh
     val errorColor = AureoleDS.colors.error
+    val radius = AureoleDS.dimens.radiusMedium
 
     Canvas(modifier = modifier.fillMaxSize()) {
         val stroke = Stroke(
@@ -48,13 +48,13 @@ fun GridBackgroundOverlay(
                     color = targetColor.copy(alpha = 0.25f),
                     topLeft = Offset(left, top),
                     size = Size(width, height),
-                    cornerRadius = CornerRadius(GRID_CORNER_RADIUS, GRID_CORNER_RADIUS)
+                    cornerRadius = CornerRadius(radius.toPx())
                 )
                 drawRoundRect(
                     color = targetColor.copy(alpha = 0.8f),
                     topLeft = Offset(left, top),
                     size = Size(width, height),
-                    cornerRadius = CornerRadius(GRID_CORNER_RADIUS, GRID_CORNER_RADIUS),
+                    cornerRadius = CornerRadius(radius.toPx()),
                     style = stroke
                 )
             }

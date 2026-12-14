@@ -5,6 +5,8 @@ import dev.mnascimentos.aureole.core.data.repository.AppRepository
 import dev.mnascimentos.aureole.core.data.repository.FolderRepository
 import dev.mnascimentos.aureole.core.data.repository.GridRepository
 import dev.mnascimentos.aureole.core.data.repository.SettingsRepository
+import dev.mnascimentos.aureole.core.data.repository.isAnimationsDisabled
+import dev.mnascimentos.aureole.core.designsystem.utils.AppMotion
 import dev.mnascimentos.aureole.feature.settings.SettingsViewModel
 import dev.mnascimentos.aureole.feature.settings.model.SettingToggle
 import org.junit.Assert.assertEquals
@@ -42,6 +44,18 @@ class SettingsToggleManagerTest {
         SettingsToggleManager.toggleSetting(viewModel, SettingToggle.HAZE)
         assertEquals(!initial, viewModel.uiState.value.isHazeEnabled)
         assertEquals(!initial, settingsRepository.isHazeEnabled)
+    }
+
+    @Test
+    fun `toggle DISABLE_ANIMATIONS should save it and stop the animations of the app at once`() {
+        SettingsToggleManager.toggleSetting(viewModel, SettingToggle.DISABLE_ANIMATIONS)
+        assertEquals(true, viewModel.uiState.value.isAnimationsDisabled)
+        assertEquals(true, settingsRepository.isAnimationsDisabled)
+        assertEquals(0f, AppMotion.durationScale.scaleFactor)
+
+        SettingsToggleManager.toggleSetting(viewModel, SettingToggle.DISABLE_ANIMATIONS)
+        assertEquals(false, settingsRepository.isAnimationsDisabled)
+        assertEquals(1f, AppMotion.durationScale.scaleFactor)
     }
 
     @Test

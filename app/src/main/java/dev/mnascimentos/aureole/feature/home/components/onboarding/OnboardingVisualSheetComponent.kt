@@ -19,6 +19,8 @@ import dev.mnascimentos.aureole.R
 import dev.mnascimentos.aureole.composable.clock.ClockHeaderUtils
 import dev.mnascimentos.aureole.composable.clock.model.formatClockSample
 import dev.mnascimentos.aureole.composable.controls.AureoleSheetTabBar
+import dev.mnascimentos.aureole.composable.menu.AureoleSwitchRow
+import dev.mnascimentos.aureole.composable.menu.model.SwitchRowParams
 import dev.mnascimentos.aureole.composable.minihome.model.MiniHomeContent
 import dev.mnascimentos.aureole.composable.minihome.sampleMiniHomeContent
 import dev.mnascimentos.aureole.composable.sheets.AureoleSheetSavedHint
@@ -46,7 +48,8 @@ import dev.mnascimentos.aureole.feature.home.components.onboarding.model.tabLabe
  * The Visual step (onboarding-redesenho RF-C1, D-05): one sheet with the tabs Palette | Font fixed at the bottom
  * and no button. The mini-home above shows the real time and date, written as the user's clock writes them (D-06).
  * A tap repaints the mini-home and the sheet at once; closing the sheet, whichever way, saves what was tapped and
- * completes the step ([OnboardingActions.onCloseVisual]). [picker] is the tab it opens on; null shows nothing.
+ * completes the step ([OnboardingActions.onCloseVisual]). Under the palettes sits the "Themed icons" switch
+ * (themed-icons RF-06). [picker] is the tab it opens on; null shows nothing.
  */
 @Composable
 fun OnboardingVisualSheetComponent(
@@ -59,6 +62,9 @@ fun OnboardingVisualSheetComponent(
     if (picker == null) return
     var tab by rememberSaveable { mutableStateOf(picker) }
     var pending by remember { mutableStateOf(ThemePreviewState()) }
+    // Null until the switch is tapped: closing then leaves the setting as it is.
+    var themedIcons by remember { mutableStateOf<Boolean?>(null) }
+    val showsThemedIcons = themedIcons ?: selection.isThemedIcons
     val base = AureoleThemeConfig(
         darkTheme = isSystemInDarkTheme(),
         aureoleColors = AureoleDS.colors,
@@ -75,11 +81,14 @@ fun OnboardingVisualSheetComponent(
             isChanged = { true },
             // The palette is saved by its base name (the light variant shows on a light system), as the pickers do.
             onCommit = {
-                actions.onCloseVisual(VisualChoice(pending.palette?.name?.basePaletteName(), pending.fontName))
+                actions.onCloseVisual(
+                    VisualChoice(pending.palette?.name?.basePaletteName(), pending.fontName, themedIcons)
+                )
             },
             onDismissRequest = { pending = pending.discard() },
             miniHome = visualMiniHome(selection, nowMillis),
-            hasTabBottomBar = true
+            hasTabBottomBar = true,
+            themedIcons = showsThemedIcons
         ),
         modifier = modifier,
         bottomBar = { VisualBottomBar(selected = tab, onSelect = { tab = it }) }
@@ -89,6 +98,9 @@ fun OnboardingVisualSheetComponent(
                 AppearancePicker.PALETTE -> PalettePickerGrid(
                     shownName = pending.palette?.name?.basePaletteName() ?: selection.paletteName.basePaletteName(),
                     onSelect = { pending = pending.copy(palette = it) },
+                    // Under the palettes, always in sight: the themed icons follow the palette picked here
+                    // (themed-icons RF-06, D-02).
+                    footer = { ThemedIconsSwitch(checked = showsThemedIcons, onCheckedChange = { themedIcons = it }) },
                     fadesEdges = true
                 )
                 AppearancePicker.FONT -> FontPickerGrid(
@@ -99,6 +111,18 @@ fun OnboardingVisualSheetComponent(
             }
         }
     }
+}
+
+/** "Themed icons", as in Settings › Appearance: the mini-home above shows it at once, closing the sheet saves it. */
+@Composable
+private fun ThemedIconsSwitch(checked: Boolean, onCheckedChange: (Boolean) -> Unit) {
+    AureoleSwitchRow(
+        SwitchRowParams(
+            title = stringResource(R.string.settings_appearance_themed_icons),
+            checked = checked,
+            onCheckedChange = onCheckedChange
+        )
+    )
 }
 
 /** Below the tab's content: "saved when you close" (the sheet has no button) and the tabs. */

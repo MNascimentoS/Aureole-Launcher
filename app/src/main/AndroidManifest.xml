@@ -137,7 +137,7 @@
             android:name=".feature.settings.SettingsActivity"
             android:exported="false"
             android:label="Launcher Settings"
-            android:theme="@style/Theme.AureoleLauncher"
+            android:theme="@style/Theme.AureoleLauncher.Settings"
             android:windowSoftInputMode="adjustResize" />
 
         <receiver

@@ -62,13 +62,13 @@ class SettingsSheetHostTest {
     }
 
     @Test
-    fun `tapping Appearance opens its sheet with the mini-home preview`() {
+    fun `tapping Appearance opens its list with no preview above (D-49)`() {
         setSettings()
         composeTestRule.onNodeWithText("09:41").assertDoesNotExist()
 
         openArea("Appearance")
 
-        composeTestRule.onNodeWithText("09:41").assertExists()
+        composeTestRule.onNodeWithText("09:41").assertDoesNotExist()
         composeTestRule.onNodeWithText("Color palette").assertExists()
         composeTestRule.onNodeWithText("Glass effect").assertExists()
     }
@@ -87,7 +87,7 @@ class SettingsSheetHostTest {
     }
 
     @Test
-    fun `Palette opens inside the Appearance sheet, keeping the preview, and back brings the list`() {
+    fun `Palette opens inside the Appearance sheet, with the preview, and back brings the list without it`() {
         setSettings()
         openArea("Appearance")
 
@@ -101,6 +101,7 @@ class SettingsSheetHostTest {
         composeTestRule.closeOverlayWithBack()
         composeTestRule.onNodeWithText("DARK · TAP TO PREVIEW").assertDoesNotExist()
         composeTestRule.onNodeWithText("Themed icons").assertExists()
+        composeTestRule.onNodeWithText("09:41").assertDoesNotExist()
         assertFalse(leftSettings)
     }
 
@@ -177,20 +178,18 @@ class SettingsSheetHostTest {
     private fun previewTop(): Float = composeTestRule.onNodeWithText("09:41").getUnclippedBoundsInRoot().top.value
 
     @Test
-    fun `the preview stays at the same height in the list, the palette and the font picker`() {
+    fun `the preview is at the same height in the palette and the font picker`() {
         setSettings()
         openArea("Appearance")
-        val listTop = previewTop()
-
         composeTestRule.onNodeWithText("Color palette").performScrollTo().performClick()
         composeTestRule.waitForIdle()
-        assertEquals(listTop, previewTop(), 0.5f)
+        val paletteTop = previewTop()
 
         composeTestRule.closeOverlayWithBack()
         composeTestRule.onNodeWithText("Change font").performScrollTo().performClick()
         composeTestRule.waitForIdle()
         composeTestRule.onNodeWithText("Roboto").assertExists()
-        assertEquals(listTop, previewTop(), 0.5f)
+        assertEquals(paletteTop, previewTop(), 0.5f)
     }
 
     @Test

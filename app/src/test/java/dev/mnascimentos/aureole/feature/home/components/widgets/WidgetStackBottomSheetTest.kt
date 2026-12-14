@@ -46,7 +46,7 @@ class WidgetStackBottomSheetTest {
         }
         advanceAnimation()
 
-        composeTestRule.onNodeWithText("Widget group").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Widgets").assertIsDisplayed()
         composeTestRule.onNodeWithText("Resize group").assertIsDisplayed()
         composeTestRule.onNodeWithText("Toggle position indicator").assertIsDisplayed()
         composeTestRule.onNodeWithText("Remove").performScrollTo().assertIsDisplayed()

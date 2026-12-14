@@ -7,6 +7,7 @@ import dev.mnascimentos.aureole.core.designsystem.palette.vividBackgroundReplace
 private const val KEY_LEGACY_SHOW_ALL_APPS_ON_HOME = "show_all_apps_on_home"
 private const val KEY_LEGACY_SHOW_WIDGET_DOTS = "show_widget_dots"
 private const val KEY_VIVID_BACKGROUND_MIGRATED = "vivid_background_migrated"
+private const val KEY_SINGLE_WIDGETS_MIGRATED = "single_widgets_migrated"
 
 /**
  * Migration of the removed "show all apps on Home" switch: true once, when the user had turned it on, so the
@@ -43,3 +44,11 @@ fun SettingsRepository.migrateVividBackground(vividColors: Collection<Int>) {
     }
     prefs.edit { putBoolean(KEY_VIVID_BACKGROUND_MIGRATED, true) }
 }
+
+/**
+ * Whether the one-widget items of the home were already turned into "Widgets" groups (widgets-refactor RF-03): the
+ * migration runs once, on the first start after the update.
+ */
+var SettingsRepository.areSingleWidgetsMigrated: Boolean
+    get() = prefs.getBoolean(KEY_SINGLE_WIDGETS_MIGRATED, false)
+    set(value) = prefs.edit { putBoolean(KEY_SINGLE_WIDGETS_MIGRATED, value) }

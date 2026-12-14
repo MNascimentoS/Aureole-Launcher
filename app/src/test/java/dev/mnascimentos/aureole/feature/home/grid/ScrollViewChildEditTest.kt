@@ -81,9 +81,6 @@ class ScrollViewChildEditTest {
             LauncherItemType.WIDGET_LIST to (
                 context.getString(R.string.home_grid_item_widget_group) to "widgets:child"
                 ),
-            LauncherItemType.SINGLE_APP_WIDGET to (
-                context.getString(R.string.home_grid_scroll_component) to "widgets:child"
-                ),
             LauncherItemType.APPS_LIST to (
                 context.getString(R.string.home_grid_item_apps_list) to "favorites:child"
                 ),

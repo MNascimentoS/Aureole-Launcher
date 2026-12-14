@@ -34,7 +34,7 @@ import dev.mnascimentos.aureole.core.designsystem.model.logoRingSweepFraction
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleDS
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleLauncherTheme
 import dev.mnascimentos.aureole.core.designsystem.utils.AureolePreview
-import dev.mnascimentos.aureole.core.designsystem.utils.rememberSystemAnimationsEnabled
+import dev.mnascimentos.aureole.core.designsystem.utils.areAnimationsEnabled
 
 private const val STROKE_FRACTION = 0.08f
 private const val TRACK_ALPHA = 0.35f
@@ -69,7 +69,7 @@ fun AureoleLogoRing(
         label = "logoRingProgress"
     )
     val drawsTarget = LocalInspectionMode.current || !isProgressAnimated
-    val spin = rememberRingSpin(isLogoRingSpinning(progress, rememberSystemAnimationsEnabled()))
+    val spin = rememberRingSpin(isLogoRingSpinning(progress, areAnimationsEnabled()))
     val trackColor = AureoleDS.colors.outline.copy(alpha = TRACK_ALPHA)
     val progressColor = AureoleDS.colors.onSurfaceHigh
     Box(

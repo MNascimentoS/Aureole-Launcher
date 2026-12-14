@@ -47,6 +47,10 @@ Welcome to the **Aureole Launcher** agent documentation hub. This index guides A
      chave estável; sem manifesto.
    - Guarda `ScreenshotContractTest` no `testDebugUnitTest`; componente isolado não tem screenshot próprio.
 
+9. **[Protótipo de spec (kit)](aureole_prototipo.md)**
+   - O protótipo é só um bloco de dados para `specs/_templates/prototipo-kit.js`; exemplo em `prototipo-exemplo.html`.
+   - Pronto quando abre sem faixa vermelha; números pelas constantes do kit.
+
 ## 🗺️ Mapa do código (leitura sob demanda)
 - Os guias acima são obrigatórios no início de toda tarefa. **[`mapa/index.md`](mapa/index.md)** não: leia o índice e depois só o mapa da área tocada
   (`componentes`, `design-system`, `features`, `dados`, `receitas`).

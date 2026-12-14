@@ -99,7 +99,7 @@ class SettingsSheetNavTest {
     }
 
     @Test
-    fun `only Appearance has the pickers inside and the mini-home preview`() {
+    fun `only Appearance has the pickers inside`() {
         assertTrue(settingsAreaHasInner(SettingsArea.APPEARANCE))
         assertFalse(settingsAreaHasInner(SettingsArea.BEHAVIOR))
         assertFalse(settingsAreaHasInner(SettingsArea.ADVANCED))

@@ -28,6 +28,9 @@ import androidx.compose.ui.zIndex
 import dev.mnascimentos.aureole.core.data.model.LauncherItemState
 import dev.mnascimentos.aureole.core.data.model.LauncherItemType
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleDS
+import dev.mnascimentos.aureole.feature.home.components.common.homeEmptyHold
+import dev.mnascimentos.aureole.feature.home.components.common.homeLanding
+import dev.mnascimentos.aureole.feature.home.components.common.rememberHomeHoldController
 import dev.mnascimentos.aureole.feature.home.grid.model.CellBoxCallbacks
 import dev.mnascimentos.aureole.feature.home.grid.model.CellBoxConfig
 import dev.mnascimentos.aureole.feature.home.grid.model.CellBoxMetrics
@@ -42,6 +45,7 @@ import dev.mnascimentos.aureole.feature.home.grid.model.GridItemEditCallbacks
 import dev.mnascimentos.aureole.feature.home.grid.model.GridMetricsTuple
 import dev.mnascimentos.aureole.feature.home.grid.model.ResizeHandleCallbacks
 import dev.mnascimentos.aureole.feature.home.model.HomeScreenActions
+import dev.mnascimentos.aureole.feature.home.model.LocalHomeActions
 
 private const val LIFTED_Z_INDEX = 10f
 private const val LIFTED_SCALE = 1.02f
@@ -56,6 +60,11 @@ fun DynamicGridContainer(
 ) {
     val isEditMode = config.isEditMode
     val limits = config.limits
+    val sharedHold = LocalHomeActions.current.holdController ?: actions.holdController
+    val holdController = sharedHold ?: rememberHomeHoldController(
+        onCustomize = actions.onOpenCustomizeBottomSheet,
+        isTutorial = false
+    )
     var activeDragTarget by remember { mutableStateOf<DragTargetSlot?>(null) }
 
     BackHandler(enabled = isEditMode) {
@@ -65,16 +74,14 @@ fun DynamicGridContainer(
     BoxWithConstraints(
         modifier = modifier
             .fillMaxSize()
-            .pointerInput(isEditMode) {
-                detectTapGestures(
-                    onTap = {
-                        if (isEditMode) {
-                            actions.onSaveGridEditMode()
-                        }
-                    },
-                    onLongPress = { if (!isEditMode) actions.onOpenCustomizeBottomSheet() }
-                )
-            }
+            .then(
+                if (isEditMode) {
+                    Modifier.pointerInput(Unit) { detectTapGestures(onTap = { actions.onSaveGridEditMode() }) }
+                } else {
+                    // Only when no component took the touch: the ring at 650 ms, the Customize when it closes (RF-15).
+                    Modifier.homeEmptyHold(holdController)
+                }
+            )
     ) {
         val density = LocalDensity.current
 
@@ -243,12 +250,15 @@ private fun GridItemCellBox(config: CellBoxConfig) {
     val metrics = config.metrics
     val params = config.params
     val isLifted = params.isEditMode && (config.isDragging || config.isResizing)
+    val customizeMotion = LocalHomeActions.current.customizeMotion
 
     Box(
         modifier = Modifier
             .offset(x = metrics.leftDp, y = metrics.topDp)
             .size(width = metrics.currentWidthDp, height = metrics.currentHeightDp)
             .zIndex(if (isLifted) LIFTED_Z_INDEX else 1f)
+            // A component just added from the Customize flies in from its preview (D-32).
+            .homeLanding(customizeMotion)
             .graphicsLayer {
                 translationX = metrics.totalDragX
                 translationY = metrics.totalDragY

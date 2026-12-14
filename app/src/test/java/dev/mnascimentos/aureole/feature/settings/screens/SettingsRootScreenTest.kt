@@ -1,6 +1,7 @@
 package dev.mnascimentos.aureole.feature.settings.screens
 
 import androidx.compose.ui.test.assertHasClickAction
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
@@ -8,6 +9,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleLauncherTheme
 import dev.mnascimentos.aureole.feature.settings.model.SettingsUiState
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -114,6 +116,21 @@ class SettingsRootScreenTest {
     @Test
     @Config(qualifiers = "w891dp-h411dp")
     fun `in landscape, thank you line should sit below the options`() = assertThankYouBelowOptions()
+
+    @Test
+    @Config(qualifiers = "w891dp-h320dp")
+    fun `in a short landscape, the last card should keep its height and scroll into view`() {
+        composeTestRule.setContent {
+            AureoleLauncherTheme {
+                SettingsRootScreen(SettingsUiState(), {}, {}, {})
+            }
+        }
+        fun heightOf(title: String) = composeTestRule.onNodeWithText(title).getUnclippedBoundsInRoot()
+            .let { (it.bottom - it.top).value }
+
+        assertEquals(heightOf("Appearance"), heightOf("Advanced"), 1f)
+        composeTestRule.onNodeWithText("System, about, and credits").performScrollTo().assertIsDisplayed()
+    }
 
     private fun assertThankYouBelowOptions() {
         composeTestRule.setContent {

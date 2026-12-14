@@ -9,8 +9,6 @@ private const val APPS_DEFAULT_COL_SPAN = 14
 private const val APPS_DEFAULT_ROW_SPAN = 17
 private const val CONTAINER_DEFAULT_COL_SPAN = 6
 private const val CONTAINER_DEFAULT_ROW_SPAN = 11
-private const val WIDGET_DEFAULT_COL_SPAN = 14
-private const val WIDGET_DEFAULT_ROW_SPAN = 6
 private const val WIDGET_LIST_DEFAULT_COL_SPAN = 14
 private const val WIDGET_LIST_DEFAULT_ROW_SPAN = 6
 private const val SCROLL_VIEW_DEFAULT_COL_SPAN = 14
@@ -60,11 +58,8 @@ object GridDefaults {
                 Pair(CONTAINER_DEFAULT_COL_SPAN, CONTAINER_DEFAULT_ROW_SPAN),
                 Pair(DEFAULT_MIN_COL_SPAN, DEFAULT_MIN_ROW_SPAN)
             )
-            LauncherItemType.SINGLE_APP_WIDGET -> Pair(
-                Pair(WIDGET_DEFAULT_COL_SPAN, WIDGET_DEFAULT_ROW_SPAN),
-                Pair(DEFAULT_MIN_COL_SPAN, DEFAULT_MIN_ROW_SPAN)
-            )
-            LauncherItemType.WIDGET_LIST -> Pair(
+            // A saved single widget is migrated on load; the branch only keeps the when exhaustive (widgets-refactor).
+            LauncherItemType.WIDGET_LIST, LauncherItemType.SINGLE_APP_WIDGET -> Pair(
                 Pair(WIDGET_LIST_DEFAULT_COL_SPAN, WIDGET_LIST_DEFAULT_ROW_SPAN),
                 Pair(DEFAULT_MIN_COL_SPAN, DEFAULT_MIN_ROW_SPAN)
             )

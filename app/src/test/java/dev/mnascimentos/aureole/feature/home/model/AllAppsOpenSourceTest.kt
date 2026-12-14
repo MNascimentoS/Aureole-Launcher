@@ -59,4 +59,24 @@ class AllAppsOpenSourceTest {
     fun `when nothing opened the list yet, should default to the bottom`() {
         assertEquals(AllAppsOpenSource.BOTTOM, MainUiState().allAppsOpenSource)
     }
+
+    @Test
+    fun `when the list closes, should drop the search so the home is plain again`() {
+        val searching = MainUiState(isAllAppsDrawerOpen = true, searchQuery = "cam")
+
+        val closed = searching.withAllAppsDrawer(open = false)
+
+        assertEquals("", closed.searchQuery)
+        // Nothing left in front: the alphabet edge, the swipes and the full-screen exclusion come back at once.
+        assertFalse(closed.isOverlayActive)
+        assertEquals(GestureExclusion.FULL_SCREEN, closed.gestureExclusion())
+    }
+
+    @Test
+    fun `when the list opens again, should keep what it holds until the open clears it`() {
+        val opened = MainUiState(searchQuery = "cam").withAllAppsDrawer(open = true)
+
+        assertTrue(opened.isAllAppsDrawerOpen)
+        assertEquals("cam", opened.searchQuery)
+    }
 }

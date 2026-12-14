@@ -82,17 +82,11 @@ internal fun EditWidgetGroupLandscapePager(
     }
 }
 
-/** A widget page: the card, current like on the home, and its ✕ at the top corner. */
+/** A widget page: the card, current like on the home, with its ‹ › and place (RF-05), and its ✕ at the top corner. */
 @Composable
 private fun WidgetPagerCard(widgetId: Int, size: DpSize, params: EditWidgetCarouselParams) {
     Box {
-        WidgetPreviewCard(
-            widgetId = widgetId,
-            appWidgetHost = params.appWidgetHost,
-            isCurrent = true,
-            size = size,
-            onSelect = { params.onSelectWidget(widgetId) }
-        )
+        MovableWidgetCard(widgetId = widgetId, isCurrent = true, size = size, params = params)
         RemoveBadge(
             onClick = { params.onRemoveWidget(widgetId) },
             modifier = Modifier

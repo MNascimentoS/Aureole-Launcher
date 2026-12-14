@@ -67,11 +67,11 @@ private fun CoresScreenshotTest() = EditClockCase(tab = ClockTab.COLORS)
 /**
  * Página de cor.
  *
- * A página de cor do texto dentro da sheet: voltar, título e sem barra de abas.
+ * A página de cor do cartão dentro da sheet, sem barra de abas: Nenhuma, Vidro e Chapado, e as cores.
  *
  * @en Color page
  */
 @PreviewTest
 @AureolePreview
 @Composable
-private fun PaginaCorScreenshotTest() = EditClockCase(page = ClockSheetPage.Color(ComponentColorRole.TEXT))
+private fun PaginaCorScreenshotTest() = EditClockCase(page = ClockSheetPage.Color(ComponentColorRole.CARD))

@@ -50,7 +50,7 @@ internal fun ThemePreviewOverlay(
             preview = {
                 AureoleMiniHome(
                     content = params.miniHome ?: sampleMiniHomeContent(),
-                    layout = MiniHomeFavoritesLayout(isLeftHanded = isLeftHanded),
+                    layout = MiniHomeFavoritesLayout(isLeftHanded = isLeftHanded, themedIcons = params.themedIcons),
                     modifier = Modifier.align(Alignment.Center)
                 )
             },
