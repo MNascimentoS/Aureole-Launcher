@@ -28,7 +28,8 @@ data class ClockHeaderConfig(
     val backgroundColorRef: String? = null,
     val isBackgroundEnabled: Boolean? = null,
     val isFontBold: Boolean? = null,
-    val textSize: String? = null
+    val textSize: String? = null,
+    val cardFill: String? = null
 )
 
 internal data class ClockHeaderContentParams(

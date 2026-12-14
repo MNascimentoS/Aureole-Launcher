@@ -109,7 +109,8 @@ internal fun EditClockOverlay(
     val pageHeights = rememberClockPageHeights()
     val effectiveHazeState = if (clockState.isHazeEnabled) options.hazeState else null
     var openPage by remember { mutableStateOf(options.initialPage) }
-    val preview = clockPreview(clockState, tempCustomGreeting, effectiveHazeState)
+    // The clock may be glass with the glass of the launcher off (D-44): its preview always gets what to blur.
+    val preview = clockPreview(clockState, tempCustomGreeting, options.hazeState)
     val greeting = EditClockGreeting(tempCustomGreeting) {
         tempCustomGreeting = it
         actions.onUpdateClockCustomGreeting(it)

@@ -663,6 +663,9 @@
     <string name="home_clock_color_text_label">Cor do texto do relógio</string>
     <string name="home_clock_color_card_label">Cor do cartão do relógio</string>
     <string name="home_clock_color_none">Nenhuma</string>
+    <string name="home_clock_card_fill">Fundo do cartão</string>
+    <string name="home_clock_card_fill_glass">Vidro</string>
+    <string name="home_clock_card_fill_solid">Chapado</string>
     <string name="overlay_sheet_page_back">Voltar</string>
     <string name="theme_color_option_current">Atual</string>
     <string name="theme_color_swatch_default">Tema</string>

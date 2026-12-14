@@ -1,7 +1,11 @@
 package dev.mnascimentos.aureole.feature.home.components.clock
 
 import android.content.Context
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isSelectable
@@ -95,6 +99,30 @@ class EditClockColorsTest {
             2,
             composeTestRule.onAllNodes(hasText(string(R.string.theme_color_swatch_default))).fetchSemanticsNodes().size
         )
+    }
+
+    @Test
+    fun `Card background marks what the card is, none without a card, and reports the pick (D-44)`() {
+        val picked = mutableListOf<String>()
+        var uiState by mutableStateOf(MainUiState(isHazeEnabled = true))
+        composeTestRule.setContent {
+            AureoleLauncherTheme { EditClockColorsSection(uiState = uiState, onFillChange = { picked += it }) }
+        }
+        val glass = composeTestRule.onNodeWithText(string(R.string.home_clock_card_fill_glass))
+        val solid = composeTestRule.onNodeWithText(string(R.string.home_clock_card_fill_solid))
+        glass.assertIsNotSelected()
+        solid.assertIsNotSelected()
+
+        uiState = uiState.copy(clockBackgroundColorRef = CLOCK_CARD_THEME_REF.toJson())
+        glass.assertIsSelected()
+        solid.performClick()
+        uiState = uiState.copy(clockCardFill = "SOLID")
+        solid.assertIsSelected()
+        glass.performClick()
+        assertEquals(listOf("SOLID", "GLASS"), picked)
+
+        uiState = uiState.copy(isHazeSupported = false)
+        solid.assertDoesNotExist()
     }
 
     @Test

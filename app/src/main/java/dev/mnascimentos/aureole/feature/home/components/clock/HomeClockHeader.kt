@@ -12,6 +12,7 @@ import dev.mnascimentos.aureole.composable.clock.model.ClockHazeConfig
 import dev.mnascimentos.aureole.composable.clock.model.ClockHeaderConfig
 import dev.mnascimentos.aureole.composable.clock.model.ResolvedClockConfig
 import dev.mnascimentos.aureole.composable.clock.model.resolveClockColor
+import dev.mnascimentos.aureole.core.data.model.ClockCardFill
 import dev.mnascimentos.aureole.core.data.model.ClockTextSize
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleColors
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleDS
@@ -91,15 +92,19 @@ internal fun resolveClockConfig(
     )
 }
 
-/** The background switch of [config] wins over the one of the state, as the other fields of [resolveClockConfig]. */
+/**
+ * The card and its fill in [config] win over the ones of the state, as the other fields of [resolveClockConfig]. Glass
+ * or solid is the clock's pick, over the glass of the launcher (D-44); never glass where the device cannot blur.
+ */
 internal fun resolveClockHazeConfig(
     hazeConfig: ClockHazeConfig,
     uiState: MainUiState,
     config: ClockHeaderConfig = ClockHeaderConfig()
 ): ClockHazeConfig {
+    val fill = ClockCardFill.fromKey(config.cardFill ?: uiState.clockCardFill)
     return ClockHazeConfig(
         hazeState = hazeConfig.hazeState,
-        isHazeEnabled = hazeConfig.isHazeEnabled || uiState.isHazeEnabled,
+        isHazeEnabled = uiState.isHazeSupported && fill.isGlass(hazeConfig.isHazeEnabled || uiState.isHazeEnabled),
         hazeOpacity = if (hazeConfig.isHazeEnabled) hazeConfig.hazeOpacity else uiState.hazeOpacity,
         isBackgroundEnabled = hazeConfig.isBackgroundEnabled &&
             (config.isBackgroundEnabled ?: uiState.isClockBackgroundEnabled)

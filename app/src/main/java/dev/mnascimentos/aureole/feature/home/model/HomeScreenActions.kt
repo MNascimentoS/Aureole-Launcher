@@ -126,6 +126,8 @@ data class HomeScreenActions(
     val onUpdateClockDateFormat: (String) -> Unit = {},
     val onUpdateClockTextColor: (ThemeColorRef?) -> Unit = {},
     val onUpdateClockBackgroundColor: (ThemeColorRef?) -> Unit = {},
+    /** Picks what fills the card of the clock (a `ClockCardFill` key). */
+    val onUpdateClockCardFill: (String) -> Unit = {},
     val onResetClockSettings: () -> Unit = {},
 
     // Quick Button Customization Actions

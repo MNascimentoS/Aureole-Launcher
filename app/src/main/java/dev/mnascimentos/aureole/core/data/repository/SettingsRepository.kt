@@ -112,7 +112,6 @@ class SettingsRepository(
 
     fun resetClockSettings() {
         prefs.edit {
-            remove(KEY_CLOCK_BACKGROUND_ENABLED)
             putString(KEY_CLOCK_STYLE, DEFAULT_CLOCK_STYLE)
             putString(KEY_CLOCK_CUSTOM_GREETING, "")
             remove(KEY_CLOCK_MESSAGE)
@@ -122,10 +121,8 @@ class SettingsRepository(
             putString(KEY_CLOCK_TIME_FORMAT, DEFAULT_CLOCK_TIME_FORMAT)
             putString(KEY_CLOCK_DATE_FORMAT, DEFAULT_CLOCK_DATE_FORMAT)
             putInt(KEY_CLOCK_TEXT_COLOR, 0)
-            putInt(KEY_CLOCK_BACKGROUND_COLOR, 0)
             remove(KEY_CLOCK_TEXT_COLOR_REF)
-            remove(KEY_CLOCK_BACKGROUND_COLOR_REF)
-            remove(KEY_CLOCK_TEXT_SIZE)
+            removeClockCardAndSize()
         }
     }
 
@@ -433,7 +430,6 @@ class SettingsRepository(
         private const val KEY_CONTAINER_ENABLED = "container_enabled"
         private const val KEY_CONTAINER_BACKGROUND_ENABLED = "container_background_enabled"
         private const val KEY_CONTAINER_EXPAND_CELL = "container_expand_cell"
-        private const val KEY_CLOCK_BACKGROUND_ENABLED = "clock_background_enabled"
         private const val KEY_CLOCK_STYLE = "clock_style"
         private const val KEY_CLOCK_CUSTOM_GREETING = "clock_custom_greeting"
         private const val KEY_CLOCK_MESSAGE = "clock_message"

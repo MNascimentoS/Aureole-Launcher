@@ -655,6 +655,9 @@
     <string name="home_clock_color_text_label">Clock text color</string>
     <string name="home_clock_color_card_label">Clock card color</string>
     <string name="home_clock_color_none">None</string>
+    <string name="home_clock_card_fill">Card background</string>
+    <string name="home_clock_card_fill_glass">Glass</string>
+    <string name="home_clock_card_fill_solid">Solid</string>
     <string name="overlay_sheet_page_back">Back</string>
     <string name="theme_color_option_current">Current</string>
     <string name="theme_color_swatch_default">Theme</string>

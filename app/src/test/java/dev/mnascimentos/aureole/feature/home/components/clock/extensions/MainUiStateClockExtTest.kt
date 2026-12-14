@@ -80,6 +80,21 @@ class MainUiStateClockExtTest {
     }
 
     @Test
+    fun `the fill picked for a clock wins over the glass of the launcher, where the device can blur (D-44)`() {
+        val glass = ClockConfig(cardFill = "GLASS").toHeaderConfig()
+        val solid = ClockConfig(cardFill = "SOLID").toHeaderConfig()
+        val glassOff = MainUiState(isHazeEnabled = false)
+        val glassOn = MainUiState(isHazeEnabled = true)
+
+        assertTrue(resolveClockHazeConfig(ClockHazeConfig(), glassOff, glass).isHazeEnabled)
+        assertFalse(resolveClockHazeConfig(ClockHazeConfig(isHazeEnabled = true), glassOn, solid).isHazeEnabled)
+        assertTrue(resolveClockHazeConfig(ClockHazeConfig(), glassOn, ClockConfig().toHeaderConfig()).isHazeEnabled)
+        assertFalse(
+            resolveClockHazeConfig(ClockHazeConfig(), glassOff.copy(isHazeSupported = false), glass).isHazeEnabled
+        )
+    }
+
+    @Test
     fun `the clock in every font keeps size, weight and layout, with no card nor glass, one state per listed font`() {
         val state = MainUiState(
             clockFontFamily = "Orbitron",

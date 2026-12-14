@@ -91,6 +91,9 @@ import dev.mnascimentos.aureole.feature.home.model.toCallbacks
 
 private const val DEFAULT_APP_WIDGET_HOST_ID = 1024
 
+/** Blur layer of the home content; the wallpaper is on layer 0. */
+private const val HOME_CONTENT_HAZE_LAYER = 1f
+
 @Composable
 fun HomeScreen(
     appWidgetHost: AppWidgetHost?,
@@ -247,7 +250,9 @@ private fun BoxScope.HomeScreenBody(
     val customizeMotion = remember(holdController) { HomeCustomizeMotion(holdController.ring) }
     val homeContentHazeModifier = Modifier
         .then(if (isHomeBlurredByOnboarding) Modifier.previewBlurSource() else Modifier)
-        .hazeSource(state = config.hazeState)
+        // One layer above the wallpaper, a source too: a glass card in the home only blurs what is in a lower layer, so
+        // on the same one it would draw nothing, not even its color (D-44).
+        .hazeSource(state = config.hazeState, zIndex = HOME_CONTENT_HAZE_LAYER)
 
     Box(
         modifier = Modifier
@@ -318,7 +323,7 @@ private fun HomeOverlaysDialogsAndErrors(config: HomeOverlaysConfig) {
         EditClockBottomSheet(
             uiState = config.uiState,
             actions = config.actions,
-            hazeState = if (config.uiState.isHazeEnabled) config.hazeState else null,
+            hazeState = config.hazeState,
             onDismissRequest = config.actions.onCloseEditClockBottomSheet
         )
     }

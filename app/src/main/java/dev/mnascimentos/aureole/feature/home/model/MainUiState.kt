@@ -53,6 +53,8 @@ data class MainUiState(
     val clockBackgroundColor: Int = 0,
     val clockTextColorRef: String? = null,
     val clockBackgroundColorRef: String? = null,
+    /** A `ClockCardFill` key: glass, solid or as the launcher. */
+    val clockCardFill: String = ClockConfig.DEFAULT_CARD_FILL,
     /** The look of each clock on the grid by item id; a clock missing here uses the clock fields above. */
     val clockConfigs: Map<String, ClockConfig> = emptyMap(),
     val showContainerAddFolderButton: Boolean = true,

@@ -18,6 +18,7 @@ import dev.mnascimentos.aureole.feature.home.components.clock.extensions.recordC
 import dev.mnascimentos.aureole.feature.home.components.clock.extensions.resetClockSettings
 import dev.mnascimentos.aureole.feature.home.components.clock.extensions.updateClockAlignment
 import dev.mnascimentos.aureole.feature.home.components.clock.extensions.updateClockBackgroundColor
+import dev.mnascimentos.aureole.feature.home.components.clock.extensions.updateClockCardFill
 import dev.mnascimentos.aureole.feature.home.components.clock.extensions.updateClockCustomGreeting
 import dev.mnascimentos.aureole.feature.home.components.clock.extensions.updateClockDateFormat
 import dev.mnascimentos.aureole.feature.home.components.clock.extensions.updateClockFontBold
@@ -252,6 +253,7 @@ class HomeActionsFactory(
             onUpdateClockDateFormat = { format -> viewModel.updateClockDateFormat(format) },
             onUpdateClockTextColor = { color -> viewModel.updateClockTextColor(color) },
             onUpdateClockBackgroundColor = { color -> viewModel.updateClockBackgroundColor(color) },
+            onUpdateClockCardFill = { fill -> viewModel.updateClockCardFill(fill) },
             onResetClockSettings = { viewModel.resetClockSettings() },
             onOpenQuickButtonSettings = { id -> viewModel.onOpenQuickButtonSettings(id) },
             onCloseQuickButtonSettings = { viewModel.onCloseQuickButtonSettings() },

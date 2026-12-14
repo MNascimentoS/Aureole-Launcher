@@ -116,4 +116,16 @@ class ClockSettingsRepositoryTest {
         repository.resetClockSettings()
         assertEquals("MEDIUM", repository.clockTextSize)
     }
+
+    @Test
+    fun `the card fill follows the launcher until picked, persists and goes back on reset (D-44)`() {
+        assertEquals("LAUNCHER", repository.clockCardFill)
+
+        repository.clockCardFill = "GLASS"
+        assertEquals("GLASS", SettingsRepository(context).clockCardFill)
+        assertEquals("GLASS", repository.globalClockConfig().cardFill)
+
+        repository.resetClockSettings()
+        assertEquals("LAUNCHER", repository.clockCardFill)
+    }
 }

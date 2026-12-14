@@ -9,7 +9,10 @@ import dev.mnascimentos.aureole.core.data.model.migratedClockCardRef
 private const val KEY_CLOCK_SAVE_HINT_DISMISSED = "clock_save_hint_dismissed"
 
 /** Text size of the settings clock look (a `ClockTextSize` key); cleared by `resetClockSettings`. */
-internal const val KEY_CLOCK_TEXT_SIZE = "clock_text_size"
+private const val KEY_CLOCK_TEXT_SIZE = "clock_text_size"
+
+/** Card fill of the settings clock look (a `ClockCardFill` key); cleared by `resetClockSettings`. */
+private const val KEY_CLOCK_CARD_FILL = "clock_card_fill"
 
 /** The removed card switch of the settings clock look: read once by [migrateClockCard], then deleted. */
 private const val KEY_LEGACY_CLOCK_BACKGROUND_ENABLED = "clock_background_enabled"
@@ -31,6 +34,20 @@ var SettingsRepository.isClockSaveHintDismissed: Boolean
 var SettingsRepository.clockTextSize: String
     get() = prefs.getString(KEY_CLOCK_TEXT_SIZE, ClockConfig.DEFAULT_TEXT_SIZE) ?: ClockConfig.DEFAULT_TEXT_SIZE
     set(value) = prefs.edit { putString(KEY_CLOCK_TEXT_SIZE, value) }
+
+/** Card fill of the settings clock look, the one a new clock starts with (D-44): a `ClockCardFill` key. */
+var SettingsRepository.clockCardFill: String
+    get() = prefs.getString(KEY_CLOCK_CARD_FILL, ClockConfig.DEFAULT_CARD_FILL) ?: ClockConfig.DEFAULT_CARD_FILL
+    set(value) = prefs.edit { putString(KEY_CLOCK_CARD_FILL, value) }
+
+/** Drops the card (color and fill) and the text size of the settings clock look; part of `resetClockSettings`. */
+internal fun SharedPreferences.Editor.removeClockCardAndSize() {
+    remove(KEY_LEGACY_CLOCK_BACKGROUND_ENABLED)
+    remove(KEY_CLOCK_BACKGROUND_COLOR)
+    remove(KEY_CLOCK_BACKGROUND_COLOR_REF)
+    remove(KEY_CLOCK_CARD_FILL)
+    remove(KEY_CLOCK_TEXT_SIZE)
+}
 
 /** The settings preferences, with the old card switch already folded into the card color ([migrateClockCard]). */
 internal fun SettingsRepository.clockCardPrefs(): SharedPreferences {
