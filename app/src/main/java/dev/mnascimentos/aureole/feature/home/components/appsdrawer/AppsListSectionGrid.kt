@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -112,11 +111,11 @@ private fun LazyListScope.settingsListItem(actions: HomeScreenActions) {
             Box(
                 modifier = Modifier
                     .size(AppsListMetrics.SettingsIconSize)
-                    .clip(CircleShape)
+                    .clip(RoundedCornerShape(AureoleDS.dimens.radiusAppIcon))
                     .background(AureoleDS.colors.surfaceVariant),
                 contentAlignment = Alignment.Center
             ) {
-                // The Aureole logo instead of the gear, in the same circle (RF-08).
+                // The Aureole logo instead of the gear, on a tile shaped like the app icons (RF-08).
                 AureoleDS.icons.Logo(
                     tint = AureoleDS.colors.onSurfaceHigh,
                     modifier = Modifier.size(AppsListMetrics.SettingsGlyphSize)
