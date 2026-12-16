@@ -54,6 +54,7 @@ data class SettingsAreaRequest(
  * @property onNavigateToLicenses Opens the licenses screen, which is not a sheet.
  * @property initialSheet Sheet open on the first frame (previews and screenshot tests).
  * @property initialScroll Scroll of that area on the first frame, clamped to its end.
+ * @property initialThemedIconsPreview The preview of "Themed icons" already up and settled on the first frame.
  * @property hazeState Blur source of a host drawn over another screen (the Appearance opened by the home's Customize,
  * customize-screen-refactor RF-02): the backdrop blurs it and the host makes none of its own. Null in the settings.
  * @property onAllClosed Called when the last sheet closes, for a host with no root of its own to go back to.
@@ -66,6 +67,7 @@ data class SettingsSheetHostParams(
     val onNavigateToLicenses: () -> Unit,
     val initialSheet: SettingsSheet? = null,
     val initialScroll: Int = 0,
+    val initialThemedIconsPreview: Boolean = false,
     val hazeState: HazeState? = null,
     val onAllClosed: (() -> Unit)? = null,
     val frame: AreaSheetFrame? = null
