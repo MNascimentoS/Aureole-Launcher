@@ -20,6 +20,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import dev.mnascimentos.aureole.core.designsystem.model.AureoleEditOverlayState
 import dev.mnascimentos.aureole.core.designsystem.model.SHEET_PAGE_FADE_OUT_MS
 import dev.mnascimentos.aureole.core.designsystem.model.SHEET_PAGE_SLIDE_MS
@@ -153,7 +155,8 @@ private fun rememberAppearanceAreaPreview(
             AppearancePreviewKind.PICKER -> pickerPreview(lastInner[0])
         }
     }
-    val screenHeightDp = LocalConfiguration.current.screenHeightDp
+    val windowHeightPx = LocalWindowInfo.current.containerSize.height
+    val screenHeightDp = with(LocalDensity.current) { windowHeightPx.toDp() }.value.toInt()
     return shown ?: ThemedIconsRoom.takeIf { keepsThemedIconsRoom(inner, isLandscape, screenHeightDp) }
 }
 

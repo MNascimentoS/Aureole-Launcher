@@ -154,4 +154,18 @@ class ScrubberGeometryTest {
         assertEquals(0.5f, scrubberLetterFit(spacingPx = 2f, letterHeightPx = 16f), 0f)
         assertEquals(1f, scrubberLetterFit(spacingPx = 2f, letterHeightPx = 0f), 0f)
     }
+
+    @Test
+    fun `the home alphabet keeps its usual room under the letters over a low navigation bar`() {
+        assertEquals(ScrubberDimensions.PaddingBottom, homeScrubberBottomPadding(0.dp))
+        assertEquals(ScrubberDimensions.PaddingBottom, homeScrubberBottomPadding(24.dp))
+        assertEquals(ScrubberDimensions.PaddingBottom, homeScrubberBottomPadding(32.dp))
+    }
+
+    @Test
+    fun `over a tall navigation bar the home alphabet ends above the search button`() {
+        // Three buttons: 48 dp of bar, 16 dp of margin, 56 dp of button and 8 dp of air.
+        assertEquals(128.dp, homeScrubberBottomPadding(48.dp))
+        assertEquals(136.dp, homeScrubberBottomPadding(56.dp))
+    }
 }

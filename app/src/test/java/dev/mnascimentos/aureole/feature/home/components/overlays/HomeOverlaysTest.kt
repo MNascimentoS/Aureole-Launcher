@@ -193,6 +193,45 @@ class HomeOverlaysTest {
     }
 
     @Test
+    fun `a finger on the alphabet reports its letter, and lifting it reports none`() {
+        val uiState = MainUiState(
+            isAllAppsDrawerOpen = true,
+            isAlphabetScrubberDisabled = false,
+            alphabet = listOf('X', 'Y', 'Z'),
+            letterIndexMap = mapOf('X' to 0, 'Y' to 1, 'Z' to 2)
+        )
+        val reported = mutableListOf<Char?>()
+        var touchY by mutableFloatStateOf(-1f)
+
+        composeTestRule.setContent {
+            AureoleLauncherTheme {
+                ProvideHomeUiState(uiState) {
+                    ScrubberOverlay(
+                        config = ScrubberOverlayConfig(
+                            uiState = uiState,
+                            externalTouchY = touchY,
+                            listState = LazyListState(),
+                            coroutineScope = testScope,
+                            actions = createDefaultHomeScreenActions(),
+                            onExternalTouchYReset = {},
+                            onScrubLetterChange = { reported += it }
+                        )
+                    )
+                }
+            }
+        }
+
+        // The home hands the finger over at the top of the letters: the first one is under it.
+        touchY = 0f
+        composeTestRule.waitForIdle()
+        assertEquals('X', reported.last())
+
+        touchY = -1f
+        composeTestRule.waitForIdle()
+        assertEquals(null, reported.last())
+    }
+
+    @Test
     fun `when vertical drag down occurs, should trigger onExpandNotificationShade`() {
         var notificationShadeExpanded = false
 

@@ -1,9 +1,13 @@
 package dev.mnascimentos.aureole.feature.home.components.appsdrawer
 
 import android.content.ComponentName
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -17,9 +21,11 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.stringResource
 import androidx.core.graphics.drawable.toDrawable
 import dev.mnascimentos.aureole.R
@@ -37,7 +43,9 @@ import dev.mnascimentos.aureole.core.designsystem.theme.AureoleDS
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleLauncherTheme
 import dev.mnascimentos.aureole.core.designsystem.utils.AureolePreview
 import dev.mnascimentos.aureole.feature.home.components.appsdrawer.appitem.HomeAppItemRow
+import dev.mnascimentos.aureole.feature.home.components.appsdrawer.model.APPS_LIST_SCRUB_FADE_MS
 import dev.mnascimentos.aureole.feature.home.components.appsdrawer.model.AppsListMetrics
+import dev.mnascimentos.aureole.feature.home.components.appsdrawer.model.isShownWhileScrubbing
 import dev.mnascimentos.aureole.feature.home.model.HomeScreenActions
 import dev.mnascimentos.aureole.feature.home.model.LocalHomeActions
 import dev.mnascimentos.aureole.feature.home.model.MainUiState
@@ -45,6 +53,7 @@ import dev.mnascimentos.aureole.feature.home.model.MainUiState
 fun LazyListScope.appsListItems(
     uiState: MainUiState,
     actions: HomeScreenActions,
+    scrubLetter: Char? = null,
 ) {
     val filteredApps = uiState.filteredApps
     val isSearchQueryBlank = uiState.appliedSearchQuery.isBlank()
@@ -57,36 +66,64 @@ fun LazyListScope.appsListItems(
         val currentLetter = app.firstLetter
         val isFirstOfLetter = (index == 0) || (filteredApps[index - 1].firstLetter != currentLetter)
 
-        if (isFirstOfLetter && isSearchQueryBlank) {
-            AureoleSectionHeader(
-                title = currentLetter.toString(),
-                color = AureoleDS.colors.onSurfaceHigh,
-                modifier = Modifier.padding(
-                    top = AureoleDS.dimens.medium,
-                    bottom = AureoleDS.dimens.xSmall
+        ScrubFadedEntry(isShown = isShownWhileScrubbing(currentLetter, scrubLetter)) {
+            if (isFirstOfLetter && isSearchQueryBlank) {
+                AureoleSectionHeader(
+                    title = currentLetter.toString(),
+                    color = AureoleDS.colors.onSurfaceHigh,
+                    modifier = Modifier.padding(
+                        top = AureoleDS.dimens.medium,
+                        bottom = AureoleDS.dimens.xSmall
+                    )
+                )
+            }
+
+            val isFav = uiState.favoriteAppPackages.contains(app.packageName)
+            HomeAppItemRow(
+                app = app,
+                onClick = { actions.onAppClick(app) },
+                config = AppItemRowConfig(isFavorite = isFav),
+                actions = AppItemRowActions(
+                    onToggleFavorite = { actions.onToggleFavorite(it) },
+                    onEditFavoritesClick = { actions.onOpenFavoritePicker(null) },
+                    onAppInfoClick = { actions.onAppInfoClick(it) },
+                    onUninstallClick = { actions.onUninstallAppClick(it) }
                 )
             )
         }
-
-        val isFav = uiState.favoriteAppPackages.contains(app.packageName)
-        HomeAppItemRow(
-            app = app,
-            onClick = { actions.onAppClick(app) },
-            config = AppItemRowConfig(isFavorite = isFav),
-            actions = AppItemRowActions(
-                onToggleFavorite = { actions.onToggleFavorite(it) },
-                onEditFavoritesClick = { actions.onOpenFavoritePicker(null) },
-                onAppInfoClick = { actions.onAppInfoClick(it) },
-                onUninstallClick = { actions.onUninstallAppClick(it) }
-            )
-        )
     }
 
-    settingsListItem(actions)
+    settingsListItem(actions, isShown = isShownWhileScrubbing(firstLetter = null, scrubLetter = scrubLetter))
 }
 
-private fun LazyListScope.settingsListItem(actions: HomeScreenActions) {
+/**
+ * An entry of the apps list that fades out while the finger is on another letter of the alphabet. It keeps its
+ * room, so the section of the selected letter stays where the list put it.
+ */
+@Composable
+private fun ScrubFadedEntry(isShown: Boolean, content: @Composable ColumnScope.() -> Unit) {
+    val alpha by animateFloatAsState(
+        targetValue = if (isShown) 1f else 0f,
+        animationSpec = tween(APPS_LIST_SCRUB_FADE_MS),
+        label = "scrubEntryAlpha"
+    )
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .graphicsLayer { this.alpha = alpha },
+        content = content
+    )
+}
+
+private fun LazyListScope.settingsListItem(actions: HomeScreenActions, isShown: Boolean) {
     item(key = "aureole_settings_item", contentType = "settings_item") {
+        ScrubFadedEntry(isShown = isShown) { SettingsEntry(actions) }
+    }
+}
+
+@Composable
+private fun SettingsEntry(actions: HomeScreenActions) {
+    Column {
         AureoleDivider(
             modifier = Modifier.padding(
                 start = AureoleDS.dimens.medium,

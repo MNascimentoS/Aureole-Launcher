@@ -15,14 +15,19 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.isImeVisible
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -33,10 +38,12 @@ import dev.chrisbanes.haze.HazeState
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleLauncherTheme
 import dev.mnascimentos.aureole.core.designsystem.utils.AureolePreview
 import dev.mnascimentos.aureole.feature.home.components.appsdrawer.AppsListDrawer
+import dev.mnascimentos.aureole.feature.home.components.appsdrawer.model.scrubLetterFor
 import dev.mnascimentos.aureole.feature.home.components.onboarding.extensions.isScrubberHintVisible
 import dev.mnascimentos.aureole.feature.home.components.scrubber.CurvedAlphabetScrubber
 import dev.mnascimentos.aureole.feature.home.components.scrubber.model.ScrubberCallbacks
 import dev.mnascimentos.aureole.feature.home.components.scrubber.model.ScrubberOptions
+import dev.mnascimentos.aureole.feature.home.components.scrubber.model.homeScrubberBottomPadding
 import dev.mnascimentos.aureole.feature.home.model.AllAppsOpenSource
 import dev.mnascimentos.aureole.feature.home.model.AppsDrawerOverlayConfig
 import dev.mnascimentos.aureole.feature.home.model.DrawerDragState
@@ -53,6 +60,7 @@ fun BoxScope.HomeOverlaysContent(
     config: HomeOverlaysConfig,
     modifier: Modifier = Modifier
 ) {
+    var scrubLetter by remember { mutableStateOf<Char?>(null) }
     AppsDrawerOverlay(
         config = AppsDrawerOverlayConfig(
             isAllAppsDrawerOpen = config.uiState.isAllAppsDrawerOpen,
@@ -61,7 +69,8 @@ fun BoxScope.HomeOverlaysContent(
             listState = config.listState,
             hazeState = config.hazeState,
             onClose = config.actions.onAllAppsDrawerClose,
-            drawerDrag = config.drawerDrag
+            drawerDrag = config.drawerDrag,
+            scrubLetter = scrubLetter
         ),
         modifier = modifier
     )
@@ -80,7 +89,8 @@ fun BoxScope.HomeOverlaysContent(
                 listState = config.listState,
                 coroutineScope = config.coroutineScope,
                 actions = config.actions,
-                onExternalTouchYReset = config.onExternalTouchYReset
+                onExternalTouchYReset = config.onExternalTouchYReset,
+                onScrubLetterChange = { scrubLetter = it }
             ),
             modifier = Modifier.align(scrubberAlign)
         )
@@ -141,6 +151,7 @@ fun AppsDrawerOverlay(
             AppsListDrawer(
                 listState = config.listState,
                 hazeState = config.hazeState,
+                scrubLetter = config.scrubLetter,
                 modifier = Modifier.align(drawerAlign).drawerCloseDrag(config.listState, config.onClose),
             )
         }
@@ -177,6 +188,10 @@ fun ScrubberOverlay(
     modifier: Modifier = Modifier
 ) {
     var lastScrolledIndex by remember { mutableIntStateOf(-1) }
+    var scrubLetter by remember { mutableStateOf<Char?>(null) }
+    val onScrubLetterChange by rememberUpdatedState(config.onScrubLetterChange)
+    // The alphabet can leave mid scrub (the keyboard opens): the list goes back to all the apps.
+    DisposableEffect(Unit) { onDispose { onScrubLetterChange(null) } }
 
     CurvedAlphabetScrubber(
         alphabet = config.uiState.alphabet,
@@ -185,6 +200,10 @@ fun ScrubberOverlay(
             isGestureEnabled = config.uiState.isAllAppsDrawerOpen,
             externalTouchY = config.externalTouchY,
             isHintVisible = config.uiState.isScrubberHintVisible,
+            // Above the search button whatever the height of the navigation bar.
+            bottomPadding = homeScrubberBottomPadding(
+                WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+            ),
             isProminentSelection = true
         ),
         callbacks = ScrubberCallbacks(
@@ -193,6 +212,9 @@ fun ScrubberOverlay(
                 if (!config.uiState.isAllAppsDrawerOpen) {
                     config.actions.onAllAppsDrawerOpenFromEdge()
                 }
+                // While the finger is on the alphabet the list shows only the apps of its letter.
+                scrubLetter = scrubLetterFor(letter, scrubLetter, config.uiState.letterIndexMap)
+                onScrubLetterChange(scrubLetter)
                 config.uiState.letterIndexMap[letter]?.let { targetIndex ->
                     if (targetIndex != lastScrolledIndex) {
                         lastScrolledIndex = targetIndex
@@ -209,6 +231,8 @@ fun ScrubberOverlay(
             },
             onInteractionEnded = {
                 lastScrolledIndex = -1
+                scrubLetter = null
+                onScrubLetterChange(null)
                 config.onExternalTouchYReset()
             }
         ),

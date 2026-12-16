@@ -12,6 +12,12 @@ object ScrubberDimensions {
     val Spread = 80.dp
     val PaddingBottom = 112.dp
 
+    /**
+     * Room the search button of the apps list takes above the navigation bar, with a gap over it: the 56 dp
+     * button, its 16 dp margin and 8 dp of air.
+     */
+    val SearchButtonClearance = 80.dp
+
     /** Share of the screen height the scrubber column takes, anchored at the bottom. */
     const val SCRUBBER_HEIGHT_FRACTION = 0.55f
 
@@ -45,6 +51,13 @@ object ScrubberMotion {
     /** Extra scale the neighbours get at most; it fades with [ScrubberDimensions.GrowthSpread]. */
     const val NEIGHBOUR_GROWTH = 0.4f
 }
+
+/**
+ * Space under the letters of the home alphabet: [ScrubberDimensions.PaddingBottom], or more where the navigation
+ * bar is tall ([navigationBarBottom], the three buttons), so the last letter always ends above the search button.
+ */
+fun homeScrubberBottomPadding(navigationBarBottom: Dp): Dp =
+    maxOf(ScrubberDimensions.PaddingBottom, navigationBarBottom + ScrubberDimensions.SearchButtonClearance)
 
 data class ScrubberCallbacks(
     val onLetterSelected: (Char) -> Unit,
