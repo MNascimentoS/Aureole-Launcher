@@ -175,7 +175,6 @@ private fun ColumnRenderItem(
                     isBackgroundEnabled = config.isBackgroundEnabled,
                     onAppClick = { appInfo -> actions.onAppClick(appInfo) },
                     onLongClick = { actions.onOpenContainerAppBottomSheet(renderItem.appInfo, config.panelId) },
-                    itemColorRef = config.itemColorRef,
                     itemSpacing = config.itemSpacing
                 )
             )
@@ -283,7 +282,6 @@ private fun RowRenderItem(
                         isBackgroundEnabled = config.isBackgroundEnabled,
                         onAppClick = { appInfo -> actions.onAppClick(appInfo) },
                         onLongClick = { actions.onOpenContainerAppBottomSheet(renderItem.appInfo, config.panelId) },
-                        itemColorRef = config.itemColorRef,
                         itemSpacing = config.itemSpacing
                     )
                 )

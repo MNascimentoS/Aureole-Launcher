@@ -59,6 +59,7 @@ import dev.mnascimentos.aureole.feature.home.components.quickbutton.QuickButtonG
 import dev.mnascimentos.aureole.feature.home.components.quickbutton.model.QuickButtonGridItemCallbacks
 import dev.mnascimentos.aureole.feature.home.components.quickbutton.model.QuickButtonGridItemStyle
 import dev.mnascimentos.aureole.feature.home.components.quickbutton.model.displayTitle
+import dev.mnascimentos.aureole.feature.home.components.quickbutton.model.quickButtonGlassOf
 import dev.mnascimentos.aureole.feature.home.components.quickbutton.runQuickButtonAction
 import dev.mnascimentos.aureole.feature.home.model.LocalHomeActions
 
@@ -267,7 +268,6 @@ fun ContainerAppItem(
         FolderButtonMetrics.MediumSize
     }
     val cornerRadius = AureoleDS.dimens.radiusMedium
-    val imgPadding = if (isBackgroundEnabled) AureoleDS.dimens.borderMax else AureoleDS.dimens.minimal
 
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -280,9 +280,8 @@ fun ContainerAppItem(
                 .size(buttonSize)
                 .homeHold(appHold, customizeLabel = stringResource(R.string.home_menu_customize_home))
                 .semantics(mergeDescendants = true) {}
-                .clip(RoundedCornerShape(cornerRadius))
-                .background(containerItemColor(params.itemColorRef))
-                .padding(imgPadding),
+                // No tile behind the app and no gap around it: the icon fills the square (RF-07).
+                .clip(RoundedCornerShape(cornerRadius)),
             contentAlignment = Alignment.Center
         ) {
             AureoleAppIcon(
@@ -345,7 +344,11 @@ fun ContainerQuickButtonItem(
                     onAction = { runQuickButtonAction(context, actions, it) },
                     onLongPress = { actions.onOpenQuickButtonSettings(quickButtonModel.id) }
                 ),
-                style = QuickButtonGridItemStyle(shape = RoundedCornerShape(cornerRadius), appInfo = appInfo)
+                style = QuickButtonGridItemStyle(
+                    shape = RoundedCornerShape(cornerRadius),
+                    appInfo = appInfo,
+                    glass = quickButtonGlassOf(config.hazeState, uiState.isHazeEnabled, uiState.hazeOpacity)
+                )
             )
         }
 

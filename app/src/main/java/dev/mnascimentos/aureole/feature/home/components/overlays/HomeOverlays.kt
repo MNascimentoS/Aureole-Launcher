@@ -2,6 +2,7 @@ package dev.mnascimentos.aureole.feature.home.components.overlays
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.core.MutableTransitionState
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
@@ -43,6 +44,7 @@ import dev.mnascimentos.aureole.feature.home.model.DrawerMotion
 import dev.mnascimentos.aureole.feature.home.model.HomeOverlaysConfig
 import dev.mnascimentos.aureole.feature.home.model.ScrubberOverlayConfig
 import dev.mnascimentos.aureole.feature.home.model.drawerMotionFor
+import dev.mnascimentos.aureole.feature.home.model.shouldResetDrawerScroll
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -94,6 +96,14 @@ fun AppsDrawerOverlay(
     LaunchedEffect(config.isAllAppsDrawerOpen) {
         if (!config.isAllAppsDrawerOpen) drag?.onDrawerClosed()
     }
+    val visibleState = remember { MutableTransitionState(config.isAllAppsDrawerOpen) }
+    visibleState.targetState = config.isAllAppsDrawerOpen
+    // Closed and gone from the screen: the next opening starts at the first app (RF-02).
+    LaunchedEffect(visibleState.targetState, visibleState.currentState) {
+        if (shouldResetDrawerScroll(isOpen = visibleState.targetState, isStillVisible = visibleState.currentState)) {
+            config.listState.requestScrollToItem(0)
+        }
+    }
     // A drawer a swipe up already brought on screen appears in place: no slide of its own on top of the pull.
     val enterTransition = if (drag?.isEnterSkipped == true) {
         EnterTransition.None
@@ -112,7 +122,7 @@ fun AppsDrawerOverlay(
     }
 
     AnimatedVisibility(
-        visible = config.isAllAppsDrawerOpen,
+        visibleState = visibleState,
         enter = enterTransition,
         exit = exitTransition,
         modifier = modifier.fillMaxSize(),

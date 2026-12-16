@@ -41,8 +41,6 @@ data class ContainerAppItemParams(
     val onAppClick: (AppInfo) -> Unit,
     val isBackgroundEnabled: Boolean = false,
     val onLongClick: () -> Unit = {},
-    /** Background of the app tile; null: none. */
-    val itemColorRef: ThemeColorRef? = CONTAINER_ITEM_THEME_REF,
     val itemSpacing: ContainerItemSpacing = ContainerItemSpacing.NORMAL,
 )
 
