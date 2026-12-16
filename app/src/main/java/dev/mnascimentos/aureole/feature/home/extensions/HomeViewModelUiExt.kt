@@ -55,5 +55,10 @@ fun HomeViewModel.setAllAppsDrawerOpen(open: Boolean, source: AllAppsOpenSource 
 }
 
 fun HomeViewModel.setShowCustomizeBottomSheet(show: Boolean) {
-    updateUiState { it.copy(showCustomizeBottomSheet = show) }
+    updateUiState { it.copy(showCustomizeBottomSheet = show, isCustomizeLeaving = false) }
+}
+
+/** While the Customize leaves, back and the swipes are the home's again, even with its Undo on screen. */
+fun HomeViewModel.setCustomizeLeaving(isLeaving: Boolean) {
+    updateUiState { it.copy(isCustomizeLeaving = isLeaving && it.showCustomizeBottomSheet) }
 }

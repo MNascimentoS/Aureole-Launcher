@@ -9,7 +9,7 @@ Antes de criar um composable, procure aqui. Regras em `agents/aureole_components
 | AureoleMenuListSheet | composable/menu/AureoleMenuSheet.kt | Menu em lista vertical; destrutivos vão ao fim, em vermelho | title, onDismiss, params: MenuSheetParams, entries(dismiss) | Padrão para todo menu de ações |
 | AureoleMenuSheet | composable/menu/AureoleMenuSheet.kt | Base do menu com header e conteúdo livre | title, onDismiss, params, content(dismiss) | Só se o conteúdo não for lista de `MenuEntry` |
 | AureoleMenuEntries | composable/menu/AureoleMenuEntries.kt | Renderiza `MenuEntry` (Row, Section, Divider, Content); `internal` | entries | Já vem dentro dos dois acima |
-| AureoleMenuRow / SectionLabel / Note | composable/menu/AureoleMenuRows.kt | Linha, rótulo de seção e nota. Ícone centrado nos textos; `MenuRowParams.iconAlignment = Alignment.Top` põe o topo do ícone no topo do título (chevron segue centrado) | MenuRowParams, text | Via `MenuEntry`; avulso só em layout próprio |
+| AureoleMenuRow / SectionLabel / Note | composable/menu/AureoleMenuRows.kt | Linha, rótulo de seção e nota. Ícone centrado nos textos; `MenuRowParams.iconAlignment = Alignment.Top` põe o topo do ícone no topo do título (chevron segue centrado). O rótulo vai para a direita no modo canhoto | MenuRowParams, text | Via `MenuEntry`; avulso só em layout próprio |
 | AureoleRadioRow | composable/menu/AureoleRadioRow.kt | Linha de escolha única | - | Escolha única em lista (ação do atalho) |
 | AureoleSwitchRow | composable/menu/AureoleSwitchRow.kt | Linha com switch; `SwitchRowParams.titleStyle = SECTION_LABEL` escreve o título como rótulo de seção, sem caixa alta (só "Peso do relógio"); `hasSideInset = false` tira o recuo de 4 dp dos lados (só na sheet "Fonte do relógio") | SwitchRowParams | Toggle dentro de menu/sheet |
 | OverlaySheetHeader (+Logo) | core/designsystem/components/OverlaySheetHeader.kt | Cabeçalho de toda sheet; `internal`, token `sheetHeaderGap` | título, modifier, ação opcional | Sempre; ajuste aqui, nunca numa sheet só |
@@ -93,6 +93,7 @@ Antes de criar um composable, procure aqui. Regras em `agents/aureole_components
 | AureolePreviewFrame | composable/preview/AureolePreviewFrame.kt | Moldura de previews |
 | `previewFitScale` | composable/preview/model/PreviewFit.kt | Escala da prévia de um componente medido na home (1 se cabe, nunca cresce) |
 | AureoleMiniHome | composable/minihome/AureoleMiniHome.kt | Mini preview da home |
+| HomePreviewMiniature, HomeMiniature | feature/home/components/minihome/ | A home de verdade em miniatura nas prévias de Aparência (`preview-home-real`): aparelho em retrato mostra a home em paisagem e vice-versa (`homeMiniatureFrame`), desenhada no tamanho real e reduzida com `graphicsLayer`; `MainUiState.miniatureState` liga `isMiniature` (widgets viram `WidgetPlaceholder`, bordas sem lado da câmera: `HomeEdgeLayout.forMiniature`). Sem home no escopo (onboarding), cai na amostra `AureoleMiniHome`. Fundo por `MiniHomeBackdrop` (`composable/minihome/model/`) | — | Prévia de sheet de aparência aberta sobre a home |
 | ProvideHomeUiState | composable/HomeUiStateProvider.kt | Provê `MainUiState` em previews/testes |
 | SettingsToggleItem, SettingsMenuItem, SettingsActionItem, SettingsHugeTitle | composable/SettingsComponents.kt | Itens da tela de Configurações |
 

@@ -22,6 +22,7 @@ import dev.mnascimentos.aureole.feature.home.model.MainUiState
 import dev.mnascimentos.aureole.feature.home.model.createDefaultHomeScreenActions
 import dev.mnascimentos.aureole.feature.home.model.estimatedSheet
 import dev.mnascimentos.aureole.testing.closeOverlayWithBack
+import dev.mnascimentos.aureole.testing.pressSystemBack
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNotNull
@@ -104,6 +105,25 @@ class CustomizeBottomSheetTest {
 
         assertTrue(editModeEntered)
         assertTrue(dismissed)
+    }
+
+    @Test
+    fun `back frees the home as the sheet starts to slide out, before it is gone`() {
+        var isLeaving: Boolean? = null
+        var dismissed = false
+        show(
+            createDefaultHomeScreenActions().copy(onCustomizeLeaving = { isLeaving = it }),
+            onDismiss = { dismissed = true }
+        )
+        composeTestRule.waitForIdle()
+        assertEquals(false, isLeaving)
+
+        composeTestRule.mainClock.autoAdvance = false
+        composeTestRule.pressSystemBack()
+        composeTestRule.mainClock.advanceTimeBy(FEW_FRAMES_MS)
+
+        assertEquals(true, isLeaving)
+        assertEquals(false, dismissed)
     }
 
     @Test
@@ -296,6 +316,7 @@ class CustomizeBottomSheetTest {
         const val OPEN_MS = 400L
         const val DISMISS_WAIT_MS = 500L
         const val CLOCK_SENTENCE = "Shows the time, the date and a greeting"
+        const val FEW_FRAMES_MS = 64L
         val ROWS_IN_ORDER = listOf("Layout", "Appearance", "Behavior", "Add widgets to home", "Settings")
     }
 

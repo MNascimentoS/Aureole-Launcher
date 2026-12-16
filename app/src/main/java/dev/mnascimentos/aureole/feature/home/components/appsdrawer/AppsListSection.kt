@@ -68,6 +68,7 @@ fun AppsListDrawer(
     listState: LazyListState,
     modifier: Modifier = Modifier,
     hazeState: HazeState? = null,
+    scrubLetter: () -> Char? = { null },
 ) {
     val uiState = LocalHomeUiState.current
     val actions = LocalHomeActions.current
@@ -116,7 +117,7 @@ fun AppsListDrawer(
             if (uiState.isAppsLoading) {
                 item(key = "apps_loading", contentType = "skeleton") { AppListSkeletonComponent() }
             } else {
-                appsListItems(uiState, actions)
+                appsListItems(uiState, actions, scrubLetter)
             }
         }
 

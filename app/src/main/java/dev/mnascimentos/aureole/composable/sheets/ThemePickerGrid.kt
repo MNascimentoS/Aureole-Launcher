@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyGridScope
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
@@ -31,10 +32,10 @@ import dev.mnascimentos.aureole.core.designsystem.utils.fadingEdges
 
 /**
  * Sheet body of the palette and font pickers: a small uppercase section label above a grid with
- * `params.columns` columns, and the optional footer below it. The label stays on the left in both hands.
- * The grid scrolls when it is taller than the sheet. Inside an overlay sheet it always reports to the title band
- * (the label sits in the band, clock-round-10 D-20 A) and fades only at the bottom; elsewhere it fades when
- * `params.fadesEdges`.
+ * `params.columns` columns, and the optional footer below it. The label stays on the left in both hands and is
+ * the first row of the grid: it scrolls away with it instead of staying under the title (preview-home-real D-04,
+ * which replaces clock-round-10 D-20 A). The grid scrolls when it is taller than the sheet; inside an overlay sheet
+ * it always fades at its edges, elsewhere when `params.fadesEdges`.
  */
 @Composable
 internal fun ThemePickerGrid(
@@ -43,7 +44,6 @@ internal fun ThemePickerGrid(
     items: LazyGridScope.() -> Unit
 ) {
     Column(modifier = modifier.fillMaxWidth()) {
-        if (params.showsLabel) ThemePickerGridLabel(text = params.label)
         val gridState = rememberLazyGridState()
         val inSheet = LocalSheetTitleBand.current != null
         LazyVerticalGrid(
@@ -60,7 +60,15 @@ internal fun ThemePickerGrid(
                         Modifier
                     }
                 ),
-            content = items
+            content = {
+                // The label scrolls away with the grid: it is its first row, not part of the header.
+                if (params.showsLabel) {
+                    item(key = LABEL_KEY, span = { GridItemSpan(maxLineSpan) }, contentType = LABEL_KEY) {
+                        ThemePickerGridLabel(text = params.label)
+                    }
+                }
+                items()
+            }
         )
         params.footer?.invoke()
     }
@@ -85,6 +93,7 @@ internal fun ThemePickerGridLabel(text: String, modifier: Modifier = Modifier) {
 }
 
 private const val SECTION_LABEL_SPACING_SP = 0.8f
+private const val LABEL_KEY = "theme_picker_grid_label"
 private const val PREVIEW_GRID_COLUMNS = 3
 private const val PREVIEW_GRID_HEIGHT_MULTIPLIER = 3
 

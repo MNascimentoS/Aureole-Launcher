@@ -39,7 +39,6 @@ import dev.mnascimentos.aureole.feature.home.components.overlays.model.Customize
 import dev.mnascimentos.aureole.feature.home.components.overlays.model.CustomizeSettingsRequest
 import dev.mnascimentos.aureole.feature.home.components.overlays.model.CustomizeSheetOptions
 import dev.mnascimentos.aureole.feature.home.components.overlays.model.customizeShowcaseProgress
-import dev.mnascimentos.aureole.feature.home.model.HomeCustomizeMotion
 import dev.mnascimentos.aureole.feature.home.model.HomeHoldRing
 import dev.mnascimentos.aureole.feature.home.model.HomeScreenActions
 import dev.mnascimentos.aureole.feature.home.model.MainUiState
@@ -85,12 +84,13 @@ fun CustomizeBottomSheet(
         onDismissRequest = onDismissRequest
     )
 
-    RecedeHome(motion = motion, isReceded = isVisible)
+    val isUp = isVisible && page.hasBackdrop(frame)
+    ShareHome(actions = actions, isReceded = isVisible, isCovered = isUp)
     val isFlooding = rememberCustomizeFlood(ring = motion?.ring, isVisible = isVisible)
 
     CompositionLocalProvider(LocalLeftHanded provides uiState.isLeftHandedMode) {
         Box(modifier = modifier.fillMaxSize()) {
-            CustomizeBackdrop(isVisible && page.hasBackdrop(frame), isFlooding, motion?.ring)
+            CustomizeBackdrop(isUp, isFlooding, motion?.ring)
             CustomizeOverlay(
                 uiState = uiState,
                 actions = actions,
@@ -134,9 +134,14 @@ fun CustomizeBottomSheet(
     }
 }
 
-/** The home steps back while the Customize is up, and comes forward as it starts to close (D-32). */
+/**
+ * The home steps back while the Customize is up, and comes forward as it starts to close (D-32). Once nothing covers
+ * it ([isCovered]), back and the swipes are its own again, even if only the Undo is left of the Customize (D-57).
+ */
 @Composable
-private fun RecedeHome(motion: HomeCustomizeMotion?, isReceded: Boolean) {
+private fun ShareHome(actions: HomeScreenActions, isReceded: Boolean, isCovered: Boolean) {
+    val motion = actions.customizeMotion
+    LaunchedEffect(isCovered) { actions.onCustomizeLeaving(!isCovered) }
     DisposableEffect(motion, isReceded) {
         motion?.isReceded = isReceded
         onDispose { motion?.isReceded = false }

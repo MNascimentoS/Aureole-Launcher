@@ -64,6 +64,14 @@ class MainUiStateOverlayTest {
     }
 
     @Test
+    fun `when the Customize is leaving, the home is already the one in front`() {
+        val leaving = MainUiState(showCustomizeBottomSheet = true, isCustomizeLeaving = true)
+
+        assertFalse(leaving.isOverlayActive)
+        assertTrue(leaving.copy(isAllAppsDrawerOpen = true).isOverlayActive)
+    }
+
+    @Test
     fun `when a stack has widgets, should return them`() {
         val state = MainUiState(widgetStacks = mapOf("stack_a" to listOf(3, 4)), topWidgetIds = listOf(9))
 

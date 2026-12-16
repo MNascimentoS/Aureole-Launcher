@@ -29,6 +29,7 @@ class HomeSettingsKeyTest {
             base.copy(homeButtonOpensAllApps = !base.homeButtonOpensAllApps),
             base.copy(isLeftHandedMode = !base.isLeftHandedMode),
             base.copy(isAlphabetScrubberDisabled = !base.isAlphabetScrubberDisabled),
+            base.copy(isAllAppsShownWhileScrubbing = !base.isAllAppsShownWhileScrubbing),
             base.copy(isSwipeUpAllAppsEnabled = !base.isSwipeUpAllAppsEnabled),
             base.copy(isSwipeDownNotificationsEnabled = !base.isSwipeDownNotificationsEnabled),
             base.copy(headerOffsetPercent = base.headerOffsetPercent + 1)

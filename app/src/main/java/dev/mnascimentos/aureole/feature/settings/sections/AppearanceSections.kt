@@ -87,6 +87,7 @@ private fun ThemeGroup(
                 title = stringResource(R.string.settings_appearance_themed_icons),
                 checked = uiState.isThemedAppIconsEnabled,
                 onCheckedChange = { actions.onToggleThemedAppIcons() },
+                description = stringResource(R.string.settings_appearance_themed_icons_description),
                 icon = { m, c -> AureoleDS.icons.AppSelect(modifier = m, tint = c) }
             )
         )

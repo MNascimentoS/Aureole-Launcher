@@ -8,6 +8,7 @@ import androidx.compose.ui.unit.Dp
 import dev.chrisbanes.haze.HazeState
 import dev.mnascimentos.aureole.core.data.model.LauncherItemState
 import dev.mnascimentos.aureole.feature.home.components.favorites.model.FavoritesListConfig
+import dev.mnascimentos.aureole.feature.home.components.scrubber.model.ScrubberDimensions
 import dev.mnascimentos.aureole.feature.home.components.widgets.model.StackedWidgetConfig
 import kotlinx.coroutines.CoroutineScope
 
@@ -18,6 +19,8 @@ data class HomeDragParams(
     val screenWidthPx: Float,
     val isAllAppsDrawerOpen: Boolean,
     val density: Density,
+    /** Space under the letters of the alphabet, the same the scrubber is laid out with. */
+    val scrubberBottomPadding: Dp = ScrubberDimensions.PaddingBottom,
     val onAllAppsDrawerOpen: () -> Unit,
     val onExpandNotificationShade: () -> Unit,
     /** The swipe down may open the shade now (toggle on, nothing in front, not editing): see `SwipeDownConditions`. */
@@ -36,11 +39,17 @@ data class HomeDragParams(
 
 data class ScrubberOverlayConfig(
     val uiState: MainUiState,
-    val externalTouchY: Float,
+    /**
+     * Y of the finger the home hands over, -1 for none. A read, not a value: only the alphabet follows the finger,
+     * the home and the apps list are not composed again on every move.
+     */
+    val externalTouchY: () -> Float,
     val listState: LazyListState,
     val coroutineScope: CoroutineScope,
     val actions: HomeScreenActions,
     val onExternalTouchYReset: () -> Unit,
+    /** The letter under the finger changed; null when the finger leaves the alphabet. */
+    val onScrubLetterChange: (Char?) -> Unit = {},
 )
 
 data class HomeOverlaysConfig(
@@ -48,7 +57,7 @@ data class HomeOverlaysConfig(
     val actions: HomeScreenActions,
     val listState: LazyListState,
     val hazeState: HazeState,
-    val externalTouchY: Float,
+    val externalTouchY: () -> Float,
     val coroutineScope: CoroutineScope,
     val screenHeightPx: Float,
     val appWidgetHost: AppWidgetHost? = null,
@@ -64,7 +73,7 @@ data class HomeScreenBodyConfig(
     val favListState: LazyListState,
     val listState: LazyListState,
     val hazeState: HazeState,
-    val externalTouchY: Float,
+    val externalTouchY: () -> Float,
     val coroutineScope: CoroutineScope,
     val screenHeightPx: Float,
     val onExternalTouchYReset: () -> Unit,
@@ -78,7 +87,12 @@ data class AppsDrawerOverlayConfig(
     val listState: LazyListState,
     val hazeState: HazeState,
     val onClose: () -> Unit,
-    val drawerDrag: DrawerDragState? = null
+    val drawerDrag: DrawerDragState? = null,
+    /**
+     * Letter under the finger on the alphabet: the list shows only its apps; null shows them all. Read while
+     * drawing, so a new letter redraws the entries without composing the list again.
+     */
+    val scrubLetter: () -> Char? = { null }
 )
 
 data class GridItemContentParams(

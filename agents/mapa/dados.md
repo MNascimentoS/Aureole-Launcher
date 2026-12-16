@@ -65,7 +65,7 @@ Caminhos relativos a `app/src/main/java/dev/mnascimentos/aureole/` (`M/`). Não 
 | Onde | O que |
 |---|---|
 | core/data/receiver/PackageReceiver | Receiver (manifest) de PACKAGE_ADDED/REMOVED/CHANGED/REPLACED; chama `syncPackage`/`removePackage` |
-| core/data/cache/IconCache | LruCache de 100 + PNG em `cacheDir`; é a `ThemedGlyphSource` dos apps: o glifo temático de cada um fica em `ThemedGlyphStore` (`cache/ThemedGlyphStore.kt`, `<pacote>.glyph1.png` + memória), desenhado uma vez do ícone do sistema por `ThemedGlyphRenderer`; regra pura em `core/data/model/ThemedGlyph.kt` (o que se destaca do fundo, placa descontada, segundo tom) com `GlyphPalette`, `GlyphCut` e `GlyphTones` |
+| core/data/cache/IconCache | LruCache de 100 + PNG em `cacheDir`; é a `ThemedGlyphSource` dos apps: o glifo temático de cada um fica em `ThemedGlyphStore` (`cache/ThemedGlyphStore.kt`, `<pacote>.glyph5.png` + memória), desenhado uma vez do ícone do sistema por `ThemedGlyphRenderer`; regra pura em `core/data/model/ThemedGlyph.kt` (o que se destaca do fundo, placa descontada, segundo tom) com `GlyphPalette`, `GlyphCut` e `GlyphTones` |
 | core/image/ | `BlurredWallpaperCache`, `StackBlur`, `WallpaperPreviewBlur`, `PreviewBlurMath`, `WallpaperRenderer` |
 | core/network/ | `ApiClient` (TLS pinning), `SpkiPinValidator`, `model/TlsPinConfig.kt` |
 | core/telemetry/TelemetryLogger | Interface + `DefaultTelemetryLogger` |

@@ -28,6 +28,7 @@ import dev.mnascimentos.aureole.feature.home.HomeViewModel
 import dev.mnascimentos.aureole.feature.home.components.onboarding.model.OnboardingUiState
 import dev.mnascimentos.aureole.feature.home.model.HomeRepositories
 import dev.mnascimentos.aureole.feature.home.model.HomeScreenActions
+import dev.mnascimentos.aureole.feature.home.model.isHomeOverlayActive
 import dev.mnascimentos.aureole.feature.settings.SettingsActivity
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -156,6 +157,23 @@ class HomeActionsFactoryTest {
         val closed = viewModel.uiState.value
         assertFalse(closed.showCustomizeBottomSheet)
         assertFalse(closed.showAddContainerDialog)
+    }
+
+    @Test
+    fun `while the Customize leaves, back is the home's again, and opening it anew takes it back`() {
+        val actions = actions()
+        actions.onOpenCustomizeBottomSheet()
+
+        actions.onCustomizeLeaving(true)
+        assertTrue(viewModel.uiState.value.showCustomizeBottomSheet)
+        assertFalse(viewModel.uiState.value.isHomeOverlayActive)
+
+        actions.onOpenCustomizeBottomSheet()
+        assertTrue(viewModel.uiState.value.isHomeOverlayActive)
+
+        actions.onCloseCustomizeBottomSheet()
+        actions.onCustomizeLeaving(true)
+        assertFalse(viewModel.uiState.value.isCustomizeLeaving)
     }
 
     @Test

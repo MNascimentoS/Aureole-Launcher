@@ -55,6 +55,17 @@ internal fun PackageManager.systemShortcutPackage(target: String): String? {
         ?: queryIntentActivities(intent, 0).firstOrNull()?.activityInfo?.packageName
 }
 
+/**
+ * Packages of every app that answers the system shortcut [target] on this device, the default one first; empty when
+ * none does. With no default set the system answers with its chooser, which is not an app: the others come after it.
+ */
+internal fun PackageManager.systemShortcutPackages(target: String): List<String> {
+    val intent = systemIntentFor(target) ?: return emptyList()
+    val default = resolveActivity(intent, PackageManager.MATCH_DEFAULT_ONLY)?.activityInfo?.packageName
+    val others = queryIntentActivities(intent, 0).mapNotNull { it.activityInfo?.packageName }
+    return (listOfNotNull(default) + others).distinct()
+}
+
 /** String of the shortcut's name, or null for an "open app" shortcut (named after the app) and unknown targets. */
 @StringRes
 internal fun ShortcutAction.nameRes(): Int? = when (type) {

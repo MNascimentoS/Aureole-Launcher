@@ -1,7 +1,6 @@
 package dev.mnascimentos.aureole.feature.home.components.containers.folder
 
 import android.content.ComponentName
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -20,7 +19,6 @@ import androidx.core.graphics.drawable.toDrawable
 import dev.mnascimentos.aureole.composable.appitem.AureoleAppIcon
 import dev.mnascimentos.aureole.composable.appitem.model.AureoleAppIconParams
 import dev.mnascimentos.aureole.composable.dialogs.FolderGlyph
-import dev.mnascimentos.aureole.composable.dialogs.folderOwnColor
 import dev.mnascimentos.aureole.composable.dialogs.model.FolderButtonMetrics
 import dev.mnascimentos.aureole.core.data.model.AppFolder
 import dev.mnascimentos.aureole.core.data.model.AppInfo
@@ -36,7 +34,9 @@ private const val GRID_COLS = 3
 fun FolderMiniGridPreview(
     folder: AppFolder,
     allApps: List<AppInfo>,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    /** Themed icons are on: the apps of the preview are drawn as their themed glyph, like the apps of the group. */
+    isThemed: Boolean = false
 ) {
     val folderApps = remember(folder.appPackageNames, allApps) {
         folder.appPackageNames.take(MAX_PREVIEW_APPS).mapNotNull { pkg ->
@@ -47,15 +47,15 @@ fun FolderMiniGridPreview(
     Box(
         modifier = modifier
             .size(FolderButtonMetrics.SmallSize)
+            // No background of its own: the button it is in draws the one of the items of the group.
             .clip(RoundedCornerShape(AureoleDS.dimens.radiusMedium))
-            .background(folderOwnColor(folder) ?: AureoleDS.colors.surfaceVariant.copy(alpha = 0.85f))
             .padding(AureoleDS.dimens.borderMax),
         contentAlignment = Alignment.Center
     ) {
         if (folderApps.isEmpty()) {
             EmptyFolderMiniGridPreview(folder = folder)
         } else {
-            PopulatedFolderMiniGrid(folderApps = folderApps)
+            PopulatedFolderMiniGrid(folderApps = folderApps, isThemed = isThemed)
         }
     }
 }
@@ -71,32 +71,32 @@ private fun EmptyFolderMiniGridPreview(folder: AppFolder) {
 }
 
 @Composable
-private fun PopulatedFolderMiniGrid(folderApps: List<AppInfo>) {
+private fun PopulatedFolderMiniGrid(folderApps: List<AppInfo>, isThemed: Boolean) {
     Column(
         verticalArrangement = Arrangement.spacedBy(AureoleDS.dimens.minimal),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         for (row in 0 until GRID_ROWS) {
-            FolderMiniGridRow(row = row, folderApps = folderApps)
+            FolderMiniGridRow(row = row, folderApps = folderApps, isThemed = isThemed)
         }
     }
 }
 
 @Composable
-private fun FolderMiniGridRow(row: Int, folderApps: List<AppInfo>) {
+private fun FolderMiniGridRow(row: Int, folderApps: List<AppInfo>, isThemed: Boolean) {
     Row(
         horizontalArrangement = Arrangement.spacedBy(AureoleDS.dimens.minimal),
         verticalAlignment = Alignment.CenterVertically
     ) {
         for (col in 0 until GRID_COLS) {
             val index = row * GRID_COLS + col
-            FolderMiniGridCell(app = folderApps.getOrNull(index))
+            FolderMiniGridCell(app = folderApps.getOrNull(index), isThemed = isThemed)
         }
     }
 }
 
 @Composable
-private fun FolderMiniGridCell(app: AppInfo?) {
+private fun FolderMiniGridCell(app: AppInfo?, isThemed: Boolean) {
     if (app == null) {
         Spacer(modifier = Modifier.size(AureoleDS.dimens.xSmall))
         return
@@ -105,7 +105,12 @@ private fun FolderMiniGridCell(app: AppInfo?) {
     AureoleAppIcon(
         app = app,
         size = AureoleDS.dimens.xSmall,
-        params = AureoleAppIconParams(legacyShape = CircleShape, contentDescription = app.label)
+        params = AureoleAppIconParams(
+            isThemed = isThemed,
+            showThemedBox = false,
+            legacyShape = CircleShape,
+            contentDescription = app.label
+        )
     )
 }
 

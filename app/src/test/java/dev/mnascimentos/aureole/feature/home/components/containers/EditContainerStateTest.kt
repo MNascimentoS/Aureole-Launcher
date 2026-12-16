@@ -262,7 +262,8 @@ class EditContainerStateTest {
         assertEquals("Horizontal", model.orientation)
         assertEquals(listOf("com.app"), model.appPackageNames)
         assertEquals(1, model.folders.size)
-        assertTrue(model.folders[0].displayAsGrid)
+        // How a folder shows closed is its own choice now: the group does not write over it.
+        assertEquals(folder.displayAsGrid, model.folders[0].displayAsGrid)
         assertEquals(2, model.items.size)
         assertEquals(0, model.items[0].orderIndex)
         assertEquals(1, model.items[1].orderIndex)

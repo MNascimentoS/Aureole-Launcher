@@ -92,6 +92,8 @@
     <string name="settings_behavior_home_opens_all_apps">Home opens all apps</string>
     <string name="settings_behavior_all_apps_left_side">All apps on left side</string>
     <string name="settings_behavior_disable_alphabet_scrubber">Disable alphabet scrubber</string>
+    <string name="settings_behavior_all_apps_while_scrubbing">Show all apps while scrolling the alphabet</string>
+    <string name="settings_behavior_all_apps_while_scrubbing_description">When off, the list shows only the apps of the letter under your finger</string>
     <string name="settings_behavior_swipe_up_all_apps">Swipe up for all apps</string>
     <string name="settings_behavior_swipe_down_notifications">Swipe down for notifications</string>
     <string name="settings_behavior_check_for_updates">Check for updates</string>
@@ -107,6 +109,7 @@
     <string name="settings_appearance_color_palette">Color palette</string>
     <string name="settings_appearance_hide_sheet_handle">Hide sheet drag handle</string>
     <string name="settings_appearance_themed_icons">Themed icons</string>
+    <string name="settings_appearance_themed_icons_description">Changes app icon colors to your theme colors</string>
     <string name="settings_appearance_image_scale">Image scale</string>
     <string name="settings_appearance_custom_framing">Custom framing</string>
     <string name="undo_wallpaper_adjusted">Background photo adjusted</string>
@@ -594,6 +597,9 @@
     <string name="home_folder_letter_note">The first letter of the name, in the theme font. It changes with the name.</string>
     <string name="home_folder_emoji_more">Another emoji</string>
     <string name="home_folder_emoji_hint">Type an emoji</string>
+    <string name="home_folder_display_label">How the folder looks when closed</string>
+    <string name="home_folder_display_preview">App preview</string>
+    <string name="home_folder_display_icon">Folder icon</string>
     <string name="home_folder_color">Folder color</string>
     <string name="home_folder_create_pick_apps">Create and pick apps</string>
     <string name="home_shortcut_name_all_apps">All apps</string>
@@ -677,8 +683,9 @@
     <string name="home_container_group_tab_appearance">Appearance</string>
     <string name="home_container_group_tab_bar_description">Group tabs</string>
     <string name="home_container_group_color_background">Group background</string>
-    <string name="home_container_group_color_item">Background of each item</string>
-    <string name="home_container_group_color_subtitle">Only for this group</string>
+    <string name="home_container_group_color_item">Each item\'s background</string>
+    <string name="home_container_group_color_item_label">Item color</string>
+    <string name="home_container_group_color_background_label">Group color</string>
     <string name="home_container_group_align_top">Top</string>
     <string name="home_container_group_align_center">Center</string>
     <string name="home_container_group_align_bottom">Bottom</string>
@@ -718,10 +725,6 @@
     <string name="home_container_group_spacing_tight">Tight</string>
     <string name="home_container_group_spacing_normal">Normal</string>
     <string name="home_container_group_spacing_wide">Wide</string>
-    <string name="home_container_group_folders_label">FOLDERS IN THE GROUP</string>
-    <string name="home_container_group_folders_help">How a folder looks when closed</string>
-    <string name="home_container_group_folders_preview">App preview</string>
-    <string name="home_container_group_folders_icon">Folder icon</string>
     <string name="home_container_group_show_names">Show names</string>
     <string name="home_container_group_expand_cell">Fill the whole cell</string>
     <string name="home_container_tip_step">Tip %1$d of %2$d</string>

@@ -14,6 +14,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import dev.chrisbanes.haze.HazeState
 import dev.mnascimentos.aureole.composable.LocalHomeUiState
 import dev.mnascimentos.aureole.composable.dialogs.model.FolderButtonMetrics
 import dev.mnascimentos.aureole.core.data.model.LauncherItemState
@@ -26,6 +27,7 @@ import dev.mnascimentos.aureole.feature.home.components.containers.folder.Contai
 import dev.mnascimentos.aureole.feature.home.components.quickbutton.model.QuickButtonGridItemCallbacks
 import dev.mnascimentos.aureole.feature.home.components.quickbutton.model.QuickButtonGridItemStyle
 import dev.mnascimentos.aureole.feature.home.components.quickbutton.model.displayTitle
+import dev.mnascimentos.aureole.feature.home.components.quickbutton.model.quickButtonGlassOf
 import dev.mnascimentos.aureole.feature.home.components.quickbutton.model.systemIntentFor
 import dev.mnascimentos.aureole.feature.home.model.HomeScreenActions
 import dev.mnascimentos.aureole.util.IntentUtils
@@ -35,7 +37,8 @@ import timber.log.Timber
 fun GridQuickButtonContent(
     item: LauncherItemState,
     actions: HomeScreenActions,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    hazeState: HazeState? = null
 ) {
     val context = LocalContext.current
     val uiState = LocalHomeUiState.current
@@ -61,7 +64,10 @@ fun GridQuickButtonContent(
                     onAction = { runQuickButtonAction(context, actions, it) },
                     onLongPress = { actions.onOpenQuickButtonSettings(item.id) }
                 ),
-                style = QuickButtonGridItemStyle(appInfo = appInfo)
+                style = QuickButtonGridItemStyle(
+                    appInfo = appInfo,
+                    glass = quickButtonGlassOf(hazeState, uiState.isHazeEnabled, uiState.hazeOpacity)
+                )
             )
         }
         if (model.appearance.showLabel) {

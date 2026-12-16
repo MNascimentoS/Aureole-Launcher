@@ -76,7 +76,8 @@ class ContainerRepository(
         val itemEntities = itemMapper.buildItemEntities(panel)
 
         panel.folders.forEach { folder ->
-            val folderWithPanelId = folder.copy(panelId = panel.id, displayAsGrid = panel.isGridFolderEnabled)
+            // Each folder keeps how it shows closed: it is the folder's own choice now, not the group's.
+            val folderWithPanelId = folder.copy(panelId = panel.id)
             folderDao.insertFolder(folderWithPanelId)
         }
 

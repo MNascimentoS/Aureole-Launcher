@@ -7,6 +7,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import dev.mnascimentos.aureole.R
 import dev.mnascimentos.aureole.composable.minihome.AureoleMiniHome
+import dev.mnascimentos.aureole.composable.minihome.model.MiniHomeBackdrop
 import dev.mnascimentos.aureole.composable.minihome.model.MiniHomeFavoritesLayout
 import dev.mnascimentos.aureole.composable.minihome.sampleMiniHomeContent
 import dev.mnascimentos.aureole.composable.sheets.model.AutoSaveOverlayParams
@@ -19,6 +20,7 @@ import dev.mnascimentos.aureole.core.designsystem.theme.AureoleDS
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleLauncherTheme
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleThemeConfig
 import dev.mnascimentos.aureole.core.designsystem.utils.AureolePreview
+import dev.mnascimentos.aureole.feature.home.components.minihome.HomePreviewMiniature
 
 /**
  * Overlay shared by the palette and font sheets: a mini-home above the sheet and nothing below it. The mini-home
@@ -48,11 +50,19 @@ internal fun ThemePreviewOverlay(
             ),
             modifier = modifier,
             preview = {
-                AureoleMiniHome(
-                    content = params.miniHome ?: sampleMiniHomeContent(),
-                    layout = MiniHomeFavoritesLayout(isLeftHanded = isLeftHanded, themedIcons = params.themedIcons),
-                    modifier = Modifier.align(Alignment.Center)
-                )
+                val sample: @Composable (Modifier) -> Unit = { sampleModifier ->
+                    AureoleMiniHome(
+                        content = params.miniHome ?: sampleMiniHomeContent(),
+                        layout = MiniHomeFavoritesLayout(isLeftHanded = isLeftHanded, themedIcons = params.themedIcons),
+                        modifier = sampleModifier
+                    )
+                }
+                // A sheet with its own sample (the onboarding) keeps it; the others show the home the user built.
+                if (params.miniHome != null) {
+                    sample(Modifier.align(Alignment.Center))
+                } else {
+                    HomePreviewMiniature(MiniHomeBackdrop(), Modifier.align(Alignment.Center), sample)
+                }
             },
             bottomExtra = bottomBar,
             content = content

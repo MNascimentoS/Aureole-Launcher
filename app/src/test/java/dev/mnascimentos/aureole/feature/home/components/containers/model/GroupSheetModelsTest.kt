@@ -86,7 +86,7 @@ class GroupSheetModelsTest {
     fun `back from a page should return to the tab it came from`() {
         val nav = GroupSheetNav()
         nav.selectTab(GroupTab.APPEARANCE)
-        nav.open(GroupSheetPage.Color(GroupColorTarget.ITEM))
+        nav.open(GroupSheetPage.Color(GroupColorTarget.BACKGROUND))
 
         assertTrue(nav.isOnPage)
         assertTrue(nav.back())

@@ -8,6 +8,7 @@ import androidx.compose.animation.SharedTransitionLayout
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.navigationBars
@@ -68,6 +69,7 @@ import dev.mnascimentos.aureole.feature.home.components.overlays.model.Customize
 import dev.mnascimentos.aureole.feature.home.components.overlays.model.isCustomizeShowcase
 import dev.mnascimentos.aureole.feature.home.components.overlays.rememberSwipeDownNested
 import dev.mnascimentos.aureole.feature.home.components.overlays.rememberSwipeUpNested
+import dev.mnascimentos.aureole.feature.home.components.scrubber.model.homeScrubberBottomPadding
 import dev.mnascimentos.aureole.feature.home.components.scrubber.model.isHomeDragAttached
 import dev.mnascimentos.aureole.feature.home.components.widgets.EditWidgetGroupScreen
 import dev.mnascimentos.aureole.feature.home.components.widgets.model.EditWidgetGroupActions
@@ -114,7 +116,10 @@ fun HomeScreen(
 
     val currentHeightPx = rememberWidgetRowHeightPx(uiState.widgetRowHeight, density)
 
-    var externalTouchY by remember { mutableFloatStateOf(-1f) }
+    // Read by the alphabet alone: a finger moving along the edge must not compose the home or the apps list again.
+    val externalTouchY = remember { mutableFloatStateOf(-1f) }
+    val readExternalTouchY = remember(externalTouchY) { { externalTouchY.floatValue } }
+    val resetExternalTouchY = remember(externalTouchY) { { externalTouchY.floatValue = -1f } }
     var isEdgeScrubbing by remember { mutableStateOf(false) }
     var screenHeightPx by remember { mutableFloatStateOf(0f) }
     var screenWidthPx by remember { mutableFloatStateOf(0f) }
@@ -122,12 +127,13 @@ fun HomeScreen(
     val dragModifier = Modifier.homeDragModifier(
         screenWidthPx = screenWidthPx,
         screenHeightPx = screenHeightPx,
-        onExternalTouchYChange = { externalTouchY = it },
+        onExternalTouchYChange = { externalTouchY.floatValue = it },
         onEdgeScrubChange = { isEdgeScrubbing = it },
         drawerDrag = drawerDrag
     )
 
     val hazeState = LocalHazeState.current ?: rememberHazeState()
+    val isGestureOn = isEdgeScrubbing || actions.gridGestureTracker.isHoldDragging
 
     @OptIn(ExperimentalSharedTransitionApi::class)
     SharedTransitionLayout {
@@ -140,8 +146,9 @@ fun HomeScreen(
                         screenWidthPx = it.size.width.toFloat()
                     }
                     .rememberHomeScreenExclusion(uiState)
-                    // The edge scrub opens the drawer under the finger: keep the gesture alive until it lifts.
-                    .then(if (isHomeDragAttached(uiState.isOverlayActive, isEdgeScrubbing)) dragModifier else Modifier)
+                    // The edge scrub opens the drawer under the finger, and a component dragged out of a hold takes
+                    // the home into edit mode under it: keep the gesture alive until the finger lifts.
+                    .then(if (isHomeDragAttached(uiState.isOverlayActive, isGestureOn)) dragModifier else Modifier)
             ) {
                 HomeScreenBody(
                     HomeScreenBodyConfig(
@@ -152,10 +159,10 @@ fun HomeScreen(
                         favListState = favListState,
                         listState = listState,
                         hazeState = hazeState,
-                        externalTouchY = externalTouchY,
+                        externalTouchY = readExternalTouchY,
                         coroutineScope = coroutineScope,
                         screenHeightPx = screenHeightPx,
-                        onExternalTouchYReset = { externalTouchY = -1f },
+                        onExternalTouchYReset = resetExternalTouchY,
                         drawerDrag = drawerDrag
                     )
                 )
@@ -193,6 +200,9 @@ private fun Modifier.homeDragModifier(
             screenWidthPx = screenWidthPx,
             isAllAppsDrawerOpen = uiState.isAllAppsDrawerOpen,
             density = density,
+            scrubberBottomPadding = homeScrubberBottomPadding(
+                WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+            ),
             isSwipeDownEnabled = down.canOpen,
             isSwipeUpEnabled = up.canOpen,
             onAllAppsDrawerOpen = actions.onAllAppsDrawerOpen,

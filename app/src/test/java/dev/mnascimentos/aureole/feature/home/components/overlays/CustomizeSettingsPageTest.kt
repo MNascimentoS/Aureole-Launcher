@@ -16,6 +16,7 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeUp
 import dev.mnascimentos.aureole.core.designsystem.model.TextResource
 import dev.mnascimentos.aureole.core.designsystem.palette.allPalettes
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleLauncherTheme
@@ -38,6 +39,8 @@ import kotlin.math.abs
 
 private const val CLOSE_STEP_MS = 500L
 private const val CLOSE_STEPS = 4
+private const val TOLERANCE_DP = 1f
+private const val EXPANDED_AT_LEAST_DP = 40f
 
 /** Appearance and Behavior as pages of the Customize sheet (D-50), with the settings' own sheets. */
 @RunWith(RobolectricTestRunner::class)
@@ -88,6 +91,51 @@ class CustomizeSettingsPageTest {
         composeTestRule.onRoot().performTouchInput { click(Offset(centerX, 1f)) }
         letItClose()
     }
+
+    @Test
+    @Config(qualifiers = "w411dp-h891dp")
+    fun `scrolling Behavior expands the sheet, and back brings the rows at the height they had (D-59)`() {
+        show()
+        val rowsTop = topOf("Customize")
+        tap("Behavior")
+        composeTestRule.mainClock.advanceTimeBy(CLOSE_STEP_MS)
+        assertEquals(rowsTop, topOf("Behavior"), TOLERANCE_DP)
+
+        composeTestRule.onNodeWithText("Home opens all apps").performTouchInput { swipeUp(startY = 0f, endY = -800f) }
+        composeTestRule.waitForIdle()
+        assertTrue(topOf("Behavior") < rowsTop - EXPANDED_AT_LEAST_DP)
+
+        composeTestRule.closeOverlayWithBack()
+        composeTestRule.mainClock.advanceTimeBy(CLOSE_STEP_MS)
+        assertEquals(rowsTop, topOf("Customize"), TOLERANCE_DP)
+
+        // The rows all fit: the sheet only stretches under the finger, and springs back.
+        composeTestRule.onNodeWithText("Layout").performTouchInput { swipeUp(startY = 0f, endY = -800f) }
+        composeTestRule.waitForIdle()
+        assertEquals(rowsTop, topOf("Customize"), TOLERANCE_DP)
+    }
+
+    @Test
+    @Config(qualifiers = "w411dp-h891dp")
+    fun `back from an expanded picker brings the list at rest (D-59)`() {
+        show()
+        tap("Appearance")
+        composeTestRule.mainClock.advanceTimeBy(CLOSE_STEP_MS)
+        val listTop = topOf("Appearance")
+        tap("Change font")
+        composeTestRule.mainClock.advanceTimeBy(CLOSE_STEP_MS)
+        val pickerTop = topOf("Font")
+        composeTestRule.onNodeWithText("Roboto").performTouchInput { swipeUp(startY = 0f, endY = -800f) }
+        composeTestRule.waitForIdle()
+        assertTrue(topOf("Font") < pickerTop)
+
+        composeTestRule.closeOverlayWithBack()
+        composeTestRule.mainClock.advanceTimeBy(CLOSE_STEP_MS)
+        assertEquals(listTop, topOf("Appearance"), TOLERANCE_DP)
+    }
+
+    private fun topOf(title: String): Float =
+        composeTestRule.onNodeWithText(title).getUnclippedBoundsInRoot().top.value
 
     @Test
     fun `Appearance slides in from the right inside the same sheet, with no back arrow`() {

@@ -38,7 +38,9 @@ internal fun MainUiState.containerConfigFor(item: LauncherItemState, hazeState: 
         scrollDownShortcut = model.scrollDownShortcut,
         hazeState = hazeState,
         backgroundColorRef = model.backgroundColorRef,
+        itemSpacing = model.itemSpacing,
+        backgroundFill = model.backgroundFill,
         itemColorRef = model.itemColorRef,
-        itemSpacing = model.itemSpacing
+        itemFill = model.itemFill
     )
 }

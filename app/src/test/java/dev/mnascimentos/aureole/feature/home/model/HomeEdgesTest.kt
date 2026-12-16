@@ -58,4 +58,19 @@ class HomeEdgesTest {
             homeEdgeLayout(isLandscape = true, side = HomeSide.Right, sizes = sizes).sideZone
         )
     }
+
+    @Test
+    fun `for the miniature, landscape has the small gap on both sides and no side strip`() {
+        val edges = homeEdgeLayout(isLandscape = true, side = HomeSide.Left, sizes = sizes).forMiniature()
+
+        assertEquals(HomeEdgePadding(top = 8.dp, left = 8.dp, right = 8.dp), edges.padding)
+        assertEquals(null, edges.sideZone)
+    }
+
+    @Test
+    fun `for the miniature, portrait has no empty space on top`() {
+        val edges = homeEdgeLayout(isLandscape = false, side = HomeSide.Left, sizes = sizes).forMiniature()
+
+        assertEquals(HomeEdgePadding(top = 8.dp, left = 8.dp, right = 8.dp), edges.padding)
+    }
 }
