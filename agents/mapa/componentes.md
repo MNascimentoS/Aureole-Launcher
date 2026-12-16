@@ -93,6 +93,7 @@ Antes de criar um composable, procure aqui. Regras em `agents/aureole_components
 | AureolePreviewFrame | composable/preview/AureolePreviewFrame.kt | Moldura de previews |
 | `previewFitScale` | composable/preview/model/PreviewFit.kt | Escala da prévia de um componente medido na home (1 se cabe, nunca cresce) |
 | AureoleMiniHome | composable/minihome/AureoleMiniHome.kt | Mini preview da home |
+| HomePreviewMiniature, HomeMiniature | feature/home/components/minihome/ | A home de verdade em miniatura nas prévias de Aparência (`preview-home-real`): aparelho em retrato mostra a home em paisagem e vice-versa (`homeMiniatureFrame`), desenhada no tamanho real e reduzida com `graphicsLayer`; `MainUiState.miniatureState` liga `isMiniature` (widgets viram `WidgetPlaceholder`, bordas sem lado da câmera: `HomeEdgeLayout.forMiniature`). Sem home no escopo (onboarding), cai na amostra `AureoleMiniHome`. Fundo por `MiniHomeBackdrop` (`composable/minihome/model/`) | — | Prévia de sheet de aparência aberta sobre a home |
 | ProvideHomeUiState | composable/HomeUiStateProvider.kt | Provê `MainUiState` em previews/testes |
 | SettingsToggleItem, SettingsMenuItem, SettingsActionItem, SettingsHugeTitle | composable/SettingsComponents.kt | Itens da tela de Configurações |
 

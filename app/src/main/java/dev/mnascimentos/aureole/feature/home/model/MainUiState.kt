@@ -128,6 +128,8 @@ data class MainUiState(
     val gridLimits: GridLimits = GridLimits(),
     val isLandscape: Boolean = false,
     val isGridEditMode: Boolean = false,
+    /** This state is drawn by the miniature of the home (preview-home-real): widgets are a still picture there. */
+    val isMiniature: Boolean = false,
     val editingGridItem: LauncherItemState? = null,
     val showAddContainerDialog: Boolean = false,
     val showCustomizeBottomSheet: Boolean = false,

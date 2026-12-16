@@ -47,6 +47,16 @@ fun homeSideZone(side: HomeSide, sizes: HomeEdgeSizes): HomeSideZone =
 /** The home grid padding and, in landscape, the side strip that holds the empty space (clock-round-13 RF-01, RF-02). */
 data class HomeEdgeLayout(val padding: HomeEdgePadding, val sideZone: HomeSideZone?)
 
+/**
+ * These edges for the miniature of the home (preview-home-real), which has no camera to keep clear and no empty
+ * space to hold: the smaller side padding on both sides and on top, and no side strip.
+ */
+fun HomeEdgeLayout.forMiniature(): HomeEdgeLayout {
+    val side = minOf(padding.left, padding.right)
+    val even = HomeEdgePadding(top = minOf(padding.top, side), left = side, right = side)
+    return HomeEdgeLayout(padding = even, sideZone = null)
+}
+
 /** [homeEdgePadding] and [homeSideZone] together; the side strip only in landscape. */
 fun homeEdgeLayout(isLandscape: Boolean, side: HomeSide, sizes: HomeEdgeSizes): HomeEdgeLayout = HomeEdgeLayout(
     padding = homeEdgePadding(isLandscape, side, sizes),
