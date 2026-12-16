@@ -86,6 +86,19 @@ fun appearancePreviewKind(
     else -> null
 }
 
+/**
+ * Whether the list of Appearance keeps the room of the icons of "Themed icons" above the sheet while they are not
+ * shown: the sheet stops below a preview, so without the room it would move each time they come and go. Only where
+ * they show at all: on the list ([inner] null), and not in landscape. A short screen ([screenHeightDp] under
+ * [THEMED_ICONS_ROOM_MIN_SCREEN_DP]) has no room to spare: there the rows take most of it, and the sheet keeps the
+ * height it has in the Customize (D-53).
+ */
+fun keepsThemedIconsRoom(inner: SettingsInnerKind?, isLandscape: Boolean, screenHeightDp: Int): Boolean =
+    inner == null && !isLandscape && screenHeightDp >= THEMED_ICONS_ROOM_MIN_SCREEN_DP
+
+/** The shortest screen, in dp, on which the list of Appearance keeps the room of the icons of "Themed icons". */
+const val THEMED_ICONS_ROOM_MIN_SCREEN_DP = 720
+
 private const val SMOOTH_STEP_A = 3f
 private const val SMOOTH_STEP_B = 2f
 

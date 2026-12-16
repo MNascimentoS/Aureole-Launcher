@@ -47,6 +47,10 @@ fun edgePressOutcome(sample: EdgePressSample): EdgePressOutcome = when {
     else -> EdgePressOutcome.WAITING
 }
 
-/** The home drag modifier stays on while an edge scrub runs, even after the drawer it opened covers the home. */
-fun isHomeDragAttached(isOverlayActive: Boolean, isEdgeScrubbing: Boolean): Boolean =
-    !isOverlayActive || isEdgeScrubbing
+/**
+ * The home drag modifier stays on while a gesture that began on the home runs ([isGestureOn]: an edge scrub, a
+ * component dragged out of a hold), even after what it opened covers the home. Taking it off ends every touch
+ * inside the home, the one of that gesture included.
+ */
+fun isHomeDragAttached(isOverlayActive: Boolean, isGestureOn: Boolean): Boolean =
+    !isOverlayActive || isGestureOn

@@ -6,9 +6,11 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
@@ -138,6 +140,8 @@ fun ContainerFolderItem(
                 containerColor = containerColor,
                 textColor = textColor,
                 isBackgroundEnabled = isBackgroundEnabled,
+                // Opened, the button is the plain highlight.
+                glass = config.itemGlass.takeIf { !isOpened },
                 onPositionedY = { y -> itemYInWindow = y },
                 onClick = { onFolderClick(folder, itemYInWindow) },
                 onLongClick = onLongClick
@@ -157,7 +161,7 @@ fun ContainerFolderButton(
     modifier: Modifier = Modifier,
 ) {
     val uiState = LocalHomeUiState.current
-    val showGridPreview = params.isGridFolderEnabled || params.folder.displayAsGrid
+    val showGridPreview = params.folder.displayAsGrid
     val isBackgroundEnabled = params.isBackgroundEnabled
     val onPositionedY = params.onPositionedY
     val onClick = params.onClick
@@ -185,20 +189,27 @@ fun ContainerFolderButton(
 
     Box(
         modifier = modifier
-            .size(buttonSize)
+            // The same square as the apps of the group, also where the group is narrower than the button.
+            .sizeIn(maxWidth = buttonSize, maxHeight = buttonSize)
+            .aspectRatio(1f)
             .onGloballyPositioned { coordinates ->
                 onPositionedY(coordinates.positionInWindow().y)
             }
             .then(clickModifier)
-            .clip(RoundedCornerShape(cornerRadius))
-            .background(folderOwnColor(params.folder) ?: params.containerColor),
+            .containerItemTile(
+                color = folderOwnColor(params.folder) ?: params.containerColor,
+                // A folder with a color of its own keeps it as it is.
+                glass = params.glass.takeIf { folderOwnColor(params.folder) == null },
+                shape = RoundedCornerShape(cornerRadius)
+            ),
         contentAlignment = Alignment.Center
     ) {
         if (showGridPreview) {
             FolderMiniGridPreview(
                 folder = params.folder,
                 allApps = uiState.apps,
-                modifier = Modifier.size(buttonSize)
+                modifier = Modifier.size(buttonSize),
+                isThemed = uiState.isThemedAppIconsEnabled
             )
         } else {
             FolderIconOrTextContent(
@@ -268,6 +279,8 @@ fun ContainerAppItem(
         FolderButtonMetrics.MediumSize
     }
     val cornerRadius = AureoleDS.dimens.radiusMedium
+    val isThemed = uiState.isThemedAppIconsEnabled
+    val tileColor = if (isThemed && params.itemColorRef != null) containerItemColor(params.itemColorRef) else null
 
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -277,19 +290,31 @@ fun ContainerAppItem(
     ) {
         Box(
             modifier = Modifier
-                .size(buttonSize)
+                // A square even where the group is narrower than the button: the icon is never cut by the corners
+                // of a box taller than it.
+                .sizeIn(maxWidth = buttonSize, maxHeight = buttonSize)
+                .aspectRatio(1f)
                 .homeHold(appHold, customizeLabel = stringResource(R.string.home_menu_customize_home))
                 .semantics(mergeDescendants = true) {}
-                // No tile behind the app and no gap around it: the icon fills the square (RF-07).
-                .clip(RoundedCornerShape(cornerRadius)),
+                // An original icon has no tile behind it and no gap around it: it fills the square (RF-07). A themed
+                // one sits on the background of the items of the group, glass or solid.
+                .then(
+                    if (tileColor != null) {
+                        Modifier
+                            .containerItemTile(tileColor, params.itemGlass, RoundedCornerShape(cornerRadius))
+                            .padding(AureoleDS.dimens.xSmall)
+                    } else {
+                        Modifier.clip(RoundedCornerShape(cornerRadius))
+                    }
+                ),
             contentAlignment = Alignment.Center
         ) {
             AureoleAppIcon(
                 app = app,
                 modifier = Modifier.fillMaxSize(),
-                // A themed icon keeps its tile, like on the rest of the home; an original one has nothing around it.
                 params = AureoleAppIconParams(
-                    isThemed = uiState.isThemedAppIconsEnabled,
+                    isThemed = isThemed,
+                    showThemedBox = false,
                     contentDescription = app.label
                 )
             )

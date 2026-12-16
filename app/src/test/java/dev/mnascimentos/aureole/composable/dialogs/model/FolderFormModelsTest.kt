@@ -45,7 +45,8 @@ class FolderFormModelsTest {
             iconType = FolderIconType.EMOJI,
             icon = "lock",
             emoji = "x",
-            color = variant
+            color = variant,
+            displayAsGrid = folder.displayAsGrid
         )
         assertEquals(expected, initialFolderDraft(folder))
     }

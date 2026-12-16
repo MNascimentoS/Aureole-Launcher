@@ -50,6 +50,12 @@ data class ContainerEntity(
     /** [ContainerItemSpacing] name (version 5, RF-D3). */
     @ColumnInfo(name = "item_spacing", defaultValue = "NORMAL")
     val itemSpacing: String = ContainerItemSpacing.NORMAL.name,
+    /** [ClockCardFill] key: what the group background is made of; "LAUNCHER" follows the launcher (version 6). */
+    @ColumnInfo(name = "background_fill", defaultValue = "LAUNCHER")
+    val backgroundFill: String = ClockCardFill.LAUNCHER.key,
+    /** [ClockCardFill] key: what the background of each item is made of, as [backgroundFill] (version 7). */
+    @ColumnInfo(name = "item_fill", defaultValue = "LAUNCHER")
+    val itemFill: String = ClockCardFill.LAUNCHER.key,
 
     @ColumnInfo(name = "created_at")
     val createdAt: Long = System.currentTimeMillis()

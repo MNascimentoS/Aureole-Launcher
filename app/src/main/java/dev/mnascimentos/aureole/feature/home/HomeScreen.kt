@@ -128,6 +128,7 @@ fun HomeScreen(
     )
 
     val hazeState = LocalHazeState.current ?: rememberHazeState()
+    val isGestureOn = isEdgeScrubbing || actions.gridGestureTracker.isHoldDragging
 
     @OptIn(ExperimentalSharedTransitionApi::class)
     SharedTransitionLayout {
@@ -140,8 +141,9 @@ fun HomeScreen(
                         screenWidthPx = it.size.width.toFloat()
                     }
                     .rememberHomeScreenExclusion(uiState)
-                    // The edge scrub opens the drawer under the finger: keep the gesture alive until it lifts.
-                    .then(if (isHomeDragAttached(uiState.isOverlayActive, isEdgeScrubbing)) dragModifier else Modifier)
+                    // The edge scrub opens the drawer under the finger, and a component dragged out of a hold takes
+                    // the home into edit mode under it: keep the gesture alive until the finger lifts.
+                    .then(if (isHomeDragAttached(uiState.isOverlayActive, isGestureOn)) dragModifier else Modifier)
             ) {
                 HomeScreenBody(
                     HomeScreenBodyConfig(

@@ -2,6 +2,7 @@ package dev.mnascimentos.aureole.feature.home.components.containers
 
 import dev.mnascimentos.aureole.core.data.model.AppFolder
 import dev.mnascimentos.aureole.core.data.model.CONTAINER_BACKGROUND_THEME_REF
+import dev.mnascimentos.aureole.core.data.model.ClockCardFill
 import dev.mnascimentos.aureole.core.data.model.ContainerItemEntity
 import dev.mnascimentos.aureole.core.data.model.ContainerItemSpacing
 import dev.mnascimentos.aureole.core.data.model.ContainerItemType
@@ -9,6 +10,7 @@ import dev.mnascimentos.aureole.core.data.model.ContainerModel
 import dev.mnascimentos.aureole.core.data.model.FolderDetails
 import dev.mnascimentos.aureole.core.data.model.ShortcutAction
 import dev.mnascimentos.aureole.feature.home.components.containers.model.ContainerOptionsState
+import dev.mnascimentos.aureole.feature.home.components.containers.model.GroupColorTarget
 import dev.mnascimentos.aureole.feature.home.components.containers.model.groupItemCount
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -148,14 +150,55 @@ class EditContainerStateGroupTest {
         assertFalse(state.toModel().isBackgroundEnabled)
 
         state.backgroundColorRef = CONTAINER_BACKGROUND_THEME_REF
-        state.itemColorRef = null
         state.itemSpacing = ContainerItemSpacing.WIDE
         val saved = state.toModel()
 
         assertTrue(saved.isBackgroundEnabled)
         assertEquals(CONTAINER_BACKGROUND_THEME_REF, saved.backgroundColorRef)
-        assertNull(saved.itemColorRef)
         assertEquals(ContainerItemSpacing.WIDE, saved.itemSpacing)
         assertTrue(state.toConfig().isBackgroundEnabled)
+    }
+
+    @Test
+    fun `when a fill is picked with no background, should give the theme's`() {
+        val state = state()
+        state.backgroundColorRef = null
+
+        assertNull(state.fillOf(GroupColorTarget.BACKGROUND, isLauncherGlass = true))
+        state.pickFill(GroupColorTarget.BACKGROUND, ClockCardFill.SOLID)
+
+        assertEquals(CONTAINER_BACKGROUND_THEME_REF, state.backgroundColorRef)
+    }
+
+    @Test
+    fun `the group background follows the glass of the launcher until a fill is picked`() {
+        val state = state()
+        state.backgroundColorRef = CONTAINER_BACKGROUND_THEME_REF
+
+        assertEquals(ClockCardFill.GLASS, state.fillOf(GroupColorTarget.BACKGROUND, isLauncherGlass = true))
+        assertEquals(ClockCardFill.SOLID, state.fillOf(GroupColorTarget.BACKGROUND, isLauncherGlass = false))
+
+        state.pickFill(GroupColorTarget.BACKGROUND, ClockCardFill.GLASS)
+
+        assertEquals(ClockCardFill.GLASS, state.fillOf(GroupColorTarget.BACKGROUND, isLauncherGlass = false))
+        assertEquals(ClockCardFill.GLASS, state.toModel().backgroundFill)
+        assertEquals(ClockCardFill.GLASS, state.toConfig().backgroundFill)
+        state.pickFill(GroupColorTarget.BACKGROUND, ClockCardFill.SOLID)
+        assertEquals(ClockCardFill.SOLID, state.fillOf(GroupColorTarget.BACKGROUND, isLauncherGlass = true))
+    }
+
+    @Test
+    fun `the background of each item has its own glass or solid, apart from the group's`() {
+        val state = state()
+        state.itemColorRef = null
+        assertNull(state.fillOf(GroupColorTarget.ITEM, isLauncherGlass = true))
+
+        state.pickFill(GroupColorTarget.ITEM, ClockCardFill.GLASS)
+
+        assertEquals(GroupColorTarget.ITEM.themeRef, state.itemColorRef)
+        assertEquals(ClockCardFill.GLASS, state.fillOf(GroupColorTarget.ITEM, isLauncherGlass = false))
+        assertEquals(ClockCardFill.LAUNCHER, state.backgroundFill)
+        assertEquals(ClockCardFill.GLASS, state.toModel().itemFill)
+        assertEquals(ClockCardFill.GLASS, state.toConfig().itemFill)
     }
 }

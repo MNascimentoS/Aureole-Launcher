@@ -7,6 +7,7 @@ import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -17,20 +18,26 @@ import dev.mnascimentos.aureole.core.designsystem.theme.AureoleDS
 import dev.mnascimentos.aureole.feature.home.grid.model.DragTargetSlot
 import dev.mnascimentos.aureole.feature.home.grid.model.GridCellDragEndParams
 import dev.mnascimentos.aureole.feature.home.grid.model.GridCellParams
+import dev.mnascimentos.aureole.feature.home.grid.model.GridDragTravel
 import dev.mnascimentos.aureole.feature.home.grid.model.GridEditModifierArgs
 import dev.mnascimentos.aureole.feature.home.grid.model.GridEditModifierParams
+import dev.mnascimentos.aureole.feature.home.grid.model.GridHoldDrag
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 
 @Composable
 internal fun Modifier.rememberGridCellEditModifier(args: GridEditModifierArgs): Modifier {
     val item = args.params.item
+    // Entering edit mode redraws the whole home: moves that came before the redraw would be lost if they were
+    // added to the offset of the last composition.
+    val travel = remember { GridDragTravel() }
     val editParams = GridEditModifierParams(
         isEditMode = args.params.isEditMode,
         itemId = item.id,
         isDragging = args.isDragging,
         isResizing = args.isResizing,
         onDragStart = {
+            travel.offset = Offset.Zero
             args.onDraggingChange(true)
             args.onDragOffsetChange(Offset.Zero)
             args.coroutineScope.launch { args.animatableOffset.snapTo(Offset.Zero) }
@@ -39,8 +46,8 @@ internal fun Modifier.rememberGridCellEditModifier(args: GridEditModifierArgs): 
             handleDragEnd(
                 dragParams = GridCellDragEndParams(
                     params = args.currentParams,
-                    dragOffsetX = args.dragOffset.x,
-                    dragOffsetY = args.dragOffset.y,
+                    dragOffsetX = travel.offset.x,
+                    dragOffsetY = travel.offset.y,
                     coroutineScope = args.coroutineScope,
                     animatableOffset = args.animatableOffset
                 ),
@@ -57,14 +64,42 @@ internal fun Modifier.rememberGridCellEditModifier(args: GridEditModifierArgs): 
             args.onDragOffsetChange(Offset.Zero)
             args.currentOnDragTargetChange(null)
         },
-        onDrag = { _, amount ->
-            val newX = args.dragOffset.x + amount.x
-            val newY = args.dragOffset.y + amount.y
-            args.onDragOffsetChange(Offset(newX, newY))
-            updateDragTargetSlot(args.currentParams, newX, newY, args.currentOnDragTargetChange)
+        onDrag = { amount ->
+            travel.offset += amount
+            args.onDragOffsetChange(travel.offset)
+            updateDragTargetSlot(args.currentParams, travel.offset.x, travel.offset.y, args.currentOnDragTargetChange)
         }
     )
-    return this.then(Modifier.gridCellEditModifier(editParams))
+    return this.gridCellHoldDrag(item.id, holdDragOf(args, editParams))
+        .then(Modifier.gridCellEditModifier(editParams))
+}
+
+/** The drag that starts from a marked hold, out of edit mode: it enters edit mode and hands over to [editParams]. */
+private fun holdDragOf(args: GridEditModifierArgs, editParams: GridEditModifierParams): GridHoldDrag {
+    val holdController = args.currentActions.holdController
+    val tracker = args.currentActions.gridGestureTracker
+    return GridHoldDrag(
+        // The tutorial and the onboarding's demo teach the hold itself: no drag out of them.
+        isMarked = {
+            holdController != null && holdController.ring.mark != null &&
+                !holdController.isTutorial.value && !holdController.isDemo.value
+        },
+        onStart = {
+            // Before the edit mode: the home must know of the drag by the time it would let its listeners go.
+            tracker.isHoldDragging = true
+            args.currentActions.onEnterGridEditMode()
+            editParams.onDragStart()
+        },
+        onDrag = { amount -> editParams.onDrag(amount) },
+        onEnd = {
+            tracker.isHoldDragging = false
+            editParams.onDragEnd()
+        },
+        onCancel = {
+            tracker.isHoldDragging = false
+            editParams.onDragCancel()
+        }
+    )
 }
 
 internal fun handleDragEnd(
@@ -163,7 +198,7 @@ internal fun Modifier.gridCellEditModifier(params: GridEditModifierParams): Modi
                     onDragCancel = { currentParams.onDragCancel() },
                     onDrag = { change, amount ->
                         change.consume()
-                        currentParams.onDrag(change, amount)
+                        currentParams.onDrag(amount)
                     }
                 )
             }

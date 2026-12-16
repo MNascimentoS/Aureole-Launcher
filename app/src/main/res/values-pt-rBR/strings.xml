@@ -603,6 +603,9 @@
     <string name="home_folder_letter_note">A primeira letra do nome, na fonte do tema. Muda junto com o nome.</string>
     <string name="home_folder_emoji_more">Outro emoji</string>
     <string name="home_folder_emoji_hint">Digite um emoji</string>
+    <string name="home_folder_display_label">Como a pasta aparece fechada</string>
+    <string name="home_folder_display_preview">Prévia dos apps</string>
+    <string name="home_folder_display_icon">Ícone da pasta</string>
     <string name="home_folder_color">Cor da pasta</string>
     <string name="home_folder_create_pick_apps">Criar e escolher apps</string>
     <string name="home_shortcut_name_all_apps">Todos os apps</string>
@@ -687,7 +690,8 @@
     <string name="home_container_group_tab_bar_description">Abas do grupo</string>
     <string name="home_container_group_color_background">Fundo do grupo</string>
     <string name="home_container_group_color_item">Fundo de cada item</string>
-    <string name="home_container_group_color_subtitle">Só para este grupo</string>
+    <string name="home_container_group_color_item_label">Cor do item</string>
+    <string name="home_container_group_color_background_label">Cor do grupo</string>
     <string name="home_container_group_align_top">Topo</string>
     <string name="home_container_group_align_center">Centro</string>
     <string name="home_container_group_align_bottom">Base</string>
@@ -727,10 +731,6 @@
     <string name="home_container_group_spacing_tight">Justo</string>
     <string name="home_container_group_spacing_normal">Normal</string>
     <string name="home_container_group_spacing_wide">Amplo</string>
-    <string name="home_container_group_folders_label">PASTAS NO GRUPO</string>
-    <string name="home_container_group_folders_help">Como uma pasta aparece fechada</string>
-    <string name="home_container_group_folders_preview">Prévia dos apps</string>
-    <string name="home_container_group_folders_icon">Ícone de pasta</string>
     <string name="home_container_group_show_names">Mostrar nomes</string>
     <string name="home_container_group_expand_cell">Ocupar a célula inteira</string>
     <string name="home_container_tip_step">Dica %1$d de %2$d</string>

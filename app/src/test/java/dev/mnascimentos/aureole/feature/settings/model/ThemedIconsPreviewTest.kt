@@ -108,6 +108,16 @@ class ThemedIconsPreviewTest {
     }
 
     @Test
+    fun `when on the list in portrait, should keep the room of the themed icons so the sheet does not move`() {
+        val tall = THEMED_ICONS_ROOM_MIN_SCREEN_DP
+        assertEquals(true, keepsThemedIconsRoom(inner = null, isLandscape = false, screenHeightDp = tall))
+        assertEquals(false, keepsThemedIconsRoom(inner = null, isLandscape = true, screenHeightDp = tall))
+        assertEquals(false, keepsThemedIconsRoom(SettingsInnerKind.PALETTE, isLandscape = false, screenHeightDp = tall))
+        // A short screen has no room to spare: the sheet keeps the height it has in the Customize (D-53).
+        assertEquals(false, keepsThemedIconsRoom(inner = null, isLandscape = false, screenHeightDp = tall - 1))
+    }
+
+    @Test
     fun `when the pulse runs, should shrink, come back over its size and settle`() {
         val m = ThemedIconsPreviewMetrics
 

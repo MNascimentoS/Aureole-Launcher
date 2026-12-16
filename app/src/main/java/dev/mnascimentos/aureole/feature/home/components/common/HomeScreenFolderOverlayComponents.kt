@@ -195,7 +195,7 @@ private fun OpenedFolderOverlayContent(
 ) {
     val uiState = params.uiState
     val folderToDisplay = params.folderToDisplay
-    val isGridFolderEnabled = OpenedFolderOverlayUtils.isGridFolderMode(uiState, folderToDisplay)
+    val isGridFolderEnabled = OpenedFolderOverlayUtils.isGridFolderMode(folderToDisplay)
 
     OpenedFolderBackgroundBox(
         params = params,

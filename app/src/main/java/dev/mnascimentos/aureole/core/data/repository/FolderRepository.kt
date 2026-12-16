@@ -65,6 +65,7 @@ class FolderRepository(
 
     private suspend fun writeDetails(folderId: String, details: FolderDetails) {
         folderDao.updateFolderDetails(FolderDetailsUpdate.of(folderId, details))
+        details.displayAsGrid?.let { folderDao.updateFolderDisplay(folderId, it) }
     }
 
     suspend fun updateFolderApps(folderId: String, packageNames: List<String>) = withContext(Dispatchers.IO) {

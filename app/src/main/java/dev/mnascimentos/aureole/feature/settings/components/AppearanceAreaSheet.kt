@@ -8,6 +8,8 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -42,6 +44,7 @@ import dev.mnascimentos.aureole.feature.settings.model.ThemedIconsPreviewMetrics
 import dev.mnascimentos.aureole.feature.settings.model.ThemedIconsPreviewState
 import dev.mnascimentos.aureole.feature.settings.model.appearancePreviewKind
 import dev.mnascimentos.aureole.feature.settings.model.backgroundColorOnLeaving
+import dev.mnascimentos.aureole.feature.settings.model.keepsThemedIconsRoom
 import dev.mnascimentos.aureole.feature.settings.model.leavingSavesBackground
 import dev.mnascimentos.aureole.feature.settings.model.saveOnLeaving
 import dev.mnascimentos.aureole.feature.settings.model.shownBackgroundDraft
@@ -139,7 +142,7 @@ private fun rememberAppearanceAreaPreview(
     val themedIcons = rememberThemedIconsPreview(isThemed, host.initialThemedIconsPreview)
     val previewApps = rememberThemedIconsPreviewApps(host.uiState.allApps)
     val isLandscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
-    return rememberAppearancePreview(kind = appearancePreviewKind(inner, themedIcons, isLandscape)) { kind ->
+    val shown = rememberAppearancePreview(kind = appearancePreviewKind(inner, themedIcons, isLandscape)) { kind ->
         when (kind) {
             AppearancePreviewKind.THEMED_ICONS -> ThemedIconsMorphPreview(
                 apps = previewApps,
@@ -150,6 +153,13 @@ private fun rememberAppearanceAreaPreview(
             AppearancePreviewKind.PICKER -> pickerPreview(lastInner[0])
         }
     }
+    val screenHeightDp = LocalConfiguration.current.screenHeightDp
+    return shown ?: ThemedIconsRoom.takeIf { keepsThemedIconsRoom(inner, isLandscape, screenHeightDp) }
+}
+
+/** The room of the icons of "Themed icons" with nothing in it: the sheet stays where it is as they come and go. */
+private val ThemedIconsRoom: @Composable BoxScope.() -> Unit = {
+    Spacer(modifier = Modifier.height(ThemedIconsPreviewMetrics.IconSize))
 }
 
 /**

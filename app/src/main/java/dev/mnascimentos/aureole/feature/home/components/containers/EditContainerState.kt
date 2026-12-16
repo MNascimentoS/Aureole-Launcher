@@ -45,8 +45,10 @@ internal class EditContainerState(
     var scrollUpShortcut by mutableStateOf(options.scrollUpShortcut)
     var scrollDownShortcut by mutableStateOf(options.scrollDownShortcut)
     var backgroundColorRef by mutableStateOf(options.backgroundColorRef)
-    var itemColorRef by mutableStateOf(options.itemColorRef)
     var itemSpacing by mutableStateOf(options.itemSpacing)
+    var backgroundFill by mutableStateOf(options.backgroundFill)
+    var itemColorRef by mutableStateOf(options.itemColorRef)
+    var itemFill by mutableStateOf(options.itemFill)
     var itemsList by mutableStateOf(itemsList)
     var folders by mutableStateOf(folders)
     var quickButtons by mutableStateOf(quickButtons)
@@ -58,7 +60,7 @@ internal class EditContainerState(
 
         val updatedFolders = folders.filter { f ->
             itemsList.any { it.itemType == ContainerItemType.FOLDER && it.folderId == f.id }
-        }.map { it.copy(displayAsGrid = isGridFolderEnabled) }
+        }
 
         val updatedQuickButtons = quickButtons.filter { qb ->
             itemsList.any { item ->
@@ -73,8 +75,10 @@ internal class EditContainerState(
             // The old switch follows the color, for what still reads it (sizes of the items, RF-E3).
             isBackgroundEnabled = backgroundColorRef != null,
             backgroundColorRef = backgroundColorRef,
-            itemColorRef = itemColorRef,
             itemSpacing = itemSpacing,
+            backgroundFill = backgroundFill,
+            itemColorRef = itemColorRef,
+            itemFill = itemFill,
             isExpandCell = isExpandCell,
             showAddFolderButton = showAddFolderButton,
             showFolderLabels = showFolderLabels,
@@ -190,7 +194,7 @@ internal class EditContainerState(
 internal fun EditContainerState.toConfig(): ContainerConfig = ContainerConfig(
     panelId = panel.id,
     items = itemsList,
-    folders = folders.map { it.copy(displayAsGrid = isGridFolderEnabled) },
+    folders = folders,
     appPackageNames = itemsList.mapNotNull { it.packageName },
     quickButtons = quickButtons,
     position = position,
@@ -210,8 +214,10 @@ internal fun EditContainerState.toConfig(): ContainerConfig = ContainerConfig(
     scrollUpShortcut = scrollUpShortcut,
     scrollDownShortcut = scrollDownShortcut,
     backgroundColorRef = backgroundColorRef,
+    itemSpacing = itemSpacing,
+    backgroundFill = backgroundFill,
     itemColorRef = itemColorRef,
-    itemSpacing = itemSpacing
+    itemFill = itemFill
 )
 
 private fun buildInitialItemsList(panel: ContainerModel): List<ContainerItemEntity> {
@@ -279,8 +285,10 @@ internal fun rememberEditContainerState(panel: ContainerModel): EditContainerSta
                 scrollUpShortcut = panel.scrollUpShortcut,
                 scrollDownShortcut = panel.scrollDownShortcut,
                 backgroundColorRef = panel.backgroundColorRef,
+                itemSpacing = panel.itemSpacing,
+                backgroundFill = panel.backgroundFill,
                 itemColorRef = panel.itemColorRef,
-                itemSpacing = panel.itemSpacing
+                itemFill = panel.itemFill
             ),
             itemsList = initialItemsList,
             folders = panel.folders

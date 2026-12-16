@@ -8,6 +8,8 @@ private const val VERSION_WITHOUT_QUICK_BUTTONS = 2
 private const val VERSION_WITH_QUICK_BUTTONS = 3
 private const val VERSION_WITH_FOLDER_STYLE = 4
 private const val VERSION_WITH_GROUP_COLORS = 5
+private const val VERSION_WITH_BACKGROUND_FILL = 6
+private const val VERSION_WITH_ITEM_FILL = 7
 
 /** Version 3 lets containers hold quick buttons. */
 val MIGRATION_2_3 = object : Migration(VERSION_WITHOUT_QUICK_BUTTONS, VERSION_WITH_QUICK_BUTTONS) {
@@ -48,5 +50,25 @@ val MIGRATION_4_5 = object : Migration(VERSION_WITH_FOLDER_STYLE, VERSION_WITH_G
                 arrayOf(colors.background?.toJson(), colors.item?.toJson(), id)
             )
         }
+    }
+}
+
+/**
+ * Version 6 lets the background of a group be glass or solid on its own (`background_fill`); every group keeps
+ * following the glass of the launcher.
+ */
+val MIGRATION_5_6 = object : Migration(VERSION_WITH_GROUP_COLORS, VERSION_WITH_BACKGROUND_FILL) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE containers ADD COLUMN background_fill TEXT NOT NULL DEFAULT 'LAUNCHER'")
+    }
+}
+
+/**
+ * Version 7 lets the background of each item of a group be glass or solid on its own (`item_fill`); every group
+ * keeps following the glass of the launcher.
+ */
+val MIGRATION_6_7 = object : Migration(VERSION_WITH_BACKGROUND_FILL, VERSION_WITH_ITEM_FILL) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE containers ADD COLUMN item_fill TEXT NOT NULL DEFAULT 'LAUNCHER'")
     }
 }

@@ -4,6 +4,7 @@ import androidx.lifecycle.viewModelScope
 import dev.mnascimentos.aureole.R
 import dev.mnascimentos.aureole.core.designsystem.model.TextResource
 import dev.mnascimentos.aureole.feature.home.HomeViewModel
+import dev.mnascimentos.aureole.feature.home.components.containers.folder.OpenedFolderOverlayUtils
 import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.FolderViewIntent
 import dev.mnascimentos.aureole.feature.home.extensions.showUndo
 import kotlinx.coroutines.launch
@@ -45,12 +46,7 @@ internal suspend fun HomeViewModel.handleFolderIntent(intent: FolderViewIntent) 
 }
 
 private fun HomeViewModel.openFolder(intent: FolderViewIntent.OpenFolder) {
-    val targetFolder = uiState.value.folders.find { it.id == intent.folderId }
-    val panel = targetFolder?.panelId?.let { uiState.value.containers[it] }
-    val isGrid = (panel?.isGridFolderEnabled == true) || (targetFolder?.displayAsGrid == true)
-    val active = targetFolder?.copy(
-        displayAsGrid = isGrid
-    ) ?: targetFolder
+    val active = OpenedFolderOverlayUtils.folderToOpen(uiState.value.folders, intent.folderId)
 
     updateUiState {
         it.copy(

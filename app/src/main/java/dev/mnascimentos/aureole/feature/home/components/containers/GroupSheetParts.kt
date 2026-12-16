@@ -71,8 +71,7 @@ internal fun AureoleEditOverlayConfig.forGroupPage(
             stringResource(R.string.home_container_group_new_folder_subtitle)
         GroupSheetPage.QuickButton -> stringResource(R.string.home_container_group_add_quick_button) to
             stringResource(R.string.home_container_add_quick_button_subtitle)
-        is GroupSheetPage.Color -> stringResource(page.target.titleRes) to
-            stringResource(R.string.home_container_group_color_subtitle)
+        is GroupSheetPage.Color -> stringResource(page.target.titleRes) to null
         is GroupSheetPage.FolderEditor -> stringResource(folderFormTitleRes(nav.folderMode, isEditing = true)) to null
         is GroupSheetPage.QuickButtonEditor -> stringResource(R.string.home_quickbutton_appearance_title) to null
     }

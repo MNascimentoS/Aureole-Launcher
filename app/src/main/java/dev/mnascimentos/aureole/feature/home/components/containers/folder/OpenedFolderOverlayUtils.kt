@@ -4,7 +4,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import dev.mnascimentos.aureole.core.data.model.AppFolder
-import dev.mnascimentos.aureole.feature.home.model.MainUiState
 
 private val SIDE_PADDING_DP = 88.dp
 private val GRID_FOLDER_HORIZONTAL_PADDING = 24.dp
@@ -33,9 +32,12 @@ internal object OpenedFolderOverlayUtils {
     fun folderAnchorTopPx(topYPx: Float, statusInsetPx: Float, fallbackPx: Float): Float =
         if (topYPx > 0f) topYPx - statusInsetPx else fallbackPx
 
-    fun isGridFolderMode(uiState: MainUiState, folder: AppFolder): Boolean {
-        val panelId = folder.panelId
-        val activePanel = if (panelId != null) uiState.containers[panelId] else null
-        return folder.displayAsGrid || (activePanel?.isGridFolderEnabled == true)
-    }
+    /** A folder opens as a grid or as a list by its own choice, made in the folder form. */
+    fun isGridFolderMode(folder: AppFolder): Boolean = folder.displayAsGrid
+
+    /**
+     * The folder [folderId] as it opens: just as it is saved, so one that shows its icon opens as a list every
+     * time, also inside a group that used to ask for the grid.
+     */
+    fun folderToOpen(folders: List<AppFolder>, folderId: String): AppFolder? = folders.find { it.id == folderId }
 }
