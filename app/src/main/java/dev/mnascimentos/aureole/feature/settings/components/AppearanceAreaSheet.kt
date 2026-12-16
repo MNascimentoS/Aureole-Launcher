@@ -90,33 +90,17 @@ internal fun AppearanceAreaSheet(
     )
     // The sheet goes back to rest as a picker opens, so its preview has room above, and as the list comes back (D-59).
     LaunchedEffect(spec.inner) { state.collapse() }
-    val themedIcons = rememberThemedIconsPreview(uiState.isThemedAppIconsEnabled, host.initialThemedIconsPreview)
-    val previewApps = rememberThemedIconsPreviewApps(uiState.allApps)
-    val isLandscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
+    val preview = rememberAppearanceAreaPreview(spec.inner, host) { inner ->
+        val shown = shownBackground.takeIf { inner == SettingsInnerKind.BACKGROUND }
+        BackgroundMiniHome(draft = shown, params = backgroundParams, themedIcons = uiState.isThemedAppIconsEnabled)
+    }
     AppearanceDraftTheme(draft = draft) {
         Box {
             AreaSheet(
                 spec = spec.copy(draft = draft),
                 state = state,
                 events = events,
-                preview = rememberAppearancePreview(
-                    kind = appearancePreviewKind(spec.inner, themedIcons, isLandscape),
-                    inner = spec.inner
-                ) { kind, inner ->
-                    when (kind) {
-                        AppearancePreviewKind.THEMED_ICONS -> ThemedIconsMorphPreview(
-                            apps = previewApps,
-                            isThemed = uiState.isThemedAppIconsEnabled,
-                            // Shown from the first frame, there was no tap to animate from.
-                            startsSettled = themedIcons.taps == 0
-                        )
-                        AppearancePreviewKind.PICKER -> BackgroundMiniHome(
-                            draft = shownBackground.takeIf { inner == SettingsInnerKind.BACKGROUND },
-                            params = backgroundParams,
-                            themedIcons = uiState.isThemedAppIconsEnabled
-                        )
-                    }
-                }
+                preview = preview
             ) { inner ->
                 AreaSheetContentSwitch(inner = inner, list = list) { kind ->
                     AppearancePicker(kind = kind, uiState = uiState, draft = draft, onDraftChange = { draft = it }) {
@@ -134,6 +118,36 @@ internal fun AppearanceAreaSheet(
                 option = backgroundParams.lockScreen,
                 onDismiss = { lockDialog = null }
             )
+        }
+    }
+}
+
+/**
+ * What goes above the Appearance sheet: [pickerPreview] while a picker ([inner]) is open; on the list, the icons of
+ * "Themed icons" for a moment after its switch changes (general-changes-home RF-05); else nothing (D-49).
+ */
+@Composable
+private fun rememberAppearanceAreaPreview(
+    inner: SettingsInnerKind?,
+    host: SettingsSheetHostParams,
+    pickerPreview: @Composable (SettingsInnerKind?) -> Unit
+): (@Composable BoxScope.() -> Unit)? {
+    // Fading out, the preview of a picker still shows what the picker that left did.
+    val lastInner = remember { arrayOf(inner) }
+    if (inner != null) lastInner[0] = inner
+    val isThemed = host.uiState.isThemedAppIconsEnabled
+    val themedIcons = rememberThemedIconsPreview(isThemed, host.initialThemedIconsPreview)
+    val previewApps = rememberThemedIconsPreviewApps(host.uiState.allApps)
+    val isLandscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
+    return rememberAppearancePreview(kind = appearancePreviewKind(inner, themedIcons, isLandscape)) { kind ->
+        when (kind) {
+            AppearancePreviewKind.THEMED_ICONS -> ThemedIconsMorphPreview(
+                apps = previewApps,
+                isThemed = isThemed,
+                // Shown from the first frame, there was no tap to animate from.
+                startsSettled = themedIcons.taps == 0
+            )
+            AppearancePreviewKind.PICKER -> pickerPreview(lastInner[0])
         }
     }
 }
@@ -164,19 +178,17 @@ private fun rememberThemedIconsPreview(isThemed: Boolean, initiallyShown: Boolea
 }
 
 /**
- * The preview above the sheet, fading in and out: the one of the picker [inner], or the icons of "Themed icons" on
- * the list. Null for no [kind]: the list has nothing above it (D-49).
+ * The preview [kind] above the sheet, fading in and out. Null for no [kind]: the list has nothing above it (D-49).
  */
 @Composable
 private fun rememberAppearancePreview(
     kind: AppearancePreviewKind?,
-    inner: SettingsInnerKind?,
-    content: @Composable (AppearancePreviewKind, SettingsInnerKind?) -> Unit
+    content: @Composable (AppearancePreviewKind) -> Unit
 ): (@Composable BoxScope.() -> Unit)? {
     val visible = remember { MutableTransitionState(kind != null) }.apply { targetState = kind != null }
-    // Fading out, it still shows what the preview that left did.
-    val last = remember { arrayOf(kind to inner) }
-    if (kind != null) last[0] = kind to inner
+    // Fading out, it still shows the preview that left.
+    val last = remember { arrayOf(kind) }
+    if (kind != null) last[0] = kind
     if (visible.isIdle && !visible.currentState) return null
     return {
         AnimatedVisibility(
@@ -185,8 +197,7 @@ private fun rememberAppearancePreview(
             enter = fadeIn(tween(SHEET_PAGE_SLIDE_MS)),
             exit = fadeOut(tween(SHEET_PAGE_FADE_OUT_MS))
         ) {
-            val (lastKind, lastInner) = last[0]
-            if (lastKind != null) content(lastKind, lastInner)
+            last[0]?.let { content(it) }
         }
     }
 }

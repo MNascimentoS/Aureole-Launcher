@@ -18,6 +18,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.Dp
 import dev.mnascimentos.aureole.R
 import dev.mnascimentos.aureole.composable.appitem.AureoleAppIcon
 import dev.mnascimentos.aureole.core.data.model.QuickButtonModel
@@ -65,7 +66,7 @@ fun QuickButtonGridItem(
         .fillMaxSize()
         .semantics { contentDescription = name }
         .homeHold(hold, customizeLabel = stringResource(R.string.home_menu_customize_home), showsPress = false)
-        .then(quickButtonSurface(style.glass, backgroundColor, shape))
+        .quickButtonSurface(style.glass, backgroundColor, shape, glassBlurRadius(AureoleDS.dimens.large))
 
     val strokeModifier = if (model.appearance.strokeEnabled) {
         baseModifier.border(AureoleDS.dimens.minimal, model.appearance.strokeColor.resolve(AureoleDS.colors), shape)
@@ -100,20 +101,25 @@ fun QuickButtonGridItem(
     }
 }
 
-/** Glass tinted with the chosen color when the glass is on (RF-04), the flat color otherwise. */
-@Composable
-private fun quickButtonSurface(glass: QuickButtonGlass?, backgroundColor: Color, shape: RoundedCornerShape): Modifier =
+/**
+ * Glass tinted with the chosen color when the glass is on (RF-04), the flat color otherwise. [blurRadius] is read by
+ * the caller so no composition local is read conditionally.
+ */
+private fun Modifier.quickButtonSurface(
+    glass: QuickButtonGlass?,
+    backgroundColor: Color,
+    shape: RoundedCornerShape,
+    blurRadius: Dp
+): Modifier =
     if (glass != null) {
-        Modifier
-            .glassSurface(
-                hazeState = glass.hazeState,
-                blurRadius = glassBlurRadius(AureoleDS.dimens.large),
-                tint = quickButtonGlassTint(backgroundColor, glass.opacity),
-                shape = shape
-            )
-            .clip(shape)
+        glassSurface(
+            hazeState = glass.hazeState,
+            blurRadius = blurRadius,
+            tint = quickButtonGlassTint(backgroundColor, glass.opacity),
+            shape = shape
+        ).clip(shape)
     } else {
-        Modifier.clip(shape).background(backgroundColor)
+        clip(shape).background(backgroundColor)
     }
 
 @AureolePreview

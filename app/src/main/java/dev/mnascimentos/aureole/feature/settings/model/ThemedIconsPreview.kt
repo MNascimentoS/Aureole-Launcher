@@ -86,8 +86,11 @@ fun appearancePreviewKind(
     else -> null
 }
 
-/** Smooth step of [t] in 0..1: slow at both ends. */
-private fun ease(t: Float): Float = t * t * (3f - 2f * t)
+private const val SMOOTH_STEP_A = 3f
+private const val SMOOTH_STEP_B = 2f
+
+/** Smooth step of [t] in 0..1 (3t² - 2t³): slow at both ends. */
+private fun ease(t: Float): Float = t * t * (SMOOTH_STEP_A - SMOOTH_STEP_B * t)
 
 private fun lerp(from: Float, to: Float, t: Float): Float = from + (to - from) * ease(t.coerceIn(0f, 1f))
 
