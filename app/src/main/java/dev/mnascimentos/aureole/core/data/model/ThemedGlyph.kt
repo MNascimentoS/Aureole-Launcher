@@ -91,7 +91,7 @@ internal object ThemedGlyph {
             isBlob(shape, width, height) -> peel(subject, shape, width, needsOneColor = true)
             else -> null
         }
-        return withDetails(subject, peeled ?: shape)
+        return withDetails(subject, GlyphVeil.without(peeled ?: shape, width))
     }
 
     /** Bounds of the glyph in [alpha] ([width] wide): the pixels of the shape; null when there is none. */

@@ -55,6 +55,21 @@ class ThemedGlyphTest {
     }
 
     @Test
+    fun `a darker disc behind the drawing leaves no veil around it`() {
+        // A white person on a dark red disc, over red: the disc is close to the background, the person is not.
+        val subject = image(CLEAR) {
+            it.rect(3, 21, DARK_RED)
+            it.rect(9, 15, WHITE)
+        }
+
+        val alpha = ThemedGlyph.alphaOf(subject, SIZE, SIZE, image(RED))
+
+        assertEquals(0, alpha.at(4, 4))
+        assertEquals(0, alpha.at(12, 4))
+        assertEquals(FULL, alpha.at(12, 12))
+    }
+
+    @Test
     fun `a plate with only a small mark stays whole, with the mark in a second tone`() {
         // A card with its chip: taking the plate off would leave a dot nobody recognizes.
         val subject = image(CLEAR) {
@@ -157,6 +172,8 @@ class ThemedGlyphTest {
         const val BLACK = 0xFF000000.toInt()
         const val GREEN = 0xFF25D366.toInt()
         const val BLUE = 0xFF2255CC.toInt()
+        const val RED = 0xFFF0403C.toInt()
+        const val DARK_RED = 0xFFC62828.toInt()
         const val MID = 0xFF808080.toInt()
         const val LIGHT = 0xFFF0F0F0.toInt()
         const val DARK_BLUE = 0xFF1A56C4.toInt()
