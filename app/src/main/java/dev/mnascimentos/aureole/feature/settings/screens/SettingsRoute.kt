@@ -141,6 +141,7 @@ private fun applyToggleActions(viewModel: SettingsViewModel, base: SettingsScree
         onToggleThemedAppIcons = { viewModel.toggleSetting(SettingToggle.THEMED_APP_ICONS) },
         onToggleHideSheetHandle = { viewModel.toggleSetting(SettingToggle.HIDE_SHEET_HANDLE) },
         onToggleDisableAlphabetScrubber = { viewModel.toggleSetting(SettingToggle.DISABLE_ALPHABET_SCRUBBER) },
+        onToggleAllAppsWhileScrubbing = { viewModel.toggleSetting(SettingToggle.ALL_APPS_WHILE_SCRUBBING) },
         onToggleSwipeDownNotifications = { viewModel.toggleSetting(SettingToggle.SWIPE_DOWN_NOTIFICATIONS) },
         onToggleSwipeUpAllApps = { viewModel.toggleSetting(SettingToggle.SWIPE_UP_ALL_APPS) },
         onToggleDisableAnimations = { viewModel.toggleSetting(SettingToggle.DISABLE_ANIMATIONS) },

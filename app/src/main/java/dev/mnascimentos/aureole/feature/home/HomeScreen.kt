@@ -116,7 +116,10 @@ fun HomeScreen(
 
     val currentHeightPx = rememberWidgetRowHeightPx(uiState.widgetRowHeight, density)
 
-    var externalTouchY by remember { mutableFloatStateOf(-1f) }
+    // Read by the alphabet alone: a finger moving along the edge must not compose the home or the apps list again.
+    val externalTouchY = remember { mutableFloatStateOf(-1f) }
+    val readExternalTouchY = remember(externalTouchY) { { externalTouchY.floatValue } }
+    val resetExternalTouchY = remember(externalTouchY) { { externalTouchY.floatValue = -1f } }
     var isEdgeScrubbing by remember { mutableStateOf(false) }
     var screenHeightPx by remember { mutableFloatStateOf(0f) }
     var screenWidthPx by remember { mutableFloatStateOf(0f) }
@@ -124,7 +127,7 @@ fun HomeScreen(
     val dragModifier = Modifier.homeDragModifier(
         screenWidthPx = screenWidthPx,
         screenHeightPx = screenHeightPx,
-        onExternalTouchYChange = { externalTouchY = it },
+        onExternalTouchYChange = { externalTouchY.floatValue = it },
         onEdgeScrubChange = { isEdgeScrubbing = it },
         drawerDrag = drawerDrag
     )
@@ -156,10 +159,10 @@ fun HomeScreen(
                         favListState = favListState,
                         listState = listState,
                         hazeState = hazeState,
-                        externalTouchY = externalTouchY,
+                        externalTouchY = readExternalTouchY,
                         coroutineScope = coroutineScope,
                         screenHeightPx = screenHeightPx,
-                        onExternalTouchYReset = { externalTouchY = -1f },
+                        onExternalTouchYReset = resetExternalTouchY,
                         drawerDrag = drawerDrag
                     )
                 )

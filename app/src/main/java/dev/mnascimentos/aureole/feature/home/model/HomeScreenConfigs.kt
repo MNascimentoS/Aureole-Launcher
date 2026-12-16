@@ -39,7 +39,11 @@ data class HomeDragParams(
 
 data class ScrubberOverlayConfig(
     val uiState: MainUiState,
-    val externalTouchY: Float,
+    /**
+     * Y of the finger the home hands over, -1 for none. A read, not a value: only the alphabet follows the finger,
+     * the home and the apps list are not composed again on every move.
+     */
+    val externalTouchY: () -> Float,
     val listState: LazyListState,
     val coroutineScope: CoroutineScope,
     val actions: HomeScreenActions,
@@ -53,7 +57,7 @@ data class HomeOverlaysConfig(
     val actions: HomeScreenActions,
     val listState: LazyListState,
     val hazeState: HazeState,
-    val externalTouchY: Float,
+    val externalTouchY: () -> Float,
     val coroutineScope: CoroutineScope,
     val screenHeightPx: Float,
     val appWidgetHost: AppWidgetHost? = null,
@@ -69,7 +73,7 @@ data class HomeScreenBodyConfig(
     val favListState: LazyListState,
     val listState: LazyListState,
     val hazeState: HazeState,
-    val externalTouchY: Float,
+    val externalTouchY: () -> Float,
     val coroutineScope: CoroutineScope,
     val screenHeightPx: Float,
     val onExternalTouchYReset: () -> Unit,
@@ -84,8 +88,11 @@ data class AppsDrawerOverlayConfig(
     val hazeState: HazeState,
     val onClose: () -> Unit,
     val drawerDrag: DrawerDragState? = null,
-    /** Letter under the finger on the alphabet: the list shows only its apps; null shows them all. */
-    val scrubLetter: Char? = null
+    /**
+     * Letter under the finger on the alphabet: the list shows only its apps; null shows them all. Read while
+     * drawing, so a new letter redraws the entries without composing the list again.
+     */
+    val scrubLetter: () -> Char? = { null }
 )
 
 data class GridItemContentParams(

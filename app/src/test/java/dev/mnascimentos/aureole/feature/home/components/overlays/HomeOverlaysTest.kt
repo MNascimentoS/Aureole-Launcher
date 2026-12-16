@@ -61,7 +61,7 @@ class HomeOverlaysTest {
             actions = createDefaultHomeScreenActions(),
             listState = LazyListState(),
             hazeState = HazeState(),
-            externalTouchY = -1f,
+            externalTouchY = { -1f },
             coroutineScope = testScope,
             screenHeightPx = 1000f,
             onExternalTouchYReset = {}
@@ -94,7 +94,7 @@ class HomeOverlaysTest {
             actions = createDefaultHomeScreenActions(),
             listState = LazyListState(),
             hazeState = HazeState(),
-            externalTouchY = -1f,
+            externalTouchY = { -1f },
             coroutineScope = testScope,
             screenHeightPx = 1000f,
             onExternalTouchYReset = {}
@@ -174,7 +174,7 @@ class HomeOverlaysTest {
 
         val config = ScrubberOverlayConfig(
             uiState = uiState,
-            externalTouchY = -1f,
+            externalTouchY = { -1f },
             listState = LazyListState(),
             coroutineScope = testScope,
             actions = createDefaultHomeScreenActions(),
@@ -209,7 +209,7 @@ class HomeOverlaysTest {
                     ScrubberOverlay(
                         config = ScrubberOverlayConfig(
                             uiState = uiState,
-                            externalTouchY = touchY,
+                            externalTouchY = { touchY },
                             listState = LazyListState(),
                             coroutineScope = testScope,
                             actions = createDefaultHomeScreenActions(),
@@ -229,6 +229,40 @@ class HomeOverlaysTest {
         touchY = -1f
         composeTestRule.waitForIdle()
         assertEquals(null, reported.last())
+    }
+
+    @Test
+    fun `with every app kept while scrubbing, a finger on the alphabet reports no letter to the list`() {
+        val uiState = MainUiState(
+            isAllAppsDrawerOpen = true,
+            isAllAppsShownWhileScrubbing = true,
+            alphabet = listOf('X', 'Y', 'Z'),
+            letterIndexMap = mapOf('X' to 0, 'Y' to 1, 'Z' to 2)
+        )
+        val reported = mutableListOf<Char?>()
+        var touchY by mutableFloatStateOf(-1f)
+
+        composeTestRule.setContent {
+            AureoleLauncherTheme {
+                ProvideHomeUiState(uiState) {
+                    ScrubberOverlay(
+                        config = ScrubberOverlayConfig(
+                            uiState = uiState,
+                            externalTouchY = { touchY },
+                            listState = LazyListState(),
+                            coroutineScope = testScope,
+                            actions = createDefaultHomeScreenActions(),
+                            onExternalTouchYReset = {},
+                            onScrubLetterChange = { reported += it }
+                        )
+                    )
+                }
+            }
+        }
+
+        touchY = 0f
+        composeTestRule.waitForIdle()
+        assertTrue(reported.none { it != null })
     }
 
     @Test

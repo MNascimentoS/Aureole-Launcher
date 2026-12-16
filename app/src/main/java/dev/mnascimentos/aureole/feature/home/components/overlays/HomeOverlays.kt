@@ -60,7 +60,8 @@ fun BoxScope.HomeOverlaysContent(
     config: HomeOverlaysConfig,
     modifier: Modifier = Modifier
 ) {
-    var scrubLetter by remember { mutableStateOf<Char?>(null) }
+    val scrubLetter = remember { mutableStateOf<Char?>(null) }
+    val readScrubLetter = remember(scrubLetter) { { scrubLetter.value } }
     AppsDrawerOverlay(
         config = AppsDrawerOverlayConfig(
             isAllAppsDrawerOpen = config.uiState.isAllAppsDrawerOpen,
@@ -70,7 +71,7 @@ fun BoxScope.HomeOverlaysContent(
             hazeState = config.hazeState,
             onClose = config.actions.onAllAppsDrawerClose,
             drawerDrag = config.drawerDrag,
-            scrubLetter = scrubLetter
+            scrubLetter = readScrubLetter
         ),
         modifier = modifier
     )
@@ -90,7 +91,7 @@ fun BoxScope.HomeOverlaysContent(
                 coroutineScope = config.coroutineScope,
                 actions = config.actions,
                 onExternalTouchYReset = config.onExternalTouchYReset,
-                onScrubLetterChange = { scrubLetter = it }
+                onScrubLetterChange = { scrubLetter.value = it }
             ),
             modifier = Modifier.align(scrubberAlign)
         )
@@ -198,7 +199,7 @@ fun ScrubberOverlay(
         options = ScrubberOptions(
             isAlwaysVisible = config.uiState.isAllAppsDrawerOpen,
             isGestureEnabled = config.uiState.isAllAppsDrawerOpen,
-            externalTouchY = config.externalTouchY,
+            externalTouchY = config.externalTouchY(),
             isHintVisible = config.uiState.isScrubberHintVisible,
             // Above the search button whatever the height of the navigation bar.
             bottomPadding = homeScrubberBottomPadding(
@@ -212,9 +213,12 @@ fun ScrubberOverlay(
                 if (!config.uiState.isAllAppsDrawerOpen) {
                     config.actions.onAllAppsDrawerOpenFromEdge()
                 }
-                // While the finger is on the alphabet the list shows only the apps of its letter.
-                scrubLetter = scrubLetterFor(letter, scrubLetter, config.uiState.letterIndexMap)
-                onScrubLetterChange(scrubLetter)
+                // While the finger is on the alphabet the list shows only the apps of its letter, unless the
+                // Behavior setting keeps them all.
+                if (!config.uiState.isAllAppsShownWhileScrubbing) {
+                    scrubLetter = scrubLetterFor(letter, scrubLetter, config.uiState.letterIndexMap)
+                    onScrubLetterChange(scrubLetter)
+                }
                 config.uiState.letterIndexMap[letter]?.let { targetIndex ->
                     if (targetIndex != lastScrolledIndex) {
                         lastScrolledIndex = targetIndex

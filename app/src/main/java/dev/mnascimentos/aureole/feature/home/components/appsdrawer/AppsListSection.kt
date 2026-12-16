@@ -68,7 +68,7 @@ fun AppsListDrawer(
     listState: LazyListState,
     modifier: Modifier = Modifier,
     hazeState: HazeState? = null,
-    scrubLetter: Char? = null,
+    scrubLetter: () -> Char? = { null },
 ) {
     val uiState = LocalHomeUiState.current
     val actions = LocalHomeActions.current

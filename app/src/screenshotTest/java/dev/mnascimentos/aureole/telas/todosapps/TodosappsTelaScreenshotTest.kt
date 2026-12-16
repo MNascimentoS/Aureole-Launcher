@@ -78,7 +78,7 @@ private fun DrawerHeldOnLetter(letter: Char) {
                     actions = createDefaultHomeScreenActions(),
                     listState = rememberLazyListState(initialFirstVisibleItemIndex = letterIndex),
                     hazeState = remember { HazeState() },
-                    externalTouchY = letterCenterY(letterIndex, bounds.heightPx, alphabet.size),
+                    externalTouchY = { letterCenterY(letterIndex, bounds.heightPx, alphabet.size) },
                     coroutineScope = rememberCoroutineScope(),
                     screenHeightPx = heightPx,
                     onExternalTouchYReset = {}

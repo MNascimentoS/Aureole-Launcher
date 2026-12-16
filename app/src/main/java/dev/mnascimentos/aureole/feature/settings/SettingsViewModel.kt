@@ -8,6 +8,7 @@ import dev.mnascimentos.aureole.core.data.repository.AppRepository
 import dev.mnascimentos.aureole.core.data.repository.FolderRepository
 import dev.mnascimentos.aureole.core.data.repository.GridRepository
 import dev.mnascimentos.aureole.core.data.repository.SettingsRepository
+import dev.mnascimentos.aureole.core.data.repository.isAllAppsShownWhileScrubbing
 import dev.mnascimentos.aureole.core.data.repository.isAnimationsDisabled
 import dev.mnascimentos.aureole.core.data.repository.migrateVividBackground
 import dev.mnascimentos.aureole.core.designsystem.model.TextResource
@@ -97,6 +98,7 @@ class SettingsViewModel(
                 isThemedAppIconsEnabled = settingsRepository.isThemedAppIconsEnabled,
                 isSheetHandleHidden = settingsRepository.isSheetHandleHidden,
                 isAlphabetScrubberDisabled = settingsRepository.isAlphabetScrubberDisabled,
+                isAllAppsShownWhileScrubbing = settingsRepository.isAllAppsShownWhileScrubbing,
                 isSwipeDownNotificationsEnabled = settingsRepository.isSwipeDownNotificationsEnabled,
                 isSwipeUpAllAppsEnabled = settingsRepository.isSwipeUpAllAppsEnabled,
                 isAnimationsDisabled = settingsRepository.isAnimationsDisabled,
