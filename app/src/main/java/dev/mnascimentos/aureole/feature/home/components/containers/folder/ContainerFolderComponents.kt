@@ -34,7 +34,6 @@ import dev.mnascimentos.aureole.R
 import dev.mnascimentos.aureole.composable.LocalHomeUiState
 import dev.mnascimentos.aureole.composable.appitem.AureoleAppIcon
 import dev.mnascimentos.aureole.composable.appitem.model.AureoleAppIconParams
-import dev.mnascimentos.aureole.composable.appitem.model.themedIconInset
 import dev.mnascimentos.aureole.composable.dialogs.FolderGlyph
 import dev.mnascimentos.aureole.composable.dialogs.folderOwnColor
 import dev.mnascimentos.aureole.composable.dialogs.model.FolderButtonMetrics
@@ -287,11 +286,10 @@ fun ContainerAppItem(
         ) {
             AureoleAppIcon(
                 app = app,
-                // A themed glyph is cropped to its drawing: it keeps the margin it has on its tile everywhere else.
-                modifier = Modifier.fillMaxSize().padding(themedIconInset(uiState.isThemedAppIconsEnabled, buttonSize)),
+                modifier = Modifier.fillMaxSize(),
+                // A themed icon keeps its tile, like on the rest of the home; an original one has nothing around it.
                 params = AureoleAppIconParams(
                     isThemed = uiState.isThemedAppIconsEnabled,
-                    showThemedBox = false,
                     contentDescription = app.label
                 )
             )

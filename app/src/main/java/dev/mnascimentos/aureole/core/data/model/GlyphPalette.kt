@@ -34,6 +34,17 @@ internal class GlyphPalette(val colors: IntArray, val oneColorShare: Float) {
     /** Distance from [color] to the nearest color of the background, in RGB (0..441). */
     fun distanceTo(color: Int): Float = sqrt(nearestSquared(colors, color).toFloat())
 
+    /**
+     * Only the main color of the background and its shades. On a rim, what has another color is the drawing reaching
+     * the edge (the straps of a bag that fills its icon), not background: left in, it would be cut out of the glyph.
+     */
+    fun mainColorOnly(): GlyphPalette {
+        val main = colors.firstOrNull() ?: return this
+        val limit = ONE_COLOR_DISTANCE * ONE_COLOR_DISTANCE
+        val shades = colors.filter { nearestSquared(intArrayOf(main), it) <= limit }
+        return GlyphPalette(shades.toIntArray(), oneColorShare)
+    }
+
     companion object {
 
         /** The colors of the opaque pixels of [pixels] that [includes] picks, grouped in bins. */

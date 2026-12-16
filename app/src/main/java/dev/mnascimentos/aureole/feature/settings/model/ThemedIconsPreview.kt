@@ -18,7 +18,7 @@ object ThemedIconsPreviewMetrics {
     const val PULSE_MS = 600
 
     /** From the tap to the preview leaving on its own. */
-    const val STAY_MS = 1500L
+    const val STAY_MS = 3000L
 
     const val SHRINK_SCALE = 0.84f
     const val BOUNCE_SCALE = 1.06f

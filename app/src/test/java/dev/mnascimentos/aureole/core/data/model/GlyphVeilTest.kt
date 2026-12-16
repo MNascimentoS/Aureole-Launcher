@@ -41,7 +41,41 @@ class GlyphVeilTest {
         assertEquals(0, result[3])
     }
 
+    @Test
+    fun `a glyph with nothing opaque stays as it is`() {
+        val glyph = row(FAINT, 0, FAINT)
+
+        assertEquals(glyph.toList(), GlyphVeil.without(glyph, glyph.size).toList())
+    }
+
+    @Test
+    fun `a flat translucent plate behind a ready-made glyph is taken out, the glyph stays full`() {
+        val layer = row(0, FAINT, FAINT, FAINT, FULL, FULL, FAINT, FAINT, 0)
+
+        val result = GlyphVeil.withoutPlate(layer)
+
+        assertEquals(listOf(0, 0, 0, 0, FULL, FULL, 0, 0, 0), result.toList())
+    }
+
+    @Test
+    fun `a ready-made glyph with only soft edges is left as it is`() {
+        val layer = IntArray(SOFT_SIZE) { FULL }.also {
+            it[0] = FAINT
+            it[1] = FAINT / 2
+        }
+
+        assertEquals(layer.toList(), GlyphVeil.withoutPlate(layer).toList())
+    }
+
+    @Test
+    fun `an empty ready-made layer is left as it is`() {
+        val layer = row(0, 0, 0)
+
+        assertEquals(layer.toList(), GlyphVeil.withoutPlate(layer).toList())
+    }
+
     private companion object {
+        const val SOFT_SIZE = 40
         const val FULL = 255
         const val FAINT = 95
     }

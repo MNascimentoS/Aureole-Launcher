@@ -70,6 +70,20 @@ class ThemedGlyphTest {
     }
 
     @Test
+    fun `a drawing that reaches the edge of an icon that is all plate stays filled, not just its outline`() {
+        // A white band from side to side on a blue icon: its color is on the rim too, and is still the drawing.
+        val subject = image(BLUE) { pixels ->
+            for (y in 9 until 15) for (x in 0 until SIZE) pixels[y * SIZE + x] = WHITE
+        }
+
+        val alpha = ThemedGlyph.alphaOf(subject, SIZE, SIZE)
+
+        assertEquals(FULL, alpha.at(12, 12))
+        assertEquals(FULL, alpha.at(1, 12))
+        assertEquals(0, alpha.at(12, 3))
+    }
+
+    @Test
     fun `a plate with only a small mark stays whole, with the mark in a second tone`() {
         // A card with its chip: taking the plate off would leave a dot nobody recognizes.
         val subject = image(CLEAR) {
