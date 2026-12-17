@@ -41,6 +41,11 @@ Referência gerada pelo `updateDebugScreenshotTest`:
 ```text
 app/src/screenshotTestDebug/reference/dev/mnascimentos/aureole/<tipo>/<id>/<Classe>Kt/<Função>_<preview>_<hash>_<n>.png
 ```
+Gerar sempre com a suíte inteira (`./gradlew updateDebugScreenshotTest`, sem `--tests`): a ordem das telas muda alguns
+pixels da home de fundo, e uma referência gerada com filtro falha no `validateDebugScreenshotTest`. As tarefas de
+screenshot rodam com 1 GB de heap (`screenshotTestHeap` em `app/build.gradle.kts`, hub-widgets D-22); se voltarem a
+cair com `OutOfMemoryError`, é esse valor que sobe.
+
 **Chave estável** de uma imagem: `<tipo>/<id>/<estado|passo>/<preview>` (ex.: `telas/home/Padrao/Dark Mode`).
 A classe `Kt`, o `ScreenshotTest` do fim, o hash e o índice não entram na chave. Leitores pareiam antes/depois
 entre releases por essa chave.
