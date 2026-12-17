@@ -19,6 +19,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDirection
 import dev.mnascimentos.aureole.R
 import dev.mnascimentos.aureole.composable.minihome.AureoleMiniHome
+import dev.mnascimentos.aureole.composable.minihome.model.MiniHomeBackdrop
 import dev.mnascimentos.aureole.composable.minihome.model.MiniHomeFavoritesLayout
 import dev.mnascimentos.aureole.composable.minihome.sampleMiniHomeContent
 import dev.mnascimentos.aureole.composable.mirror.LeftHandMirror
@@ -26,6 +27,7 @@ import dev.mnascimentos.aureole.core.designsystem.components.AureoleText
 import dev.mnascimentos.aureole.core.designsystem.components.AureoleTextFormatParams
 import dev.mnascimentos.aureole.core.designsystem.model.LocalLeftHanded
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleDS
+import dev.mnascimentos.aureole.feature.home.components.minihome.HomePreviewMiniature
 import dev.mnascimentos.aureole.feature.settings.model.BackgroundDraft
 import dev.mnascimentos.aureole.feature.settings.model.BackgroundPhotoCard
 import dev.mnascimentos.aureole.feature.settings.model.BackgroundType
@@ -107,13 +109,19 @@ internal fun BackgroundMiniHome(
 ) {
     val photoPath = params.customImagePath
         ?.takeIf { draft?.type == BackgroundType.CUSTOM_IMAGE && params.isCustomImageSet && it.isNotEmpty() }
-    AureoleMiniHome(
-        content = sampleMiniHomeContent(),
-        modifier = modifier,
-        layout = MiniHomeFavoritesLayout(isLeftHanded = LocalLeftHanded.current, themedIcons = themedIcons),
+    val backdrop = MiniHomeBackdrop(
         backgroundColor = draft?.takeIf { it.type == BackgroundType.SOLID_COLOR }?.let { Color(it.color) },
-        backdrop = photoPath?.let { path -> { WallpaperPhotoLayer(path = path, adjustments = params.adjustments) } }
+        content = photoPath?.let { path -> { WallpaperPhotoLayer(path = path, adjustments = params.adjustments) } }
     )
+    HomePreviewMiniature(backdrop = backdrop, modifier = modifier) { sampleModifier ->
+        AureoleMiniHome(
+            content = sampleMiniHomeContent(),
+            modifier = sampleModifier,
+            layout = MiniHomeFavoritesLayout(isLeftHanded = LocalLeftHanded.current, themedIcons = themedIcons),
+            backgroundColor = backdrop.backgroundColor,
+            backdrop = backdrop.content
+        )
+    }
 }
 
 /**

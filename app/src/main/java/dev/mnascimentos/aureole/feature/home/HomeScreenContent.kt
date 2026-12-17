@@ -37,6 +37,7 @@ import dev.mnascimentos.aureole.feature.home.grid.model.GridLimits
 import dev.mnascimentos.aureole.feature.home.model.GridItemContentParams
 import dev.mnascimentos.aureole.feature.home.model.LocalHomeActions
 import dev.mnascimentos.aureole.feature.home.model.MainUiState
+import dev.mnascimentos.aureole.feature.home.model.forMiniature
 
 internal fun getGridLimits(orientation: Int): GridLimits {
     val maxCols = if (orientation == Configuration.ORIENTATION_LANDSCAPE) {
@@ -96,7 +97,8 @@ internal fun MainHomeLayout(
     val isLandscape = configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
     val currentLimits = getGridLimits(configuration.orientation)
     val currentItems = getGridItemsForOrientation(isLandscape, uiState)
-    val homeEdges = homeEdges(isLandscape) // Landscape: the top space goes to the camera side (clock-round-13 RF-01).
+    // Landscape: the top space goes to the camera side (clock-round-13 RF-01); the miniature has no camera.
+    val homeEdges = homeEdges(isLandscape).let { if (uiState.isMiniature) it.forMiniature() else it }
 
     Box(modifier = Modifier.fillMaxSize()) {
         DynamicGridContainer(

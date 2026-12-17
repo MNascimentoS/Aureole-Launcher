@@ -161,7 +161,7 @@ private fun UndoSnackbarBody(
 ) {
     val dimens = AureoleDS.dimens
     val message = state.message
-    val label = stringResource(R.string.home_undo_action)
+    val label = state.actionLabel?.asString() ?: stringResource(R.string.home_undo_action)
     // Padding is smaller on the button side; the layout is mirrored explicitly, not by LayoutDirection.
     val buttonSide = dimens.xxSmall
     Box(
@@ -178,11 +178,14 @@ private fun UndoSnackbarBody(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(
-                    start = if (isLeftHanded) buttonSide else dimens.medium,
-                    end = if (isLeftHanded) dimens.medium else buttonSide,
+                    start = if (isLeftHanded && state.hasAction) buttonSide else dimens.medium,
+                    end = if (isLeftHanded || !state.hasAction) dimens.medium else buttonSide,
                 )
         ) {
-            if (isLeftHanded) {
+            if (!state.hasAction) {
+                // A notice has no button: only the message, on the thumb's side.
+                UndoMessage(message, if (isLeftHanded) TextAlign.End else TextAlign.Start)
+            } else if (isLeftHanded) {
                 UndoAction(label, onUndo)
                 UndoMessage(message, TextAlign.End)
             } else {

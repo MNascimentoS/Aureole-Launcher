@@ -9,7 +9,11 @@
 package dev.mnascimentos.aureole.telas.personalizar
 
 import dev.mnascimentos.aureole.core.designsystem.utils.LocalHazeState
+import android.content.res.Configuration
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import dev.mnascimentos.aureole.core.designsystem.theme.AureoleDimens
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -20,7 +24,9 @@ import dev.mnascimentos.aureole.core.designsystem.utils.AureoleLandscapePreview
 import dev.mnascimentos.aureole.core.designsystem.utils.AureolePreview
 import dev.mnascimentos.aureole.feature.home.components.overlays.CustomizeBottomSheet
 import dev.mnascimentos.aureole.feature.home.components.overlays.CustomizeOverlay
+import dev.mnascimentos.aureole.feature.home.components.overlays.model.AddWidgetsOptions
 import dev.mnascimentos.aureole.feature.home.components.overlays.model.CustomizeAddItem
+import dev.mnascimentos.aureole.feature.home.components.overlays.model.HubGlass
 import dev.mnascimentos.aureole.feature.home.components.overlays.model.CustomizeOverlayParams
 import dev.mnascimentos.aureole.feature.home.components.overlays.model.CustomizePage
 import dev.mnascimentos.aureole.feature.home.components.overlays.model.CustomizeSheetOptions
@@ -33,7 +39,7 @@ import dev.mnascimentos.aureole.feature.settings.model.SettingsUiState
 import dev.mnascimentos.aureole.fixtures.HomeBehindCase
 import dev.mnascimentos.aureole.fixtures.createSampleHomeData
 
-/** O Customize aberto em [page]: as linhas ou "Adicionar widgets". */
+/** O Customize aberto em [page]: as linhas ou o Hub de widgets. */
 @Composable
 private fun CustomizeCase(
     isLeftHanded: Boolean,
@@ -51,6 +57,66 @@ private fun CustomizeCase(
         )
     }
 }
+
+/** O Hub de widgets aberto como [hub] pede (hub-widgets); [dimens] troca o "Border" do usuário. */
+@Composable
+private fun HubCase(
+    hub: AddWidgetsOptions = AddWidgetsOptions(),
+    isLeftHanded: Boolean = false,
+    dimens: AureoleDimens? = null
+) {
+    val sampleData = createSampleHomeData()
+    val uiState = sampleData.uiState.copy(isLeftHandedMode = isLeftHanded)
+    HomeBehindCase(uiState, dimens = dimens) {
+        CustomizeBottomSheet(
+            uiState = uiState,
+            actions = sampleData.actions,
+            onDismissRequest = {},
+            options = CustomizeSheetOptions(initialPage = CustomizePage.ADD_WIDGETS, addWidgets = hub)
+        )
+    }
+}
+
+/** Celular estreito (384 dp, o Galaxy Ultra) em português, onde os nomes e as frases são mais longos (RF-13). */
+@Preview(
+    name = "Dark Mode 384 pt-BR",
+    uiMode = Configuration.UI_MODE_NIGHT_YES,
+    showBackground = true,
+    backgroundColor = 0xFF12181D,
+    widthDp = NARROW_WIDTH_DP,
+    heightDp = NARROW_HEIGHT_DP,
+    locale = "pt-rBR"
+)
+private annotation class NarrowPtPreview
+
+/** O mesmo celular estreito em inglês. */
+@Preview(
+    name = "Dark Mode 384 EN",
+    uiMode = Configuration.UI_MODE_NIGHT_YES,
+    showBackground = true,
+    backgroundColor = 0xFF12181D,
+    widthDp = NARROW_WIDTH_DP,
+    heightDp = NARROW_HEIGHT_DP
+)
+private annotation class NarrowEnPreview
+
+/** Celular baixo, onde os seis cards não cabem e a lista rola de verdade (RF-05). */
+@Preview(
+    name = "Dark Mode Short",
+    uiMode = Configuration.UI_MODE_NIGHT_YES,
+    showBackground = true,
+    backgroundColor = 0xFF12181D,
+    widthDp = SHORT_WIDTH_DP,
+    heightDp = SHORT_HEIGHT_DP
+)
+private annotation class ShortPreview
+
+private const val SHORT_WIDTH_DP = 411
+private const val SHORT_HEIGHT_DP = 560
+private const val NARROW_WIDTH_DP = 384
+private const val NARROW_HEIGHT_DP = 824
+private const val HUB_HALF_WAY = 0.5f
+private val HUB_SCROLLED = 400.dp
 
 /**
  * Uma área das Configurações como página da folha do Customize (D-50). O print é de uma composição só: a área vem antes
@@ -83,7 +149,7 @@ private fun CustomizeAreaCase(area: SettingsArea) {
 /**
  * Padrão.
  *
- * As cinco linhas: Layout, Aparência, Comportamento, Adicionar widgets à home e Configurações.
+ * As cinco linhas: Layout, Aparência, Comportamento, Hub de widgets e Configurações.
  *
  * @en Default
  */
@@ -130,11 +196,12 @@ private fun AppearanceScreenshotTest() = CustomizeAreaCase(SettingsArea.APPEARAN
 private fun BehaviorScreenshotTest() = CustomizeAreaCase(SettingsArea.BEHAVIOR)
 
 /**
- * Adicionar widgets.
+ * Hub de widgets.
  *
- * A tela "Add widgets" com "Relógios e sistema" e "Apps e pastas".
+ * O Hub no topo: o título abaixo do header offset, "Relógios e sistema" e "Apps e pastas", cada card com o "+" e o
+ * link "Ver detalhes".
  *
- * @en Add widgets
+ * @en Widget hub
  */
 @PreviewTest
 @AureolePreview
@@ -142,11 +209,12 @@ private fun BehaviorScreenshotTest() = CustomizeAreaCase(SettingsArea.BEHAVIOR)
 private fun AddWidgetsScreenshotTest() = CustomizeCase(isLeftHanded = false, page = CustomizePage.ADD_WIDGETS)
 
 /**
- * Adicionar.
+ * Prévia do item.
  *
- * A action sheet do Relógio aberta sobre a tela "Add widgets" desfocada, com a prévia e "Adicionar à tela".
+ * O popup do Relógio sobre o Hub desfocado: a prévia em cima e o card preso embaixo, com a alça, o nome, a frase e
+ * o "+".
  *
- * @en Add
+ * @en Item preview
  */
 @PreviewTest
 @AureolePreview
@@ -155,4 +223,91 @@ private fun AdicionarScreenshotTest() = CustomizeCase(
     isLeftHanded = false,
     page = CustomizePage.ADD_WIDGETS,
     addItem = CustomizeAddItem.CLOCK
+)
+
+/**
+ * Hub rolado.
+ *
+ * A lista rolada até o fim num celular baixo: o título preso no topo, com a faixa atrás dele.
+ *
+ * @en Widget hub scrolled
+ */
+@PreviewTest
+@ShortPreview
+@Composable
+private fun HubRoladoScreenshotTest() = HubCase(AddWidgetsOptions(initialScroll = HUB_SCROLLED))
+
+/**
+ * Hub subindo.
+ *
+ * Um quadro do meio da subida: o Hub a meio caminho do seu lugar.
+ *
+ * @en Widget hub rising
+ */
+@PreviewTest
+@AureolePreview
+@Composable
+private fun HubSubidaScreenshotTest() = HubCase(AddWidgetsOptions(frozenProgress = HUB_HALF_WAY))
+
+/**
+ * Hub em 384 dp.
+ *
+ * O celular estreito, em português e em inglês: nome e frase de cada card em uma linha.
+ *
+ * @en Widget hub at 384 dp
+ */
+@PreviewTest
+@NarrowPtPreview
+@NarrowEnPreview
+@Composable
+private fun HubEstreitoScreenshotTest() = HubCase()
+
+/**
+ * Hub canhoto.
+ *
+ * Os cards espelhados: o "+" à esquerda e o chevron do link do outro lado.
+ *
+ * @en Widget hub left-handed
+ */
+@PreviewTest
+@AureolePreview
+@Composable
+private fun HubCanhotoScreenshotTest() = HubCase(isLeftHanded = true)
+
+/**
+ * Hub com raio 0.
+ *
+ * Os cards e a faixa do título com cantos retos.
+ *
+ * @en Widget hub with zero radius
+ */
+@PreviewTest
+@AureolePreview
+@Composable
+private fun HubRaioZeroScreenshotTest() = HubCase(dimens = AureoleDimens.forCornerRadius(0))
+
+/**
+ * Hub sem vidro.
+ *
+ * "Cards and glass" desligado: os cards sólidos.
+ *
+ * @en Widget hub without glass
+ */
+@PreviewTest
+@AureolePreview
+@Composable
+private fun HubSolidoScreenshotTest() = HubCase(AddWidgetsOptions(glass = HubGlass(isEnabled = false)))
+
+/**
+ * Prévia sem vidro.
+ *
+ * O popup do Relógio com "Cards and glass" desligado: o card sólido.
+ *
+ * @en Item preview without glass
+ */
+@PreviewTest
+@AureolePreview
+@Composable
+private fun HubPreviaSolidaScreenshotTest() = HubCase(
+    AddWidgetsOptions(glass = HubGlass(isEnabled = false), initialSelected = CustomizeAddItem.CLOCK)
 )

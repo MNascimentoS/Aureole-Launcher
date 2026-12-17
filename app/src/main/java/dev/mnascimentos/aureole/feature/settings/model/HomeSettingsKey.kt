@@ -23,6 +23,7 @@ fun SettingsUiState.homeSettingsKey(): List<Any?> = listOf(
     homeButtonOpensAllApps,
     isLeftHandedMode,
     isAlphabetScrubberDisabled,
+    isAllAppsShownWhileScrubbing,
     isSwipeUpAllAppsEnabled,
     isSwipeDownNotificationsEnabled,
     headerOffsetPercent

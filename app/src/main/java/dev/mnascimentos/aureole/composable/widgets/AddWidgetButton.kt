@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -75,7 +76,7 @@ fun AddWidgetButton(
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             AureoleDS.icons.AddNew(
                 tint = AureoleDS.colors.onSurfaceHigh,
-                modifier = Modifier.padding(bottom = AureoleDS.dimens.xSmall)
+                modifier = Modifier.padding(bottom = AureoleDS.dimens.xSmall).size(AureoleDS.dimens.iconXLarge)
             )
             Text(
                 text = stringResource(R.string.home_widget_add),

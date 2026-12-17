@@ -19,6 +19,13 @@ fun drawerMotionFor(source: AllAppsOpenSource, isLeftHanded: Boolean): DrawerMot
 }
 
 /**
+ * The apps list goes back to its first item once it is closed and off screen ([isStillVisible] is false when the
+ * exit animation is over), so it always opens from the start and never jumps while it leaves. The edge scrub
+ * scrolls to its letter after opening, so it still lands there (general-changes-home RF-02).
+ */
+fun shouldResetDrawerScroll(isOpen: Boolean, isStillVisible: Boolean): Boolean = !isOpen && !isStillVisible
+
+/**
  * Opens or closes the apps list. Opening records [source]; it stays while the list is open (a second open request
  * does not change it) and while it closes, so the exit goes back the same way. Closing also drops the search typed in
  * the list: the search lives only there, and a query left behind (search an app, open it, press Home) kept the plain

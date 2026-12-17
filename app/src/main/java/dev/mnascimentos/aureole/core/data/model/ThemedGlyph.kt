@@ -26,6 +26,9 @@ private const val BLOB_MIN_AREA = 0.2f
  */
 private const val RIM_ONE_COLOR_SHARE = 0.6f
 
+/** A rim with at least this share of one color has that color as its plate, whatever else touches it. */
+private const val RIM_MAIN_SHARE = 0.5f
+
 /** Share of the bounds, on each side, taken as the rim of a blob. */
 private const val RIM_SHARE = 0.1f
 
@@ -91,7 +94,7 @@ internal object ThemedGlyph {
             isBlob(shape, width, height) -> peel(subject, shape, width, needsOneColor = true)
             else -> null
         }
-        return withDetails(subject, peeled ?: shape)
+        return GlyphVeil.without(withDetails(subject, peeled ?: shape), width)
     }
 
     /** Bounds of the glyph in [alpha] ([width] wide): the pixels of the shape; null when there is none. */
@@ -150,7 +153,9 @@ internal object ThemedGlyph {
             shape[index] >= OPAQUE_ALPHA && !isInside
         }
         val isPlate = !needsOneColor || rim.oneColorShare >= RIM_ONE_COLOR_SHARE
-        val drawing = if (isPlate) contrast(subject, shape, rim) else null
+        // A rim mostly of one color is that plate; the other colors on it are the drawing reaching the edge.
+        val plate = if (rim.oneColorShare >= RIM_MAIN_SHARE) rim.mainColorOnly() else rim
+        val drawing = if (isPlate) contrast(subject, shape, plate) else null
         // A layer that is all plate has no outline to fall back to: any drawing in it is better than the square.
         return drawing?.takeIf { !needsOneColor || isDrawingOf(it, shape, width) }
     }

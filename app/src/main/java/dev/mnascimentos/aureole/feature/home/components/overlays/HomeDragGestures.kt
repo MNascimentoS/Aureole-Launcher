@@ -20,6 +20,7 @@ import dev.mnascimentos.aureole.feature.home.components.scrubber.model.EdgePress
 import dev.mnascimentos.aureole.feature.home.components.scrubber.model.ScrubberBounds
 import dev.mnascimentos.aureole.feature.home.components.scrubber.model.ScrubberDimensions
 import dev.mnascimentos.aureole.feature.home.components.scrubber.model.ScrubberEdgeZone
+import dev.mnascimentos.aureole.feature.home.components.scrubber.model.ScrubberOptions
 import dev.mnascimentos.aureole.feature.home.components.scrubber.model.edgePressOutcome
 import dev.mnascimentos.aureole.feature.home.components.scrubber.model.inwardTravelPx
 import dev.mnascimentos.aureole.feature.home.components.scrubber.model.scrubberBoundsFor
@@ -83,7 +84,7 @@ internal fun HomeDragParams.scrubberEdgeZone(): ScrubberEdgeZone? {
     return ScrubberEdgeZone(
         screenWidthPx = screenWidthPx,
         edgeWidthPx = with(density) { ScrubberDimensions.EdgeGestureStartWidth.toPx() },
-        bounds = scrubberBoundsFor(screenHeightPx, density),
+        bounds = scrubberBoundsFor(screenHeightPx, density, ScrubberOptions(bottomPadding = scrubberBottomPadding)),
         isLeftHanded = isLeftHandedMode
     )
 }

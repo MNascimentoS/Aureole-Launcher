@@ -29,6 +29,8 @@ data class FolderFormDraft(
     val icon: String? = null,
     val emoji: String? = null,
     val color: ThemeColorRef? = null,
+    /** A preview of the apps, opening as a grid; false: the icon, opening as a list. Null: not chosen. */
+    val displayAsGrid: Boolean? = null,
 )
 
 /**
@@ -38,6 +40,7 @@ data class FolderFormDraft(
 fun initialFolderDraft(folder: AppFolder?): FolderFormDraft = folder?.details()?.let {
     val type = if (it.iconType == FolderIconType.ICON && it.icon == null) FolderIconType.LETTER else it.iconType
     FolderFormDraft(name = it.name, iconType = type, icon = it.icon, emoji = it.emoji, color = it.color)
+        .copy(displayAsGrid = it.displayAsGrid)
 } ?: FolderFormDraft(name = "")
 
 /** Name that is saved and shown in the preview: the typed text, trimmed, or [placeholder] when it is blank. */
@@ -58,7 +61,8 @@ fun FolderFormDraft.toDetails(placeholder: String): FolderDetails = FolderDetail
     icon = if (iconType == FolderIconType.ICON) effectiveIcon() else icon,
     iconType = iconType,
     emoji = if (iconType == FolderIconType.EMOJI) effectiveEmoji() else emoji,
-    color = color
+    color = color,
+    displayAsGrid = displayAsGrid
 )
 
 /** First letter of [label] in upper case, or "A" when it is empty. */

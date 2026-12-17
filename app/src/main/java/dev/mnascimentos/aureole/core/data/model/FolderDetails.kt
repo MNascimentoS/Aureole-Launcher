@@ -12,6 +12,8 @@ data class FolderDetails(
     val iconType: FolderIconType = FolderIconType.ICON,
     val emoji: String? = null,
     val color: ThemeColorRef? = null,
+    /** Closed, the folder shows a preview of its apps and opens as a grid; false: its icon, a list. Null: kept. */
+    val displayAsGrid: Boolean? = null,
 )
 
 /** The name and look of this folder. */
@@ -20,7 +22,8 @@ fun AppFolder.details(): FolderDetails = FolderDetails(
     icon = icon,
     iconType = iconType,
     emoji = emoji,
-    color = color
+    color = color,
+    displayAsGrid = displayAsGrid
 )
 
 /** This folder with the name and look of [details]; id, container and apps are kept. */
@@ -29,5 +32,6 @@ fun AppFolder.withDetails(details: FolderDetails): AppFolder = copy(
     icon = details.icon,
     iconType = details.iconType,
     emoji = details.emoji,
-    color = details.color
+    color = details.color,
+    displayAsGrid = details.displayAsGrid ?: displayAsGrid
 )

@@ -57,6 +57,10 @@ interface FolderDao {
     @Update(entity = FolderEntity::class)
     suspend fun updateFolderDetails(details: FolderDetailsUpdate)
 
+    /** Saves whether a closed folder shows a preview of its apps (and opens as a grid) or its icon (a list). */
+    @Query("UPDATE folders SET display_as_grid = :displayAsGrid WHERE id = :folderId")
+    suspend fun updateFolderDisplay(folderId: String, displayAsGrid: Boolean)
+
     @Query("UPDATE folders SET name = :name WHERE id = :folderId")
     suspend fun renameFolder(folderId: String, name: String)
 

@@ -25,6 +25,7 @@ import dev.mnascimentos.aureole.core.designsystem.utils.reportsSheetScroll
 import dev.mnascimentos.aureole.feature.home.components.common.floodEntrance
 import dev.mnascimentos.aureole.feature.home.components.overlays.extensions.blockingTouches
 import dev.mnascimentos.aureole.feature.home.components.overlays.extensions.openCustomizeRow
+import dev.mnascimentos.aureole.feature.home.components.overlays.extensions.rememberPageContentKey
 import dev.mnascimentos.aureole.feature.home.components.overlays.extensions.rememberPageRestFraction
 import dev.mnascimentos.aureole.feature.home.components.overlays.model.CustomizeOverlayParams
 import dev.mnascimentos.aureole.feature.home.model.HomeScreenActions
@@ -62,12 +63,13 @@ internal fun CustomizeOverlay(
             )
         )
     } ?: customizeRowsConfig(uiState, params) { rowsHeight[0] = it }
+    val contentKey = rememberPageContentKey(front = page?.let { it.area to it.inner })
     AppearanceDraftTheme(draft = page?.draft ?: AppearanceDraft()) {
         AureoleEditOverlay(
             onDismissRequest = params.onHide,
             state = state,
             params = AureoleEditOverlayParams(
-                config = config,
+                config = config.copy(contentKey = contentKey),
                 previewContent = page?.preview,
                 sheetContent = {
                     SheetPageSwitch(page = page?.area, isOnTabs = { it == null }) { shown ->

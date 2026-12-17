@@ -22,6 +22,7 @@ import dev.mnascimentos.aureole.feature.home.model.MainUiState
 import dev.mnascimentos.aureole.feature.home.model.createDefaultHomeScreenActions
 import dev.mnascimentos.aureole.feature.home.model.estimatedSheet
 import dev.mnascimentos.aureole.testing.closeOverlayWithBack
+import dev.mnascimentos.aureole.testing.pressSystemBack
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNotNull
@@ -107,6 +108,25 @@ class CustomizeBottomSheetTest {
     }
 
     @Test
+    fun `back frees the home as the sheet starts to slide out, before it is gone`() {
+        var isLeaving: Boolean? = null
+        var dismissed = false
+        show(
+            createDefaultHomeScreenActions().copy(onCustomizeLeaving = { isLeaving = it }),
+            onDismiss = { dismissed = true }
+        )
+        composeTestRule.waitForIdle()
+        assertEquals(false, isLeaving)
+
+        composeTestRule.mainClock.autoAdvance = false
+        composeTestRule.pressSystemBack()
+        composeTestRule.mainClock.advanceTimeBy(FEW_FRAMES_MS)
+
+        assertEquals(true, isLeaving)
+        assertEquals(false, dismissed)
+    }
+
+    @Test
     fun `the header should not show the logo, Settings is the last row`() {
         show(createDefaultHomeScreenActions())
 
@@ -114,33 +134,33 @@ class CustomizeBottomSheetTest {
     }
 
     @Test
-    fun `when Add widgets to home is clicked, should open the screen with both groups in place of the sheet`() {
+    fun `when Widget hub is clicked, should open the screen with both groups in place of the sheet`() {
         show()
 
-        composeTestRule.onNodeWithText("Add widgets to home").performScrollTo().performClick()
+        composeTestRule.onNodeWithText("Widget hub").performScrollTo().performClick()
 
-        composeTestRule.onNodeWithText("Add widgets").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Widget hub").assertIsDisplayed()
         composeTestRule.onNodeWithText("CLOCKS & SYSTEM").assertExists()
         composeTestRule.onNodeWithText("APPS & FOLDERS").assertExists()
         composeTestRule.onNodeWithText("Layout").assertDoesNotExist()
         val clocks = composeTestRule.onNodeWithText("CLOCKS & SYSTEM").getUnclippedBoundsInRoot().top
         val apps = composeTestRule.onNodeWithText("APPS & FOLDERS").getUnclippedBoundsInRoot().top
-        val quick = composeTestRule.onNodeWithText("Quick button").getUnclippedBoundsInRoot().top
-        val group = composeTestRule.onNodeWithText("App & folder group").getUnclippedBoundsInRoot().top
+        val quick = card("Quick button").getUnclippedBoundsInRoot().top
+        val group = card("App group").getUnclippedBoundsInRoot().top
         assertTrue(clocks < quick && quick < apps && apps < group)
     }
 
     @Test
-    fun `going back from Add widgets, which has no back button, should come back to the sheet without adding`() {
+    fun `going back from the Widget hub, which has no back button, should come back to the sheet without adding`() {
         var dismissed = 0
         show(onDismiss = { dismissed++ })
-        composeTestRule.onNodeWithText("Add widgets to home").performScrollTo().performClick()
+        composeTestRule.onNodeWithText("Widget hub").performScrollTo().performClick()
 
         composeTestRule.onNodeWithContentDescription("Back").assertDoesNotExist()
         composeTestRule.closeOverlayWithBack()
         composeTestRule.mainClock.advanceTimeBy(DISMISS_WAIT_MS)
 
-        composeTestRule.onNodeWithText("Add widgets").assertDoesNotExist()
+        composeTestRule.onNodeWithText("CLOCKS & SYSTEM").assertDoesNotExist()
         composeTestRule.onNodeWithText("Layout").assertIsDisplayed()
         assertEquals(0, dismissed)
     }
@@ -161,32 +181,37 @@ class CustomizeBottomSheetTest {
         assertTrue(dismissed)
     }
 
-    private fun assertAddsType(label: String, expected: LauncherItemType) {
+    private fun assertAddsType(label: String, expected: LauncherItemType, opensEditor: Boolean) {
         val added = mutableListOf<LauncherItemType>()
+        val edited = mutableListOf<LauncherItemType>()
         var dismissed = 0
         show(
-            createDefaultHomeScreenActions().copy(onAddGridItem = { type, _, _ -> added += type }),
+            createDefaultHomeScreenActions().copy(
+                onAddGridItem = { type, _, _ -> added += type },
+                onAddGridItemAndEdit = { type, _ -> edited += type }
+            ),
             onDismiss = { dismissed++ }
         )
 
         addFromScreen(label)
         composeTestRule.mainClock.advanceTimeBy(DISMISS_WAIT_MS)
 
-        assertEquals(listOf(expected), added)
+        assertEquals(listOf(expected), if (opensEditor) edited else added)
+        assertTrue((if (opensEditor) added else edited).isEmpty())
         assertEquals(1, dismissed)
     }
 
     @Test
-    fun `when container is clicked, should add a shortcuts container and dismiss`() =
-        assertAddsType("App & folder group", LauncherItemType.SHORTCUTS_CONTAINER)
+    fun `when the app group card is tapped, should add a shortcuts container, which opens its own editor`() =
+        assertAddsType("App group", LauncherItemType.SHORTCUTS_CONTAINER, opensEditor = false)
 
     @Test
-    fun `when scrolling group is clicked, should add a scroll view and dismiss`() =
-        assertAddsType("Scrolling group", LauncherItemType.SCROLL_VIEW)
+    fun `when the scrolling group card is tapped, should add a scroll view with its editor open and dismiss`() =
+        assertAddsType("Scrolling group", LauncherItemType.SCROLL_VIEW, opensEditor = true)
 
     @Test
-    fun `when quick button is clicked, should add a quick button and dismiss`() =
-        assertAddsType("Quick button", LauncherItemType.QUICK_BUTTON)
+    fun `when the quick button card is tapped, should add a quick button with its editor open and dismiss`() =
+        assertAddsType("Quick button", LauncherItemType.QUICK_BUTTON, opensEditor = true)
 
     @Test
     fun `when App widgets is clicked, should start a widget group from the picker`() {
@@ -199,15 +224,29 @@ class CustomizeBottomSheetTest {
     }
 
     @Test
-    fun `when an item is tapped, should open its action sheet and add nothing yet`() {
+    fun `when See details is tapped, should open the preview of the item and add nothing yet`() {
         var added = 0
         show(createDefaultHomeScreenActions().copy(onAddClock = { added++ }))
 
         openSheet("Clock")
 
         composeTestRule.onNodeWithText(CLOCK_SENTENCE, substring = true).assertIsDisplayed()
-        composeTestRule.onNodeWithContentDescription("Add to home, Clock").assertIsDisplayed()
+        composeTestRule.onNodeWithContentDescription("Add Clock to home").assertIsDisplayed()
         assertEquals(0, added)
+    }
+
+    @Test
+    fun `the plus of the preview adds the item and dismisses`() {
+        var added = 0
+        var dismissed = 0
+        show(createDefaultHomeScreenActions().copy(onAddClock = { added++ }), onDismiss = { dismissed++ })
+        openSheet("Clock")
+
+        composeTestRule.onNodeWithContentDescription("Add Clock to home").performClick()
+        composeTestRule.mainClock.advanceTimeBy(DISMISS_WAIT_MS)
+
+        assertEquals(1, added)
+        assertEquals(1, dismissed)
     }
 
     @Test
@@ -220,7 +259,7 @@ class CustomizeBottomSheetTest {
         composeTestRule.closeOverlayWithBack()
 
         composeTestRule.onNodeWithText(CLOCK_SENTENCE, substring = true).assertDoesNotExist()
-        composeTestRule.onNodeWithText("Add widgets").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Widget hub").assertIsDisplayed()
         assertEquals(0, added)
         assertEquals(0, dismissed)
     }
@@ -256,12 +295,12 @@ class CustomizeBottomSheetTest {
         composeTestRule.onNodeWithText("Layout").performClick()
         composeTestRule.onNodeWithText("Appearance").performClick()
         composeTestRule.onNodeWithText("Behavior").performClick()
-        composeTestRule.onNodeWithText("Add widgets to home").performClick()
+        composeTestRule.onNodeWithText("Widget hub").performClick()
         composeTestRule.onNodeWithText("Settings").performClick()
         composeTestRule.mainClock.advanceTimeBy(SHOWCASE_HALF_MS)
 
         composeTestRule.onNodeWithContentDescription("Aureole settings").assertDoesNotExist()
-        composeTestRule.onNodeWithText("Add widgets").assertDoesNotExist()
+        composeTestRule.onNodeWithText("CLOCKS & SYSTEM").assertDoesNotExist()
         assertTrue(added.isEmpty())
         assertEquals(0, settings)
         assertEquals(false, editMode)
@@ -296,18 +335,28 @@ class CustomizeBottomSheetTest {
         const val OPEN_MS = 400L
         const val DISMISS_WAIT_MS = 500L
         const val CLOCK_SENTENCE = "Shows the time, the date and a greeting"
-        val ROWS_IN_ORDER = listOf("Layout", "Appearance", "Behavior", "Add widgets to home", "Settings")
+        const val FEW_FRAMES_MS = 64L
+        val ROWS_IN_ORDER = listOf("Layout", "Appearance", "Behavior", "Widget hub", "Settings")
+    }
+
+    /** The body of the card of [label]: tapping it adds the item at once (hub-widgets RF-14). */
+    private fun card(label: String) =
+        composeTestRule.onNodeWithContentDescription("Add $label to home. ", substring = true)
+
+    private fun openHub() {
+        composeTestRule.onNodeWithText("Widget hub").performScrollTo().performClick()
+        composeTestRule.waitForIdle()
     }
 
     private fun openSheet(label: String) {
-        composeTestRule.onNodeWithText("Add widgets to home").performScrollTo().performClick()
-        composeTestRule.onNodeWithText(label).performScrollTo().performClick()
+        openHub()
+        composeTestRule.onNodeWithContentDescription("See details, $label").performScrollTo().performClick()
         composeTestRule.waitForIdle()
     }
 
     private fun addFromScreen(label: String) {
-        openSheet(label)
-        composeTestRule.onNodeWithContentDescription("Add to home, $label").performClick()
+        openHub()
+        card(label).performScrollTo().performClick()
     }
 
     @Test

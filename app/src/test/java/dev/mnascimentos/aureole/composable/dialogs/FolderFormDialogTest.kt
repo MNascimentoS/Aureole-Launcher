@@ -220,7 +220,8 @@ class FolderFormDialogTest {
         composeTestRule.onNode(hasSetTextAction()).performTextReplacement("Work tools")
         composeTestRule.closeOverlayWithBack()
 
-        assertEquals(listOf(FolderDetails(name = "Work tools", icon = "build", color = color)), saved)
+        val expected = FolderDetails(name = "Work tools", icon = "build", color = color, displayAsGrid = false)
+        assertEquals(listOf(expected), saved)
     }
 
     @Test

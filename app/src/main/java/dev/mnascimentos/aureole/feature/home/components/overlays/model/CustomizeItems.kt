@@ -80,6 +80,12 @@ enum class CustomizeAddItem(
         R.string.home_customize_item_widgets_sheet
     );
 
+    /**
+     * Whether the item flies from the Widget hub to its cell on the home: only the one that opens no editor of its own
+     * over the home as it enters (hub-widgets RF-19 to RF-25); the others arrive under the editor that opens.
+     */
+    val takesOff: Boolean get() = this == APPS_LIST
+
     companion object {
         /** The items of [group], split into grid rows of [CUSTOMIZE_ADD_COLUMNS]. */
         fun rowsOf(group: CustomizeAddGroup): List<List<CustomizeAddItem>> =
@@ -163,6 +169,7 @@ data class CustomizeSettingsRequest(
  * @property isShowcase The onboarding's showcase: shown only, nothing responds, and it closes itself.
  * @property initialPage The page in front when it opens (screenshot tests).
  * @property initialAddItem The action sheet open on the "Add widgets" screen when it opens (screenshot tests).
+ * @property addWidgets The widget hub as given, in place of the one made from the home's state (screenshot tests).
  * @property settings Draws the area of the settings in their place (tests and screenshot tests); null for the real
  * one, on the settings view model (D-25).
  */
@@ -170,5 +177,6 @@ data class CustomizeSheetOptions(
     val isShowcase: Boolean = false,
     val initialPage: CustomizePage = CustomizePage.MAIN,
     val initialAddItem: CustomizeAddItem? = null,
+    val addWidgets: AddWidgetsOptions? = null,
     val settings: (@Composable (CustomizeSettingsRequest) -> Unit)? = null
 )

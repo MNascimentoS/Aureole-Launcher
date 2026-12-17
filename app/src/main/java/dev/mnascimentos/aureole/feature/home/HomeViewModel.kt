@@ -12,6 +12,7 @@ import dev.mnascimentos.aureole.core.data.repository.FolderRepository
 import dev.mnascimentos.aureole.core.data.repository.GridRepository
 import dev.mnascimentos.aureole.core.data.repository.SettingsRepository
 import dev.mnascimentos.aureole.core.data.repository.WidgetRepository
+import dev.mnascimentos.aureole.core.data.repository.isAllAppsShownWhileScrubbing
 import dev.mnascimentos.aureole.core.data.repository.migrateVividBackground
 import dev.mnascimentos.aureole.core.designsystem.model.glassLevelOf
 import dev.mnascimentos.aureole.core.undo.UndoController
@@ -160,6 +161,7 @@ class HomeViewModel(
                     isThemedAppIconsEnabled = settingsRepository.isThemedAppIconsEnabled,
                     isSheetHandleHidden = settingsRepository.isSheetHandleHidden,
                     isAlphabetScrubberDisabled = settingsRepository.isAlphabetScrubberDisabled,
+                    isAllAppsShownWhileScrubbing = settingsRepository.isAllAppsShownWhileScrubbing,
                     isSwipeDownNotificationsEnabled = settingsRepository.isSwipeDownNotificationsEnabled,
                     isSwipeUpAllAppsEnabled = settingsRepository.isSwipeUpAllAppsEnabled,
                     showSettingsButtonInAllApps = settingsRepository.showSettingsButtonInAllApps,

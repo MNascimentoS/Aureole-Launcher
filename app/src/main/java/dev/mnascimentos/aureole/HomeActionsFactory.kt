@@ -10,7 +10,6 @@ import com.google.android.play.core.appupdate.AppUpdateOptions
 import com.google.android.play.core.install.model.AppUpdateType
 import dev.mnascimentos.aureole.feature.home.HomeViewModel
 import dev.mnascimentos.aureole.feature.home.components.appsdrawer.extensions.onSearchQueryChanged
-import dev.mnascimentos.aureole.feature.home.components.clock.extensions.addClock
 import dev.mnascimentos.aureole.feature.home.components.clock.extensions.closeEditClockBottomSheet
 import dev.mnascimentos.aureole.feature.home.components.clock.extensions.dismissClockSaveHint
 import dev.mnascimentos.aureole.feature.home.components.clock.extensions.openEditClockBottomSheet
@@ -82,9 +81,13 @@ import dev.mnascimentos.aureole.feature.home.extensions.changePalette
 import dev.mnascimentos.aureole.feature.home.extensions.onUndo
 import dev.mnascimentos.aureole.feature.home.extensions.onUndoExpired
 import dev.mnascimentos.aureole.feature.home.extensions.setAllAppsDrawerOpen
+import dev.mnascimentos.aureole.feature.home.extensions.setCustomizeLeaving
 import dev.mnascimentos.aureole.feature.home.extensions.setShowCustomizeBottomSheet
+import dev.mnascimentos.aureole.feature.home.grid.extensions.addClockAndEdit
 import dev.mnascimentos.aureole.feature.home.grid.extensions.addGridItem
+import dev.mnascimentos.aureole.feature.home.grid.extensions.addGridItemAndEdit
 import dev.mnascimentos.aureole.feature.home.grid.extensions.cancelGridEditMode
+import dev.mnascimentos.aureole.feature.home.grid.extensions.closeEditGridItem
 import dev.mnascimentos.aureole.feature.home.grid.extensions.deleteGridItem
 import dev.mnascimentos.aureole.feature.home.grid.extensions.dismissGridError
 import dev.mnascimentos.aureole.feature.home.grid.extensions.enterGridEditMode
@@ -152,7 +155,7 @@ class HomeActionsFactory(
             onOpenFavoritePicker = { containerId -> viewModel.setShowFavoritePicker(true, containerId) },
             onDismissFavoritePicker = { viewModel.dismissFavoritePicker() },
             onAddAppsList = { viewModel.addAppsList() },
-            onAddClock = { viewModel.addClock() },
+            onAddClock = { viewModel.addClockAndEdit() },
             onSelectPalette = { name -> viewModel.changePalette(name) },
             onSelectFont = { name -> viewModel.changeFont(name) },
             onReloadSettings = { viewModel.loadSettings() },
@@ -192,8 +195,11 @@ class HomeActionsFactory(
             onAddGridItem = { type, widgetId, orientation ->
                 viewModel.addGridItem(GridItemSpec(type = type, widgetId = widgetId, scrollOrientation = orientation))
             },
+            onAddGridItemAndEdit = { type, orientation ->
+                viewModel.addGridItemAndEdit(GridItemSpec(type = type, scrollOrientation = orientation))
+            },
             onOpenEditGridItemDialog = { item -> viewModel.setEditingGridItem(item) },
-            onCloseEditGridItemDialog = { viewModel.setEditingGridItem(null) },
+            onCloseEditGridItemDialog = { viewModel.closeEditGridItem() },
             onDeleteGridItem = { id -> viewModel.deleteGridItem(id) },
             onRemoveGridItem = { id -> viewModel.removeGridItemWithUndo(id) },
             onDismissGridError = { viewModel.dismissGridError() },
@@ -238,6 +244,7 @@ class HomeActionsFactory(
             onSetShowLabels = { listId, show -> viewModel.setShowLabels(listId, show) },
             onOpenCustomizeBottomSheet = { viewModel.setShowCustomizeBottomSheet(true) },
             onCloseCustomizeBottomSheet = { viewModel.setShowCustomizeBottomSheet(false) },
+            onCustomizeLeaving = { viewModel.setCustomizeLeaving(it) },
             onOpenEditClockBottomSheet = { clockId -> viewModel.openEditClockBottomSheet(clockId) },
             onCloseEditClockBottomSheet = { viewModel.closeEditClockBottomSheet() },
             onDismissClockSaveHint = { viewModel.dismissClockSaveHint() },

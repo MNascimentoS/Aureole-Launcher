@@ -3,9 +3,7 @@ package dev.mnascimentos.aureole.feature.home.components.containers.folder
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import dev.mnascimentos.aureole.composable.dialogs.FolderIconRegistry
 import dev.mnascimentos.aureole.core.data.model.AppFolder
-import dev.mnascimentos.aureole.core.data.model.ContainerModel
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleLauncherTheme
-import dev.mnascimentos.aureole.feature.home.model.MainUiState
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -36,31 +34,16 @@ class FolderUtilsAndRegistryTest {
 
     @Test
     fun `when folder displayAsGrid is true, should return true for isGridFolderMode`() {
-        val uiState = MainUiState()
         val folder = AppFolder(id = "1", name = "Test", displayAsGrid = true)
 
-        val isGrid = OpenedFolderOverlayUtils.isGridFolderMode(uiState, folder)
-        assertTrue(isGrid)
+        assertTrue(OpenedFolderOverlayUtils.isGridFolderMode(folder))
     }
 
     @Test
-    fun `when folder panel has isGridFolderEnabled true, should return true for isGridFolderMode`() {
-        val panel = ContainerModel(id = "p1", isGridFolderEnabled = true)
-        val uiState = MainUiState(containers = mapOf("p1" to panel))
+    fun `when the folder shows its icon, should open as a list even in a group that had the preview on`() {
         val folder = AppFolder(id = "1", name = "Test", panelId = "p1", displayAsGrid = false)
 
-        val isGrid = OpenedFolderOverlayUtils.isGridFolderMode(uiState, folder)
-        assertTrue(isGrid)
-    }
-
-    @Test
-    fun `when neither folder nor panel has grid enabled, should return false for isGridFolderMode`() {
-        val panel = ContainerModel(id = "p1", isGridFolderEnabled = false)
-        val uiState = MainUiState(containers = mapOf("p1" to panel))
-        val folder = AppFolder(id = "1", name = "Test", panelId = "p1", displayAsGrid = false)
-
-        val isGrid = OpenedFolderOverlayUtils.isGridFolderMode(uiState, folder)
-        assertFalse(isGrid)
+        assertFalse(OpenedFolderOverlayUtils.isGridFolderMode(folder))
     }
 
     // --- FolderIconRegistry Tests ---

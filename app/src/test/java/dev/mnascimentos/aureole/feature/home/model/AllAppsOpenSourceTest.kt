@@ -79,4 +79,20 @@ class AllAppsOpenSourceTest {
         assertTrue(opened.isAllAppsDrawerOpen)
         assertEquals("cam", opened.searchQuery)
     }
+
+    @Test
+    fun `when the list is closed and off screen, should go back to the first app`() {
+        assertTrue(shouldResetDrawerScroll(isOpen = false, isStillVisible = false))
+    }
+
+    @Test
+    fun `when the list is still leaving the screen, should not jump to the first app`() {
+        assertFalse(shouldResetDrawerScroll(isOpen = false, isStillVisible = true))
+    }
+
+    @Test
+    fun `when the list is open or opening, should keep where it is so the edge scrub lands on its letter`() {
+        assertFalse(shouldResetDrawerScroll(isOpen = true, isStillVisible = true))
+        assertFalse(shouldResetDrawerScroll(isOpen = true, isStillVisible = false))
+    }
 }

@@ -32,6 +32,7 @@ import dev.mnascimentos.aureole.feature.home.components.common.rememberCustomize
 import dev.mnascimentos.aureole.feature.home.components.overlays.extensions.addCustomizeItem
 import dev.mnascimentos.aureole.feature.home.components.overlays.extensions.rememberOpenSettings
 import dev.mnascimentos.aureole.feature.home.components.overlays.model.AddWidgetsActions
+import dev.mnascimentos.aureole.feature.home.components.overlays.model.AddWidgetsOptions
 import dev.mnascimentos.aureole.feature.home.components.overlays.model.CUSTOMIZE_SHOWCASE_MS
 import dev.mnascimentos.aureole.feature.home.components.overlays.model.CustomizeAddItem
 import dev.mnascimentos.aureole.feature.home.components.overlays.model.CustomizeOverlayParams
@@ -39,7 +40,7 @@ import dev.mnascimentos.aureole.feature.home.components.overlays.model.Customize
 import dev.mnascimentos.aureole.feature.home.components.overlays.model.CustomizeSettingsRequest
 import dev.mnascimentos.aureole.feature.home.components.overlays.model.CustomizeSheetOptions
 import dev.mnascimentos.aureole.feature.home.components.overlays.model.customizeShowcaseProgress
-import dev.mnascimentos.aureole.feature.home.model.HomeCustomizeMotion
+import dev.mnascimentos.aureole.feature.home.components.overlays.model.hubGlassFor
 import dev.mnascimentos.aureole.feature.home.model.HomeHoldRing
 import dev.mnascimentos.aureole.feature.home.model.HomeScreenActions
 import dev.mnascimentos.aureole.feature.home.model.MainUiState
@@ -85,12 +86,13 @@ fun CustomizeBottomSheet(
         onDismissRequest = onDismissRequest
     )
 
-    RecedeHome(motion = motion, isReceded = isVisible)
+    val isUp = isVisible && page.hasBackdrop(frame)
+    ShareHome(actions = actions, isReceded = isVisible, isCovered = isUp)
     val isFlooding = rememberCustomizeFlood(ring = motion?.ring, isVisible = isVisible)
 
     CompositionLocalProvider(LocalLeftHanded provides uiState.isLeftHandedMode) {
         Box(modifier = modifier.fillMaxSize()) {
-            CustomizeBackdrop(isVisible && page.hasBackdrop(frame), isFlooding, motion?.ring)
+            CustomizeBackdrop(isUp, isFlooding, motion?.ring)
             CustomizeOverlay(
                 uiState = uiState,
                 actions = actions,
@@ -128,29 +130,41 @@ fun CustomizeBottomSheet(
                 actions = actions,
                 onBack = { page = CustomizePage.MAIN },
                 onAdded = { isVisible = false },
-                initialSelected = options.initialAddItem
+                options = options.addWidgets ?: uiState.hubOptions(options.initialAddItem)
             )
         }
     }
 }
 
-/** The home steps back while the Customize is up, and comes forward as it starts to close (D-32). */
+/** How the widget hub opens for this home: its header offset and its "Cards and glass" (hub-widgets RF-01, RF-17). */
+private fun MainUiState.hubOptions(initialSelected: CustomizeAddItem?) = AddWidgetsOptions(
+    headerOffsetPercent = headerOffsetPercent,
+    glass = hubGlassFor(isHazeEnabled, isHazeSupported, hazeOpacity),
+    initialSelected = initialSelected
+)
+
+/**
+ * The home steps back while the Customize is up, and comes forward as it starts to close (D-32). Once nothing covers
+ * it ([isCovered]), back and the swipes are its own again, even if only the Undo is left of the Customize (D-57).
+ */
 @Composable
-private fun RecedeHome(motion: HomeCustomizeMotion?, isReceded: Boolean) {
+private fun ShareHome(actions: HomeScreenActions, isReceded: Boolean, isCovered: Boolean) {
+    val motion = actions.customizeMotion
+    LaunchedEffect(isCovered) { actions.onCustomizeLeaving(!isCovered) }
     DisposableEffect(motion, isReceded) {
         motion?.isReceded = isReceded
         onDispose { motion?.isReceded = false }
     }
 }
 
-/** "Add widgets": the item picked goes to the home, flying from where it was, and the Customize closes. */
+/** The widget hub: the item picked goes to the home, flying from where it was, and the Customize closes. */
 @Composable
 private fun CustomizeAddWidgetsPage(
     isVisible: Boolean,
     actions: HomeScreenActions,
     onBack: () -> Unit,
     onAdded: () -> Unit,
-    initialSelected: CustomizeAddItem?
+    options: AddWidgetsOptions
 ) {
     CustomizeAddWidgetsScreen(
         isVisible = isVisible,
@@ -162,7 +176,7 @@ private fun CustomizeAddWidgetsPage(
             },
             onTakeOff = { bounds -> actions.customizeMotion?.takeOff(bounds, SystemClock.uptimeMillis()) }
         ),
-        initialSelected = initialSelected
+        options = options
     )
 }
 

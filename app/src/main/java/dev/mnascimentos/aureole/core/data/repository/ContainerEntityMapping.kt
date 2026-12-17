@@ -1,10 +1,12 @@
 package dev.mnascimentos.aureole.core.data.repository
 
 import dev.mnascimentos.aureole.core.data.model.AppFolder
+import dev.mnascimentos.aureole.core.data.model.ClockCardFill
 import dev.mnascimentos.aureole.core.data.model.ContainerEntity
 import dev.mnascimentos.aureole.core.data.model.ContainerItemEntity
 import dev.mnascimentos.aureole.core.data.model.ContainerItemType
 import dev.mnascimentos.aureole.core.data.model.ContainerModel
+import dev.mnascimentos.aureole.core.data.model.containerBackgroundRefOf
 import dev.mnascimentos.aureole.core.data.model.containerItemSpacingOf
 import dev.mnascimentos.aureole.core.designsystem.palette.parseThemeColorRef
 
@@ -29,9 +31,11 @@ internal fun ContainerEntity.toContainerModel(items: List<ContainerItemEntity>, 
         folderStrokeEnabled = folderStrokeEnabled,
         scrollUpShortcut = scrollUpShortcut,
         scrollDownShortcut = scrollDownShortcut,
-        backgroundColorRef = parseThemeColorRef(backgroundColorRef),
+        backgroundColorRef = containerBackgroundRefOf(parseThemeColorRef(backgroundColorRef)),
         itemColorRef = parseThemeColorRef(itemColorRef),
         itemSpacing = containerItemSpacingOf(itemSpacing),
+        backgroundFill = ClockCardFill.fromKey(backgroundFill),
+        itemFill = ClockCardFill.fromKey(itemFill),
         items = items,
         folders = folders,
         appPackageNames = items.filter { it.itemType == ContainerItemType.APP }.mapNotNull { it.packageName },
@@ -60,5 +64,7 @@ internal fun ContainerModel.toContainerEntity() = ContainerEntity(
     scrollDownShortcut = scrollDownShortcut,
     backgroundColorRef = backgroundColorRef?.toJson(),
     itemColorRef = itemColorRef?.toJson(),
-    itemSpacing = itemSpacing.name
+    itemSpacing = itemSpacing.name,
+    backgroundFill = backgroundFill.key,
+    itemFill = itemFill.key
 )

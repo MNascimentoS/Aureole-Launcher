@@ -5,6 +5,7 @@ import dev.mnascimentos.aureole.core.data.repository.AppRepository
 import dev.mnascimentos.aureole.core.data.repository.FolderRepository
 import dev.mnascimentos.aureole.core.data.repository.GridRepository
 import dev.mnascimentos.aureole.core.data.repository.SettingsRepository
+import dev.mnascimentos.aureole.core.data.repository.isAllAppsShownWhileScrubbing
 import dev.mnascimentos.aureole.core.data.repository.isAnimationsDisabled
 import dev.mnascimentos.aureole.core.designsystem.utils.AppMotion
 import dev.mnascimentos.aureole.feature.settings.SettingsViewModel
@@ -153,6 +154,16 @@ class SettingsToggleManagerTest {
         SettingsToggleManager.toggleSetting(viewModel, SettingToggle.SWIPE_DOWN_NOTIFICATIONS)
         assertEquals(!initial, viewModel.uiState.value.isSwipeDownNotificationsEnabled)
         assertEquals(!initial, settingsRepository.isSwipeDownNotificationsEnabled)
+    }
+
+    @Test
+    fun `toggle ALL_APPS_WHILE_SCRUBBING should flip the state, off by default`() {
+        assertEquals(false, viewModel.uiState.value.isAllAppsShownWhileScrubbing)
+        SettingsToggleManager.toggleSetting(viewModel, SettingToggle.ALL_APPS_WHILE_SCRUBBING)
+        assertEquals(true, viewModel.uiState.value.isAllAppsShownWhileScrubbing)
+        assertEquals(true, settingsRepository.isAllAppsShownWhileScrubbing)
+        SettingsToggleManager.toggleSetting(viewModel, SettingToggle.ALL_APPS_WHILE_SCRUBBING)
+        assertEquals(false, settingsRepository.isAllAppsShownWhileScrubbing)
     }
 
     @Test

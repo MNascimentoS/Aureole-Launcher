@@ -11,8 +11,8 @@ import dev.mnascimentos.aureole.feature.home.components.overlays.extensions.clos
 import dev.mnascimentos.aureole.feature.home.components.overlays.extensions.dismissReleaseNotes
 import dev.mnascimentos.aureole.feature.home.components.widgets.extensions.closeWidgetPopup
 import dev.mnascimentos.aureole.feature.home.components.widgets.extensions.setShowWidgetPicker
+import dev.mnascimentos.aureole.feature.home.grid.extensions.closeEditGridItem
 import dev.mnascimentos.aureole.feature.home.grid.extensions.saveGridEditMode
-import dev.mnascimentos.aureole.feature.home.grid.extensions.setEditingGridItem
 import dev.mnascimentos.aureole.feature.home.grid.extensions.setShowAddContainerDialog
 import dev.mnascimentos.aureole.feature.home.model.MainUiState
 import dev.mnascimentos.aureole.feature.home.model.isHomeOverlayActive
@@ -43,7 +43,7 @@ private fun handleHomeBackNavigation(uiState: MainUiState, viewModel: HomeViewMo
     } else if (uiState.showAddContainerDialog) {
         viewModel.setShowAddContainerDialog(false)
     } else if (uiState.editingGridItem != null) {
-        viewModel.setEditingGridItem(null)
+        viewModel.closeEditGridItem()
     } else if (uiState.isEditContainerDialogVisible) {
         viewModel.closeEditContainerDialog()
     } else if (uiState.isGridEditMode) {

@@ -25,9 +25,13 @@ data class ContainerModel(
     val scrollDownShortcut: String? = null,
     /** Group background; null is "None" (no background, no glass). Kept in step with [isBackgroundEnabled]. */
     val backgroundColorRef: ThemeColorRef? = null,
-    /** Background of each item; null is "None". */
+    /** Background of each item (app, folder); null is "None". */
     val itemColorRef: ThemeColorRef? = CONTAINER_ITEM_THEME_REF,
     val itemSpacing: ContainerItemSpacing = ContainerItemSpacing.NORMAL,
+    /** Glass or solid, for a group that has a background; [ClockCardFill.LAUNCHER] follows the launcher's glass. */
+    val backgroundFill: ClockCardFill = ClockCardFill.LAUNCHER,
+    /** Glass or solid, for the background of each item; [ClockCardFill.LAUNCHER] follows the launcher's glass. */
+    val itemFill: ClockCardFill = ClockCardFill.LAUNCHER,
 
     val items: List<ContainerItemEntity> = emptyList(),
     val folders: List<AppFolder> = emptyList(),

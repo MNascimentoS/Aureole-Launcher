@@ -78,6 +78,8 @@ data class HomeScreenActions(
     val onOpenAddContainerDialog: () -> Unit = {},
     val onCloseAddContainerDialog: () -> Unit = {},
     val onAddGridItem: (LauncherItemType, Int?, ScrollOrientation?) -> Unit = { _, _, _ -> },
+    /** Adds the item and opens its editor at once: the Widget hub's scrolling group and quick button (RF-21, RF-25). */
+    val onAddGridItemAndEdit: (LauncherItemType, ScrollOrientation?) -> Unit = { _, _ -> },
     val onOpenEditGridItemDialog: (LauncherItemState) -> Unit = {},
     val onCloseEditGridItemDialog: () -> Unit = {},
     val onDeleteGridItem: (String) -> Unit = {},
@@ -103,6 +105,8 @@ data class HomeScreenActions(
 
     val onOpenCustomizeBottomSheet: () -> Unit = {},
     val onCloseCustomizeBottomSheet: () -> Unit = {},
+    /** Whether the Customize is sliding out; [onCloseCustomizeBottomSheet] comes once it, and its Undo, are gone. */
+    val onCustomizeLeaving: (Boolean) -> Unit = {},
 
     // Clock Customization Actions
     /** Opens the clock editor for the clock with this grid item id; null edits the default clock look. */

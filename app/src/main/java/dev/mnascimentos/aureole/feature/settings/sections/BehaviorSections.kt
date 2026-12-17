@@ -100,6 +100,15 @@ private fun GesturesGroup(
         )
         AureoleSwitchRow(
             SwitchRowParams(
+                title = stringResource(R.string.settings_behavior_all_apps_while_scrubbing),
+                checked = uiState.isAllAppsShownWhileScrubbing,
+                onCheckedChange = { if (deliberate()) actions.onToggleAllAppsWhileScrubbing() },
+                description = stringResource(R.string.settings_behavior_all_apps_while_scrubbing_description),
+                icon = { m, c -> AureoleDS.icons.AlignRight(modifier = m, tint = c) }
+            )
+        )
+        AureoleSwitchRow(
+            SwitchRowParams(
                 title = stringResource(R.string.settings_behavior_swipe_up_all_apps),
                 checked = uiState.isSwipeUpAllAppsEnabled,
                 onCheckedChange = { if (deliberate()) actions.onToggleSwipeUpAllApps() },

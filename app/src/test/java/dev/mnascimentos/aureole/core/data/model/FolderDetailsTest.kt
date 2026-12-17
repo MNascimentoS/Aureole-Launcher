@@ -18,7 +18,7 @@ class FolderDetailsTest {
 
     @Test
     fun `details carry the name and the look of the folder`() {
-        assertEquals(FolderDetails(name = "Bank", icon = "lock"), folder.details())
+        assertEquals(FolderDetails(name = "Bank", icon = "lock", displayAsGrid = true), folder.details())
     }
 
     @Test
@@ -33,7 +33,8 @@ class FolderDetailsTest {
 
         val updated = folder.withDetails(details)
 
-        assertEquals(details, updated.details())
+        // Details that do not say how the folder shows closed leave it as it is.
+        assertEquals(details.copy(displayAsGrid = true), updated.details())
         val expected = folder.copy(
             name = "Money",
             icon = null,

@@ -72,9 +72,9 @@ class ScrubberEdgeGestureTest {
 
     @Test
     fun `home drag stays attached while an edge scrub runs over the drawer`() {
-        assertTrue(isHomeDragAttached(isOverlayActive = false, isEdgeScrubbing = false))
-        assertTrue(isHomeDragAttached(isOverlayActive = true, isEdgeScrubbing = true))
-        assertTrue(isHomeDragAttached(isOverlayActive = false, isEdgeScrubbing = true))
-        assertFalse(isHomeDragAttached(isOverlayActive = true, isEdgeScrubbing = false))
+        assertTrue(isHomeDragAttached(isOverlayActive = false, isGestureOn = false))
+        assertTrue(isHomeDragAttached(isOverlayActive = true, isGestureOn = true))
+        assertTrue(isHomeDragAttached(isOverlayActive = false, isGestureOn = true))
+        assertFalse(isHomeDragAttached(isOverlayActive = true, isGestureOn = false))
     }
 }

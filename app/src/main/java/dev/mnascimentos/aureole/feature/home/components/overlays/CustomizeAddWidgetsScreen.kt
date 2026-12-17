@@ -2,89 +2,166 @@ package dev.mnascimentos.aureole.feature.home.components.overlays
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.traversalIndex
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.hazeSource
 import dev.mnascimentos.aureole.R
-import dev.mnascimentos.aureole.composable.sheets.SheetReveal
+import dev.mnascimentos.aureole.composable.sheets.model.SheetRevealSpec
 import dev.mnascimentos.aureole.core.designsystem.components.AureoleOverlayBackdrop
 import dev.mnascimentos.aureole.core.designsystem.components.AureoleText
 import dev.mnascimentos.aureole.core.designsystem.components.AureoleTextFormatParams
 import dev.mnascimentos.aureole.core.designsystem.model.LocalLeftHanded
+import dev.mnascimentos.aureole.core.designsystem.model.TITLE_BAND_TRANSITION_MS
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleDS
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleLauncherTheme
 import dev.mnascimentos.aureole.core.designsystem.utils.AureolePreview
-import dev.mnascimentos.aureole.feature.home.components.overlays.model.AddSheetMotion
+import dev.mnascimentos.aureole.core.designsystem.utils.areAnimationsEnabled
+import dev.mnascimentos.aureole.feature.home.components.overlays.model.AddSheetActions
+import dev.mnascimentos.aureole.feature.home.components.overlays.model.AddSheetLook
 import dev.mnascimentos.aureole.feature.home.components.overlays.model.AddWidgetsActions
 import dev.mnascimentos.aureole.feature.home.components.overlays.model.AddWidgetsGridCallbacks
+import dev.mnascimentos.aureole.feature.home.components.overlays.model.AddWidgetsOptions
 import dev.mnascimentos.aureole.feature.home.components.overlays.model.CustomizeAddItem
+import dev.mnascimentos.aureole.feature.home.components.overlays.model.CustomizeMotionSpec
+import dev.mnascimentos.aureole.feature.home.components.overlays.model.hubTitleBarAt
+import dev.mnascimentos.aureole.feature.home.components.overlays.model.initialHubProgress
+import dev.mnascimentos.aureole.util.headerOffsetHeight
 
 /**
- * The "Add widgets" screen (RF-03, print 32): full screen over the home on the theme `background`, a fixed top bar
- * with just the centered title (D-39), and the grid of [CustomizeAddGrid] scrolling below it. It grows out of the
- * Customize sheet and shrinks back into it while [isVisible] changes (D-32); the system back calls
- * [AddWidgetsActions.onBack]. Tapping a card opens its action sheet over the blurred screen, growing from the card,
- * which stays marked (RF-18); its button tells
- * [AddWidgetsActions.onTakeOff] where the preview is, in the window, then calls [AddWidgetsActions.onAdd]; closing it
- * adds nothing. [initialSelected] opens on a sheet (screenshot tests).
+ * The widget hub (hub-widgets RF-01 to RF-05): full screen over the home on the theme `background`. It slides up from
+ * the bottom edge every time it opens and slides back down as [isVisible] changes; the system back calls
+ * [AddWidgetsActions.onBack]. Its content starts at the "Header offset" below the status bar; that space scrolls away
+ * with the grid of [CustomizeAddGrid], then the title pins to the top of the screen on a `surface` band. The "+" and
+ * the body of a card add its item at once (RF-14, RF-15): [AddWidgetsActions.onTakeOff] gets where its icon is, in
+ * the window, then [AddWidgetsActions.onAdd] runs. Only "See details" opens the preview sheet over the blurred screen,
+ * rising from below while the card stays marked; its button adds the same way, from the preview; closing it adds
+ * nothing.
  */
 @Composable
 fun CustomizeAddWidgetsScreen(
     isVisible: Boolean,
     actions: AddWidgetsActions,
     modifier: Modifier = Modifier,
-    initialSelected: CustomizeAddItem? = null
+    options: AddWidgetsOptions = AddWidgetsOptions()
 ) {
     val isLeftHanded = LocalLeftHanded.current
-    var selected by remember { mutableStateOf(initialSelected) }
-    var origin by remember { mutableStateOf<Rect?>(null) }
+    var selected by remember { mutableStateOf(options.initialSelected) }
     val haze = remember { HazeState() }
     BackHandler(enabled = isVisible && selected == null, onBack = actions.onBack)
-    SheetReveal(isVisible = isVisible, modifier = modifier) {
+    HubRise(isVisible = isVisible, frozenProgress = options.frozenProgress, modifier = modifier) {
         AddWidgetsContent(
             haze = haze,
             isLeftHanded = isLeftHanded,
             selected = selected,
-            grid = AddWidgetsGridCallbacks(onItem = { selected = it }, onItemBounds = { origin = it })
+            grid = AddWidgetsGridCallbacks(
+                onAdd = { item, icon ->
+                    icon?.takeIf { item.takesOff }?.let(actions.onTakeOff)
+                    actions.onAdd(item)
+                },
+                onDetails = { item -> selected = item }
+            ),
+            options = options
         )
-        AnimatedVisibility(visible = selected != null, enter = fadeIn(), exit = fadeOut()) {
-            AureoleOverlayBackdrop(hazeState = haze, modifier = Modifier.fillMaxSize())
+        // The scrim and the blur leave in the time the preview sheet takes to slide out (RF-09).
+        AnimatedVisibility(
+            visible = selected != null,
+            enter = fadeIn(),
+            exit = fadeOut(tween(CustomizeMotionSpec.PREVIEW_EXIT_MS, easing = CustomizeMotionSpec.PREVIEW_EXIT_EASING))
+        ) {
+            AureoleOverlayBackdrop(hazeState = haze, modifier = Modifier.fillMaxSize(), scrimsPreview = true)
         }
         CustomizeAddSheet(
             item = selected,
-            onAdd = actions.onAdd,
-            onDismiss = { selected = null },
-            motion = AddSheetMotion(origin = origin, onTakeOff = actions.onTakeOff)
+            actions = AddSheetActions(
+                onAdd = actions.onAdd,
+                onDismiss = { selected = null },
+                // Only the item that opens no editor of its own flies to the home (RF-19 to RF-25).
+                onTakeOff = { bounds -> if (selected?.takesOff == true) actions.onTakeOff(bounds) }
+            ),
+            look = AddSheetLook(glass = options.glass)
         )
     }
+}
+
+/**
+ * The hub sliding up from below the screen, and back down (RF-01, RF-02). It always starts below the screen, so it
+ * slides in even when it is born visible (RF-12); with the animations off it shows and leaves at once. With
+ * [frozenProgress] it stays at that share of the way.
+ */
+@Composable
+private fun HubRise(
+    isVisible: Boolean,
+    frozenProgress: Float?,
+    modifier: Modifier = Modifier,
+    content: @Composable BoxScope.() -> Unit
+) {
+    val isAnimated = areAnimationsEnabled()
+    val progress = remember { Animatable(frozenProgress ?: initialHubProgress(isVisible, isAnimated)) }
+    LaunchedEffect(isVisible, isAnimated) {
+        val target = if (isVisible) 1f else 0f
+        when {
+            frozenProgress != null || progress.value == target -> Unit
+            !isAnimated -> progress.snapTo(target)
+            else -> {
+                // The first frame lays the screen out below the edge; the slide starts on the next one.
+                withFrameNanos { }
+                progress.animateTo(target, tween(SheetRevealSpec.DURATION_MS, easing = SheetRevealSpec.EASING))
+            }
+        }
+    }
+    if (!isVisible && progress.value == 0f) return
+    Box(
+        modifier = modifier
+            .fillMaxSize()
+            .graphicsLayer { translationY = (1f - progress.value) * size.height },
+        content = content
+    )
 }
 
 @Composable
@@ -92,55 +169,94 @@ private fun AddWidgetsContent(
     haze: HazeState,
     isLeftHanded: Boolean,
     selected: CustomizeAddItem?,
-    grid: AddWidgetsGridCallbacks
+    grid: AddWidgetsGridCallbacks,
+    options: AddWidgetsOptions
 ) {
-    Column(
+    val density = LocalDensity.current
+    val scroll = rememberScrollState(initial = with(density) { options.initialScroll.roundToPx() })
+    BoxWithConstraints(
         modifier = Modifier
             .fillMaxSize()
             .background(AureoleDS.colors.background)
             .hazeSource(haze)
-            // Nothing reaches the home under the screen.
+            // Nothing reaches the home under the screen, the space above the title included (D-01 B).
             .pointerInput(Unit) { detectTapGestures { } }
-            .statusBarsPadding()
     ) {
-        AddWidgetsTopBar()
+        val statusBar = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
+        val offset = headerOffsetHeight(maxHeight - statusBar, options.headerOffsetPercent, AureoleDS.dimens.medium)
+        val defaultBar = AureoleDS.dimens.controlHeight + AureoleDS.dimens.xSmall * 2
+        var barHeightPx by remember { mutableIntStateOf(with(density) { defaultBar.roundToPx() }) }
         Column(
             modifier = Modifier
-                .fillMaxWidth()
-                .verticalScroll(rememberScrollState())
+                .fillMaxSize()
+                .verticalScroll(scroll)
                 .padding(horizontal = AureoleDS.dimens.medium)
                 .navigationBarsPadding()
         ) {
+            // The header offset scrolls away with the grid (D-02 A); the title bar is drawn over its own space.
+            Spacer(modifier = Modifier.height(statusBar + offset + with(density) { barHeightPx.toDp() }))
             CustomizeAddGrid(
-                onItem = grid.onItem,
+                callbacks = grid,
                 isLeftHanded = isLeftHanded,
                 selected = selected,
-                onItemBounds = grid.onItemBounds
+                glass = options.glass
             )
             Spacer(modifier = Modifier.height(AureoleDS.dimens.medium))
         }
+        HubTitleBar(
+            scroll = scroll,
+            offsetPx = with(density) { offset.roundToPx() },
+            statusBar = statusBar,
+            onBarHeight = { barHeightPx = it }
+        )
     }
 }
 
+/**
+ * The title of the hub: it rides the grid until the header offset is gone, then pins to the top of the screen, behind
+ * the status bar. Pinned over scrolled content it shows a `surface` band with the bottom corners on the user's
+ * "Border" (RF-05, D-08 A), in the short transition of the sheets' title band.
+ */
 @Composable
-private fun AddWidgetsTopBar() {
-    Box(
+private fun HubTitleBar(scroll: ScrollState, offsetPx: Int, statusBar: Dp, onBarHeight: (Int) -> Unit) {
+    val hasBand by remember(offsetPx) { derivedStateOf { hubTitleBarAt(scroll.value, offsetPx).hasBand } }
+    val surface = AureoleDS.colors.surface
+    val band by animateColorAsState(
+        targetValue = if (hasBand) surface else surface.copy(alpha = 0f),
+        animationSpec = tween(TITLE_BAND_TRANSITION_MS),
+        label = "hubTitleBand"
+    )
+    val radius = AureoleDS.dimens.radiusLarge
+    Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = AureoleDS.dimens.medium, vertical = AureoleDS.dimens.xSmall)
-            .heightIn(min = AureoleDS.dimens.controlHeight),
-        contentAlignment = Alignment.Center
+            .semantics {
+                isTraversalGroup = true
+                traversalIndex = -1f
+            }
+            .graphicsLayer { translationY = hubTitleBarAt(scroll.value, offsetPx).translationY }
+            .background(band, RoundedCornerShape(bottomStart = radius, bottomEnd = radius))
     ) {
-        AureoleText(
-            text = stringResource(R.string.home_customize_add_widgets_title),
-            color = AureoleDS.colors.onSurfaceHigh,
-            modifier = Modifier.semantics { heading() },
-            format = AureoleTextFormatParams(
-                style = AureoleDS.typography.titleLarge,
-                textAlign = TextAlign.Center,
-                maxLines = 1
+        Spacer(modifier = Modifier.height(statusBar))
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .onSizeChanged { onBarHeight(it.height) }
+                .padding(horizontal = AureoleDS.dimens.medium, vertical = AureoleDS.dimens.xSmall)
+                .heightIn(min = AureoleDS.dimens.controlHeight),
+            contentAlignment = Alignment.Center
+        ) {
+            AureoleText(
+                text = stringResource(R.string.home_customize_add_widgets_title),
+                color = AureoleDS.colors.onSurfaceHigh,
+                modifier = Modifier.semantics { heading() },
+                format = AureoleTextFormatParams(
+                    style = AureoleDS.typography.titleLarge,
+                    textAlign = TextAlign.Center,
+                    maxLines = 1
+                )
             )
-        )
+        }
     }
 }
 

@@ -13,10 +13,26 @@ enum class GroupTab(@StringRes val labelRes: Int) {
     APPEARANCE(R.string.home_container_group_tab_appearance)
 }
 
-/** The two colors of a group, each a row of the Appearance tab and a color page (RF-E1, RF-E2). */
-enum class GroupColorTarget(@StringRes val titleRes: Int, val themeRef: ThemeColorRef) {
-    BACKGROUND(R.string.home_container_group_color_background, CONTAINER_BACKGROUND_THEME_REF),
-    ITEM(R.string.home_container_group_color_item, CONTAINER_ITEM_THEME_REF)
+/**
+ * A color of a group, a row of the Appearance tab and a color page (RF-E1, RF-E2): its background, and the
+ * background of each of its items. [colorLabelRes] is the label over the palettes of the page, whose title is
+ * the label over the line of "None", Glass and Solid.
+ */
+enum class GroupColorTarget(
+    @StringRes val titleRes: Int,
+    val themeRef: ThemeColorRef,
+    @StringRes val colorLabelRes: Int
+) {
+    BACKGROUND(
+        R.string.home_container_group_color_background,
+        CONTAINER_BACKGROUND_THEME_REF,
+        R.string.home_container_group_color_background_label
+    ),
+    ITEM(
+        R.string.home_container_group_color_item,
+        CONTAINER_ITEM_THEME_REF,
+        R.string.home_container_group_color_item_label
+    )
 }
 
 /**

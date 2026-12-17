@@ -5,6 +5,7 @@ import dev.chrisbanes.haze.HazeState
 import dev.mnascimentos.aureole.core.data.model.AppFolder
 import dev.mnascimentos.aureole.core.data.model.AppInfo
 import dev.mnascimentos.aureole.core.data.model.CONTAINER_ITEM_THEME_REF
+import dev.mnascimentos.aureole.core.data.model.ClockCardFill
 import dev.mnascimentos.aureole.core.data.model.ContainerItemEntity
 import dev.mnascimentos.aureole.core.data.model.ContainerItemSpacing
 import dev.mnascimentos.aureole.core.data.model.ContainerModel
@@ -54,8 +55,10 @@ data class ContainerOptionsState(
     val scrollUpShortcut: String?,
     val scrollDownShortcut: String?,
     val backgroundColorRef: ThemeColorRef? = null,
+    val itemSpacing: ContainerItemSpacing = ContainerItemSpacing.NORMAL,
+    val backgroundFill: ClockCardFill = ClockCardFill.LAUNCHER,
     val itemColorRef: ThemeColorRef? = CONTAINER_ITEM_THEME_REF,
-    val itemSpacing: ContainerItemSpacing = ContainerItemSpacing.NORMAL
+    val itemFill: ClockCardFill = ClockCardFill.LAUNCHER
 )
 
 /**
