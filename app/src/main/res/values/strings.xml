@@ -163,7 +163,6 @@
     <string name="home_customize_item_apps_list_description">Favorites, A to Z</string>
     <string name="home_customize_item_scrollview_description">Scrolls in place</string>
     <string name="home_customize_item_widgets_description">From your apps</string>
-    <string name="home_customize_add_button">Add to home</string>
     <string name="home_customize_add_button_description">Add %1$s to home</string>
     <string name="home_customize_card_details">See details</string>
     <string name="home_customize_card_details_description">See details, %1$s</string>

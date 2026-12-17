@@ -163,7 +163,6 @@
     <string name="home_customize_item_apps_list_description">Favoritos, de A a Z</string>
     <string name="home_customize_item_scrollview_description">Rola no lugar</string>
     <string name="home_customize_item_widgets_description">Dos apps instalados</string>
-    <string name="home_customize_add_button">Adicionar à tela</string>
     <string name="home_customize_add_button_description">Adicionar %1$s à home</string>
     <string name="home_customize_card_details">Ver detalhes</string>
     <string name="home_customize_card_details_description">Ver detalhes, %1$s</string>

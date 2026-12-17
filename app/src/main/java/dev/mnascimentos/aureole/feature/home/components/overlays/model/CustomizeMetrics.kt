@@ -34,6 +34,13 @@ object CustomizeMetrics {
     const val ICON_SHINE_ALPHA = 0.18f
     const val SHINE_END = 0.3f
 
+    /** Glass of the preview sheet's card over the blurred hub (D-14 A), at the default glass opacity. */
+    const val POPUP_GLASS_ALPHA = 0.72f
+
+    /** Light top edge of the preview sheet's card when it is solid, and outline of the preview block with glass. */
+    const val POPUP_EDGE_ALPHA = 0.22f
+    const val PREVIEW_OUTLINE_ALPHA = 0.14f
+
     /** Shadow of the raised pieces of a hub card: the "+" and the icon square (print 12). */
     val ELEVATED_SHADOW = 4.dp
 

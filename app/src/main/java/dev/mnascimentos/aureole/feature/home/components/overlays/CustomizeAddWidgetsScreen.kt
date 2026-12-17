@@ -63,11 +63,13 @@ import dev.mnascimentos.aureole.core.designsystem.theme.AureoleDS
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleLauncherTheme
 import dev.mnascimentos.aureole.core.designsystem.utils.AureolePreview
 import dev.mnascimentos.aureole.core.designsystem.utils.areAnimationsEnabled
+import dev.mnascimentos.aureole.feature.home.components.overlays.model.AddSheetLook
 import dev.mnascimentos.aureole.feature.home.components.overlays.model.AddSheetMotion
 import dev.mnascimentos.aureole.feature.home.components.overlays.model.AddWidgetsActions
 import dev.mnascimentos.aureole.feature.home.components.overlays.model.AddWidgetsGridCallbacks
 import dev.mnascimentos.aureole.feature.home.components.overlays.model.AddWidgetsOptions
 import dev.mnascimentos.aureole.feature.home.components.overlays.model.CustomizeAddItem
+import dev.mnascimentos.aureole.feature.home.components.overlays.model.CustomizeMotionSpec
 import dev.mnascimentos.aureole.feature.home.components.overlays.model.hubTitleBarAt
 import dev.mnascimentos.aureole.feature.home.components.overlays.model.initialHubProgress
 import dev.mnascimentos.aureole.util.headerOffsetHeight
@@ -110,14 +112,20 @@ fun CustomizeAddWidgetsScreen(
             ),
             options = options
         )
-        AnimatedVisibility(visible = selected != null, enter = fadeIn(), exit = fadeOut()) {
+        // The scrim and the blur leave in the time the preview sheet takes to slide out (RF-09).
+        AnimatedVisibility(
+            visible = selected != null,
+            enter = fadeIn(),
+            exit = fadeOut(tween(CustomizeMotionSpec.PREVIEW_EXIT_MS, easing = CustomizeMotionSpec.PREVIEW_EXIT_EASING))
+        ) {
             AureoleOverlayBackdrop(hazeState = haze, modifier = Modifier.fillMaxSize())
         }
         CustomizeAddSheet(
             item = selected,
             onAdd = actions.onAdd,
             onDismiss = { selected = null },
-            motion = AddSheetMotion(origin = origin, onTakeOff = actions.onTakeOff)
+            motion = AddSheetMotion(origin = origin, onTakeOff = actions.onTakeOff),
+            look = AddSheetLook(glass = options.glass, haze = haze)
         )
     }
 }

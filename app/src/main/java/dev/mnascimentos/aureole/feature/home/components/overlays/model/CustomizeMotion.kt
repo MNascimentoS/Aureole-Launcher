@@ -1,6 +1,9 @@
 package dev.mnascimentos.aureole.feature.home.components.overlays.model
 
+import androidx.compose.animation.core.Easing
+import androidx.compose.animation.core.FastOutLinearInEasing
 import androidx.compose.ui.geometry.Rect
+import dev.chrisbanes.haze.HazeState
 import dev.mnascimentos.aureole.composable.sheets.model.SheetRevealSpec
 
 /** Times and shares of the Customize's own motion (customize-screen-refactor D-32). */
@@ -18,6 +21,13 @@ object CustomizeMotionSpec {
 
     /** Fast out, slow settle: the Material "emphasized" curve. */
     val EMPHASIZED = SheetRevealSpec.EASING
+
+    /**
+     * The preview sheet of the widget hub leaving: it slides down, the scrim and the blur behind it fade, all in this
+     * time and on the exit curve of the overlay sheets (hub-widgets RF-09).
+     */
+    const val PREVIEW_EXIT_MS = 300
+    val PREVIEW_EXIT_EASING: Easing = FastOutLinearInEasing
 }
 
 /** One frame of the action sheet's way in: where it is drawn, and how much of it and of its content shows. */
@@ -71,6 +81,21 @@ data class AddWidgetsGridCallbacks(
 
 /** How the action sheet comes in: from the tapped card at [origin] (in the root), or from below with none. */
 data class AddSheetMotion(val origin: Rect? = null, val onTakeOff: (Rect) -> Unit = {})
+
+/**
+ * How far down the preview sheet is while it leaves, in pixels, on top of the [dragY] a drag left it at: at [exit] 1
+ * the whole of its [height] is below where it rests, so it is off the screen (hub-widgets RF-09).
+ */
+fun previewExitOffset(exit: Float, dragY: Float, height: Float): Float =
+    (height - dragY).coerceAtLeast(0f) * exit.coerceIn(0f, 1f)
+
+/**
+ * How the preview sheet of the hub is drawn (RF-17, D-14 A, D-15 A).
+ *
+ * @property glass The user's "Cards and glass".
+ * @property haze The hub behind the sheet, which its glass blurs; null draws it solid.
+ */
+data class AddSheetLook(val glass: HubGlass = HubGlass(), val haze: HazeState? = null)
 
 /** What the "Add widgets" screen does: go back, add an item, and tell where its preview was (in the window). */
 data class AddWidgetsActions(

@@ -82,4 +82,27 @@ class HubModelsTest {
     fun `glass alpha never passes opaque`() {
         assertEquals(1f, hubGlassAlpha(base = 0.72f, opacity = 1f), 0f)
     }
+
+    @Test
+    fun `preview sheet leaves by the whole of its height`() {
+        assertEquals(0f, previewExitOffset(exit = 0f, dragY = 0f, height = 800f), 0f)
+        assertEquals(400f, previewExitOffset(exit = 0.5f, dragY = 0f, height = 800f), 0f)
+        assertEquals(800f, previewExitOffset(exit = 1f, dragY = 0f, height = 800f), 0f)
+    }
+
+    @Test
+    fun `preview sheet goes on from where the drag left it`() {
+        // Dragged 300 down, only the 500 left are covered: drag plus offset ends at the full height.
+        assertEquals(0f, previewExitOffset(exit = 0f, dragY = 300f, height = 800f), 0f)
+        assertEquals(500f, previewExitOffset(exit = 1f, dragY = 300f, height = 800f), 0f)
+        assertEquals(0f, previewExitOffset(exit = 1f, dragY = 900f, height = 800f), 0f)
+    }
+
+    @Test
+    fun `preview sheet look is glass over the hub by default`() {
+        val look = AddSheetLook()
+        assertEquals(HubSurface.GLASS, look.glass.surface)
+        assertEquals(null, look.haze)
+        assertEquals(300, CustomizeMotionSpec.PREVIEW_EXIT_MS)
+    }
 }
