@@ -80,6 +80,12 @@ enum class CustomizeAddItem(
         R.string.home_customize_item_widgets_sheet
     );
 
+    /**
+     * Whether the item flies from the Widget hub to its cell on the home: only the one that opens no editor of its own
+     * over the home as it enters (hub-widgets RF-19 to RF-25); the others arrive under the editor that opens.
+     */
+    val takesOff: Boolean get() = this == APPS_LIST
+
     companion object {
         /** The items of [group], split into grid rows of [CUSTOMIZE_ADD_COLUMNS]. */
         fun rowsOf(group: CustomizeAddGroup): List<List<CustomizeAddItem>> =

@@ -5,7 +5,7 @@ import dev.mnascimentos.aureole.feature.settings.SettingsViewModel
 
 /** Offers a 4 s "Undo" for an action that already happened; a new offer replaces the previous one. */
 fun SettingsViewModel.showUndo(message: TextResource, undo: () -> Unit) {
-    undoController.show(message, undo)
+    undoController.show(message, undo = undo)
     syncUndoState()
 }
 

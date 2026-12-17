@@ -89,7 +89,7 @@ Antes de criar um composable, procure aqui. Regras em `agents/aureole_components
 | AureoleLogoRing | core/designsystem/components/AureoleLogoRing.kt | Anel do logo |
 | AureoleTipCard, TipPulse | composable/tips/ (+ `model/TipCardModels.kt`: `TipCardContent`, `TipCardMetrics`) | Cartão de dica guiada (traços de passo, "Pular dicas", título, texto, botão em pílula; região "Dica N de M") e anel que pulsa no alvo (sem pulso com "remover animações") |
 | AureoleUndoSnackbar | composable/undo/AureoleUndoSnackbar.kt | Snackbar de desfazer (state, isLeftHanded, onUndo, onTimeout); deslizar para o lado ou "Dispensar" do TalkBack chama `onTimeout` na hora; estado e regra do deslize (`shouldDismissUndo`) em `composable/undo/model` |
-| UndoController | core/undo/UndoController.kt | Não é composable: `show(msg, undo)`, `undo()`, `expire(id)`; o timer fica na UI |
+| UndoController | core/undo/UndoController.kt | Não é composable: `show(msg, actionLabel?, undo)`, `undo()`, `expire(id)`; o timer fica na UI. `actionLabel` troca o texto do botão quando a oferta não é um desfazer ("Try again" do grupo vazio, hub-widgets RF-23); na home, `showUndo(message, actionLabel, undo)` |
 | LeftHandMirror | composable/mirror/LeftHandMirror.kt | Espelha o layout para canhotos |
 | AureolePreviewFrame | composable/preview/AureolePreviewFrame.kt | Moldura de previews |
 | `previewFitScale` | composable/preview/model/PreviewFit.kt | Escala da prévia de um componente medido na home (1 se cabe, nunca cresce) |

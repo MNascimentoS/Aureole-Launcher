@@ -161,7 +161,7 @@ private fun UndoSnackbarBody(
 ) {
     val dimens = AureoleDS.dimens
     val message = state.message
-    val label = stringResource(R.string.home_undo_action)
+    val label = state.actionLabel?.asString() ?: stringResource(R.string.home_undo_action)
     // Padding is smaller on the button side; the layout is mirrored explicitly, not by LayoutDirection.
     val buttonSide = dimens.xxSmall
     Box(

@@ -133,6 +133,8 @@ data class MainUiState(
     /** This state is drawn by the miniature of the home (preview-home-real): widgets are a still picture there. */
     val isMiniature: Boolean = false,
     val editingGridItem: LauncherItemState? = null,
+    /** The scrolling group just added from the Widget hub: closing its sheet empty removes it (hub-widgets RF-21). */
+    val newScrollGroupId: String? = null,
     val showAddContainerDialog: Boolean = false,
     val showCustomizeBottomSheet: Boolean = false,
     /** The Customize is sliding out, or only its Undo is left: nothing of it covers the home any more. */

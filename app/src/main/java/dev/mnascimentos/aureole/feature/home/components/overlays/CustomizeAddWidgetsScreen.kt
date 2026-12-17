@@ -102,7 +102,7 @@ fun CustomizeAddWidgetsScreen(
             selected = selected,
             grid = AddWidgetsGridCallbacks(
                 onAdd = { item, icon ->
-                    icon?.let(actions.onTakeOff)
+                    icon?.takeIf { item.takesOff }?.let(actions.onTakeOff)
                     actions.onAdd(item)
                 },
                 onDetails = { item, card ->
@@ -124,7 +124,11 @@ fun CustomizeAddWidgetsScreen(
             item = selected,
             onAdd = actions.onAdd,
             onDismiss = { selected = null },
-            motion = AddSheetMotion(origin = origin, onTakeOff = actions.onTakeOff),
+            // Only the item that opens no editor of its own flies to the home (RF-19 to RF-25).
+            motion = AddSheetMotion(
+                origin = origin,
+                onTakeOff = { bounds -> if (selected?.takesOff == true) actions.onTakeOff(bounds) }
+            ),
             look = AddSheetLook(glass = options.glass, haze = haze)
         )
     }

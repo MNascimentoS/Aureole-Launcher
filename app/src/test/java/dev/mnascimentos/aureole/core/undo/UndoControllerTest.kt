@@ -22,6 +22,19 @@ class UndoControllerTest {
     }
 
     @Test
+    fun `the button says Undo unless the offer names it, as Try again does`() {
+        controller.show(TextResource.fromString("A")) {}
+        assertNull(controller.state.value?.actionLabel)
+
+        var retried = false
+        controller.show(TextResource.fromString("B"), TextResource.fromString("Try again")) { retried = true }
+        assertEquals(TextResource.fromString("Try again"), controller.state.value?.actionLabel)
+
+        controller.undo()
+        assertEquals(true, retried)
+    }
+
+    @Test
     fun `show replaces the previous offer and drops its undo`() {
         var firstUndone = false
         var secondUndone = false
