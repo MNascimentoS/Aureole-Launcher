@@ -32,7 +32,6 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
-import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.res.stringResource
@@ -64,8 +63,8 @@ import dev.mnascimentos.aureole.feature.home.components.overlays.model.hubGlassA
  * A card of the widget hub (hub-widgets RF-13 to RF-17, print 08): the icon on the top start and a "+" on the top
  * end, the name and the sentence, a divider and the "See details" link. Tapping the "+" or anywhere above the divider
  * adds the item, telling [AddWidgetsGridCallbacks.onAdd] where the icon is, in the window; only the link opens the
- * preview sheet, telling [AddWidgetsGridCallbacks.onDetails] where the card is, in the root. [isSelected] marks the
- * card whose sheet is open. It is glass or solid as [glass] says (D-13 A, D-15 A).
+ * preview sheet ([AddWidgetsGridCallbacks.onDetails]). [isSelected] marks the card whose sheet is open. It is glass
+ * or solid as [glass] says (D-13 A, D-15 A).
  */
 @Composable
 internal fun CustomizeAddCard(
@@ -75,7 +74,6 @@ internal fun CustomizeAddCard(
     modifier: Modifier = Modifier,
     glass: HubGlass = HubGlass()
 ) {
-    var bounds by remember { mutableStateOf<Rect?>(null) }
     var icon by remember { mutableStateOf<Rect?>(null) }
     val name = stringResource(item.labelRes)
     val sentence = stringResource(item.descriptionRes)
@@ -84,7 +82,6 @@ internal fun CustomizeAddCard(
     val shape = RoundedCornerShape(AureoleDS.dimens.radiusMedium)
     Column(
         modifier = modifier
-            .onGloballyPositioned { bounds = it.boundsInRoot() }
             .hubCardSurface(glass, shape)
             .selectedBorder(isSelected, shape)
     ) {
@@ -122,7 +119,7 @@ internal fun CustomizeAddCard(
             Spacer(modifier = Modifier.height(AureoleDS.dimens.small))
         }
         CardDivider()
-        CardDetailsLink(name = name, onClick = { callbacks.onDetails(item, bounds) })
+        CardDetailsLink(name = name, onClick = { callbacks.onDetails(item) })
     }
 }
 
@@ -296,7 +293,7 @@ private fun CustomizeAddCardPreview() {
             modifier = Modifier.background(AureoleDS.colors.background).padding(AureoleDS.dimens.medium),
             horizontalArrangement = Arrangement.spacedBy(AureoleDS.dimens.xSmall)
         ) {
-            val callbacks = AddWidgetsGridCallbacks(onAdd = { _, _ -> }, onDetails = { _, _ -> })
+            val callbacks = AddWidgetsGridCallbacks(onAdd = { _, _ -> }, onDetails = {})
             CustomizeAddCard(CustomizeAddItem.CLOCK, isSelected = false, callbacks, Modifier.weight(1f))
             CustomizeAddCard(
                 item = CustomizeAddItem.QUICK_BUTTON,

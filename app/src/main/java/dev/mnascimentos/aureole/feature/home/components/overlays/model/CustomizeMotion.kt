@@ -2,26 +2,29 @@ package dev.mnascimentos.aureole.feature.home.components.overlays.model
 
 import androidx.compose.animation.core.Easing
 import androidx.compose.animation.core.FastOutLinearInEasing
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.SpringSpec
+import androidx.compose.animation.core.spring
 import androidx.compose.runtime.MutableFloatState
 import androidx.compose.ui.geometry.Rect
-import dev.chrisbanes.haze.HazeState
-import dev.mnascimentos.aureole.composable.sheets.model.SheetRevealSpec
+
+/** Lets the entry spring settle to the pixel instead of stopping 1% short. */
+private const val PREVIEW_ENTER_THRESHOLD = 0.001f
 
 /** Times and shares of the Customize's own motion (customize-screen-refactor D-32). */
 object CustomizeMotionSpec {
     /** The rows of the Customize sheet start their cascade this long after it starts rising. */
     const val ROWS_CASCADE_DELAY_MS = 80
 
-    /** A card growing into its action sheet, and back. */
-    const val MORPH_MS = 440
-
-    /** The sheet's surface is opaque past this share of the morph; its content fades in between the next two. */
-    const val MORPH_SURFACE_AT = 0.25f
-    const val MORPH_CONTENT_FROM = 0.35f
-    const val MORPH_CONTENT_TO = 0.85f
-
-    /** Fast out, slow settle: the Material "emphasized" curve. */
-    val EMPHASIZED = SheetRevealSpec.EASING
+    /**
+     * The preview sheet of the widget hub coming in: it rises from below the screen on the spring of the other action
+     * sheets (`AureoleEditOverlaySheet`), with no bounce.
+     */
+    val PREVIEW_ENTER: SpringSpec<Float> = spring(
+        dampingRatio = Spring.DampingRatioNoBouncy,
+        stiffness = Spring.StiffnessMediumLow,
+        visibilityThreshold = PREVIEW_ENTER_THRESHOLD
+    )
 
     /**
      * The preview sheet of the widget hub leaving: it slides down, the scrim and the blur behind it fade, all in this
@@ -31,53 +34,21 @@ object CustomizeMotionSpec {
     val PREVIEW_EXIT_EASING: Easing = FastOutLinearInEasing
 }
 
-/** One frame of the action sheet's way in: where it is drawn, and how much of it and of its content shows. */
-data class SheetMorphFrame(
-    val scaleX: Float = 1f,
-    val scaleY: Float = 1f,
-    val translationX: Float = 0f,
-    val translationY: Float = 0f,
-    val alpha: Float = 1f,
-    val contentAlpha: Float = 1f
-)
-
 /**
- * The action sheet at [progress] of its way in. With the tapped card's [origin] and the sheet's [rest] bounds it
- * grows from the card to its place, the content fading in on the way; with no card it slides up from below its
- * [height]. Before the sheet is measured it is not drawn.
+ * How far below its place the preview sheet of the hub is at [progress] of its way in, in pixels: it rises from below
+ * the screen, all of its [height] down, as the other action sheets do.
  */
-fun sheetMorphAt(progress: Float, origin: Rect?, rest: Rect?, height: Float): SheetMorphFrame {
-    val p = progress.coerceIn(0f, 1f)
-    return when {
-        origin == null -> SheetMorphFrame(translationY = (1f - p) * height)
-        rest == null || rest.isEmpty -> SheetMorphFrame(alpha = 0f, contentAlpha = 0f)
-        else -> cardMorphAt(p, origin, rest)
-    }
-}
-
-private fun cardMorphAt(p: Float, origin: Rect, rest: Rect): SheetMorphFrame {
-    val left = 1f - p
-    val span = CustomizeMotionSpec.MORPH_CONTENT_TO - CustomizeMotionSpec.MORPH_CONTENT_FROM
-    return SheetMorphFrame(
-        scaleX = 1f + (origin.width / rest.width - 1f) * left,
-        scaleY = 1f + (origin.height / rest.height - 1f) * left,
-        translationX = (origin.left - rest.left) * left,
-        translationY = (origin.top - rest.top) * left,
-        alpha = (p / CustomizeMotionSpec.MORPH_SURFACE_AT).coerceAtMost(1f),
-        contentAlpha = ((p - CustomizeMotionSpec.MORPH_CONTENT_FROM) / span).coerceIn(0f, 1f)
-    )
-}
+fun previewEnterOffset(progress: Float, height: Float): Float = (1f - progress.coerceIn(0f, 1f)) * height
 
 /**
  * What a card of the widget hub tells the screen (hub-widgets RF-14, RF-15).
  *
  * @property onAdd The "+" or the body of the card was tapped: add the item; the bounds are its icon's, in the window.
- * @property onDetails The "See details" link was tapped: open the preview sheet; the bounds are the card's, in the
- * root.
+ * @property onDetails The "See details" link was tapped: open the preview sheet.
  */
 data class AddWidgetsGridCallbacks(
     val onAdd: (CustomizeAddItem, Rect?) -> Unit,
-    val onDetails: (CustomizeAddItem, Rect?) -> Unit
+    val onDetails: (CustomizeAddItem) -> Unit
 )
 
 /**
@@ -88,18 +59,18 @@ fun previewExitOffset(exit: Float, dragY: Float, height: Float): Float =
     (height - dragY).coerceAtLeast(0f) * exit.coerceIn(0f, 1f)
 
 /**
- * How the preview sheet of the hub is drawn (RF-17, D-14 A, D-15 A).
+ * How the preview sheet of the hub is drawn (D-15 A): the card is always solid; only the outline of the preview
+ * follows the user's "Cards and glass".
  *
  * @property glass The user's "Cards and glass".
- * @property haze The hub behind the sheet, which its glass blurs; null draws it solid.
  */
-data class AddSheetLook(val glass: HubGlass = HubGlass(), val haze: HazeState? = null)
+data class AddSheetLook(val glass: HubGlass = HubGlass())
 
 /**
- * Where the preview sheet is drawn at each frame: the [frame] of its entrance for its height, plus how far a drag
- * has pulled it down ([dragY], in pixels).
+ * Where the preview sheet is drawn at each frame: [offsetY], how far below its place it is for its height while it
+ * comes in or leaves, plus how far a drag has pulled it down ([dragY]), both in pixels.
  */
-class AddSheetPlace(val dragY: MutableFloatState, val frame: (Float) -> SheetMorphFrame)
+class AddSheetPlace(val dragY: MutableFloatState, val offsetY: (Float) -> Float)
 
 /** What the "Add widgets" screen does: go back, add an item, and tell where its preview was (in the window). */
 data class AddWidgetsActions(

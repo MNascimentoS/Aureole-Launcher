@@ -38,7 +38,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
@@ -81,7 +80,8 @@ import dev.mnascimentos.aureole.util.headerOffsetHeight
  * with the grid of [CustomizeAddGrid], then the title pins to the top of the screen on a `surface` band. The "+" and
  * the body of a card add its item at once (RF-14, RF-15): [AddWidgetsActions.onTakeOff] gets where its icon is, in
  * the window, then [AddWidgetsActions.onAdd] runs. Only "See details" opens the preview sheet over the blurred screen,
- * growing from the card, which stays marked; its button adds the same way, from the preview; closing it adds nothing.
+ * rising from below while the card stays marked; its button adds the same way, from the preview; closing it adds
+ * nothing.
  */
 @Composable
 fun CustomizeAddWidgetsScreen(
@@ -92,7 +92,6 @@ fun CustomizeAddWidgetsScreen(
 ) {
     val isLeftHanded = LocalLeftHanded.current
     var selected by remember { mutableStateOf(options.initialSelected) }
-    var origin by remember { mutableStateOf<Rect?>(null) }
     val haze = remember { HazeState() }
     BackHandler(enabled = isVisible && selected == null, onBack = actions.onBack)
     HubRise(isVisible = isVisible, frozenProgress = options.frozenProgress, modifier = modifier) {
@@ -105,10 +104,7 @@ fun CustomizeAddWidgetsScreen(
                     icon?.takeIf { item.takesOff }?.let(actions.onTakeOff)
                     actions.onAdd(item)
                 },
-                onDetails = { item, card ->
-                    origin = card
-                    selected = item
-                }
+                onDetails = { item -> selected = item }
             ),
             options = options
         )
@@ -128,8 +124,7 @@ fun CustomizeAddWidgetsScreen(
                 // Only the item that opens no editor of its own flies to the home (RF-19 to RF-25).
                 onTakeOff = { bounds -> if (selected?.takesOff == true) actions.onTakeOff(bounds) }
             ),
-            origin = origin,
-            look = AddSheetLook(glass = options.glass, haze = haze)
+            look = AddSheetLook(glass = options.glass)
         )
     }
 }

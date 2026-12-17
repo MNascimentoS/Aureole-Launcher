@@ -211,7 +211,7 @@ private fun CustomizeSectionsPreview() {
         Column(modifier = Modifier.background(AureoleDS.colors.surface).padding(AureoleDS.dimens.medium)) {
             CustomizeRowsSection(onRow = {}, isLeftHanded = false)
             CustomizeAddGrid(
-                callbacks = AddWidgetsGridCallbacks(onAdd = { _, _ -> }, onDetails = { _, _ -> }),
+                callbacks = AddWidgetsGridCallbacks(onAdd = { _, _ -> }, onDetails = {}),
                 isLeftHanded = false,
                 selected = CustomizeAddItem.CLOCK
             )

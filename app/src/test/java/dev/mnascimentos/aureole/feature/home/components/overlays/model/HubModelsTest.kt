@@ -99,10 +99,9 @@ class HubModelsTest {
     }
 
     @Test
-    fun `preview sheet look is glass over the hub by default`() {
+    fun `preview sheet look follows the glass of the hub by default`() {
         val look = AddSheetLook()
         assertEquals(HubSurface.GLASS, look.glass.surface)
-        assertEquals(null, look.haze)
         assertEquals(300, CustomizeMotionSpec.PREVIEW_EXIT_MS)
     }
 }
