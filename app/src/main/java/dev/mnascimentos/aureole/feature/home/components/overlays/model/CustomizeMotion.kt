@@ -57,8 +57,17 @@ private fun cardMorphAt(p: Float, origin: Rect, rest: Rect): SheetMorphFrame {
     )
 }
 
-/** What a card of the "Add widgets" grid tells the screen: where it is, in the root, then that it was tapped. */
-data class AddWidgetsGridCallbacks(val onItem: (CustomizeAddItem) -> Unit, val onItemBounds: (Rect) -> Unit)
+/**
+ * What a card of the widget hub tells the screen (hub-widgets RF-14, RF-15).
+ *
+ * @property onAdd The "+" or the body of the card was tapped: add the item; the bounds are its icon's, in the window.
+ * @property onDetails The "See details" link was tapped: open the preview sheet; the bounds are the card's, in the
+ * root.
+ */
+data class AddWidgetsGridCallbacks(
+    val onAdd: (CustomizeAddItem, Rect?) -> Unit,
+    val onDetails: (CustomizeAddItem, Rect?) -> Unit
+)
 
 /** How the action sheet comes in: from the tapped card at [origin] (in the root), or from below with none. */
 data class AddSheetMotion(val origin: Rect? = null, val onTakeOff: (Rect) -> Unit = {})

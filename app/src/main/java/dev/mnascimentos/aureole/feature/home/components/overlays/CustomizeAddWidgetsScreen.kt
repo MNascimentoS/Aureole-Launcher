@@ -76,10 +76,10 @@ import dev.mnascimentos.aureole.util.headerOffsetHeight
  * The widget hub (hub-widgets RF-01 to RF-05): full screen over the home on the theme `background`. It slides up from
  * the bottom edge every time it opens and slides back down as [isVisible] changes; the system back calls
  * [AddWidgetsActions.onBack]. Its content starts at the "Header offset" below the status bar; that space scrolls away
- * with the grid of [CustomizeAddGrid], then the title pins to the top of the screen on a `surface` band. Tapping a
- * card opens its action sheet over the blurred screen, growing from the card, which stays marked; its button tells
- * [AddWidgetsActions.onTakeOff] where the preview is, in the window, then calls [AddWidgetsActions.onAdd]; closing it
- * adds nothing.
+ * with the grid of [CustomizeAddGrid], then the title pins to the top of the screen on a `surface` band. The "+" and
+ * the body of a card add its item at once (RF-14, RF-15): [AddWidgetsActions.onTakeOff] gets where its icon is, in
+ * the window, then [AddWidgetsActions.onAdd] runs. Only "See details" opens the preview sheet over the blurred screen,
+ * growing from the card, which stays marked; its button adds the same way, from the preview; closing it adds nothing.
  */
 @Composable
 fun CustomizeAddWidgetsScreen(
@@ -98,7 +98,16 @@ fun CustomizeAddWidgetsScreen(
             haze = haze,
             isLeftHanded = isLeftHanded,
             selected = selected,
-            grid = AddWidgetsGridCallbacks(onItem = { selected = it }, onItemBounds = { origin = it }),
+            grid = AddWidgetsGridCallbacks(
+                onAdd = { item, icon ->
+                    icon?.let(actions.onTakeOff)
+                    actions.onAdd(item)
+                },
+                onDetails = { item, card ->
+                    origin = card
+                    selected = item
+                }
+            ),
             options = options
         )
         AnimatedVisibility(visible = selected != null, enter = fadeIn(), exit = fadeOut()) {
@@ -180,10 +189,10 @@ private fun AddWidgetsContent(
             // The header offset scrolls away with the grid (D-02 A); the title bar is drawn over its own space.
             Spacer(modifier = Modifier.height(statusBar + offset + with(density) { barHeightPx.toDp() }))
             CustomizeAddGrid(
-                onItem = grid.onItem,
+                callbacks = grid,
                 isLeftHanded = isLeftHanded,
                 selected = selected,
-                onItemBounds = grid.onItemBounds
+                glass = options.glass
             )
             Spacer(modifier = Modifier.height(AureoleDS.dimens.medium))
         }

@@ -55,4 +55,31 @@ class HubModelsTest {
         assertEquals(null, options.frozenProgress)
         assertEquals(null, options.initialSelected)
     }
+
+    @Test
+    fun `hub is glass only with the switch on and blur supported`() {
+        assertEquals(HubSurface.GLASS, hubGlassFor(isHazeEnabled = true, isHazeSupported = true, 0.5f).surface)
+        assertEquals(HubSurface.SOLID, hubGlassFor(isHazeEnabled = false, isHazeSupported = true, 0.5f).surface)
+        assertEquals(HubSurface.SOLID, hubGlassFor(isHazeEnabled = true, isHazeSupported = false, 0.5f).surface)
+    }
+
+    @Test
+    fun `hub glass keeps the opacity the user chose`() {
+        assertEquals(0.8f, hubGlassFor(isHazeEnabled = true, isHazeSupported = true, 0.8f).opacity, 0f)
+        assertEquals(HUB_DEFAULT_GLASS_OPACITY, HubGlass().opacity, 0f)
+        assertTrue(HubGlass().isEnabled)
+    }
+
+    @Test
+    fun `glass alpha is the drawn one at the default opacity and follows the user's`() {
+        assertEquals(0.3f, hubGlassAlpha(base = 0.3f, opacity = 0.5f), 0.0001f)
+        assertEquals(0.6f, hubGlassAlpha(base = 0.3f, opacity = 1f), 0.0001f)
+        assertEquals(0.15f, hubGlassAlpha(base = 0.3f, opacity = 0.25f), 0.0001f)
+        assertEquals(0f, hubGlassAlpha(base = 0.3f, opacity = 0f), 0f)
+    }
+
+    @Test
+    fun `glass alpha never passes opaque`() {
+        assertEquals(1f, hubGlassAlpha(base = 0.72f, opacity = 1f), 0f)
+    }
 }

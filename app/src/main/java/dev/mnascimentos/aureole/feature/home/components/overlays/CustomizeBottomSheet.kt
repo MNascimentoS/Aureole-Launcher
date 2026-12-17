@@ -39,6 +39,7 @@ import dev.mnascimentos.aureole.feature.home.components.overlays.model.Customize
 import dev.mnascimentos.aureole.feature.home.components.overlays.model.CustomizeSettingsRequest
 import dev.mnascimentos.aureole.feature.home.components.overlays.model.CustomizeSheetOptions
 import dev.mnascimentos.aureole.feature.home.components.overlays.model.customizeShowcaseProgress
+import dev.mnascimentos.aureole.feature.home.components.overlays.model.hubGlassFor
 import dev.mnascimentos.aureole.feature.home.model.HomeHoldRing
 import dev.mnascimentos.aureole.feature.home.model.HomeScreenActions
 import dev.mnascimentos.aureole.feature.home.model.MainUiState
@@ -130,6 +131,7 @@ fun CustomizeBottomSheet(
                 onAdded = { isVisible = false },
                 options = options.addWidgets ?: AddWidgetsOptions(
                     headerOffsetPercent = uiState.headerOffsetPercent,
+                    glass = hubGlassFor(uiState.isHazeEnabled, uiState.isHazeSupported, uiState.hazeOpacity),
                     initialSelected = options.initialAddItem
                 )
             )
