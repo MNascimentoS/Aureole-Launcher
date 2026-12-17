@@ -160,7 +160,7 @@
     <string name="home_customize_item_clock_description">Hora, data, mensagem</string>
     <string name="home_customize_item_quick_button_description">Ação num toque</string>
     <string name="home_customize_item_container_description">Apps e pastas juntos</string>
-    <string name="home_customize_item_apps_list_description">Favoritos, de A a Z</string>
+    <string name="home_customize_item_apps_list_description">Favoritos, de A\u00A0a Z</string>
     <string name="home_customize_item_scrollview_description">Rola no lugar</string>
     <string name="home_customize_item_widgets_description">Dos apps instalados</string>
     <string name="home_customize_add_button_description">Adicionar %1$s à home</string>

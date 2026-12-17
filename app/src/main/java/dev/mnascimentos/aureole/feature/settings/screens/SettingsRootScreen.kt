@@ -133,11 +133,8 @@ fun SettingsRootScreen(
                 when (settingsLayoutFor(maxWidth.value, maxHeight.value)) {
                     SettingsLayout.SINGLE_COLUMN -> SettingsSingleColumn(
                         header = header,
-                        topSpacerHeight = headerOffsetHeight(
-                            available = maxHeight,
-                            percent = uiState.headerOffsetPercent,
-                            minimum = AureoleDS.dimens.medium
-                        ),
+                        topSpacerHeight =
+                        headerOffsetHeight(maxHeight, uiState.headerOffsetPercent, AureoleDS.dimens.medium),
                         areaHeight = maxHeight,
                         navigation = navigation
                     )

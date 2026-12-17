@@ -63,8 +63,8 @@ import dev.mnascimentos.aureole.core.designsystem.theme.AureoleDS
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleLauncherTheme
 import dev.mnascimentos.aureole.core.designsystem.utils.AureolePreview
 import dev.mnascimentos.aureole.core.designsystem.utils.areAnimationsEnabled
+import dev.mnascimentos.aureole.feature.home.components.overlays.model.AddSheetActions
 import dev.mnascimentos.aureole.feature.home.components.overlays.model.AddSheetLook
-import dev.mnascimentos.aureole.feature.home.components.overlays.model.AddSheetMotion
 import dev.mnascimentos.aureole.feature.home.components.overlays.model.AddWidgetsActions
 import dev.mnascimentos.aureole.feature.home.components.overlays.model.AddWidgetsGridCallbacks
 import dev.mnascimentos.aureole.feature.home.components.overlays.model.AddWidgetsOptions
@@ -118,17 +118,17 @@ fun CustomizeAddWidgetsScreen(
             enter = fadeIn(),
             exit = fadeOut(tween(CustomizeMotionSpec.PREVIEW_EXIT_MS, easing = CustomizeMotionSpec.PREVIEW_EXIT_EASING))
         ) {
-            AureoleOverlayBackdrop(hazeState = haze, modifier = Modifier.fillMaxSize())
+            AureoleOverlayBackdrop(hazeState = haze, modifier = Modifier.fillMaxSize(), scrimsPreview = true)
         }
         CustomizeAddSheet(
             item = selected,
-            onAdd = actions.onAdd,
-            onDismiss = { selected = null },
-            // Only the item that opens no editor of its own flies to the home (RF-19 to RF-25).
-            motion = AddSheetMotion(
-                origin = origin,
+            actions = AddSheetActions(
+                onAdd = actions.onAdd,
+                onDismiss = { selected = null },
+                // Only the item that opens no editor of its own flies to the home (RF-19 to RF-25).
                 onTakeOff = { bounds -> if (selected?.takesOff == true) actions.onTakeOff(bounds) }
             ),
+            origin = origin,
             look = AddSheetLook(glass = options.glass, haze = haze)
         )
     }

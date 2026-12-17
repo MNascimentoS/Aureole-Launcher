@@ -26,7 +26,6 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.MutableFloatState
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -58,7 +57,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
-import dev.chrisbanes.haze.HazeState
 import dev.mnascimentos.aureole.R
 import dev.mnascimentos.aureole.core.designsystem.components.AureoleSheetHandle
 import dev.mnascimentos.aureole.core.designsystem.components.AureoleText
@@ -71,12 +69,11 @@ import dev.mnascimentos.aureole.core.designsystem.utils.glassBlurRadius
 import dev.mnascimentos.aureole.core.designsystem.utils.glassSurface
 import dev.mnascimentos.aureole.feature.home.components.overlays.model.AddSheetActions
 import dev.mnascimentos.aureole.feature.home.components.overlays.model.AddSheetLook
-import dev.mnascimentos.aureole.feature.home.components.overlays.model.AddSheetMotion
+import dev.mnascimentos.aureole.feature.home.components.overlays.model.AddSheetPlace
 import dev.mnascimentos.aureole.feature.home.components.overlays.model.CustomizeAddItem
 import dev.mnascimentos.aureole.feature.home.components.overlays.model.CustomizeMetrics
 import dev.mnascimentos.aureole.feature.home.components.overlays.model.CustomizeMotionSpec
 import dev.mnascimentos.aureole.feature.home.components.overlays.model.HubSurface
-import dev.mnascimentos.aureole.feature.home.components.overlays.model.SheetMorphFrame
 import dev.mnascimentos.aureole.feature.home.components.overlays.model.hubGlassAlpha
 import dev.mnascimentos.aureole.feature.home.components.overlays.model.previewExitOffset
 import dev.mnascimentos.aureole.feature.home.components.overlays.model.sheetMorphAt
@@ -85,21 +82,21 @@ import dev.mnascimentos.aureole.feature.home.components.overlays.model.sheetMorp
  * The preview sheet of an item of the widget hub (hub-widgets RF-06 to RF-09, RF-18; print 09): the preview of the
  * component ([CustomizeAddPreview]) in a block of its own, `medium` above a card that goes from edge to edge, sits on
  * the bottom edge and is rounded only on top, with the handle, the name, the sentence and the outlined "+" button,
- * which runs [onAdd]. Dragging it down, tapping outside it or back call [onDismiss] and add nothing. The blur behind
- * is the screen's. Preview and card grow together from the tapped card at [AddSheetMotion.origin] (in the root); with
- * no card, they slide from below. Closing only slides them down, from where a drag left them, and touches nothing of
- * the screen behind (RF-09). The button tells [AddSheetMotion.onTakeOff] where the preview is, in the window, before
- * [onAdd].
+ * which runs [AddSheetActions.onAdd]. Dragging it down, tapping outside it or back call [AddSheetActions.onDismiss]
+ * and add nothing. The blur behind is the screen's. Preview and card grow together from the tapped card at [origin]
+ * (in the root); with no card, they slide from below. Closing only slides them down, from where a drag left them, and
+ * touches nothing of the screen behind (RF-09). The button tells [AddSheetActions.onTakeOff] where the preview is, in
+ * the window, before it adds.
  */
 @Composable
 fun CustomizeAddSheet(
     item: CustomizeAddItem?,
-    onAdd: (CustomizeAddItem) -> Unit,
-    onDismiss: () -> Unit,
+    actions: AddSheetActions,
     modifier: Modifier = Modifier,
-    motion: AddSheetMotion = AddSheetMotion(),
+    origin: Rect? = null,
     look: AddSheetLook = AddSheetLook()
 ) {
+    val onDismiss = actions.onDismiss
     val progress = remember { Animatable(if (item != null) 1f else 0f) }
     val exit = remember { Animatable(0f) }
     val dragY = remember { mutableFloatStateOf(0f) }
@@ -112,7 +109,10 @@ fun CustomizeAddSheet(
             dragY.floatValue = 0f
             progress.animateTo(1f, tween(CustomizeMotionSpec.MORPH_MS, easing = CustomizeMotionSpec.EMPHASIZED))
         } else if (shown.value != null) {
-            val leave = tween<Float>(CustomizeMotionSpec.PREVIEW_EXIT_MS, easing = CustomizeMotionSpec.PREVIEW_EXIT_EASING)
+            val leave = tween<Float>(
+                CustomizeMotionSpec.PREVIEW_EXIT_MS,
+                easing = CustomizeMotionSpec.PREVIEW_EXIT_EASING
+            )
             exit.animateTo(targetValue = 1f, animationSpec = leave)
             shown.value = null
             progress.snapTo(0f)
@@ -135,12 +135,11 @@ fun CustomizeAddSheet(
         AddSheetGroup(
             item = card,
             look = look,
-            dragY = dragY,
-            frame = { height ->
-                val morph = sheetMorphAt(progress.value, motion.origin, rest, height)
+            place = AddSheetPlace(dragY) { height ->
+                val morph = sheetMorphAt(progress.value, origin, rest, height)
                 morph.copy(translationY = morph.translationY + previewExitOffset(exit.value, dragY.floatValue, height))
             },
-            actions = AddSheetActions(onAdd = onAdd, onDismiss = onDismiss, onTakeOff = motion.onTakeOff),
+            actions = actions,
             modifier = Modifier
                 .align(Alignment.BottomCenter)
                 .statusBarsPadding()
@@ -154,11 +153,12 @@ fun CustomizeAddSheet(
 private fun AddSheetGroup(
     item: CustomizeAddItem,
     look: AddSheetLook,
-    dragY: MutableFloatState,
-    frame: (Float) -> SheetMorphFrame,
+    place: AddSheetPlace,
     actions: AddSheetActions,
     modifier: Modifier = Modifier
 ) {
+    val dragY = place.dragY
+    val frame = place.frame
     val dismissPx = with(LocalDensity.current) { CustomizeMetrics.SHEET_DISMISS_DRAG.toPx() }
     var preview by remember { mutableStateOf<Rect?>(null) }
     Column(
@@ -193,14 +193,14 @@ private fun AddSheetGroup(
                 item = item,
                 modifier = Modifier
                     .onGloballyPositioned { preview = it.boundsInWindow() }
-                    .then(previewOutline(look))
+                    .previewOutline(look)
             )
         }
         Spacer(modifier = Modifier.height(AureoleDS.dimens.medium))
         AddSheetCard(
             item = item,
             look = look,
-            content = content,
+            place = place,
             onAdd = {
                 preview?.let(actions.onTakeOff)
                 actions.onAdd(item)
@@ -216,7 +216,7 @@ private fun AddSheetGroup(
  * above the inset.
  */
 @Composable
-private fun AddSheetCard(item: CustomizeAddItem, look: AddSheetLook, content: Modifier, onAdd: () -> Unit) {
+private fun AddSheetCard(item: CustomizeAddItem, look: AddSheetLook, place: AddSheetPlace, onAdd: () -> Unit) {
     val name = stringResource(item.labelRes)
     Column(
         modifier = Modifier
@@ -227,7 +227,8 @@ private fun AddSheetCard(item: CustomizeAddItem, look: AddSheetLook, content: Mo
             .semantics { paneTitle = name }
             .navigationBarsPadding()
             .padding(AureoleDS.dimens.xxSmall)
-            .then(content)
+            // The content comes in after the surface, so it is never seen stretched.
+            .graphicsLayer { alpha = place.frame(size.height).contentAlpha }
     ) {
         AureoleSheetHandle()
         Column(
@@ -246,7 +247,7 @@ private fun AddSheetCard(item: CustomizeAddItem, look: AddSheetLook, content: Mo
 }
 
 @Composable
-private fun AddSheetTexts(name: String, sentence: String) {
+private fun AddSheetTexts(name: String, sentence: String) = Column {
     Box(
         modifier = Modifier.fillMaxWidth().heightIn(min = AureoleDS.dimens.minTouchTarget),
         contentAlignment = Alignment.Center
@@ -299,15 +300,15 @@ private fun Modifier.addSheetSurface(look: AddSheetLook): Modifier {
 /** With glass the preview gets only a light outline: no shadow, so it does not float (D-14 A). */
 @Composable
 @ReadOnlyComposable
-private fun previewOutline(look: AddSheetLook): Modifier =
+private fun Modifier.previewOutline(look: AddSheetLook): Modifier =
     if (look.glass.surface == HubSurface.GLASS) {
-        Modifier.border(
+        border(
             width = AureoleDS.dimens.borderMinimal,
             color = AureoleDS.colors.onSurfaceMedium.copy(alpha = CustomizeMetrics.PREVIEW_OUTLINE_ALPHA),
             shape = RoundedCornerShape(AureoleDS.dimens.radiusMedium)
         )
     } else {
-        Modifier
+        this
     }
 
 /**
@@ -346,6 +347,6 @@ private fun AddToHomeButton(name: String, onClick: () -> Unit) {
 @Composable
 private fun CustomizeAddSheetPreview() {
     AureoleLauncherTheme {
-        CustomizeAddSheet(item = CustomizeAddItem.CLOCK, onAdd = {}, onDismiss = {})
+        CustomizeAddSheet(item = CustomizeAddItem.CLOCK, actions = AddSheetActions(onAdd = {}, onDismiss = {}))
     }
 }

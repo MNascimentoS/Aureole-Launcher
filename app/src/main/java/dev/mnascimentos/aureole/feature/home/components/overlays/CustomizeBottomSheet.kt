@@ -34,6 +34,7 @@ import dev.mnascimentos.aureole.feature.home.components.overlays.extensions.reme
 import dev.mnascimentos.aureole.feature.home.components.overlays.model.AddWidgetsActions
 import dev.mnascimentos.aureole.feature.home.components.overlays.model.AddWidgetsOptions
 import dev.mnascimentos.aureole.feature.home.components.overlays.model.CUSTOMIZE_SHOWCASE_MS
+import dev.mnascimentos.aureole.feature.home.components.overlays.model.CustomizeAddItem
 import dev.mnascimentos.aureole.feature.home.components.overlays.model.CustomizeOverlayParams
 import dev.mnascimentos.aureole.feature.home.components.overlays.model.CustomizePage
 import dev.mnascimentos.aureole.feature.home.components.overlays.model.CustomizeSettingsRequest
@@ -129,15 +130,18 @@ fun CustomizeBottomSheet(
                 actions = actions,
                 onBack = { page = CustomizePage.MAIN },
                 onAdded = { isVisible = false },
-                options = options.addWidgets ?: AddWidgetsOptions(
-                    headerOffsetPercent = uiState.headerOffsetPercent,
-                    glass = hubGlassFor(uiState.isHazeEnabled, uiState.isHazeSupported, uiState.hazeOpacity),
-                    initialSelected = options.initialAddItem
-                )
+                options = options.addWidgets ?: uiState.hubOptions(options.initialAddItem)
             )
         }
     }
 }
+
+/** How the widget hub opens for this home: its header offset and its "Cards and glass" (hub-widgets RF-01, RF-17). */
+private fun MainUiState.hubOptions(initialSelected: CustomizeAddItem?) = AddWidgetsOptions(
+    headerOffsetPercent = headerOffsetPercent,
+    glass = hubGlassFor(isHazeEnabled, isHazeSupported, hazeOpacity),
+    initialSelected = initialSelected
+)
 
 /**
  * The home steps back while the Customize is up, and comes forward as it starts to close (D-32). Once nothing covers

@@ -2,6 +2,7 @@ package dev.mnascimentos.aureole.feature.home.components.overlays.model
 
 import androidx.compose.animation.core.Easing
 import androidx.compose.animation.core.FastOutLinearInEasing
+import androidx.compose.runtime.MutableFloatState
 import androidx.compose.ui.geometry.Rect
 import dev.chrisbanes.haze.HazeState
 import dev.mnascimentos.aureole.composable.sheets.model.SheetRevealSpec
@@ -79,9 +80,6 @@ data class AddWidgetsGridCallbacks(
     val onDetails: (CustomizeAddItem, Rect?) -> Unit
 )
 
-/** How the action sheet comes in: from the tapped card at [origin] (in the root), or from below with none. */
-data class AddSheetMotion(val origin: Rect? = null, val onTakeOff: (Rect) -> Unit = {})
-
 /**
  * How far down the preview sheet is while it leaves, in pixels, on top of the [dragY] a drag left it at: at [exit] 1
  * the whole of its [height] is below where it rests, so it is off the screen (hub-widgets RF-09).
@@ -97,6 +95,12 @@ fun previewExitOffset(exit: Float, dragY: Float, height: Float): Float =
  */
 data class AddSheetLook(val glass: HubGlass = HubGlass(), val haze: HazeState? = null)
 
+/**
+ * Where the preview sheet is drawn at each frame: the [frame] of its entrance for its height, plus how far a drag
+ * has pulled it down ([dragY], in pixels).
+ */
+class AddSheetPlace(val dragY: MutableFloatState, val frame: (Float) -> SheetMorphFrame)
+
 /** What the "Add widgets" screen does: go back, add an item, and tell where its preview was (in the window). */
 data class AddWidgetsActions(
     val onBack: () -> Unit,
@@ -108,5 +112,5 @@ data class AddWidgetsActions(
 data class AddSheetActions(
     val onAdd: (CustomizeAddItem) -> Unit,
     val onDismiss: () -> Unit,
-    val onTakeOff: (Rect) -> Unit
+    val onTakeOff: (Rect) -> Unit = {}
 )

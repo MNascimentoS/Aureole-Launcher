@@ -86,7 +86,7 @@ internal fun CustomizeAddCard(
         modifier = modifier
             .onGloballyPositioned { bounds = it.boundsInRoot() }
             .hubCardSurface(glass, shape)
-            .then(selectedBorder(isSelected, shape))
+            .selectedBorder(isSelected, shape)
     ) {
         Column(
             modifier = Modifier
@@ -232,12 +232,8 @@ private fun CardDetailsLink(name: String, onClick: () -> Unit) {
 
 @Composable
 @ReadOnlyComposable
-private fun selectedBorder(isSelected: Boolean, shape: Shape): Modifier =
-    if (isSelected) {
-        Modifier.border(CustomizeMetrics.SELECTED_BORDER, AureoleDS.colors.onSurfaceHigh, shape)
-    } else {
-        Modifier
-    }
+private fun Modifier.selectedBorder(isSelected: Boolean, shape: Shape): Modifier =
+    if (isSelected) border(CustomizeMetrics.SELECTED_BORDER, AureoleDS.colors.onSurfaceHigh, shape) else this
 
 /**
  * The surface of a hub card (RF-17). The hub is flat behind it, so there is nothing to blur: the glass is a light
