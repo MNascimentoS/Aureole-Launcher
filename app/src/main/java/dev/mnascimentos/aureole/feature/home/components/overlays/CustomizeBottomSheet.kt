@@ -32,8 +32,8 @@ import dev.mnascimentos.aureole.feature.home.components.common.rememberCustomize
 import dev.mnascimentos.aureole.feature.home.components.overlays.extensions.addCustomizeItem
 import dev.mnascimentos.aureole.feature.home.components.overlays.extensions.rememberOpenSettings
 import dev.mnascimentos.aureole.feature.home.components.overlays.model.AddWidgetsActions
+import dev.mnascimentos.aureole.feature.home.components.overlays.model.AddWidgetsOptions
 import dev.mnascimentos.aureole.feature.home.components.overlays.model.CUSTOMIZE_SHOWCASE_MS
-import dev.mnascimentos.aureole.feature.home.components.overlays.model.CustomizeAddItem
 import dev.mnascimentos.aureole.feature.home.components.overlays.model.CustomizeOverlayParams
 import dev.mnascimentos.aureole.feature.home.components.overlays.model.CustomizePage
 import dev.mnascimentos.aureole.feature.home.components.overlays.model.CustomizeSettingsRequest
@@ -128,7 +128,10 @@ fun CustomizeBottomSheet(
                 actions = actions,
                 onBack = { page = CustomizePage.MAIN },
                 onAdded = { isVisible = false },
-                initialSelected = options.initialAddItem
+                options = options.addWidgets ?: AddWidgetsOptions(
+                    headerOffsetPercent = uiState.headerOffsetPercent,
+                    initialSelected = options.initialAddItem
+                )
             )
         }
     }
@@ -148,14 +151,14 @@ private fun ShareHome(actions: HomeScreenActions, isReceded: Boolean, isCovered:
     }
 }
 
-/** "Add widgets": the item picked goes to the home, flying from where it was, and the Customize closes. */
+/** The widget hub: the item picked goes to the home, flying from where it was, and the Customize closes. */
 @Composable
 private fun CustomizeAddWidgetsPage(
     isVisible: Boolean,
     actions: HomeScreenActions,
     onBack: () -> Unit,
     onAdded: () -> Unit,
-    initialSelected: CustomizeAddItem?
+    options: AddWidgetsOptions
 ) {
     CustomizeAddWidgetsScreen(
         isVisible = isVisible,
@@ -167,7 +170,7 @@ private fun CustomizeAddWidgetsPage(
             },
             onTakeOff = { bounds -> actions.customizeMotion?.takeOff(bounds, SystemClock.uptimeMillis()) }
         ),
-        initialSelected = initialSelected
+        options = options
     )
 }
 

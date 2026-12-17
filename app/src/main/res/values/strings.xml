@@ -150,11 +150,11 @@
     <string name="home_customize_aureole_settings">Aureole settings</string>
     <string name="home_customize_adjust_layout_description">Move and resize what is on home</string>
     <string name="home_customize_adjust_appearance_description">Theme, colors and icons</string>
-    <string name="home_customize_adjust_add_widgets">Add widgets to home</string>
+    <string name="home_customize_adjust_add_widgets">Widget hub</string>
     <string name="home_customize_adjust_add_widgets_description">Clock, app widgets and Aureole widgets</string>
     <string name="home_customize_adjust_settings">Settings</string>
     <string name="home_customize_adjust_settings_description">Everything else in Aureole</string>
-    <string name="home_customize_add_widgets_title">Add widgets</string>
+    <string name="home_customize_add_widgets_title">Widget hub</string>
     <string name="home_customize_group_clocks_system">Clocks &amp; system</string>
     <string name="home_customize_group_apps_folders">Apps &amp; folders</string>
     <string name="home_customize_item_clock_description">Time, date and a message</string>

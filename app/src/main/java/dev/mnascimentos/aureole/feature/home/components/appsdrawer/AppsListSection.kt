@@ -45,7 +45,7 @@ import dev.mnascimentos.aureole.feature.home.model.HomeScreenActions
 import dev.mnascimentos.aureole.feature.home.model.LocalHomeActions
 import dev.mnascimentos.aureole.feature.home.model.MainUiState
 import dev.mnascimentos.aureole.feature.home.model.isAppsLoading
-import dev.mnascimentos.aureole.util.percentToFraction
+import dev.mnascimentos.aureole.util.headerOffsetHeight
 
 private const val DRAWER_HAZE_TINT_FACTOR = 0.5f
 private const val DRAWER_HAZE_MIN_ALPHA = 0.15f
@@ -93,9 +93,7 @@ fun AppsListDrawer(
             .then(hazeModifier)
             .background(drawerBgColor)
     ) {
-        val topOffsetDp = (maxHeight * uiState.headerOffsetPercent.percentToFraction()).coerceAtLeast(
-            AureoleDS.dimens.medium
-        )
+        val topOffsetDp = headerOffsetHeight(maxHeight, uiState.headerOffsetPercent, AureoleDS.dimens.medium)
         val extraTopPadding = if (uiState.showSearchBarInAllApps && isSearchExpanded) {
             AppsDrawerMetrics.SearchBarExtraTopPadding
         } else {

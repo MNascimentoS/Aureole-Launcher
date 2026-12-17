@@ -150,11 +150,11 @@
     <string name="home_customize_aureole_settings">Configurações do Aureole</string>
     <string name="home_customize_adjust_layout_description">Mova e redimensione o que está na home</string>
     <string name="home_customize_adjust_appearance_description">Tema, cores e ícones</string>
-    <string name="home_customize_adjust_add_widgets">Adicionar widgets à home</string>
+    <string name="home_customize_adjust_add_widgets">Hub de widgets</string>
     <string name="home_customize_adjust_add_widgets_description">Relógio, widgets de apps e do Aureole</string>
     <string name="home_customize_adjust_settings">Configurações</string>
     <string name="home_customize_adjust_settings_description">Todo o resto do Aureole</string>
-    <string name="home_customize_add_widgets_title">Adicionar widgets</string>
+    <string name="home_customize_add_widgets_title">Hub de widgets</string>
     <string name="home_customize_group_clocks_system">Relógios e sistema</string>
     <string name="home_customize_group_apps_folders">Apps e pastas</string>
     <string name="home_customize_item_clock_description">Hora, data e uma mensagem</string>

@@ -163,6 +163,7 @@ data class CustomizeSettingsRequest(
  * @property isShowcase The onboarding's showcase: shown only, nothing responds, and it closes itself.
  * @property initialPage The page in front when it opens (screenshot tests).
  * @property initialAddItem The action sheet open on the "Add widgets" screen when it opens (screenshot tests).
+ * @property addWidgets The widget hub as given, in place of the one made from the home's state (screenshot tests).
  * @property settings Draws the area of the settings in their place (tests and screenshot tests); null for the real
  * one, on the settings view model (D-25).
  */
@@ -170,5 +171,6 @@ data class CustomizeSheetOptions(
     val isShowcase: Boolean = false,
     val initialPage: CustomizePage = CustomizePage.MAIN,
     val initialAddItem: CustomizeAddItem? = null,
+    val addWidgets: AddWidgetsOptions? = null,
     val settings: (@Composable (CustomizeSettingsRequest) -> Unit)? = null
 )
