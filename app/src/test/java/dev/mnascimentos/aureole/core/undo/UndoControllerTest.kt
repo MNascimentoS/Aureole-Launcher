@@ -99,4 +99,18 @@ class UndoControllerTest {
 
         assertEquals(TextResource.fromString("B"), controller.state.value?.message)
     }
+
+    @Test
+    fun `a notice has no button and drops the pending undo`() {
+        var count = 0
+        controller.show(TextResource.fromString("A")) { count++ }
+
+        controller.showNotice(TextResource.fromString("No room"))
+        val notice = controller.state.value
+        controller.undo()
+
+        assertEquals(TextResource.fromString("No room"), notice?.message)
+        assertEquals(false, notice?.hasAction)
+        assertEquals(0, count)
+    }
 }

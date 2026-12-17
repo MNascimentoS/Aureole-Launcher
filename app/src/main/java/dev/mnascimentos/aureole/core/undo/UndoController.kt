@@ -24,6 +24,13 @@ class UndoController {
         _state.value = UndoSnackbarState(id = lastId, message = message, actionLabel = actionLabel)
     }
 
+    /** Shows [message] as a notice with no button; it replaces a pending offer, which stays applied. */
+    fun showNotice(message: TextResource) {
+        lastId += 1
+        pendingUndo = null
+        _state.value = UndoSnackbarState(id = lastId, message = message, hasAction = false)
+    }
+
     /** Runs the pending undo, if any, and clears the offer. */
     fun undo() {
         val action = pendingUndo ?: return

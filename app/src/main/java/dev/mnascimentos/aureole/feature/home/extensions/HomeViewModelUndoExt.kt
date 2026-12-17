@@ -15,6 +15,12 @@ fun HomeViewModel.showUndo(message: TextResource, actionLabel: TextResource? = n
     syncUndoState()
 }
 
+/** Tells the user something in the snackbar, for 4 s and with no button; it shows during the onboarding too. */
+fun HomeViewModel.showNotice(message: TextResource) {
+    undoController.showNotice(message)
+    syncUndoState()
+}
+
 fun HomeViewModel.onUndo() {
     undoController.undo()
     syncUndoState()
