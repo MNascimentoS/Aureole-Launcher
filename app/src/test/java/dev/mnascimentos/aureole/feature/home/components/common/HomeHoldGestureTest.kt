@@ -1,10 +1,12 @@
 package dev.mnascimentos.aureole.feature.home.components.common
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
@@ -197,6 +199,45 @@ class HomeHoldGestureTest {
         composeTestRule.onNodeWithTag(ITEM).performTouchInput { up() }
         composeTestRule.waitForIdle()
         assertNull(ring.mark)
+    }
+
+    /** A widget: the hold listens before the view inside it, which takes the touches (Initial pass). */
+    private fun showWidget() {
+        composeTestRule.setContent {
+            AureoleLauncherTheme {
+                val controller = rememberHomeHoldController(
+                    onCustomize = { customizes++ },
+                    isTutorial = false,
+                    isDemo = false
+                )
+                CompositionLocalProvider(
+                    LocalHomeActions provides createDefaultHomeScreenActions().copy(holdController = controller)
+                ) {
+                    val hold = rememberHomeHold(onMenu = { menus++ })
+                    Box(
+                        modifier = Modifier
+                            .size(100.dp)
+                            .homeHold(hold, customizeLabel = "Customize", pass = PointerEventPass.Initial)
+                    ) {
+                        Box(modifier = Modifier.size(100.dp).testTag(ITEM).clickable { taps++ })
+                    }
+                }
+            }
+        }
+    }
+
+    @Test
+    fun `a quick tap on a widget reaches what is inside it`() {
+        showWidget()
+        hold(ITEM, 100)
+        assertCalls(tap = 1, menu = 0, customize = 0)
+    }
+
+    @Test
+    fun `holding a widget opens its menu and what is inside it gets no tap`() {
+        showWidget()
+        hold(ITEM, 500)
+        assertCalls(tap = 0, menu = 1, customize = 0)
     }
 
     private companion object {

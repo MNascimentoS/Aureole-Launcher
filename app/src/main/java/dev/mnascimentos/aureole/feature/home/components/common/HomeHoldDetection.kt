@@ -18,7 +18,8 @@ import dev.mnascimentos.aureole.feature.home.model.HomeHoldTracker
  * One hold at a time, from down to up (RF-15), as [callbacks] say. Only the innermost listener of a touch (the first
  * to see its down, [controller]) holds it; the others let it go. Moving past the touch slop, or a touch taken by
  * someone else (a scroll) before the mark, cancels. From the mark on, every move and the lift are consumed, so
- * nothing under reacts to the same hold.
+ * nothing under reacts to the same hold. A listener on the [PointerEventPass.Initial] pass sees a tap before what is
+ * inside it (the view of a widget): it leaves the quick tap alone, so the widget still opens.
  */
 internal suspend fun PointerInputScope.awaitHold(
     pass: PointerEventPass,
@@ -35,7 +36,7 @@ internal suspend fun PointerInputScope.awaitHold(
             var isHolding = true
             while (isHolding) {
                 val event = withTimeoutOrNull(HOLD_FRAME_MS) { awaitPointerEvent(pass) }
-                isHolding = holdStep(event, down, tracker, callbacks)
+                isHolding = holdStep(event, down, HoldListener(tracker, callbacks, pass))
             }
         } finally {
             controller.release(token)
@@ -48,29 +49,31 @@ internal suspend fun PointerInputScope.awaitHold(
 private fun AwaitPointerEventScope.holdStep(
     event: PointerEvent?,
     down: PointerInputChange,
-    tracker: HomeHoldTracker,
-    callbacks: HomeHoldCallbacks
+    listener: HoldListener
 ): Boolean {
+    val tracker = listener.tracker
+    val callbacks = listener.callbacks
     val change = event?.changes?.firstOrNull { it.id == down.id }
     if (event != null && change == null) return false
     // The stage first, by the time of the event: a late lift is a hold, not a tap.
     tracker.advance(change?.let { it.uptimeMillis - down.uptimeMillis }, change?.position)
         ?.let { callbacks.onStage(it, tracker.position) }
-    return change == null || holdContinues(change, down, tracker.stage, callbacks)
+    return change == null || holdContinues(change, down, listener)
 }
 
 private fun AwaitPointerEventScope.holdContinues(
     change: PointerInputChange,
     down: PointerInputChange,
-    stage: HomeHoldStage,
-    callbacks: HomeHoldCallbacks
+    listener: HoldListener
 ): Boolean {
+    val stage = listener.tracker.stage
     val isIdle = stage == HomeHoldStage.Idle
     if (change.changedToUpIgnoreConsumed()) {
-        // A tap someone inside already took is not this one's.
-        if (!isIdle || !change.isConsumed) {
+        // A tap someone inside already took is not this one's; nor is the one they have not seen yet.
+        val isTapOfInside = isIdle && (change.isConsumed || listener.pass == PointerEventPass.Initial)
+        if (!isTapOfInside) {
             change.consume()
-            callbacks.onRelease(stage)
+            listener.callbacks.onRelease(stage)
         }
         return false
     }
@@ -79,3 +82,6 @@ private fun AwaitPointerEventScope.holdContinues(
     if (!isIdle && !moved) change.consume()
     return !moved && !isTaken
 }
+
+/** What a hold in progress carries from step to step: its stage, what to call and the pass it listens on. */
+private class HoldListener(val tracker: HomeHoldTracker, val callbacks: HomeHoldCallbacks, val pass: PointerEventPass)
