@@ -26,6 +26,16 @@ object CustomizeMetrics {
     /** Alpha of the fill of the size badge of a hub card, under its `onSurfaceMedium` text (customize-hub-changes). */
     const val SIZE_BADGE_ALPHA = 0.2f
 
+    /** Alpha of the flat `onSurfaceMedium` outline of a hub card (customize-hub-changes D-01 B). */
+    const val CARD_BORDER_ALPHA = 0.18f
+
+    /** The glow behind the title of the hub: alpha of its `outline` centre and its radius at rest (RF-09, D-11 D). */
+    const val HUB_GLOW_ALPHA = 0.28f
+    val HUB_GLOW_RADIUS = 260.dp
+
+    /** Where the stars of the hub stand with the animations off (RF-09). */
+    const val HUB_STILL_TWINKLE = 0.5f
+
     /** Border of the card whose action sheet is open (print 21). */
     val SELECTED_BORDER = 1.5.dp
 

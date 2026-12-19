@@ -60,8 +60,9 @@ import dev.mnascimentos.aureole.feature.home.components.overlays.model.blockSize
  * start and a "+" on the top end, the name and the sentence, a divider and the "See details" line. Tapping anywhere
  * above the divider, or the line, opens the preview sheet ([AddWidgetsGridCallbacks.onDetails]); only the "+" adds the
  * item, telling [AddWidgetsGridCallbacks.onAdd] where the icon is, in the window. [isSelected] marks the card whose
- * sheet is open. The card is plain, whatever the user's "Cards and glass": the fill of the Customize rows, with no
- * outline, shine or shadow (D-01 A).
+ * sheet is open. The card is plain, whatever the user's "Cards and glass": the fill of the Customize rows and a flat
+ * outline, with no gradient, shine or shadow (D-01 B). The opaque `background` under the fill keeps the backdrop of
+ * the hub from showing through the card (RF-09).
  */
 @Composable
 internal fun CustomizeAddCard(
@@ -77,8 +78,9 @@ internal fun CustomizeAddCard(
     Column(
         modifier = modifier
             .clip(shape)
+            .background(AureoleDS.colors.background)
             .background(AureoleDS.colors.surfaceVariant.copy(alpha = CustomizeMetrics.CARD_ALPHA))
-            .selectedBorder(isSelected, shape)
+            .cardBorder(isSelected, shape)
     ) {
         Box(modifier = Modifier.fillMaxWidth().weight(1f)) {
             CardBody(
@@ -293,10 +295,15 @@ private fun CardDetailsLink(name: String, onClick: () -> Unit) {
     }
 }
 
+/** The flat outline of the card (D-01 B); the one whose sheet is open takes the thicker, lighter border instead. */
 @Composable
 @ReadOnlyComposable
-private fun Modifier.selectedBorder(isSelected: Boolean, shape: Shape): Modifier =
-    if (isSelected) border(CustomizeMetrics.SELECTED_BORDER, AureoleDS.colors.onSurfaceHigh, shape) else this
+private fun Modifier.cardBorder(isSelected: Boolean, shape: Shape): Modifier = if (isSelected) {
+    border(CustomizeMetrics.SELECTED_BORDER, AureoleDS.colors.onSurfaceHigh, shape)
+} else {
+    val outline = AureoleDS.colors.onSurfaceMedium.copy(alpha = CustomizeMetrics.CARD_BORDER_ALPHA)
+    border(AureoleDS.dimens.borderMinimal, outline, shape)
+}
 
 @AureolePreview
 @Composable

@@ -77,7 +77,8 @@ import dev.mnascimentos.aureole.util.headerOffsetHeight
  * The widget hub (hub-widgets RF-01 to RF-05): full screen over the home on the theme `background`. It slides up from
  * the bottom edge every time it opens and slides back down as [isVisible] changes; the system back calls
  * [AddWidgetsActions.onBack]. Its content starts at the "Header offset" below the status bar; that space scrolls away
- * with the grid of [CustomizeAddGrid], then the title pins to the top of the screen on a `surface` band. Only the "+"
+ * with the grid of [CustomizeAddGrid], then the title pins to the top of the screen on a `surface` band. Behind both
+ * sits [CustomizeHubBackdrop], glow and stars (customize-hub-changes RF-09). Only the "+"
  * of a card adds its item at once: [AddWidgetsActions.onTakeOff] gets where its icon is, in the window, then
  * [AddWidgetsActions.onAdd] runs. Tapping the card anywhere else opens the preview sheet over the blurred screen
  * (customize-hub-changes RF-02), rising from below while the card stays marked; its button adds the same way, from
@@ -186,6 +187,11 @@ private fun AddWidgetsContent(
         val offset = headerOffsetHeight(maxHeight - statusBar, options.headerOffsetPercent, AureoleDS.dimens.medium)
         val defaultBar = AureoleDS.dimens.controlHeight + AureoleDS.dimens.xSmall * 2
         var barHeightPx by remember { mutableIntStateOf(with(density) { defaultBar.roundToPx() }) }
+        // Behind the grid and still while it scrolls: the glow stays where the title rests (RF-09).
+        CustomizeHubBackdrop(
+            glowCenterY = statusBar + offset + with(density) { barHeightPx.toDp() } / 2,
+            modifier = Modifier.matchParentSize()
+        )
         Column(
             modifier = Modifier
                 .fillMaxSize()

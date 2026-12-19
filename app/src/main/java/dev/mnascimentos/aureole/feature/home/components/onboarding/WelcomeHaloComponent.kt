@@ -10,7 +10,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.Dp
@@ -48,14 +50,7 @@ fun WelcomeHaloComponent(
     Box(modifier = modifier.size(size), contentAlignment = Alignment.Center) {
         Canvas(modifier = Modifier.matchParentSize()) {
             val glowRadius = this.size.minDimension / 2 * GLOW_RADIUS_FACTOR * motion.glow.value
-            drawCircle(
-                brush = Brush.radialGradient(
-                    colors = listOf(glowColor.copy(alpha = GLOW_ALPHA), glowColor.copy(alpha = 0f)),
-                    center = center,
-                    radius = glowRadius.coerceAtLeast(1f)
-                ),
-                radius = glowRadius
-            )
+            drawRadialGlow(color = glowColor.copy(alpha = GLOW_ALPHA), radius = glowRadius)
             val stroke = this.size.minDimension * RING_STROKE_FRACTION
             drawArc(
                 color = ringColor,
@@ -80,7 +75,23 @@ fun WelcomeHaloComponent(
     }
 }
 
-/** Twinkling star field behind the welcome; [twinkle] is read in the draw phase. */
+/**
+ * The radial glow of the halo: [color] at [center] fading to nothing at [radius]. Shared with the backdrop of the
+ * widget hub (customize-hub-changes RF-09).
+ */
+fun DrawScope.drawRadialGlow(color: Color, radius: Float, center: Offset = this.center) {
+    drawCircle(
+        brush = Brush.radialGradient(
+            colors = listOf(color, color.copy(alpha = 0f)),
+            center = center,
+            radius = radius.coerceAtLeast(1f)
+        ),
+        radius = radius,
+        center = center
+    )
+}
+
+/** Twinkling star field behind the welcome and the widget hub; [twinkle] is read in the draw phase. */
 @Composable
 fun WelcomeStarsComponent(
     twinkle: () -> Float,
