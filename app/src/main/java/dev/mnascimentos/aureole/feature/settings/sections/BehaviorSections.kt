@@ -20,6 +20,8 @@ import dev.mnascimentos.aureole.composable.mirror.LeftHandMirror
 import dev.mnascimentos.aureole.core.designsystem.components.AureoleText
 import dev.mnascimentos.aureole.core.designsystem.components.AureoleTextFormatParams
 import dev.mnascimentos.aureole.core.designsystem.icons.AlignRight
+import dev.mnascimentos.aureole.core.designsystem.icons.AlphabetBar
+import dev.mnascimentos.aureole.core.designsystem.icons.AlphabetScroll
 import dev.mnascimentos.aureole.core.designsystem.icons.ArrowDown
 import dev.mnascimentos.aureole.core.designsystem.icons.ArrowUp
 import dev.mnascimentos.aureole.core.designsystem.icons.Header
@@ -95,7 +97,7 @@ private fun GesturesGroup(
                 title = stringResource(R.string.settings_behavior_disable_alphabet_scrubber),
                 checked = uiState.isAlphabetScrubberDisabled,
                 onCheckedChange = { if (deliberate()) actions.onToggleDisableAlphabetScrubber() },
-                icon = { m, c -> AureoleDS.icons.AlignRight(modifier = m, tint = c) }
+                icon = { m, c -> AureoleDS.icons.AlphabetBar(modifier = m, tint = c) }
             )
         )
         AureoleSwitchRow(
@@ -104,7 +106,7 @@ private fun GesturesGroup(
                 checked = uiState.isAllAppsShownWhileScrubbing,
                 onCheckedChange = { if (deliberate()) actions.onToggleAllAppsWhileScrubbing() },
                 description = stringResource(R.string.settings_behavior_all_apps_while_scrubbing_description),
-                icon = { m, c -> AureoleDS.icons.AlignRight(modifier = m, tint = c) }
+                icon = { m, c -> AureoleDS.icons.AlphabetScroll(modifier = m, tint = c) }
             )
         )
         AureoleSwitchRow(

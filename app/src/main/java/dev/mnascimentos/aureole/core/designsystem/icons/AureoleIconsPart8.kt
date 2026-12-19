@@ -17,3 +17,16 @@ fun AureoleIcons.SoundOff(
     modifier: Modifier = Modifier,
     tint: Color? = null
 ) { AureoleIcon(R.drawable.ic_aureole_sound_off, modifier, tint) }
+
+// Settings › Behaviors: the alphabet scrubber rows
+@Composable
+fun AureoleIcons.AlphabetBar(
+    modifier: Modifier = Modifier,
+    tint: Color? = null
+) { AureoleIcon(R.drawable.ic_aureole_alphabet_bar, modifier, tint) }
+
+@Composable
+fun AureoleIcons.AlphabetScroll(
+    modifier: Modifier = Modifier,
+    tint: Color? = null
+) { AureoleIcon(R.drawable.ic_aureole_alphabet_scroll, modifier, tint) }
