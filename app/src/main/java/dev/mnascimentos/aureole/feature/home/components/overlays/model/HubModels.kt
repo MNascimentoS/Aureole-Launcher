@@ -16,13 +16,15 @@ private const val DEFAULT_HEADER_OFFSET_PERCENT = 10
  * @property frozenProgress The hub held at this share of its way up, with no animation (screenshot tests); null for
  * the real one.
  * @property initialScroll How far the grid is scrolled when it opens (screenshot tests).
+ * @property previewSeed Fixes what the preview sheet draws at random (screenshot tests); null for the real one.
  */
 data class AddWidgetsOptions(
     val headerOffsetPercent: Int = DEFAULT_HEADER_OFFSET_PERCENT,
     val glass: HubGlass = HubGlass(),
     val initialSelected: CustomizeAddItem? = null,
     val frozenProgress: Float? = null,
-    val initialScroll: Dp = 0.dp
+    val initialScroll: Dp = 0.dp,
+    val previewSeed: Int? = null
 )
 
 /**

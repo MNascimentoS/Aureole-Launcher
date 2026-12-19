@@ -172,7 +172,8 @@ private fun AddSheetGroup(
                 item = item,
                 modifier = Modifier
                     .onGloballyPositioned { preview = it.boundsInWindow() }
-                    .previewOutline(look)
+                    .previewOutline(look),
+                seed = look.previewSeed
             )
         }
         Spacer(modifier = Modifier.height(AureoleDS.dimens.medium))

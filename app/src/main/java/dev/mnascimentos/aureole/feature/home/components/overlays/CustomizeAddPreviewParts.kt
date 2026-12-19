@@ -16,9 +16,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.text.style.TextAlign
+import dev.mnascimentos.aureole.composable.dialogs.FolderIconRegistry
 import dev.mnascimentos.aureole.core.designsystem.components.AureoleText
 import dev.mnascimentos.aureole.core.designsystem.components.AureoleTextFormatParams
-import dev.mnascimentos.aureole.core.designsystem.icons.Folder
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleDS
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleLauncherTheme
 import dev.mnascimentos.aureole.core.designsystem.utils.AureolePreview
@@ -104,10 +104,11 @@ internal fun GroupTile(modifier: Modifier = Modifier, content: @Composable BoxSc
     )
 }
 
-/** The folder of a group preview. */
+/** The folder of a group preview, with the folder icon saved under [iconKey] (customize-hub-changes RF-05). */
 @Composable
-internal fun FolderGlyph() {
-    AureoleDS.icons.Folder(
+internal fun FolderGlyph(iconKey: String) {
+    FolderIconRegistry.RenderIcon(
+        name = iconKey,
         modifier = Modifier.size(AureoleDS.dimens.iconLarge),
         tint = AureoleDS.colors.onSurfaceHigh
     )

@@ -124,7 +124,7 @@ fun CustomizeAddWidgetsScreen(
                 // Only the item that opens no editor of its own flies to the home (RF-19 to RF-25).
                 onTakeOff = { bounds -> if (selected?.takesOff == true) actions.onTakeOff(bounds) }
             ),
-            look = AddSheetLook(glass = options.glass)
+            look = AddSheetLook(glass = options.glass, previewSeed = options.previewSeed)
         )
     }
 }

@@ -63,8 +63,10 @@ fun previewExitOffset(exit: Float, dragY: Float, height: Float): Float =
  * follows the user's "Cards and glass".
  *
  * @property glass The user's "Cards and glass".
+ * @property previewSeed Fixes the apps and the folder icon the preview draws (screenshot tests); null for a new draw
+ * at every opening (customize-hub-changes RF-05).
  */
-data class AddSheetLook(val glass: HubGlass = HubGlass())
+data class AddSheetLook(val glass: HubGlass = HubGlass(), val previewSeed: Int? = null)
 
 /**
  * Where the preview sheet is drawn at each frame: [offsetY], how far below its place it is for its height while it
