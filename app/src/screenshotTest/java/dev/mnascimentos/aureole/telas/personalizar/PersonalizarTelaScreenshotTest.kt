@@ -116,6 +116,7 @@ private const val SHORT_HEIGHT_DP = 560
 private const val NARROW_WIDTH_DP = 384
 private const val NARROW_HEIGHT_DP = 824
 private const val HUB_HALF_WAY = 0.5f
+private const val PREVIEW_SEED = 7
 private val HUB_SCROLLED = 400.dp
 
 /**
@@ -252,7 +253,7 @@ private fun HubSubidaScreenshotTest() = HubCase(AddWidgetsOptions(frozenProgress
 /**
  * Hub em 384 dp.
  *
- * O celular estreito, em português e em inglês: nome e frase de cada card em uma linha.
+ * O celular estreito, em português e em inglês: nome com o selo de tamanho e frase de cada card.
  *
  * @en Widget hub at 384 dp
  */
@@ -265,7 +266,7 @@ private fun HubEstreitoScreenshotTest() = HubCase()
 /**
  * Hub canhoto.
  *
- * Os cards espelhados: o "+" à esquerda e o chevron do link do outro lado.
+ * Os cards espelhados: o "+" e o selo de tamanho à esquerda, "See details" à direita e o chevron na ponta esquerda.
  *
  * @en Widget hub left-handed
  */
@@ -289,7 +290,7 @@ private fun HubRaioZeroScreenshotTest() = HubCase(dimens = AureoleDimens.forCorn
 /**
  * Hub sem vidro.
  *
- * "Cards and glass" desligado: os cards sólidos.
+ * "Cards and glass" desligado: os cards lisos, iguais aos de com vidro (customize-hub-changes D-01 A).
  *
  * @en Widget hub without glass
  */
@@ -310,4 +311,18 @@ private fun HubSolidoScreenshotTest() = HubCase(AddWidgetsOptions(glass = HubGla
 @Composable
 private fun HubPreviaSolidaScreenshotTest() = HubCase(
     AddWidgetsOptions(glass = HubGlass(isEnabled = false), initialSelected = CustomizeAddItem.CLOCK)
+)
+
+/**
+ * Prévia com apps sorteados.
+ *
+ * O popup do Grupo de apps: três apps sorteados dos instalados e a pasta com um ícone sorteado, com semente fixa.
+ *
+ * @en Item preview with drawn apps
+ */
+@PreviewTest
+@AureolePreview
+@Composable
+private fun HubPreviaAppsScreenshotTest() = HubCase(
+    AddWidgetsOptions(initialSelected = CustomizeAddItem.CONTAINER, previewSeed = PREVIEW_SEED)
 )
