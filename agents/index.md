@@ -37,7 +37,8 @@ Welcome to the **Aureole Launcher** agent documentation hub. This index guides A
    - Site em `docs/` (aureolelauncher.app, privacidade e termos PT/EN) e premium planejado (compra única, sem login).
 
 7. **[Workflow: Specs, Fases e Git](aureole_workflow.md)**
-   - Trabalho novo = spec nova em `specs/<nome>/` (IDEIA → SPEC → PLANO → DECISOES → PROGRESSO → EXECUTAR).
+   - Trabalho novo = spec nova em `specs/<Nome da Spec>/` (IDEIA → SPEC → PLANO → DECISOES → PROGRESSO → EXECUTAR).
+   - Pasta em palavras, com inicial maiúscula e sem acento, área + o que faz; código e guias não citam specs pelo nome.
    - Formato das decisões D-xx, execução por fases, branch `release/x.y.z`, commit só no nome do Mateus, nunca push.
    - Onde guardar a memória do projeto.
 

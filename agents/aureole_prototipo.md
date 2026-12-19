@@ -5,7 +5,7 @@ O protótipo serve para decidir as D-xx olhando a tela. Ninguém escreve HTML/CS
 A spec escreve só os **dados**. Exemplo completo para copiar: `specs/_templates/prototipo-exemplo.html`.
 
 ## Como fazer
-1. Leia `prototipo-exemplo.html` (não leia o kit). Copie-o para `specs/<spec>/prototipo-<spec>.html`.
+1. Leia `prototipo-exemplo.html` (não leia o kit). Copie-o para `specs/<Nome da Spec>/prototipo-<nome-da-spec>.html`.
 2. Troque só o bloco `Prototipo.render({...})`: uma entrada em `decisoes` por D-xx aberta de `DECISOES.md`,
    com as mesmas letras. Respondidas vão em `respostas: { 'D-01': 'C' }`.
 3. Pronto quando a página abre **sem faixa vermelha** (ela lista o que está errado). Pedido "conserte a faixa

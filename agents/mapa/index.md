@@ -16,9 +16,9 @@ Ao criar ou remover algo público, atualize a linha do mapa no mesmo passo (`aur
 Caminhos nos mapas são relativos a `app/src/main/java/dev/mnascimentos/aureole/`, salvo quando começam com `app/`.
 
 ## Conflitos (código x regras de `agents/`)
-Os itens "Resolvidos" saíram da spec local `specs/alinhar-codigo-regras/`. Os "Aceitos" ficam como estão por decisão do Mateus.
+Os itens "Resolvidos" já foram alinhados às regras. Os "Aceitos" ficam como estão por decisão do Mateus.
 
-### Resolvidos pela spec `alinhar-codigo-regras` (sem mudar comportamento)
+### Resolvidos (sem mudar comportamento)
 | # | Era | Agora |
 |---|---|---|
 | 1 | `@file:Suppress` em `AureoleIcons.kt`, `ThemePaletteBase.kt`, `ThemePalettePresets.kt`; `@SuppressLint` em `GridItemContent.kt` | Removidos. Ícones divididos em `AureoleIconsPart1..7.kt`; paletas em linhas `presetPalette(...)` |
