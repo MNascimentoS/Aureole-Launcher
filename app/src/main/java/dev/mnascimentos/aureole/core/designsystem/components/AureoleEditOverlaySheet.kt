@@ -116,8 +116,8 @@ internal fun OverlayContentBox(
         val state = AnchoredSheetState(bounds, motion, stateData.isExpanded)
         val maxSheetWidth = params.config.host.maxSheetWidth
         val hiddenFraction = rememberSheetHiddenFraction(stateData, isInPlace, opening)
-        // Above the sheet the preview only fades as it expands (D-04); next to it (clock-round-13 RF-11) or pinned
-        // (clock-round-14 RF-01), never.
+        // Above the sheet the preview only fades as it expands (D-04); next to it or pinned,
+        // never.
         val pins = params.config.pinsPreview && params.previewContent != null
         val alpha: () -> Float = { previewAlphaOf(overlayLayout, motion, stateData.isExpanded, bounds, pins) }
         val preview: @Composable () -> Unit = {
@@ -140,8 +140,8 @@ internal fun OverlayContentBox(
 
 /**
  * Rest and expanded heights as shares of the screen below the status bar and the top cutout ([screenHeightPx] minus
- * the top safe inset), so an expanded sheet never goes under them (general-changes RF-04). A tall sheet in landscape
- * ([isTall]) takes all of it but 12 dp, at rest and expanded (clock-round-14 RF-10).
+ * the top safe inset), so an expanded sheet never goes under them. A tall sheet in landscape
+ * ([isTall]) takes all of it but 12 dp, at rest and expanded.
  */
 @Composable
 private fun safeSheetBounds(screenHeightPx: Float, isTall: Boolean, config: AureoleEditOverlayConfig): SheetBounds {
@@ -158,7 +158,7 @@ private fun safeSheetBounds(screenHeightPx: Float, isTall: Boolean, config: Aure
 
 /**
  * Widest a sheet with no preview gets, in pixels: [hostMaxSheetWidth] when set, `settingsContentMaxWidth` in
- * landscape (like the settings sheets, general-changes RF-07) and null (no limit) in portrait.
+ * landscape (like the settings sheets) and null (no limit) in portrait.
  */
 @Composable
 @ReadOnlyComposable
@@ -212,7 +212,7 @@ private fun rememberSheetHiddenFraction(
 }
 
 /**
- * The preview above the sheet, with no label under it (clock-round-10 RF-08, D-07 A): what it shows is a sample,
+ * The preview above the sheet, with no label under it: what it shows is a sample,
  * and the room the "Preview" text took is gone too.
  */
 @Composable
@@ -222,7 +222,7 @@ private fun PreviewSlot(
     layout: OverlayLayout,
     modifier: Modifier = Modifier
 ) {
-    // The preview knows how the overlay is laid out: next to the sheet it grows to its column (clock-round-13 RF-12).
+    // The preview knows how the overlay is laid out: next to the sheet it grows to its column.
     CompositionLocalProvider(LocalOverlayLayout provides layout) {
         Box(
             modifier = modifier
@@ -237,7 +237,7 @@ private fun PreviewSlot(
 }
 
 /**
- * The reserve of the preview above the sheet (clock-round-15 RF-01): laid out like [PreviewSlot] so it measures the
+ * The reserve of the preview above the sheet: laid out like [PreviewSlot] so it measures the
  * same, and out of TalkBack, since it is never placed.
  */
 private fun previewReserveSlot(reserveContent: @Composable BoxScope.() -> Unit): @Composable () -> Unit = {

@@ -61,7 +61,7 @@ fun rememberSettingsPhotoPicker(onPicked: (String) -> Unit): ActivityResultLaunc
 
 /**
  * The actions of the settings screens on [viewModel], with [photoPicker] for the custom background. Also used by the
- * Appearance the home's Customize opens (customize-screen-refactor D-25).
+ * Appearance the home's Customize opens.
  */
 fun settingsScreenActions(
     viewModel: SettingsViewModel,

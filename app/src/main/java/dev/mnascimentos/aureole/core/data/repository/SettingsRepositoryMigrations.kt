@@ -32,7 +32,7 @@ fun SettingsRepository.consumeLegacyWidgetDotsOff(): Boolean {
 }
 
 /**
- * One-time migration of the removed "Vivid" background swatches (RF-03 of polimento-ui): a background saved from
+ * One-time migration of the removed "Vivid" background swatches: a background saved from
  * one of [vividColors] becomes the default palette (see [vividBackgroundReplacement]). Runs once; later calls do
  * nothing.
  */
@@ -46,7 +46,7 @@ fun SettingsRepository.migrateVividBackground(vividColors: Collection<Int>) {
 }
 
 /**
- * Whether the one-widget items of the home were already turned into "Widgets" groups (widgets-refactor RF-03): the
+ * Whether the one-widget items of the home were already turned into "Widgets" groups: the
  * migration runs once, on the first start after the update.
  */
 var SettingsRepository.areSingleWidgetsMigrated: Boolean

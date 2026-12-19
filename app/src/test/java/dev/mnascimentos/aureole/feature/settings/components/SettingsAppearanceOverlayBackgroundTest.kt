@@ -28,8 +28,8 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 
 /**
- * "Set background", the photo editor and the Undo of the Appearance opened over the home (customize-screen-refactor
- * RF-13, D-25): the settings' own sheets, closing back one step at a time. The view model is a small fake running the
+ * "Set background", the photo editor and the Undo of the Appearance opened over the home: the settings' own sheets,
+ * closing back one step at a time. The view model is a small fake running the
  * same pure decision (`wallpaperEditorCloseOf`) with a real [UndoController] (agents/aureole_testing.md §6).
  */
 @RunWith(RobolectricTestRunner::class)

@@ -15,7 +15,7 @@ class ColorPageTilesTest {
     private val theme = ColorPageTile.Entry(ComponentColorEntry.Theme)
 
     @Test
-    fun `None stays out of the grid, which starts with Theme, and stands for no color (clock-round-10-2 RF-14)`() {
+    fun `None stays out of the grid, which starts with Theme, and stands for no color`() {
         val tiles = cardColorTiles(saved = null, themeRef = themeRef, isDarkTheme = true)
 
         assertEquals(theme, tiles.first())

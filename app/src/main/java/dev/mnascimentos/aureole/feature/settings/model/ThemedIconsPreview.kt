@@ -5,7 +5,7 @@ import androidx.compose.ui.unit.dp
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
-/** Sizes and times of the preview of "Themed icons" (general-changes-home RF-05, D-03 to D-05). */
+/** Sizes and times of the preview of "Themed icons". */
 object ThemedIconsPreviewMetrics {
     val IconSize: Dp = 56.dp
     val IconGap: Dp = 20.dp

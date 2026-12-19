@@ -5,7 +5,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** The glyph of an icon without a monochrome layer: what stands out from its background (themed-icons RF-02). */
+/** The glyph of an icon without a monochrome layer: what stands out from its background. */
 class ThemedGlyphTest {
 
     private fun image(fill: Int, draw: (IntArray) -> Unit = {}) = IntArray(SIZE * SIZE) { fill }.also(draw)

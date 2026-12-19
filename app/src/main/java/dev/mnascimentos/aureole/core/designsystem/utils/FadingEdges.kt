@@ -34,7 +34,7 @@ import kotlinx.coroutines.launch
  *
  * Inside an overlay sheet ([LocalSheetTitleBand]) the top does not fade: while [isActive] (the page in front), the
  * area tells the sheet where it starts and whether content is scrolled behind the title, and the sheet's title band
- * changes color instead (clock-round-10 RF-10, D-09 A). Elsewhere (home, drawer) both edges fade as before.
+ * changes color instead. Elsewhere (home, drawer) both edges fade as before.
  */
 fun Modifier.fadingEdges(state: ScrollableState, fadeHeight: Dp, isActive: Boolean = true): Modifier =
     this
@@ -43,7 +43,7 @@ fun Modifier.fadingEdges(state: ScrollableState, fadeHeight: Dp, isActive: Boole
 
 /**
  * A scrolling list of an overlay sheet that does not fade (menus, Customize, settings): it only tells the sheet's
- * title band where it starts and whether content is behind the title (clock-round-10 RF-10, D-11 B). Nothing
+ * title band where it starts and whether content is behind the title. Nothing
  * outside a sheet.
  */
 fun Modifier.reportsSheetScroll(state: ScrollableState): Modifier =

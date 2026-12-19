@@ -14,8 +14,8 @@ import java.util.Calendar
 import java.util.Locale
 
 /**
- * Phase 2 of onboarding-redesenho in plain JVM: what closing each sheet completes (RF-C1, C4–C6), the highlight of the
- * new item (RF-D1–D3), the return from Settings before "All set" (RF-D5) and the time of the Visual preview (RF-C3).
+ * The onboarding sheets in plain JVM: what closing each sheet completes, the highlight of the new item, the return
+ * from Settings before "All set" and the time of the Visual preview.
  */
 class OnboardingSheetCloseTest {
 

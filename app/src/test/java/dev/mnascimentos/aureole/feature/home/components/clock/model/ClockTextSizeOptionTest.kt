@@ -14,7 +14,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** Reading of the text size and the "No room to grow" notice (clock-round-10-2 RF-06, RF-08, RF-10). */
+/** Reading of the text size and the "No room to grow" notice. */
 class ClockTextSizeOptionTest {
 
     private val lines = ClockLayout.MSG_TIME_DATE.lines
@@ -75,7 +75,7 @@ class ClockTextSizeOptionTest {
     }
 
     @Test
-    fun `a wide font shrunk to fit at Large shows the notice (clock-round-13 D-05 B)`() {
+    fun `a wide font shrunk to fit at Large shows the notice`() {
         assertTrue(showsNoRoomToGrow("LARGE", room(400f, 400f), lines, fontOf(WIDE_EM)))
     }
 

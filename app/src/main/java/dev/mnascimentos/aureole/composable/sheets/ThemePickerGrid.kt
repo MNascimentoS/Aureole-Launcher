@@ -33,8 +33,8 @@ import dev.mnascimentos.aureole.core.designsystem.utils.fadingEdges
 /**
  * Sheet body of the palette and font pickers: a small uppercase section label above a grid with
  * `params.columns` columns, and the optional footer below it. The label stays on the left in both hands and is
- * the first row of the grid: it scrolls away with it instead of staying under the title (preview-home-real D-04,
- * which replaces clock-round-10 D-20 A). The grid scrolls when it is taller than the sheet; inside an overlay sheet
+ * the first row of the grid: it scrolls away with it instead of staying under the title.
+ * The grid scrolls when it is taller than the sheet; inside an overlay sheet
  * it always fades at its edges, elsewhere when `params.fadesEdges`.
  */
 @Composable

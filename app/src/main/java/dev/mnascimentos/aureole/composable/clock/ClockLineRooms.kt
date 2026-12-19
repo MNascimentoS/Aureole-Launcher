@@ -89,7 +89,7 @@ private fun rememberFittedLineSp(
 /**
  * The empty room each line of the clock keeps around its ink once trimmed, measured in the clock's [font] at
  * [sizes]: the time and the date as a text view lays them out, the message as the text layout does. The gaps
- * between the lines are worked out from it, so they look the same in any font (clock-round-13 D-16).
+ * between the lines are worked out from it, so they look the same in any font.
  */
 @Composable
 internal fun rememberClockLineRooms(font: ClockFontChoice, sizes: ClockLineSizes): ClockLineRooms {

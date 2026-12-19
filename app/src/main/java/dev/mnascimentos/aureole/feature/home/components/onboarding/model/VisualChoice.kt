@@ -4,8 +4,8 @@ import androidx.annotation.StringRes
 import dev.mnascimentos.aureole.R
 
 /**
- * What the Visual sheet saves when it closes (onboarding-redesenho RF-C1): the palette and the font to apply, and
- * whether the themed icons are on (the switch under the palettes, themed-icons RF-06), each null when it stays as it
+ * What the Visual sheet saves when it closes: the palette and the font to apply, and
+ * whether the themed icons are on (the switch under the palettes), each null when it stays as it
  * is.
  */
 data class VisualChoice(

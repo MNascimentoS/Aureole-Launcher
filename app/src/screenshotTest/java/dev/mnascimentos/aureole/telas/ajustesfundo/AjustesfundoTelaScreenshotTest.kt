@@ -87,7 +87,7 @@ private fun FotoScreenshotTest() = SettingsSheetCase(
     )
 )
 
-/** O editor de foto sobre o seletor de fundo borrado, de onde ele é aberto (settings-preview D-02). */
+/** O editor de foto sobre o seletor de fundo borrado, de onde ele é aberto. */
 @Composable
 private fun EditorCase(tab: WallpaperEditorTab, isLeftHanded: Boolean) = BlurredBehindCase(
     behind = {

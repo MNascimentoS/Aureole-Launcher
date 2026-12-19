@@ -138,7 +138,7 @@ jacoco {
 val testTaskTimeoutMinutes = 10L
 
 // The screenshot tasks render every reference in one worker, which holds on to the images: about 180 of them no
-// longer fit the default 512 MB heap (hub-widgets D-22).
+// longer fit the default 512 MB heap.
 val screenshotTestHeap = "1g"
 
 tasks.withType<Test>().configureEach {

@@ -10,7 +10,7 @@ enum class SettingsArea { APPEARANCE, BEHAVIOR, ADVANCED }
 enum class SettingsChildKind { CARDS_GLASS, RELEASE_NOTES, CONTRIBUTORS, WALLPAPER_EDITOR }
 
 /**
- * Pickers the Appearance sheet shows inside itself (D-09, RF-01 of polimento-ui): the content of the sheet slides to
+ * Pickers the Appearance sheet shows inside itself: the content of the sheet slides to
  * the picker and the preview above it shows the choice live.
  */
 enum class SettingsInnerKind { PALETTE, FONT, BACKGROUND }

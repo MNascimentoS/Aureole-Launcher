@@ -28,7 +28,7 @@ import dev.mnascimentos.aureole.core.designsystem.utils.areAnimationsEnabled
 import dev.mnascimentos.aureole.core.designsystem.utils.outsetCorner
 
 /**
- * Draws [content] with a ring that pulses around it while [isActive] (grupo-apps-pastas RF-F3): the target of the
+ * Draws [content] with a ring that pulses around it while [isActive]: the target of the
  * tip shown. The ring fades from 0.7 to 0 and grows a little, every 1.6 s; with the system's "Remove animations" it
  * is not drawn at all. It takes no touch: what is below still gets the taps.
  */

@@ -5,7 +5,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import dev.mnascimentos.aureole.R
 
-// Hidden game (jogo-secreto-fix)
+// Hidden game
 @Composable
 fun AureoleIcons.SoundOn(
     modifier: Modifier = Modifier,

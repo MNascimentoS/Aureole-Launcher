@@ -18,7 +18,7 @@ class ClockColorTilesTest {
     private val theme = ColorPageTile.Entry(ComponentColorEntry.Theme)
 
     @Test
-    fun `when the card has no color, should mark None, which sits above the grid (clock-round-10-2 RF-14)`() {
+    fun `when the card has no color, should mark None, which sits above the grid`() {
         val tiles = clockColorTiles(saved = null, role = ComponentColorRole.CARD, isDarkTheme = true)
 
         assertEquals(theme, tiles.first())
@@ -61,7 +61,7 @@ class ClockColorTilesTest {
     }
 
     @Test
-    fun `a palette sits on the same place on the text and the card grids (clock-round-10-2 RF-14)`() {
+    fun `a palette sits on the same place on the text and the card grids`() {
         val text = clockColorTiles(saved = null, role = ComponentColorRole.TEXT, isDarkTheme = true)
         val card = clockColorTiles(saved = null, role = ComponentColorRole.CARD, isDarkTheme = true)
 

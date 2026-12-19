@@ -52,7 +52,7 @@ import kotlin.random.Random
  * glass, at its real size and with no touch, over the home's dark background, cut at [CustomizeMetrics.PREVIEW_HEIGHT].
  * The group and the calendar, shorter than that, take their own height, so no empty band is left around them (D-48).
  * The apps and the folder icon it shows are drawn again every time it opens, from the installed apps and the folder
- * icons (customize-hub-changes RF-05); [seed] fixes the draw (screenshot tests). The app icons follow the user's
+ * icons; [seed] fixes the draw (screenshot tests). The app icons follow the user's
  * "Themed icons".
  */
 @Composable

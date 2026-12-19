@@ -72,7 +72,7 @@ class ClockSpacingTest {
     }
 
     @Test
-    fun `at the large size, the sizes are the tokens of seletores-relogio D-10`() {
+    fun `at the large size, the sizes are the design tokens`() {
         val metrics = clockMetrics(68f)
 
         assertEquals(16f, metrics.edgeDp, 0.01f)

@@ -3,7 +3,7 @@ package dev.mnascimentos.aureole.core.designsystem.model
 /**
  * The content now needs [full] pixels to show everything. With [resettles] (an expanded sheet that follows its
  * content, after a swap) a change of the expanded height asks the sheet to settle again from where it was
- * ([OverlaySheetMotion.pendingResettleFrom]): back to rest when the content now fits (clock-round-10 RF-21, D-21 A).
+ * ([OverlaySheetMotion.pendingResettleFrom]): back to rest when the content now fits.
  */
 internal fun OverlaySheetMotion.updateContentFullHeight(full: Float?, bounds: SheetBounds, resettles: Boolean) {
     val before = expandedHeight(bounds)
@@ -17,7 +17,7 @@ internal fun OverlaySheetMotion.updateContentFullHeight(full: Float?, bounds: Sh
 
 /**
  * The content changed height while expanded: from [from] (where the sheet was), back to rest when it now fits, or
- * to its new expanded height, animated (clock-round-10 RF-21, D-21 A). [motion] is the one this controller moves.
+ * to its new expanded height, animated. [motion] is the one this controller moves.
  */
 internal fun OverlaySheetController.resettleFrom(motion: OverlaySheetMotion, from: Float) {
     motion.pinnedHeight = from
@@ -26,7 +26,7 @@ internal fun OverlaySheetController.resettleFrom(motion: OverlaySheetMotion, fro
 
 /**
  * Back to rest from the expanded height, animated; nothing at rest. Held where it is until the settle starts, so a
- * content swap in the same frame does not show the sheet at rest first (clock-round-13 D-18). [motion] is the one
+ * content swap in the same frame does not show the sheet at rest first. [motion] is the one
  * this controller moves.
  */
 internal fun OverlaySheetController.collapseToRest(motion: OverlaySheetMotion) {

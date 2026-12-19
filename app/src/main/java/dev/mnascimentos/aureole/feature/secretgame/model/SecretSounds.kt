@@ -4,8 +4,7 @@ import dev.mnascimentos.aureole.feature.secretgame.model.SecretGameTuning as T
 
 /**
  * Efeitos sonoros do jogo; cada um é um `res/raw/secret_<nome>.ogg` (nome = [SecretSound.name] em minúsculas).
- * O equilíbrio está nos arquivos (loudness BS.1770 relativo ao "sem recorde", `secret-game-audio-and-effects`
- * D-03): o player toca todos no volume cheio.
+ * O equilíbrio está nos arquivos (loudness BS.1770 relativo ao "sem recorde"): o player toca todos no volume cheio.
  */
 enum class SecretSound { OPEN, LANE, COUNT, GO, LEVEL, CRASH, FIREWORK, RECORD, LOSE }
 

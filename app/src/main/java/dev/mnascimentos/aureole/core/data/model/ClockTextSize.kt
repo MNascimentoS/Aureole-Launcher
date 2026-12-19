@@ -1,7 +1,7 @@
 package dev.mnascimentos.aureole.core.data.model
 
 /**
- * The text size of a clock (clock-round-10-2 RF-06, RF-07): a share of the size the card gives the time, applied to
+ * The text size of a clock: a share of the size the card gives the time, applied to
  * the time, the date and the message together (D-09 A). [MEDIUM] is the size every clock had before. The [key] is
  * saved: never rename it.
  */

@@ -66,8 +66,8 @@ fun HomePreviewMiniature(
 }
 
 /**
- * The home the user built, reduced and inert, on [backdrop]: what the sheets that change a look preview it on
- * (preview-home-real). It is the home of the other orientation ([homeMiniatureFrame]), drawn by the home's own
+ * The home the user built, reduced and inert, on [backdrop]: what the sheets that change a look preview it on.
+ * It is the home of the other orientation ([homeMiniatureFrame]), drawn by the home's own
  * layout in the theme around it, so a pending palette or font shows on it; widgets are a still picture (D-03).
  */
 @Composable

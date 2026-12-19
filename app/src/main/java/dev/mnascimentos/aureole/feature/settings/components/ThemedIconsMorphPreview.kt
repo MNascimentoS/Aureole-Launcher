@@ -40,7 +40,7 @@ import kotlinx.coroutines.withContext
 internal const val THEMED_ICONS_PREVIEW_TAG = "themed_icons_preview"
 
 /**
- * The preview of "Themed icons" (general-changes-home RF-05): a row of the user's own [apps] turning themed one
+ * The preview of "Themed icons": a row of the user's own [apps] turning themed one
  * after the other when [isThemed] is on, and back when it is off. A change in the middle goes on from where each
  * icon is (RF-06). With [startsSettled] the icons are already at [isThemed], for a still render; with the animations
  * off they swap with no motion.

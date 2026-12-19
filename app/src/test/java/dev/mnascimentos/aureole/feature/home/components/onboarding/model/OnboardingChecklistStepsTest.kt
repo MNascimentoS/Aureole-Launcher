@@ -9,7 +9,7 @@ import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** The 8-step machine of onboarding-redesenho: sections, current step, locked extras and what reacts (RF-A1–A4). */
+/** The 8-step machine of the onboarding checklist: sections, current step, locked extras and what reacts. */
 class OnboardingChecklistStepsTest {
 
     private val homeTasks = OnboardingTask.entries.filterNot { it.isExtra }

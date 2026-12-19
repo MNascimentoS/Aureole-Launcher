@@ -7,7 +7,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** The one-widget items of an older layout become "Widgets" groups (widgets-refactor RF-03, D-01 A). */
+/** The one-widget items of an older layout become "Widgets" groups. */
 class SingleWidgetMigrationTest {
 
     private val single = LauncherItemState(

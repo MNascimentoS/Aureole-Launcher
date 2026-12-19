@@ -3,7 +3,7 @@ package dev.mnascimentos.aureole.composable.preview.model
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
-/** The editor preview grows to its column next to the sheet, and keeps the real size above it (clock-round-13). */
+/** The editor preview grows to its column next to the sheet, and keeps the real size above it. */
 class PreviewFillScaleTest {
 
     @Test

@@ -47,7 +47,7 @@ private const val PROGRESS_TEXT_KEY = "onboarding-progress-text"
  * The "First steps" list and its minimized pill, as one shared element: minimizing shrinks the card into the
  * pill (the rows fade first, the halo and the progress text travel, the scrim fades) and tapping the pill grows
  * it back. After a task the pill stays while the home shows alone with the new item highlighted (the peek bubble
- * is gone, onboarding-redesenho RF-D2), and then grows into the list the same way. Showing or hiding the layer for
+ * is gone), and then grows into the list the same way. Showing or hiding the layer for
  * anything else (a picker, another overlay, the end of the tour) keeps the plain crossfade of the other onboarding
  * surfaces. With animations off the swap is immediate.
  * Pill ↔ list is a ~300 ms emphasized tween with the blur off while it moves (D-19); a tapped step first shrinks

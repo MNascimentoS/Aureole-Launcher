@@ -36,7 +36,7 @@ import dev.mnascimentos.aureole.feature.home.components.onboarding.model.Onboard
 private const val SETTLED_PHASE = 0.45f
 
 /**
- * The card of the "hold the clock" demo (customize-screen-refactor D-33), shown before the clock editor of the
+ * The card of the "hold the clock" demo, shown before the clock editor of the
  * onboarding: holding an item and letting go opens its own options, holding on customizes the
  * screen. At the bottom, away from the clock; "Show me" opens the editor for the user. Only the button takes
  * touches, so the real hold reaches the clock.

@@ -32,7 +32,7 @@ private val LEGACY_CLOCK_FONTS: Map<String, String> = mapOf(
 
 /**
  * Bold of a clock saved with an old key: the old clock always drew the time in bold (`timeTypeface` before
- * 0.9.60), so every old value keeps it on and nobody's clock gets thinner (`seletores-relogio` D-12).
+ * 0.9.60), so every old value keeps it on and nobody's clock gets thinner.
  */
 private const val LEGACY_CLOCK_BOLD = true
 

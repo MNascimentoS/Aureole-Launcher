@@ -7,15 +7,14 @@ import dev.mnascimentos.aureole.core.designsystem.theme.model.FONT_KEY_LAUNCHER
 /**
  * The font page of a component that has its own font (the clock, `ComponentFontPage`), instead of Customize › Font.
  * The page offers "Launcher font" first ([FONT_KEY_LAUNCHER]), shows [sample] in each font in place of "Aa", has a
- * bold switch, and applies every choice at once (clock-round-10 RF-03).
+ * bold switch, and applies every choice at once.
  *
  * @property sectionLabel Label above the grid ("CLOCK FONT").
  * @property sample Text each tile writes in its font (the current time, in the clock's format).
  * @property isBold Whether the bold switch is on; the samples follow it.
  * @property onBoldChange Called when the bold switch is flipped.
  * @property boldLabel Title of the bold switch ("Clock weight"); null for the generic "Bold".
- * @property extraSection Drawn between the bold switch and the divider (the clock's "Text size",
- * clock-round-10-2 RF-06, D-16 B); null for none.
+ * @property extraSection Drawn between the bold switch and the divider (the clock's "Text size"); null for none.
  */
 data class ComponentFontOptions(
     val sectionLabel: String,

@@ -7,7 +7,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.unit.dp
 
-/** Times and sizes of the home's side of the Customize motion (customize-screen-refactor D-32). */
+/** Times and sizes of the home's side of the Customize motion. */
 object HomeMotionMetrics {
     /** The home steps back to this scale while the Customize is up. */
     const val RECEDE_SCALE = 0.94f

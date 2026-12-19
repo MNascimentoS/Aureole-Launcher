@@ -13,7 +13,7 @@ import androidx.compose.ui.unit.LayoutDirection
 
 private const val EMPHASIZED_X1 = 0.2f
 
-/** A sheet growing into a full screen, and back (customize-screen-refactor D-32, D-54). */
+/** A sheet growing into a full screen, and back. */
 object SheetRevealSpec {
     const val DURATION_MS = 420
 

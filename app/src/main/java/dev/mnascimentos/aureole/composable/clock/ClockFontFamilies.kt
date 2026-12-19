@@ -25,7 +25,7 @@ internal fun ClockFontChoice.fontFamilyFor(themeFamily: FontFamily): FontFamily 
     if (followsLauncher) themeFamily else AvailableFonts[fontKey] ?: themeFamily
 
 /**
- * Weight of the clock's time and date: bold when the bold switch is on (clock-round-10 RF-04). A font without a
+ * Weight of the clock's time and date: bold when the bold switch is on. A font without a
  * Bold file gets a synthetic one.
  */
 internal val ClockFontChoice.timeWeight: FontWeight

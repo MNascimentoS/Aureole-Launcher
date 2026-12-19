@@ -25,7 +25,7 @@ import kotlin.math.abs
 
 /**
  * A sheet that hugs its content goes from the height of the tabs to the height of a page, and back, in one curve:
- * the content and the tab bar change size together, so their sum only goes one way (clock-round-13 RF-13).
+ * the content and the tab bar change size together, so their sum only goes one way.
  */
 @RunWith(RobolectricTestRunner::class)
 class SheetPageHeightTest {

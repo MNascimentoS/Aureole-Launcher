@@ -35,8 +35,8 @@ import kotlin.math.sqrt
 
 /**
  * A color row of a component's sheet (the clock's Colors tab, the group's Appearance tab): a 32 dp dot of the
- * current [color] (null: the "None" dot), centered across the 36 dp icon column (clock-round-11 RF-02) with its top on
- * the title's top (clock-round-13 RF-10, D-08 A, D-09 B), the [title], the color's name ([value]) and a chevron,
+ * current [color] (null: the "None" dot), centered across the 36 dp icon column with its top on
+ * the title's top, the [title], the color's name ([value]) and a chevron,
  * centered on the row; the texts and the row height are those of any menu row. [onClick] opens the color page.
  */
 @Composable
@@ -51,7 +51,7 @@ fun AureoleColorRow(
         MenuRowParams(
             title = title,
             subtitle = value,
-            // A 32 dp dot centered in the 36 dp icon column, without the inset of the other dots (clock-round-11 D-03):
+            // A 32 dp dot centered in the 36 dp icon column, without the inset of the other dots:
             // the given modifier is the 22 dp of the menu icons, so the row passes its own.
             icon = { _, _ ->
                 Box(modifier = Modifier.size(AureoleDS.dimens.iconXLarge), contentAlignment = Alignment.TopCenter) {

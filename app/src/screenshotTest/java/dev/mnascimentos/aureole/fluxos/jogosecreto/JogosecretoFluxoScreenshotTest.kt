@@ -118,7 +118,7 @@ private fun WideGameCase(state: SecretGameState) {
     }
 }
 
-/** O popup central do recorde (`jogo-secreto` D-06), na tela inteira. */
+/** O popup central do recorde, na tela inteira. */
 @Composable
 private fun BestScoreCase() {
     AureoleLauncherTheme {

@@ -26,7 +26,7 @@ data class AureoleIconEntry(
 )
 
 /**
- * The single icon catalog shared by the folder form and the quick button appearance (pasta-form D-04): the 80
+ * The single icon catalog shared by the folder form and the quick button appearance: the 80
  * folder icons plus the quick button ones in the [AureoleIconCategory.ACTIONS] category.
  *
  * Keys are stable: folder icons keep their old key (`work`, `lock`...), quick button icons are `action_<name>`

@@ -13,7 +13,7 @@ import dev.mnascimentos.aureole.core.designsystem.theme.model.FONT_KEY_LAUNCHER
  * ([backgroundColorRef]); none is "None" (D-09). [legacyBackgroundEnabled] is the removed card switch: read from an
  * older JSON and folded into the card color by [withMigratedCard], then null, which Gson leaves out, so it is never
  * written again. [textSize] is a [ClockTextSize] key; a JSON saved without it reads the default, Medium, so the clock
- * keeps its look (clock-round-10-2 RF-08).
+ * keeps its look.
  */
 @Keep
 data class ClockConfig(

@@ -21,7 +21,7 @@ import dev.mnascimentos.aureole.feature.home.components.clock.model.sessionTalle
  *
  * Its intrinsic height is the full height of the tab the sheet follows (`frontPage`, see `clockFrontPage`): the
  * pager is a lazy layout with no intrinsic height of its own, and the sheet asks it to know whether the tab fits at
- * rest (bounce) or how far to expand (clock-round-10 RF-21). Never measured yet, it asks the pager, which keeps
+ * rest (bounce) or how far to expand. Never measured yet, it asks the pager, which keeps
  * the old rule.
  */
 internal fun Modifier.followActivePage(

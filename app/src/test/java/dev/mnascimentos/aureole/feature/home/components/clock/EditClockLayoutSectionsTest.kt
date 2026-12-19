@@ -80,7 +80,7 @@ class EditClockLayoutSectionsTest {
     }
 
     @Test
-    fun `with the greeting, the field is there and empty, with no switch (clock-round-11 D-10)`() {
+    fun `with the greeting, the field is there and empty, with no switch`() {
         setStyleSection(MainUiState(clockStyle = "MSG_ON_TOP"))
 
         composeTestRule.onNode(hasSetTextAction()).performScrollTo().assertIsDisplayed().assertIsEnabled()

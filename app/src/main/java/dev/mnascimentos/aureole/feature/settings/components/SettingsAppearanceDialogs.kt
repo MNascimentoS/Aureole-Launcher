@@ -36,7 +36,7 @@ import dev.mnascimentos.aureole.feature.settings.model.SetBackgroundParams
 import dev.mnascimentos.aureole.feature.settings.model.lockScreenDialogFor
 
 /**
- * The background choices (RF-02 of polimento-ui): TYPE with the two cards, the lock screen switch as a plain row
+ * The background choices: TYPE with the two cards, the lock screen switch as a plain row
  * with its own margin, and for a solid color the swatch sections, each label with the same space above it as the
  * Appearance groups. Without a photo the custom image card opens the photo picker right away; with one, it shows
  * the photo with "Edit photo" and "Change photo". A lock screen question goes to [onLockDialog], to be drawn beside
@@ -125,7 +125,7 @@ internal fun BackgroundMiniHome(
 }
 
 /**
- * [SheetSectionLabel] spaced like the groups of the settings sheets (RF-15 of ajustes-redesign): `large` above every
+ * [SheetSectionLabel] spaced like the groups of the settings sheets: `large` above every
  * label but the first ([isFirst]) and a fixed `xSmall` between the label and what it names.
  */
 @Composable

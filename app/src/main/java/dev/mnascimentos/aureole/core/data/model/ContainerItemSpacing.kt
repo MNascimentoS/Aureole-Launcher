@@ -1,6 +1,6 @@
 package dev.mnascimentos.aureole.core.data.model
 
-/** Room between the items of an app & folder group (grupo-apps-pastas RF-D3, D-05); [NORMAL] is the old spacing. */
+/** Room between the items of an app & folder group; [NORMAL] is the old spacing. */
 enum class ContainerItemSpacing {
     TIGHT,
     NORMAL,

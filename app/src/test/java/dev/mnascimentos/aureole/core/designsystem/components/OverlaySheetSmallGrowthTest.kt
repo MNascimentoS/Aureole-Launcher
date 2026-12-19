@@ -35,7 +35,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 /**
- * Content a little taller than the rest height of the sheet (clock-round-13 D-19): when only its end margin does not
+ * Content a little taller than the rest height of the sheet: when only its end margin does not
  * fit the sheet does not expand, and a sheet that grows only a little keeps the preview above it.
  */
 @OptIn(ExperimentalTestApi::class)

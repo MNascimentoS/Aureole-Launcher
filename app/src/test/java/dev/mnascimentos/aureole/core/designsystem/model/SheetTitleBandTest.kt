@@ -5,7 +5,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** The title band of the overlay sheets (clock-round-10 RF-10, D-09, D-20). */
+/** The title band of the overlay sheets. */
 class SheetTitleBandTest {
 
     private val front = Any()

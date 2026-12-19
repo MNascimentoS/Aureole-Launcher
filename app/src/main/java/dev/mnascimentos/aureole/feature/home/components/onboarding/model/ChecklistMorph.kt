@@ -4,7 +4,7 @@ import androidx.compose.ui.Modifier
 
 /**
  * What the "First steps" layer shows: the open list, the minimized pill (also while the home shows alone after a
- * step, in place of the old peek bubble, onboarding-redesenho RF-D2), or nothing.
+ * step, in place of the old peek bubble), or nothing.
  */
 enum class ChecklistMorph { EXPANDED, MINIMIZED, HIDDEN }
 

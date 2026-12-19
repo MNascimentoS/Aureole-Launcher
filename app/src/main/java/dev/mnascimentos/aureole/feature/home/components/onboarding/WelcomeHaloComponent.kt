@@ -77,7 +77,7 @@ fun WelcomeHaloComponent(
 
 /**
  * The radial glow of the halo: [color] at [center] fading to nothing at [radius]. Shared with the backdrop of the
- * widget hub (customize-hub-changes RF-09).
+ * widget hub.
  */
 fun DrawScope.drawRadialGlow(color: Color, radius: Float, center: Offset = this.center) {
     drawCircle(

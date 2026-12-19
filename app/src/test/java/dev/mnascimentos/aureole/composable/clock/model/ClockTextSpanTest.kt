@@ -3,7 +3,7 @@ package dev.mnascimentos.aureole.composable.clock.model
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
-/** Where the text of a card-less clock sits, so its preview grows that part (clock-round-13 RF-12). */
+/** Where the text of a card-less clock sits, so its preview grows that part. */
 class ClockTextSpanTest {
 
     @Test

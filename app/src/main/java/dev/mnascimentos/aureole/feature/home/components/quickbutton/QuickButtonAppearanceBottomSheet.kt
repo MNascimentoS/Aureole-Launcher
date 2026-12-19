@@ -38,7 +38,7 @@ import dev.mnascimentos.aureole.feature.home.model.HomeScreenActions
 import dev.mnascimentos.aureole.feature.home.model.MainUiState
 
 /**
- * Quick button sheet in an edit overlay (botao-rapido). The button is anchored above the sheet with its name pill
+ * Quick button sheet in an edit overlay. The button is anchored above the sheet with its name pill
  * under it (the name is typed there, RF-01), and the sheet has Icon | Colors (RF-03). The edits go to a draft that
  * the live preview follows; closing the sheet (tap outside, back, swipe down) writes it to the button when it
  * changed, and the caller offers an "Undo". No logo in the title (RF-02b): `onSettingsClick` stays null. In

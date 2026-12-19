@@ -22,7 +22,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 
-/** "Clock updated" and every undo offer can be dismissed at once, keeping the change (clock-round-10 RF-12). */
+/** "Clock updated" and every undo offer can be dismissed at once, keeping the change. */
 @OptIn(ExperimentalTestApi::class)
 @RunWith(RobolectricTestRunner::class)
 class AureoleUndoSnackbarTest {

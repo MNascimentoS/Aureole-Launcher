@@ -19,7 +19,7 @@ data class UndoSnackbarState(
     val hasAction: Boolean = true,
 )
 
-/** Share of the snackbar width a sideways swipe must pass to dismiss it (clock-round-10 RF-12, D-12 A). */
+/** Share of the snackbar width a sideways swipe must pass to dismiss it. */
 const val UNDO_DISMISS_DISTANCE_SHARE = 0.35f
 
 /** A sideways fling faster than this, in dp per second, dismisses even short of the distance. */

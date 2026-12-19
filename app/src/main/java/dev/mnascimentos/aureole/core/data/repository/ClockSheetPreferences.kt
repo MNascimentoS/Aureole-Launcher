@@ -21,14 +21,14 @@ private const val KEY_CLOCK_BACKGROUND_COLOR_REF = "clock_background_color_ref"
 
 /**
  * Whether the user tapped "Got it" on the onboarding notice of the clock editor ("Drag down to close · everything
- * you change here is already saved", relogio-home-sheet RF-D2). Once true the notice never shows again.
+ * you change here is already saved"). Once true the notice never shows again.
  */
 var SettingsRepository.isClockSaveHintDismissed: Boolean
     get() = prefs.getBoolean(KEY_CLOCK_SAVE_HINT_DISMISSED, false)
     set(value) = prefs.edit { putBoolean(KEY_CLOCK_SAVE_HINT_DISMISSED, value) }
 
 /**
- * Text size of the settings clock look, the size a new clock starts with (clock-round-10-2 RF-08): a `ClockTextSize`
+ * Text size of the settings clock look, the size a new clock starts with: a `ClockTextSize`
  * key, Medium until one is picked.
  */
 var SettingsRepository.clockTextSize: String

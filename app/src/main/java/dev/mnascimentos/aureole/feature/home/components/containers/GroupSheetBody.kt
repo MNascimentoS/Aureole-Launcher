@@ -34,7 +34,7 @@ internal fun ColumnScope.GroupSheetBody(params: GroupSheetBodyParams) {
     val state = params.state
     val nav = params.nav
     var query by remember(nav.page) { mutableStateOf("") }
-    // The color pages slide in over the tabs and back, as in the clock (clock-round-11 RF-08, D-07 B); the other
+    // The color pages slide in over the tabs and back, as in the clock; the other
     // pages swap in the same frame, as before.
     SheetPageSwitch(
         page = nav.page,
@@ -66,8 +66,7 @@ internal fun ColumnScope.GroupSheetBody(params: GroupSheetBodyParams) {
                 })
             }
             is GroupSheetPage.Color -> GroupColorPage(state = state, target = page.target) { picked ->
-                // Applied at once; the page stays open, and the system back returns to the Appearance tab
-                // (clock-round-10 RF-03, D-03 B, D-18 B).
+                // Applied at once; the page stays open, and the system back returns to the Appearance tab.
                 state.setColor(page.target, picked)
             }
             is GroupSheetPage.FolderEditor -> GroupFolderEditorPage(nav, state, page.folderId)

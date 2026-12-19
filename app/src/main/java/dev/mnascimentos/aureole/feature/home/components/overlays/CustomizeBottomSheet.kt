@@ -136,7 +136,7 @@ fun CustomizeBottomSheet(
     }
 }
 
-/** How the widget hub opens for this home: its header offset and its "Cards and glass" (hub-widgets RF-01, RF-17). */
+/** How the widget hub opens for this home: its header offset and its "Cards and glass". */
 private fun MainUiState.hubOptions(initialSelected: CustomizeAddItem?) = AddWidgetsOptions(
     headerOffsetPercent = headerOffsetPercent,
     glass = hubGlassFor(isHazeEnabled, isHazeSupported, hazeOpacity),

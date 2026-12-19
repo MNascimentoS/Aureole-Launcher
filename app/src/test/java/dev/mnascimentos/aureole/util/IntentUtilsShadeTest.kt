@@ -17,7 +17,7 @@ import org.robolectric.shadows.ShadowLog
 import timber.log.Timber
 import java.lang.reflect.InvocationTargetException
 
-/** Opening the notification shade (ajustes-review-aislan-2 RF-A1, RF-A5). */
+/** Opening the notification shade. */
 @RunWith(RobolectricTestRunner::class)
 class IntentUtilsShadeTest {
 

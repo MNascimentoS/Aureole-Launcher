@@ -11,7 +11,7 @@ import androidx.compose.ui.geometry.Rect
 /** Lets the entry spring settle to the pixel instead of stopping 1% short. */
 private const val PREVIEW_ENTER_THRESHOLD = 0.001f
 
-/** Times and shares of the Customize's own motion (customize-screen-refactor D-32). */
+/** Times and shares of the Customize's own motion. */
 object CustomizeMotionSpec {
     /** The rows of the Customize sheet start their cascade this long after it starts rising. */
     const val ROWS_CASCADE_DELAY_MS = 80
@@ -28,7 +28,7 @@ object CustomizeMotionSpec {
 
     /**
      * The preview sheet of the widget hub leaving: it slides down, the scrim and the blur behind it fade, all in this
-     * time and on the exit curve of the overlay sheets (hub-widgets RF-09).
+     * time and on the exit curve of the overlay sheets.
      */
     const val PREVIEW_EXIT_MS = 300
     val PREVIEW_EXIT_EASING: Easing = FastOutLinearInEasing
@@ -41,7 +41,7 @@ object CustomizeMotionSpec {
 fun previewEnterOffset(progress: Float, height: Float): Float = (1f - progress.coerceIn(0f, 1f)) * height
 
 /**
- * What a card of the widget hub tells the screen (hub-widgets RF-14, RF-15; customize-hub-changes RF-02).
+ * What a card of the widget hub tells the screen.
  *
  * @property onAdd The "+" of the card was tapped: add the item; the bounds are its icon's, in the window.
  * @property onDetails The card was tapped anywhere else, "See details" included: open the preview sheet.
@@ -53,7 +53,7 @@ data class AddWidgetsGridCallbacks(
 
 /**
  * How far down the preview sheet is while it leaves, in pixels, on top of the [dragY] a drag left it at: at [exit] 1
- * the whole of its [height] is below where it rests, so it is off the screen (hub-widgets RF-09).
+ * the whole of its [height] is below where it rests, so it is off the screen.
  */
 fun previewExitOffset(exit: Float, dragY: Float, height: Float): Float =
     (height - dragY).coerceAtLeast(0f) * exit.coerceIn(0f, 1f)
@@ -64,7 +64,7 @@ fun previewExitOffset(exit: Float, dragY: Float, height: Float): Float =
  *
  * @property glass The user's "Cards and glass".
  * @property previewSeed Fixes the apps and the folder icon the preview draws (screenshot tests); null for a new draw
- * at every opening (customize-hub-changes RF-05).
+ * at every opening.
  */
 data class AddSheetLook(val glass: HubGlass = HubGlass(), val previewSeed: Int? = null)
 

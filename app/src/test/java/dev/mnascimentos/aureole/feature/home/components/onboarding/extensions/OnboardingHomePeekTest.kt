@@ -17,8 +17,8 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * The home peek after a task screen (RF-41; 2 s with the pill and the new item highlighted, onboarding-redesenho
- * RF-D1/D2) and the close of the Visual sheet (RF-C1), in plain JVM.
+ * The home peek after a task screen (2 s with the pill and the new item highlighted) and the close of the Visual
+ * sheet, in plain JVM.
  */
 class OnboardingHomePeekTest {
 

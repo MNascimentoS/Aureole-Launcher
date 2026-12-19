@@ -3,7 +3,7 @@ package dev.mnascimentos.aureole.feature.home.model
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
-/** The stages of a hold on the home (customize-screen-refactor RF-15, RF-16, D-09 D, D-11 B). */
+/** The stages of a hold on the home. */
 class HomeHoldTimingTest {
 
     private val longPress = 400L

@@ -104,7 +104,7 @@ internal fun GroupTile(modifier: Modifier = Modifier, content: @Composable BoxSc
     )
 }
 
-/** The folder of a group preview, with the folder icon saved under [iconKey] (customize-hub-changes RF-05). */
+/** The folder of a group preview, with the folder icon saved under [iconKey]. */
 @Composable
 internal fun FolderGlyph(iconKey: String) {
     FolderIconRegistry.RenderIcon(

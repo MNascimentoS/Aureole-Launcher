@@ -27,7 +27,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 
-/** The font page of a component with its own font (clock-round-11 RF-05, RF-06). */
+/** The font page of a component with its own font. */
 @RunWith(RobolectricTestRunner::class)
 class ComponentFontPageTest {
 
@@ -121,7 +121,7 @@ class ComponentFontPageTest {
     }
 
     @Test
-    fun `with the text size, picking a size applies at once (clock-round-10-2 RF-06)`() {
+    fun `with the text size, picking a size applies at once`() {
         renderPage(boldLabel = "Clock weight", withTextSize = true)
 
         composeTestRule.onNodeWithText("TEXT SIZE").assertIsDisplayed()
@@ -141,7 +141,7 @@ class ComponentFontPageTest {
     }
 
     @Test
-    fun `scrolling to the end takes the switch and the text size along with the grid (clock-round-13 RF-03)`() {
+    fun `scrolling to the end takes the switch and the text size along with the grid`() {
         renderInSheet()
 
         composeTestRule.onNode(hasScrollAction()).performScrollToIndex(lastIndex)
@@ -153,7 +153,7 @@ class ComponentFontPageTest {
     }
 
     @Test
-    fun `the title band lights only after the page scrolls (clock-round-13 RF-04)`() {
+    fun `the title band lights only after the page scrolls`() {
         val band = renderInSheet()
 
         assertFalse(band.isScrolled)

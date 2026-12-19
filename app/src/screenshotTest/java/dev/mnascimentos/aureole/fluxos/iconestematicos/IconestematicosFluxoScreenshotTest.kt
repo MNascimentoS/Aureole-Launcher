@@ -19,7 +19,7 @@ import dev.mnascimentos.aureole.fixtures.createSampleHomeData
 /**
  * Prévia com o switch ligado.
  *
- * Acima da lista, a fileira de apps do aparelho já temáticos, no fim da animação (general-changes-home RF-05).
+ * Acima da lista, a fileira de apps do aparelho já temáticos, no fim da animação.
  *
  * @en Preview with the switch on
  */

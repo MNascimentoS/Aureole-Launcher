@@ -43,7 +43,7 @@ fun HomeViewModel.addGridItem(spec: GridItemSpec): String? {
     placeGridItem(spec, newId)
     val isPlaced = uiState.value.hasItemOnAnyLayout(newId)
     if (spec.type == LauncherItemType.CLOCK && isPlaced) giveNewClockItsConfig(newId)
-    // A new group opens its editor at once (grupo-apps-pastas RF-A4).
+    // A new group opens its editor at once.
     if (spec.type == LauncherItemType.SHORTCUTS_CONTAINER && isPlaced) openNewContainerEditor(newId)
     return newId.takeIf { isPlaced }
 }

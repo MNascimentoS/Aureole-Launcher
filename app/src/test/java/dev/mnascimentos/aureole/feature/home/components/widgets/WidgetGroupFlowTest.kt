@@ -47,7 +47,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 
 /**
- * "Widgets" starts from the widget picker (widgets-refactor RF-02, D-03 A): the widget picked becomes a new group
+ * "Widgets" starts from the widget picker: the widget picked becomes a new group
  * with its dots off and its editor open; closing the picker adds nothing. The one-widget items of an older layout
  * become groups once, on the first start (RF-03, D-01 A).
  */

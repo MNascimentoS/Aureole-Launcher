@@ -82,8 +82,7 @@ class WidgetRepository(private val context: Context) {
 
     /**
      * The last list [getAvailableWidgets] read, or null before the first read: the widget picker opens on it at once
-     * and refreshes behind it, so it never shows an empty screen while the providers load (onboarding-redesenho
-     * RF-C4, D-20).
+     * and refreshes behind it, so it never shows an empty screen while the providers load.
      */
     @Volatile
     var cachedAvailableWidgets: List<WidgetAppGroup>? = null

@@ -55,8 +55,8 @@ internal fun ColumnScope.GroupAppearanceTab(state: EditContainerState, onOpenCol
 }
 
 /**
- * The color page of [target], in the sheet in place of the tabs (RF-E2, D-04): the card page of the clock
- * (clock-round-10-2 RF-13, RF-14). Its first line, under the title of the page as a label, is "None", Glass and
+ * The color page of [target], in the sheet in place of the tabs (RF-E2, D-04): the card page of the clock.
+ * Its first line, under the title of the page as a label, is "None", Glass and
  * Solid ([groupFills]; "None" alone where the device cannot blur); then the palettes: "Theme", "Current" when the
  * saved color is in no palette, and the others. A tap reports the color through [onPick] (null: "None").
  */

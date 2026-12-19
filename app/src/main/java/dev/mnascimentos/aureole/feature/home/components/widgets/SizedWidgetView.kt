@@ -13,7 +13,7 @@ import dev.mnascimentos.aureole.feature.home.components.widgets.model.WidgetSize
 
 /**
  * The live widget [widgetId], filling the space it gets, with its provider told that size so it picks the layout
- * that fits it (widgets-refactor RF-07). The widget always fills its card: the launcher cannot redraw a widget, so a
+ * that fits it. The widget always fills its card: the launcher cannot redraw a widget, so a
  * smaller box only leaves empty room around it (D-11). [viewModifier] goes on the widget's view itself.
  */
 @Composable

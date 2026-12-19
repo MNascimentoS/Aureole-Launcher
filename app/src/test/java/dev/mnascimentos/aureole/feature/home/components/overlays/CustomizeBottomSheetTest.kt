@@ -238,7 +238,7 @@ class CustomizeBottomSheetTest {
     }
 
     @Test
-    fun `the body of a card opens its preview and adds nothing (customize-hub-changes RF-02)`() {
+    fun `the body of a card opens its preview and adds nothing`() {
         var added = 0
         show(createDefaultHomeScreenActions().copy(onAddClock = { added++ }))
         openHub()
@@ -356,7 +356,7 @@ class CustomizeBottomSheetTest {
         val ROWS_IN_ORDER = listOf("Layout", "Appearance", "Behavior", "Widget hub", "Settings")
     }
 
-    /** The "+" of the card of [label]: the only part of it that adds the item (customize-hub-changes RF-02). */
+    /** The "+" of the card of [label]: the only part of it that adds the item. */
     private fun plus(label: String) = composeTestRule.onNodeWithContentDescription("Add $label to home")
 
     /** The "+" of the open preview sheet of [label], drawn over the card's. */

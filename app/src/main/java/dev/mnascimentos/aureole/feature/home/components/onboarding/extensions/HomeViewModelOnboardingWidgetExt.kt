@@ -11,7 +11,7 @@ import kotlinx.coroutines.launch
 
 /**
  * The checklist just opened with the widget step still to do: time to read the widget providers, so the picker
- * opens on the list instead of a spinner (onboarding-redesenho RF-C4, D-20).
+ * opens on the list instead of a spinner.
  */
 internal fun shouldPreloadWidgets(previous: OnboardingUiState, current: OnboardingUiState): Boolean {
     val isOpen = current.stage == OnboardingStage.CHECKLIST && current.isChecklistExpanded

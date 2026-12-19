@@ -5,7 +5,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** `AureoleEditOverlayState.collapse` (clock-round-13 D-18). */
+/** `AureoleEditOverlayState.collapse`. */
 class AureoleEditOverlayStateTest {
 
     @Test

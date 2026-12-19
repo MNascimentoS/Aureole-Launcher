@@ -29,7 +29,7 @@ import dev.mnascimentos.aureole.core.designsystem.theme.AureoleLauncherTheme
 import dev.mnascimentos.aureole.core.designsystem.utils.AureolePreview
 
 /**
- * The "None" tile of a color page (clock-round-10-2 RF-13): the dashed dot over the background of the current theme,
+ * The "None" tile of a color page: the dashed dot over the background of the current theme,
  * as the "Theme" tile, with no outline; the selected one has the light border.
  */
 @Composable

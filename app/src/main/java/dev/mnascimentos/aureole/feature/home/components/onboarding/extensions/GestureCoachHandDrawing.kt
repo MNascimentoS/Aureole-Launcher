@@ -94,8 +94,7 @@ internal fun DrawScope.drawEdgeScrub(phase: State<Float>, isLeftHandedMode: Bool
 }
 
 /**
- * A finger holds an empty spot: the home's own circle fills around it and, closed, becomes the waves
- * (customize-screen-refactor RF-16, D-37).
+ * A finger holds an empty spot: the home's own circle fills around it and, closed, becomes the waves.
  */
 internal fun DrawScope.drawPressAndHold(phase: State<Float>, loopMs: Int, color: Color, path: Path) {
     val center = Offset(size.width / 2, size.height * PRESS_Y)
@@ -113,8 +112,8 @@ internal fun DrawScope.drawPressAndHold(phase: State<Float>, loopMs: Int, color:
 }
 
 /**
- * A finger holds the middle of the item, the item gets the outline of a marked component, and the finger lifts
- * (customize-screen-refactor D-33): the hold that opens a component's own options, with no waves.
+ * A finger holds the middle of the item, the item gets the outline of a marked component, and the finger lifts:
+ * the hold that opens a component's own options, with no waves.
  */
 internal fun DrawScope.drawHoldAndRelease(phase: State<Float>, loopMs: Int, color: Color, cornerRadius: Dp) {
     val alpha = fadeFor(phase.value, loopMs)

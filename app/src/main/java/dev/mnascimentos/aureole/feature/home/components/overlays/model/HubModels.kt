@@ -7,11 +7,10 @@ import androidx.compose.ui.unit.dp
 private const val DEFAULT_HEADER_OFFSET_PERCENT = 10
 
 /**
- * How the widget hub opens (hub-widgets RF-01, RF-12).
+ * How the widget hub opens.
  *
  * @property headerOffsetPercent The "Header offset" of Settings › Behavior: how far below the status bar it stops.
- * @property glass The user's "Cards and glass", for the preview sheet; the cards are plain (customize-hub-changes
- * D-01 A).
+ * @property glass The user's "Cards and glass", for the preview sheet; the cards are plain.
  * @property initialSelected The item whose preview sheet is open when it opens (screenshot tests).
  * @property frozenProgress The hub held at this share of its way up, with no animation (screenshot tests); null for
  * the real one.

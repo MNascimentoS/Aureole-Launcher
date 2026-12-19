@@ -28,7 +28,7 @@ fun fittedLineSizeSp(sizeSp: Float, widestPx: Float, maxWidthPx: Float): Float {
 
 /**
  * Whether a line of [sizeSp], whose widest text is [widest] at that size, is shrunk to fit [maxWidth]
- * ([fittedLineSizeSp]; both widths in the same unit). The editor's "No room to grow" asks it (clock-round-13 D-05 B).
+ * ([fittedLineSizeSp]; both widths in the same unit). The editor's "No room to grow" asks it.
  */
 fun timeIsShrunk(sizeSp: Float, widest: Float, maxWidth: Float): Boolean =
     fittedLineSizeSp(sizeSp, widest, maxWidth) < sizeSp

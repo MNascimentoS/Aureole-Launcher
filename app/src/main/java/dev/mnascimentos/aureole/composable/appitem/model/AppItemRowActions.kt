@@ -12,8 +12,8 @@ data class AppItemRowActions(
     /** Opens Customize home; null leaves the "Customize home" row out of the app menu. */
     val onCustomizeHome: (() -> Unit)? = null,
     /**
-     * The row's own tap and hold, given its tap and the opening of its menu (the home's hold, customize-screen-refactor
-     * RF-15); null keeps the tap and long press of every list.
+     * The row's own tap and hold, given its tap and the opening of its menu (the home's hold); null keeps the tap and
+     * long press of every list.
      */
     val press: (@Composable (onClick: () -> Unit, onLongClick: () -> Unit) -> Modifier)? = null
 )

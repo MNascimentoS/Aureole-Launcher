@@ -26,10 +26,10 @@ import dev.mnascimentos.aureole.feature.home.components.clock.model.ClockTextSiz
 import dev.mnascimentos.aureole.feature.home.components.clock.model.EditClockMetrics
 
 /**
- * "Text size" of the clock font sheet (clock-round-10-2 RF-06, D-11 C, D-16 B), between "Clock weight" and the
+ * "Text size" of the clock font sheet, between "Clock weight" and the
  * divider: Small, Medium and Large in the segmented control of "Alignment". A pick applies at once and keeps the
- * sheet open. With [showsNoRoom] (Large without room to grow, RF-10; or the time shrunk to fit, clock-round-13
- * D-05 B) the notice comes in under the control, animated. Spaces as in
+ * sheet open. With [showsNoRoom] (Large without room to grow, RF-10; or the time shrunk to fit) the notice comes in
+ * under the control, animated. Spaces as in
  * the print (RF-12): about 20 dp from the switch to the label and from the control, or the notice, to the divider.
  */
 @Composable
@@ -53,7 +53,7 @@ internal fun EditClockTextSizeSection(
 }
 
 /**
- * "No room to grow" under the control (clock-round-13 RF-09, D-07 C): it comes in sliding 8 dp down, opening its
+ * "No room to grow" under the control: it comes in sliding 8 dp down, opening its
  * height and fading in, and goes out the reverse way, all in [EditClockMetrics.NOTICE_ANIMATION_MS], so the grid
  * below follows without a jump and a quick change midway turns it back from where it is. The 12 dp under the
  * control without the notice shrinks to nothing along with it, so the section goes from 12 dp to the notice with its

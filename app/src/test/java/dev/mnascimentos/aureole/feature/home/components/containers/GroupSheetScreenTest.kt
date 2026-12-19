@@ -32,7 +32,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 
-/** "Customize group": tabs at the foot, pages in place and the tips of the first group (grupo-apps-pastas). */
+/** "Customize group": tabs at the foot, pages in place and the tips of the first group. */
 @RunWith(RobolectricTestRunner::class)
 class GroupSheetScreenTest {
 
@@ -179,7 +179,7 @@ class GroupSheetScreenTest {
     }
 
     @Test
-    fun `the color page slides in over the Appearance tab and back (clock-round-11 RF-08)`() {
+    fun `the color page slides in over the Appearance tab and back`() {
         setSheet(isNew = false)
         composeTestRule.onNodeWithText("Appearance").performClick()
         composeTestRule.waitForIdle()

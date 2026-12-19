@@ -2,12 +2,12 @@ package dev.mnascimentos.aureole.feature.home.components.overlays.model
 
 import dev.mnascimentos.aureole.feature.home.grid.GridDefaults
 
-/** Cells of the home's fine grid in one block of the size badge, each way (customize-hub-changes D-02 B). */
+/** Cells of the home's fine grid in one block of the size badge, each way. */
 const val SIZE_BLOCK_CELLS = 5
 
 /**
  * The size an item of the widget hub arrives on the home with, in blocks of [SIZE_BLOCK_CELLS] cells: what the badge
- * of its card shows (customize-hub-changes RF-04).
+ * of its card shows.
  */
 data class HubBlockSize(val columns: Int, val rows: Int)
 

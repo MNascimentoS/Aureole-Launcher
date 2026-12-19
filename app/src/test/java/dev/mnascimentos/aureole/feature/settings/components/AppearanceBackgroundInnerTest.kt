@@ -27,7 +27,7 @@ import org.robolectric.RobolectricTestRunner
 private const val SHEET_SLIDE_MS = 1_000L
 private const val SAVED_SEED = 0xFF112233.toInt()
 
-/** "Set background" opens inside the Appearance sheet (RF-01 to RF-03 of polimento-ui). */
+/** "Set background" opens inside the Appearance sheet. */
 @RunWith(RobolectricTestRunner::class)
 class AppearanceBackgroundInnerTest {
 

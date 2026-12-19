@@ -71,8 +71,8 @@ fun isTallSheet(layout: OverlayLayout, isLandscape: Boolean, host: OverlayHostSp
 
 /**
  * Fraction of the safe height ([safeHeightPx], below the status bar and the top cutout) a tall sheet takes in
- * landscape, at rest and expanded: all of it but a fixed [topMarginPx] above the sheet (`AureoleDS.dimens.small`,
- * clock-round-14 RF-10, D-07 B, D-08 B). A screen with no height keeps the whole of it.
+ * landscape, at rest and expanded: all of it but a fixed [topMarginPx] above the sheet (`AureoleDS.dimens.small`). A
+ * screen with no height keeps the whole of it.
  */
 fun landscapeSheetFraction(safeHeightPx: Float, topMarginPx: Float): Float =
     if (safeHeightPx <= 0f) 1f else ((safeHeightPx - topMarginPx) / safeHeightPx).coerceIn(0f, 1f)
@@ -91,7 +91,7 @@ data class SheetSpan(val start: Int, val width: Int)
 /**
  * Place of a sheet with no preview beside it: centered in the safe area left by [insets] (left, right: the side
  * navigation bar and the camera cutout), at most [maxSheetWidth] wide; null, or a safe area narrower than that,
- * takes the whole safe area (general-changes RF-03, D-03 C).
+ * takes the whole safe area.
  */
 fun stackedSheetSpan(width: Int, insets: Pair<Int, Int>, maxSheetWidth: Int?): SheetSpan {
     val safe = safeWidth(width, insets)
@@ -101,7 +101,7 @@ fun stackedSheetSpan(width: Int, insets: Pair<Int, Int>, maxSheetWidth: Int?): S
 
 /**
  * Widest a sheet with no preview gets: the host's [hostMaxSheetWidth] when it sets one, otherwise
- * [landscapeMaxSheetWidth] in landscape (the same width as the settings sheets, general-changes RF-07) and no limit
+ * [landscapeMaxSheetWidth] in landscape (the same width as the settings sheets) and no limit
  * in portrait.
  */
 fun stackedMaxSheetWidth(hostMaxSheetWidth: Int?, landscapeMaxSheetWidth: Int, isLandscape: Boolean): Int? =

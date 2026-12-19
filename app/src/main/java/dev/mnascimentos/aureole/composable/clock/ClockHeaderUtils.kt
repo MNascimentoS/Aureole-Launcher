@@ -12,7 +12,7 @@ internal object ClockHeaderUtils {
 
     /**
      * The `TextClock` patterns (12 h, 24 h) of [timeFormat]. The 12 h one has no leading zero and shows AM/PM
-     * ("3:15 PM", onboarding-redesenho RF-C3), on the home, in the preview and in the pickers.
+     * ("3:15 PM"), on the home, in the preview and in the pickers.
      */
     fun resolveClockTimeFormats(timeFormat: String): Pair<String, String> {
         return when (timeFormat.uppercase()) {

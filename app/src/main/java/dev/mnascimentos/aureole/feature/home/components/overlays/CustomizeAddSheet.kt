@@ -74,7 +74,7 @@ import dev.mnascimentos.aureole.feature.home.components.overlays.model.previewEn
 import dev.mnascimentos.aureole.feature.home.components.overlays.model.previewExitOffset
 
 /**
- * The preview sheet of an item of the widget hub (hub-widgets RF-06 to RF-09, RF-18; print 09): the preview of the
+ * The preview sheet of an item of the widget hub (print 09): the preview of the
  * component ([CustomizeAddPreview]) in a block of its own, `medium` above a card that goes from edge to edge, sits on
  * the bottom edge and is rounded only on top, with the handle, the name, the sentence and the outlined "+" button,
  * which runs [AddSheetActions.onAdd]. Dragging it down, tapping outside it or back call [AddSheetActions.onDismiss]
@@ -190,7 +190,7 @@ private fun AddSheetGroup(
 /**
  * The card: edge to edge, on the bottom edge with the navigation inset inside, rounded on top by the user's "Border".
  * Handle and margins are the action sheets' (RF-18, D-16 A): `xxSmall` around, the title centered in a 48 dp line,
- * the sentence `xxSmall` below, aligned to the start (customize-hub-changes RF-06, D-05 A), both and the "+" 16 dp
+ * the sentence `xxSmall` below, aligned to the start, both and the "+" 16 dp
  * from the sides, the "+" `medium` below the sentence and 20 dp above the inset.
  */
 @Composable
@@ -285,7 +285,7 @@ private fun Modifier.previewOutline(look: AddSheetLook): Modifier =
 
 /**
  * Full width, at least 48 dp, only an outline on the user's "Border" and the "+" glyph of the hub's cards, with no
- * circle (D-07 A; customize-hub-changes RF-07, D-06 A). TalkBack reads "Add [name] to home".
+ * circle (D-07 A). TalkBack reads "Add [name] to home".
  */
 @Composable
 private fun AddToHomeButton(name: String, onClick: () -> Unit) {

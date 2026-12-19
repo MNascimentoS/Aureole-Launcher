@@ -129,7 +129,7 @@ internal fun AppearanceAreaSheet(
 
 /**
  * What goes above the Appearance sheet: [pickerPreview] while a picker ([inner]) is open; on the list, the icons of
- * "Themed icons" for a moment after its switch changes (general-changes-home RF-05); else nothing (D-49).
+ * "Themed icons" for a moment after its switch changes; else nothing (D-49).
  */
 @Composable
 private fun rememberAppearanceAreaPreview(
@@ -167,7 +167,7 @@ private val ThemedIconsRoom: @Composable BoxScope.() -> Unit = {
 
 /**
  * Whether the preview of "Themed icons" is up: it shows each time the switch ([isThemed]) changes and leaves on its
- * own a moment later; a new change starts that moment over (general-changes-home RF-05, D-04 A). [initiallyShown]
+ * own a moment later; a new change starts that moment over. [initiallyShown]
  * has it up, and staying, from the first frame.
  */
 @Composable

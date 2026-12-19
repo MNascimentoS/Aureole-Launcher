@@ -18,7 +18,7 @@ import dev.mnascimentos.aureole.core.designsystem.theme.AureoleLauncherTheme
 import dev.mnascimentos.aureole.core.designsystem.utils.AureolePreview
 
 /**
- * The solid-color picker of the background sheet (relogio-seletor-tela RF-02): the card-grid picker of the "Card
+ * The solid-color picker of the background sheet: the card-grid picker of the "Card
  * color" reference, opened by the "Solid color" card, with the [selected] color marked and each choice sent to
  * [onSelect] at once.
  */

@@ -26,7 +26,7 @@ enum class CustomizeAddGroup(@StringRes val labelRes: Int) {
  * @property labelRes Name on the card.
  * @property descriptionRes Short description under the name.
  * @property type Grid item type this entry adds. "App widgets" opens the widget picker first and adds its group with
- * the widget picked (widgets-refactor RF-01, RF-02).
+ * the widget picked.
  * @property group The group of the screen the card is in.
  * @property sheetTextRes The sentence of its action sheet: what it does and what can change later (RF-18).
  */
@@ -82,7 +82,7 @@ enum class CustomizeAddItem(
 
     /**
      * Whether the item flies from the Widget hub to its cell on the home: only the one that opens no editor of its own
-     * over the home as it enters (hub-widgets RF-19 to RF-25); the others arrive under the editor that opens.
+     * over the home as it enters; the others arrive under the editor that opens.
      */
     val takesOff: Boolean get() = this == APPS_LIST
 

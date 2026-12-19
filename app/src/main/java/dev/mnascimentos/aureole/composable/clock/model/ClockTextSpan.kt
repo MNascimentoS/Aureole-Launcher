@@ -2,7 +2,7 @@ package dev.mnascimentos.aureole.composable.clock.model
 
 /**
  * Where the text of a clock sits across its card on the home: from [startDp], [widthDp] wide. A clock without a card
- * shows only this part, so its editor preview grows this part to its column (clock-round-13 RF-12).
+ * shows only this part, so its editor preview grows this part to its column.
  */
 data class ClockTextSpan(val startDp: Float, val widthDp: Float)
 

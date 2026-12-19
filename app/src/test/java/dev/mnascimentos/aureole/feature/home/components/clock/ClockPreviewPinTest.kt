@@ -29,7 +29,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 /**
- * The clock above the editor sheet never goes away (clock-round-14 RF-01 to RF-04): it rises with the sheet up to
+ * The clock above the editor sheet never goes away: it rises with the sheet up to
  * the top of the safe area and stays there, the expanded sheet stops 16 dp below it and going back to rest brings it
  * back to its place.
  */

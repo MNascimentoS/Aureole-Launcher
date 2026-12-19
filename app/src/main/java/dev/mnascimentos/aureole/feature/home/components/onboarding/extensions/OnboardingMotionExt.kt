@@ -9,7 +9,7 @@ import dev.mnascimentos.aureole.feature.home.components.onboarding.model.Onboard
 
 /**
  * How long the home shows alone after a task screen closes, before the checklist comes back: time for the new
- * item's outline to draw itself and for its chip to be read (onboarding-redesenho RF-D1, D-28).
+ * item's outline to draw itself and for its chip to be read.
  */
 const val ONBOARDING_HOME_PEEK_MS = 2_000L
 
@@ -38,7 +38,7 @@ fun checklistCollapseDelayMillis(areAnimatorsEnabled: Boolean = AppMotion.areAni
 
 /**
  * How long a surface fades out when the next one takes over. The coach leaves at once when the gestures end, so no
- * frame shows its card over a bare home before the list is there (onboarding-redesenho RF-E3).
+ * frame shows its card over a bare home before the list is there.
  */
 fun surfaceExitMillis(from: OnboardingSurface): Int =
     if (from == OnboardingSurface.GESTURE_COACH) 0 else OnboardingMotionSpec.WELCOME_EXIT_MS

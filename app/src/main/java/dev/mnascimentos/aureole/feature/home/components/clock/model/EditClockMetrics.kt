@@ -5,7 +5,7 @@ object EditClockMetrics {
     /** Opacity of a disabled part of the editor (Format › Date with a layout without date), Material's 38%. */
     const val DISABLED_ALPHA = 0.38f
 
-    /** How long "No room to grow" takes to come in and go out (clock-round-13 RF-09, D-07 C). */
+    /** How long "No room to grow" takes to come in and go out. */
     const val NOTICE_ANIMATION_MS = 280
 
     /** How far, in dp, "No room to grow" slides down as it comes in (and up as it goes, D-07 C). */

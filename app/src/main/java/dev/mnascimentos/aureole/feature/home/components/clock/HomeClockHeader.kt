@@ -26,7 +26,7 @@ import dev.mnascimentos.aureole.feature.home.model.MainUiState
 
 /**
  * The clock on the home. With [onLongClick] it holds like every component and a tap opens the clock app of the
- * device, with no ripple (customize-screen-refactor D-31); without it, no gesture at all.
+ * device, with no ripple; without it, no gesture at all.
  */
 @Composable
 fun HomeClockHeader(

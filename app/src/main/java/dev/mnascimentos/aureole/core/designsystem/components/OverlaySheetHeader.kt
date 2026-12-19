@@ -130,7 +130,7 @@ private fun HeaderTitle(title: OverlayHeaderTitle) {
             modifier = Modifier.weight(1f, fill = false),
             horizontalAlignment = if (isCentered) Alignment.CenterHorizontally else Alignment.Start
         ) {
-            // A page coming in or going back changes the title with the slide (clock-round-11 RF-07): the old one
+            // A page coming in or going back changes the title with the slide: the old one
             // fades out first and the new one fades in after it, never on top of each other. Both fill the width, so
             // a shorter title is centered from the first frame and does not jump to the center once the other is gone.
             AnimatedContent(

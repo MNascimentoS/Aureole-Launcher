@@ -12,7 +12,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** How an item of the Widget hub stays on the home, or leaves it, as its editor closes (hub-widgets RF-19 to RF-25). */
+/** How an item of the Widget hub stays on the home, or leaves it, as its editor closes. */
 class NewGroupRulesTest {
 
     private val groups = listOf(LauncherItemType.SCROLL_VIEW, LauncherItemType.SHORTCUTS_CONTAINER)

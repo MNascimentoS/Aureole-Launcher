@@ -85,7 +85,7 @@ internal fun ColumnScope.GroupNewFolderPage(
 
 /**
  * "Create folder with N apps"; while fewer than 2 are picked it is off and says how many are missing ("Choose 2 apps
- * to create", D-09, onboarding-redesenho RF-C7), never "with 0 app".
+ * to create", D-09), never "with 0 app".
  */
 @Composable
 internal fun ColumnScope.GroupNewFolderFooter(selectedCount: Int, onCreate: () -> Unit) {

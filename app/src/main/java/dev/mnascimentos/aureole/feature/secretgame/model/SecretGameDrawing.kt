@@ -55,7 +55,7 @@ object SecretGameDrawing {
     const val BACK_HINT_GAP = 0.16f
     const val SOUND_BUTTON_GAP = 0.22f
 
-    // Rastro dos rostos (secret-game-audio-and-effects): em larguras do rosto; base = meio do cabelo
+    // Rastro dos rostos: em larguras do rosto; base = meio do cabelo
     const val TRAIL_BASE_RISE = 0.30f
     const val TRAIL_MASK_CLOUD = 0.78f
     const val TRAIL_MASK_CODE = 0.72f

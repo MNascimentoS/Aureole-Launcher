@@ -17,7 +17,7 @@ import dev.mnascimentos.aureole.feature.home.components.clock.model.EditClockMet
 
 /**
  * How a part of the clock editor comes in (a notice, the message field): sliding 8 dp down, opening its height and
- * fading in, all in [EditClockMetrics.NOTICE_ANIMATION_MS] (clock-round-13 RF-09, D-07 C). With animations off in the
+ * fading in, all in [EditClockMetrics.NOTICE_ANIMATION_MS]. With animations off in the
  * system it appears at once.
  */
 @Composable

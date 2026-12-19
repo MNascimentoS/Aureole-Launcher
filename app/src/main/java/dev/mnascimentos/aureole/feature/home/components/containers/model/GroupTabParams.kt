@@ -47,7 +47,7 @@ internal class GroupSheetBodyParams(
 
 /**
  * What sits under the content of the group sheet: where the sheet is ([nav]), the group, the removal snackbar, the tips
- * and the visibility of the tab bar, which shrinks away while a color page slides in ([tabBar], clock-round-11 RF-08).
+ * and the visibility of the tab bar, which shrinks away while a color page slides in ([tabBar]).
  */
 internal class GroupBottomBarParams(
     val nav: GroupSheetNav,

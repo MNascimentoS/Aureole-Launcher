@@ -56,7 +56,7 @@ import dev.mnascimentos.aureole.feature.home.components.overlays.model.HubBlockS
 import dev.mnascimentos.aureole.feature.home.components.overlays.model.blockSize
 
 /**
- * A card of the widget hub (hub-widgets RF-13 to RF-16; customize-hub-changes RF-01 to RF-03): the icon on the top
+ * A card of the widget hub: the icon on the top
  * start and a "+" on the top end, the name and the sentence, a divider and the "See details" line. Tapping anywhere
  * above the divider, or the line, opens the preview sheet ([AddWidgetsGridCallbacks.onDetails]); only the "+" adds the
  * item, telling [AddWidgetsGridCallbacks.onAdd] where the icon is, in the window. [isSelected] marks the card whose

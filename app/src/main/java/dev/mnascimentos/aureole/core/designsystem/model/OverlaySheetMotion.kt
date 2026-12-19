@@ -9,7 +9,7 @@ import kotlinx.coroutines.launch
 
 /**
  * Slide of a page of a sheet coming in or going back to the tabs (or to the list, in Settings), and fade of the sheet
- * title that changes with it (clock-round-11 RF-07, D-06 A).
+ * title that changes with it.
  */
 const val SHEET_PAGE_SLIDE_MS = 350
 
@@ -39,7 +39,7 @@ internal class OverlaySheetMotion {
 
     /**
      * Height of the whole sheet slot at rest, bottom inset included. Sizes the preview above it; a state, so the
-     * preview measured before the sheet (clock-round-14) is measured again when it changes.
+     * preview measured before the sheet is measured again when it changes.
      */
     var restOuterHeight by mutableStateOf(0)
 
@@ -57,19 +57,19 @@ internal class OverlaySheetMotion {
 
     /**
      * Height the expanded sheet had when its content swapped for one of another height; the sheet then settles from
-     * there to the new height, or back to rest (clock-round-10 RF-21, D-21 A). Null when nothing is pending.
+     * there to the new height, or back to rest. Null when nothing is pending.
      */
     var pendingResettleFrom by mutableStateOf<Float?>(null)
 
     /**
      * The preview above the sheet still fits on the screen with the sheet expanded (`previewFitsExpanded`), so it
-     * does not fade; measured by the layout that anchors it (clock-round-13 D-19).
+     * does not fade; measured by the layout that anchors it.
      */
     var previewFitsExpanded by mutableStateOf(false)
 
     /**
      * Tallest the sheet may get below a pinned preview (`pinnedExpandedCeiling`), set by the layout that anchors the
-     * preview before it measures the sheet; null when the preview is not pinned (clock-round-14 RF-03).
+     * preview before it measures the sheet; null when the preview is not pinned.
      */
     var previewCeilingPx by mutableStateOf<Float?>(null)
 

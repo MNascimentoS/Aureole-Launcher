@@ -61,7 +61,7 @@ import dev.mnascimentos.aureole.core.designsystem.theme.AureoleLauncherTheme
 import dev.mnascimentos.aureole.core.designsystem.utils.AureolePreview
 
 /**
- * Body of the folder form, in a single scroll (pasta-form RF-01, RF-09, RF-10, RF-06): what the folder shows
+ * Body of the folder form, in a single scroll: what the folder shows
  * (Icon | Letter | Emoji) with its choices, the folder color and, when editing, "Delete folder" at the end.
  */
 @Composable
@@ -271,7 +271,7 @@ internal fun RowScope.FolderEmojiTile(emoji: String, isSelected: Boolean, onClic
 }
 
 /**
- * The grid of every icon, in place of the form ("All icons", pasta-form RF-01/RF-02): a row back to the form and
+ * The grid of every icon, in place of the form ("All icons"): a row back to the form and
  * the shared [AureoleIconCatalogGrid], which opens on the category of [selectedKey].
  */
 @Composable

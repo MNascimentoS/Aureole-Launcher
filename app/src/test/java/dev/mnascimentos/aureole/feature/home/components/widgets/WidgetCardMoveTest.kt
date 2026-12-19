@@ -36,8 +36,8 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 
 /**
- * The selected card of the "Widgets" editor moves its widget one place per tap of ‹ or › (widgets-refactor RF-05,
- * D-04 F): the order is saved as the "Move" row does it, the row and the card show the new place, and TalkBack
+ * The selected card of the "Widgets" editor moves its widget one place per tap of ‹ or ›: the order is saved as the
+ * "Move" row does it, the row and the card show the new place, and TalkBack
  * moves a card with no drag.
  */
 @OptIn(ExperimentalTestApi::class)

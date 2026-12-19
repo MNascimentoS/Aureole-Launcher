@@ -24,7 +24,7 @@ import org.robolectric.annotation.Config
 
 /**
  * The clock editor bounces instead of expanding when the tab in front fits at rest, measured on the device and
- * never by the tab's name (clock-round-10 RF-21, D-21).
+ * never by the tab's name.
  */
 @OptIn(ExperimentalTestApi::class)
 @RunWith(RobolectricTestRunner::class)

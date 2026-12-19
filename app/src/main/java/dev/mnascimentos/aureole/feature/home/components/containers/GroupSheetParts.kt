@@ -46,7 +46,7 @@ import dev.mnascimentos.aureole.feature.home.model.LocalHomeActions
 /**
  * The header of the page open in [nav] (RF-B10): back arrow, title and subtitle, no tab bar; on the tabs, [this].
  * Back ([onBack]) returns to the tab; dragging down or tapping outside closes the sheet ([onClose]). While the tab bar
- * still shrinks away under a color page ([isTabBarDrawn], clock-round-11 RF-08) it keeps its margins, so the sheet does
+ * still shrinks away under a color page ([isTabBarDrawn]) it keeps its margins, so the sheet does
  * not jump.
  */
 @Composable
@@ -99,7 +99,7 @@ internal fun GroupSheetPreview(state: EditContainerState, homeSize: DpSize?, onA
         ) {
             // A group that fills its cell is as big as the cell on the home. Any other wraps its items, so it grows as
             // they are added, and in both the whole shrinks to the room above the sheet. Next to the sheet
-            // (landscape) it grows to the width of its column instead (clock-round-13 RF-12, D-10 B).
+            // (landscape) it grows to the width of its column instead.
             val isSideBySide = LocalOverlayLayout.current == OverlayLayout.SIDE_BY_SIDE
             val sizeModifier = homeSize?.takeIf { state.isExpandCell && it.width.value >= 1f && it.height.value >= 1f }
                 ?.let { size ->

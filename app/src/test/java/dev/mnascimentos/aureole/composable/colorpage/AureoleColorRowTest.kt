@@ -16,7 +16,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 
-/** The dot of a color row is 32 dp, for a color and for "None" (clock-round-11 RF-02, D-03 B), on the title's top. */
+/** The dot of a color row is 32 dp, for a color and for "None", on the title's top. */
 @RunWith(RobolectricTestRunner::class)
 class AureoleColorRowTest {
 
@@ -50,7 +50,7 @@ class AureoleColorRowTest {
     }
 
     @Test
-    fun `the dot's top lines up with the title's top (clock-round-13 RF-10, D-08 A)`() {
+    fun `the dot's top lines up with the title's top`() {
         setRow(Color.Red)
 
         val dotTop = composeTestRule.onNodeWithTag(COLOR_ROW_DOT_TAG, useUnmergedTree = true).getBoundsInRoot().top

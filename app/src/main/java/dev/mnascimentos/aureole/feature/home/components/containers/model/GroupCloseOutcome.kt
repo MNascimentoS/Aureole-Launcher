@@ -15,7 +15,7 @@ sealed interface GroupCloseOutcome {
     /** A group just added got items: "Group added to the home", and Undo removes the group. */
     data object Added : GroupCloseOutcome
 
-    /** A group just added was closed empty: it leaves the grid, with the "not added" notice (hub-widgets RF-23). */
+    /** A group just added was closed empty: it leaves the grid, with the "not added" notice. */
     data object DiscardedEmpty : GroupCloseOutcome
 }
 

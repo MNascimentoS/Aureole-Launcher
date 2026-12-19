@@ -15,7 +15,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 
-/** "No room to grow" comes in and goes out animated, never left halfway (clock-round-13 RF-09, D-07 C). */
+/** "No room to grow" comes in and goes out animated, never left halfway. */
 @RunWith(RobolectricTestRunner::class)
 class EditClockNoRoomNoticeTest {
 

@@ -5,7 +5,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** Sideways swipe that dismisses the undo offer (clock-round-10 RF-12, D-12 A). */
+/** Sideways swipe that dismisses the undo offer. */
 class UndoSwipeTest {
 
     @Test

@@ -115,8 +115,7 @@ internal fun GroupHelpText(text: String) {
 }
 
 /**
- * A position tile: three squares standing or lying, the title and what it means, all centered (RF-D1;
- * `clock-round-11` D-02).
+ * A position tile: three squares standing or lying, the title and what it means, all centered (RF-D1).
  */
 @Composable
 private fun GroupPositionTile(

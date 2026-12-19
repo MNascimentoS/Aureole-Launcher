@@ -349,7 +349,7 @@ private fun HomeOverlaysDialogsAndErrors(config: HomeOverlaysConfig) {
         AddContainerDialog(
             onDismissRequest = config.actions.onCloseAddContainerDialog,
             onSelectType = { type ->
-                // "Widgets" opens the widget picker; the group comes with the widget picked (widgets-refactor RF-02).
+                // "Widgets" opens the widget picker; the group comes with the widget picked.
                 if (type == LauncherItemType.WIDGET_LIST) {
                     config.actions.onAddWidgetGroup()
                     config.actions.onCloseAddContainerDialog()

@@ -39,7 +39,7 @@ import org.robolectric.annotation.Config
 /**
  * Expanded, the font and palette pickers reach the ceiling of the overlay (RF-F1 to RF-F3, D-03), on a phone-sized
  * screen where the catalog is shorter than the ceiling. The clock pages and the pickers with the mini-home stop below
- * their pinned preview instead (clock-round-14 RF-03, D-10 B); the color mode, with no preview, still reaches 0.9.
+ * their pinned preview instead; the color mode, with no preview, still reaches 0.9.
  */
 @OptIn(ExperimentalTestApi::class)
 @RunWith(RobolectricTestRunner::class)
@@ -68,7 +68,7 @@ class PickerSheetsExpandedHeightTest {
     }
 
     /**
-     * A sheet with a preview pins it (clock-round-14 RF-03, D-10 B): expanded, it stops 16 dp below the preview (the
+     * A sheet with a preview pins it: expanded, it stops 16 dp below the preview (the
      * clock, the mini-home), never above the 0.9 ceiling, and the preview is still on screen.
      */
     private fun assertStopsBelowThePreview(fraction: Float) {
@@ -80,7 +80,7 @@ class PickerSheetsExpandedHeightTest {
         composeTestRule.onNodeWithTag(OVERLAY_PREVIEW_TAG).assertIsDisplayed()
     }
 
-    /** The clock editor open on its "Clock font" page (clock-round-11 RF-05). */
+    /** The clock editor open on its "Clock font" page. */
     @Composable
     private fun ClockFontSheet() {
         EditClockOverlay(

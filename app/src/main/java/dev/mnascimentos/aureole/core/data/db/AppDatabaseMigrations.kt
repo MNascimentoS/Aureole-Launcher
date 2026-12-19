@@ -28,7 +28,7 @@ val MIGRATION_3_4 = object : Migration(VERSION_WITH_QUICK_BUTTONS, VERSION_WITH_
 }
 
 /**
- * Version 5 gives each app & folder group its two colors and its item spacing (grupo-apps-pastas RF-E3, RF-D3):
+ * Version 5 gives each app & folder group its two colors and its item spacing:
  * the old background switch becomes the background color ([migratedContainerColors]), so every group keeps its look.
  */
 val MIGRATION_4_5 = object : Migration(VERSION_WITH_FOLDER_STYLE, VERSION_WITH_GROUP_COLORS) {

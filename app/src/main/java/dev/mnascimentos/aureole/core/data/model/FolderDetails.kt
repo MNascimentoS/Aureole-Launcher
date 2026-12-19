@@ -3,7 +3,7 @@ package dev.mnascimentos.aureole.core.data.model
 import dev.mnascimentos.aureole.core.designsystem.palette.ThemeColorRef
 
 /**
- * What the folder form edits: the name and how the folder looks on the home (pasta-form RF-08 to RF-10). The
+ * What the folder form edits: the name and how the folder looks on the home. The
  * apps of the folder are not part of it.
  */
 data class FolderDetails(

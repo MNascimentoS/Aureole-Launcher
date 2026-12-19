@@ -41,9 +41,9 @@ import kotlinx.coroutines.delay
 private const val ANIMATION_DURATION_MS = 300L
 
 /**
- * "Customize group" (grupo-apps-pastas Part B): one sheet like the clock's, with the group drawn above it as on the
- * home, the tabs Items / Layout / Appearance at its foot and pages in their place (D-03, D-04). No save button: it
- * closes by dragging, back or a tap outside, and saves the group as it closes (RF-B5, D-13). The first group shows
+ * "Customize group": one sheet like the clock's, with the group drawn above it as on the
+ * home, the tabs Items / Layout / Appearance at its foot and pages in their place. No save button: it
+ * closes by dragging, back or a tap outside, and saves the group as it closes. The first group shows
  * three tips (Part F).
  */
 @Composable
@@ -73,7 +73,7 @@ fun EditContainerScreen(
             tips.onTabSelected(tab)
         }
         val removal = rememberGroupRemoval(state, effectiveUiState.isLeftHandedMode)
-        // The tab bar shrinks and fades with the tabs when a color page slides in (clock-round-11 RF-08).
+        // The tab bar shrinks and fades with the tabs when a color page slides in.
         val tabBar = rememberSheetTabBarState(isOnTabs = nav.page !is GroupSheetPage.Color)
         val bar = GroupBottomBarParams(nav, state, removal.bar, tips, tabBar)
         val baseConfig = groupBaseConfig(

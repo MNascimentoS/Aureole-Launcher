@@ -7,7 +7,7 @@ import kotlin.random.Random
 const val PREVIEW_APPS = 3
 
 /**
- * What the previews with app icons draw (customize-hub-changes RF-05).
+ * What the previews with app icons draw.
  *
  * @property apps The apps drawn from the installed ones: up to [PREVIEW_APPS], never a fake one (D-04 C).
  * @property folderIcon Key of the icon of the preview's folder, drawn from the folder icons.

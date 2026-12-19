@@ -15,12 +15,12 @@ fun previewFitScale(widthDp: Float, heightDp: Float, roomWidthDp: Float, roomHei
 /**
  * Most the editor preview grows next to its sheet: one and a half times its size on the home. A card of the home
  * still fills the column (274 dp to 386 dp is 1.41 times), and a clock without a card, which is only text, does not
- * take the whole column and look oversized (clock-round-13 D-15).
+ * take the whole column and look oversized.
  */
 const val PREVIEW_MAX_GROWTH = 1.5f
 
 /**
- * Scale of the editor preview next to its sheet (landscape, clock-round-13 RF-12, D-10 B): the visible part of the
+ * Scale of the editor preview next to its sheet (landscape): the visible part of the
  * component, [widthDp] × [heightDp], grows to the width of the room, keeping its proportion, never taller than the
  * room and never past [PREVIEW_MAX_GROWTH]; it shrinks when it does not fit. A room with no bound in one direction
  * does not limit it; with none at all, the real size.

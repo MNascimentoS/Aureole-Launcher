@@ -36,7 +36,7 @@ data class HomeMiniatureFrame(val screen: DpSize, val scale: Float) {
 
 /**
  * The miniature for a [window] with [maxWidth] to draw in: the home of the other orientation, which is the one that
- * fits the room there is (preview-home-real D-01, D-02). A phone standing up has a lying space above the sheet and
+ * fits the room there is. A phone standing up has a lying space above the sheet and
  * shows the landscape home; lying down, the space beside the sheet is tall and shows the portrait home.
  */
 fun homeMiniatureFrame(window: DpSize, maxWidth: Dp): HomeMiniatureFrame {

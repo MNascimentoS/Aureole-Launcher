@@ -12,7 +12,7 @@ import dev.mnascimentos.aureole.feature.secretgame.model.SecretTapCounter
 
 /**
  * Opens the game like the 5th tap: strong vibration, [SecretGameHostState.open], then [onOpened] (open sound and
- * "played"). Shared by the 5 taps and by Play in the best score popup (`jogo-secreto-play-nuvens` RF-01).
+ * "played"). Shared by the 5 taps and by Play in the best score popup.
  */
 fun SecretGameHostState.openWithFeedback(haptic: HapticFeedback, onOpened: () -> Unit) {
     haptic.performHapticFeedback(HapticFeedbackType.LongPress)

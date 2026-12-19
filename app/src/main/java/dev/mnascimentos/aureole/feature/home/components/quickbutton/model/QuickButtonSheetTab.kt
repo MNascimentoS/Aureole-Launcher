@@ -10,14 +10,14 @@ import dev.mnascimentos.aureole.core.data.model.QuickButtonAppearance
 import dev.mnascimentos.aureole.core.data.model.QuickButtonModel
 import dev.mnascimentos.aureole.core.data.model.ShortcutType
 
-/** The two tabs of the quick button sheet (botao-rapido RF-03): the icon catalog and the colors. */
+/** The two tabs of the quick button sheet: the icon catalog and the colors. */
 internal enum class QuickButtonSheetTab { ICON, COLORS }
 
 /** The color the "Icon color | Background color" control edits. The stroke color has its own picker. */
 internal val QUICK_BUTTON_COLOR_TARGETS: List<QuickButtonColorTarget> =
     listOf(QuickButtonColorTarget.ICON, QuickButtonColorTarget.BACKGROUND)
 
-/** Contrast ratio under which the preview warns that the icon is hard to see (botao-rapido RF-06). */
+/** Contrast ratio under which the preview warns that the icon is hard to see. */
 internal const val LOW_CONTRAST_RATIO = 3.0
 
 private const val LUMINANCE_OFFSET = 0.05f
@@ -41,7 +41,7 @@ internal fun isLowContrast(icon: Color, background: Color): Boolean {
 }
 
 /**
- * Name of the button (botao-rapido RF-01): what was typed, trimmed, or else [fallback], the name of the click action
+ * Name of the button: what was typed, trimmed, or else [fallback], the name of the click action
  * (the app name when the click opens an app). It is the TalkBack description and, with "Show name", the home label.
  */
 internal fun QuickButtonAppearance.resolvedName(fallback: String): String =

@@ -66,7 +66,7 @@ fun landscapeWidgetCardWidth(rowWidth: Float, margin: Float, maxCardHeight: Floa
     return minOf(byWidth, byHeight)
 }
 
-/** Width, in dp, of the ‹ › move buttons over the edges of the selected card; 48 dp tall (widgets-refactor RF-05). */
+/** Width, in dp, of the ‹ › move buttons over the edges of the selected card; 48 dp tall. */
 const val WIDGET_CARD_ARROW_WIDTH_DP = 40
 
 /** Test tags of the ‹ and › over the selected card. */

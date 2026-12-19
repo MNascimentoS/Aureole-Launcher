@@ -27,7 +27,7 @@ import dev.mnascimentos.aureole.core.designsystem.theme.AureoleDS
  * Width, in dp, of the text the clock [config] writes in a card of [size] on the home ([hasFreeHeight]: the list
  * header, whose height follows its lines): its widest line, message, time or date, at the sizes the card gives them.
  * Time and date are measured over every hour, weekday and month, so the width does not move with the clock. The
- * editor preview of a clock without a card grows this text to its column (clock-round-13 RF-12).
+ * editor preview of a clock without a card grows this text to its column.
  */
 @Composable
 internal fun rememberClockTextWidthDp(config: ResolvedClockConfig, size: DpSize, hasFreeHeight: Boolean): Float {

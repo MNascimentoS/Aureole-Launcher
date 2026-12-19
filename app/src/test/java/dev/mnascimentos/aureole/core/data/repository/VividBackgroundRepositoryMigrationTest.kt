@@ -13,7 +13,7 @@ import org.robolectric.RobolectricTestRunner
 
 private const val OTHER_COLOR = 0xFF112233.toInt()
 
-/** The one-time migration of a background saved from the removed "Vivid" swatches (RF-03 of polimento-ui). */
+/** The one-time migration of a background saved from the removed "Vivid" swatches. */
 @RunWith(RobolectricTestRunner::class)
 class VividBackgroundRepositoryMigrationTest {
 

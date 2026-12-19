@@ -3,7 +3,7 @@ package dev.mnascimentos.aureole.core.designsystem.utils
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
-/** The corners of an outline around a component (customize-screen-refactor D-41). */
+/** The corners of an outline around a component. */
 class OutsetCornerTest {
 
     @Test

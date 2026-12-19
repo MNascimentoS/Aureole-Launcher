@@ -10,7 +10,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 
-/** The opening of a sheet only moves on by what was seen (customize-screen-refactor D-40). */
+/** The opening of a sheet only moves on by what was seen. */
 @RunWith(RobolectricTestRunner::class)
 class SheetOpeningTest {
 

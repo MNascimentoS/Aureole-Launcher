@@ -126,7 +126,7 @@ private fun WidgetSelectorContent(
             .clickable(enabled = false) {}
     ) {
         if (state.isLoading) {
-            // Never an empty screen with a spinner (onboarding-redesenho RF-C4): skeleton rows under the search.
+            // Never an empty screen with a spinner: skeleton rows under the search.
             Box(modifier = Modifier.weight(1f)) {
                 AppListSkeletonComponent(modifier = Modifier.padding(horizontal = AureoleDS.dimens.large))
                 WidgetGroupList(

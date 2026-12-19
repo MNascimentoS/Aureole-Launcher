@@ -116,14 +116,14 @@ internal fun EditClockOverlay(
         actions.onUpdateClockCustomGreeting(it)
     }
     val pickers = EditClockPickerOpeners(
-        // The font page opens as the sheet is: expanded, the pinned clock still shows above it (clock-round-14 RF-04).
+        // The font page opens as the sheet is: expanded, the pinned clock still shows above it.
         onFont = { openPage = ClockSheetPage.Font },
         onColor = { openPage = ClockSheetPage.Color(it) }
     )
 
     val page = openPage
     val tabBar = rememberSheetTabBarState(isOnTabs = page == null)
-    // The color pages and the "Clock font" page replace the tabs inside this sheet (RF-E4, D-02; clock-round-11 RF-05).
+    // The color pages and the "Clock font" page replace the tabs inside this sheet (RF-E4, D-02).
     Box(modifier = modifier.fillMaxSize()) {
         AureoleEditOverlay(
             onDismissRequest = { isVisible = false },
@@ -152,7 +152,7 @@ internal fun EditClockOverlay(
                         params = options.pagerParams(clockState, actions, greeting, pickers),
                         pageHeights = pageHeights,
                         onColorPicked = { role, picked ->
-                            // Applied at once; the page stays open, the system back goes back (clock-round-10 D-13).
+                            // Applied at once; the page stays open, the system back goes back.
                             clockColorUpdate(actions, role)(picked)
                         }
                     )
@@ -179,7 +179,7 @@ private fun clockOverlayConfig(
     hasTabBottomBar = true,
     // No save button (D-06): the sheet closes by dragging, so the handle shows when a release would close it.
     showsDismissFeedback = true,
-    // Next to the preview the sheet stays narrow, so the clock grows in its column (clock-round-13 D-11 B).
+    // Next to the preview the sheet stays narrow, so the clock grows in its column.
     host = OverlayHostSpec(sideBySideMaxSheetWidth = AureoleDS.dimens.sideSheetMaxWidth),
     // The pages end with this margin before the tab bar: alone it does not make the sheet expand (D-19).
     contentEndMargin = AureoleDS.dimens.fadingEdge
@@ -239,7 +239,7 @@ private fun rememberClockPagerState(initialTab: ClockTab): PagerState {
  * The clock being edited, drawn as on the home (RF-B5): at the size it has there, shrunk if it does not fit above
  * the sheet, with the real glass opacity (RF-B6). Next to the sheet (landscape) it grows instead, to the width of its
  * column less 16 dp on each side and no taller than the column: the card, or the text of a clock without a card, which
- * is all that shows of it (clock-round-13 RF-12). Never measured yet: it fills the width, as before.
+ * is all that shows of it. Never measured yet: it fills the width, as before.
  */
 @Composable
 internal fun EditClockPreviewCard(
@@ -258,7 +258,7 @@ internal fun EditClockPreviewCard(
         contentAlignment = Alignment.Center
     ) {
         // The list header clock (no id) has a free height on the home: no cap, so a bigger text size grows the preview
-        // as it grows the home (clock-round-10-2 RF-07).
+        // as it grows the home.
         val hasFreeHeight = uiState.editingClockId == null
         val clockModifier = homeSize?.let { size ->
             val fit = if (isSideBySide) {

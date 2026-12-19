@@ -1,7 +1,7 @@
 package dev.mnascimentos.aureole.core.data.model
 
 /**
- * The ready-made layouts the welcome offers (onboarding-redesenho RF-F1, D-13). The names are persisted with the
+ * The ready-made layouts the welcome offers. The names are persisted with the
  * onboarding progress (`onboarding_applied_preset`): never rename.
  */
 enum class LayoutPreset { MINIMAL, PRODUCTIVE, WIDGETS }

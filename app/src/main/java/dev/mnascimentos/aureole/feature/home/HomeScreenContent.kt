@@ -97,7 +97,7 @@ internal fun MainHomeLayout(
     val isLandscape = configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
     val currentLimits = getGridLimits(configuration.orientation)
     val currentItems = getGridItemsForOrientation(isLandscape, uiState)
-    // Landscape: the top space goes to the camera side (clock-round-13 RF-01); the miniature has no camera.
+    // Landscape: the top space goes to the camera side; the miniature has no camera.
     val homeEdges = homeEdges(isLandscape).let { if (uiState.isMiniature) it.forMiniature() else it }
 
     Box(modifier = Modifier.fillMaxSize()) {
@@ -112,7 +112,7 @@ internal fun MainHomeLayout(
                 .homeGridPadding(homeEdges.padding, bottom = AureoleDS.dimens.xSmall)
         ) { item ->
             // Only the item a step just added gets the dashed highlight and its chip, until the next step or the
-            // list opens (onboarding-redesenho RF-D1, RF-D3).
+            // list opens.
             val isNewItem = item.id == uiState.onboarding.highlightedItemId
             Box(modifier = Modifier.fillMaxSize().onboardingNewItemOutline(isNewItem)) {
                 GridItemContent(

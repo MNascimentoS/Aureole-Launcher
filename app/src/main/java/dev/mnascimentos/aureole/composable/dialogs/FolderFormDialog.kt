@@ -36,7 +36,7 @@ import dev.mnascimentos.aureole.core.designsystem.theme.AureoleLauncherTheme
 import dev.mnascimentos.aureole.core.designsystem.utils.AureolePreview
 
 /**
- * New / edit folder sheet (pasta-form): the folder is anchored above the sheet with its name pill under it (the
+ * New / edit folder sheet: the folder is anchored above the sheet with its name pill under it (the
  * name is typed there; a new folder opens with the keyboard), and the sheet holds, in one scroll, what the folder
  * shows (Icon | Letter | Emoji), its color and, when editing, "Delete folder" at the end. "All icons" swaps the
  * sheet content for the grid of every icon; back returns to the form. In landscape the overlay puts the folder on

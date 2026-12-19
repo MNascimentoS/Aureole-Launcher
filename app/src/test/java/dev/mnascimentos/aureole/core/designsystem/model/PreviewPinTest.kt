@@ -4,7 +4,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
 
-/** The pinned preview of the overlay and the ceiling it sets for the sheet below it (clock-round-14 RF-02, RF-03). */
+/** The pinned preview of the overlay and the ceiling it sets for the sheet below it. */
 class PreviewPinTest {
 
     @Test
@@ -106,7 +106,7 @@ class PreviewPinTest {
 
     @Test
     fun `fonts of different heights under one reserve give the sheet the same ceiling`() {
-        // clock-round-15 RF-01: the shortest and the tallest font, Medium, under the reserve of the tallest (150).
+        // The shortest and the tallest font, Medium, under the reserve of the tallest (150).
         val ceilings = listOf(120, 135, 150).map { fontHeight ->
             pinnedExpandedCeiling(
                 expandedPx = 0.9f * (914 - 24),
@@ -121,7 +121,7 @@ class PreviewPinTest {
 
     @Test
     fun `a taller reserve - a bigger text size - lowers the ceiling`() {
-        // clock-round-15 RF-03: Small to Large measures the fonts again, and the sheet may move.
+        // Small to Large measures the fonts again, and the sheet may move.
         fun ceilingFor(reserve: Int) = pinnedExpandedCeiling(
             expandedPx = 0.9f * (914 - 24),
             layoutHeightPx = 914,
@@ -133,7 +133,7 @@ class PreviewPinTest {
 
     @Test
     fun `under the reserve a shorter font sits right above the expanded sheet, the spare room on top`() {
-        // clock-round-15 D-02 A: the sheet at the ceiling of a 150 reserve, a 120 font.
+        // The sheet at the ceiling of a 150 reserve, a 120 font.
         val ceiling = pinnedExpandedCeiling(
             expandedPx = 0.9f * (914 - 24),
             layoutHeightPx = 914,

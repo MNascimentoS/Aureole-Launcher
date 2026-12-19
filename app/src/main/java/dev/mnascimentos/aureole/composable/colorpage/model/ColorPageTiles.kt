@@ -45,7 +45,7 @@ fun selectedCardColorTile(
 
 /**
  * Tiles of the grid of a card's color page, in order: "Theme" ([themeRef]), "Current" when the saved color is in no
- * palette, and every palette, as on the text page, so a palette keeps its place (clock-round-10-2 RF-14). "None" is
+ * palette, and every palette, as on the text page, so a palette keeps its place. "None" is
  * not in the grid: the page draws it on its own line above it (D-18 B).
  */
 fun cardColorTiles(

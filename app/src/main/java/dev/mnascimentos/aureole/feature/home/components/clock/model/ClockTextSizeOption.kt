@@ -10,7 +10,7 @@ import dev.mnascimentos.aureole.composable.clock.model.timeIsShrunk
 import dev.mnascimentos.aureole.core.data.model.ClockLine
 import dev.mnascimentos.aureole.core.data.model.ClockTextSize
 
-/** A text size of the clock, in the order of the segmented control of "Text size" (clock-round-10-2 RF-06). */
+/** A text size of the clock, in the order of the segmented control of "Text size". */
 enum class ClockTextSizeOption(val size: ClockTextSize, @StringRes val labelRes: Int) {
     SMALL(ClockTextSize.SMALL, R.string.home_clock_text_size_small),
     MEDIUM(ClockTextSize.MEDIUM, R.string.home_clock_text_size_medium),
@@ -23,7 +23,7 @@ enum class ClockTextSizeOption(val size: ClockTextSize, @StringRes val labelRes:
 }
 
 /**
- * The room the edited clock has on the home, for the "No room to grow" notice (clock-round-10-2 RF-10).
+ * The room the edited clock has on the home, for the "No room to grow" notice.
  *
  * @property size Size of the clock on the home; null while it was never measured (no notice then).
  * @property hasFreeHeight The clock of the list header (no grid item id): its height follows its lines, so only the
@@ -52,8 +52,8 @@ data class ClockTimeText(
 
 /**
  * Whether the editor shows "No room to grow" under "Text size": Large is picked and the clock, in [room], cannot
- * reach 120% of the ceiling (clock-round-10-2 D-10 B); or, at any size, the time in its font does not fit the card
- * at the size picked and the card shrinks it to fit (clock-round-13 RF-05, D-05 B), by the same rule the card uses
+ * reach 120% of the ceiling; or, at any size, the time in its font does not fit the card
+ * at the size picked and the card shrinks it to fit, by the same rule the card uses
  * ([timeIsShrunk]). Never without a measured size.
  */
 fun showsNoRoomToGrow(

@@ -41,7 +41,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 /**
- * Every sheet with a preview pins it (clock-round-14 RF-07, D-01 C): expanded, the preview is still in sight and the
+ * Every sheet with a preview pins it: expanded, the preview is still in sight and the
  * sheet stops 16 dp below it. A sheet that turns the pin off keeps the fade of today.
  */
 @OptIn(ExperimentalTestApi::class)

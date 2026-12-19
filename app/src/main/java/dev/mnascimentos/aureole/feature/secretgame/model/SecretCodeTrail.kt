@@ -31,7 +31,7 @@ val SecretCodeColumns = listOf(
 /**
  * Velocidade média de subida das pontas do código, em larguras do rosto por segundo (~0,79): linhas/s × passo
  * médio da linha, sobre as colunas e as [SecretGameDrawing.CODE_DROPS] gotas de cada. As nuvens do Aislan sobem
- * nela (`jogo-secreto-play-nuvens` RF-03, D-03 = A).
+ * nela (D-03 = A).
  */
 fun secretCodeRiseSpeed(): Float = CODE_RISE_SPEED
 

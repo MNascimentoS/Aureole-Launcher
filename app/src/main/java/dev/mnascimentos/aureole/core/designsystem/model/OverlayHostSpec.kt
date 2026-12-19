@@ -16,7 +16,7 @@ import androidx.compose.ui.unit.Dp
  * the settings it would only lead back to where the person already is.
  * @property sideBySideMaxSheetWidth Widest the sheet gets next to its preview (landscape); the preview takes the
  * rest. Unspecified: [maxSheetWidth], or the settings width. The clock and the group set it so their preview column
- * grows (clock-round-13 RF-12, D-11 B).
+ * grows.
  */
 data class OverlayHostSpec(
     val maxSheetWidth: Dp = Dp.Unspecified,

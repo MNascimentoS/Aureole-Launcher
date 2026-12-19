@@ -70,7 +70,7 @@ internal fun SettingsSheetContent(
 }
 
 /**
- * [content] por cima de [behind] borrado, com um só scrim entre os dois, como o `Sobre` (settings-preview RF-02):
+ * [content] por cima de [behind] borrado, com um só scrim entre os dois, como o `Sobre`:
  * a tela de onde [content] é aberto aparece atrás dele. [content] não desenha scrim próprio.
  */
 @Composable

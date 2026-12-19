@@ -33,7 +33,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 /**
- * With the clock editor expanded, picking a font does not move the sheet (clock-round-15 RF-01, RF-06): the clock
+ * With the clock editor expanded, picking a font does not move the sheet: the clock
  * keeps the room of the tallest font above it, 16 dp above the sheet (D-02 A). A bigger text size is a bigger clock,
  * and moves it (RF-03); back to rest the sheet is where it was.
  *

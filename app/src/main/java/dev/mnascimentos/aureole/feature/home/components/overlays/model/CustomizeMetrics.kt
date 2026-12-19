@@ -7,7 +7,7 @@ object CustomizeMetrics {
     /** Minimum height of a row of the Customize sheet ("Grupos" card of print 08). */
     val ROW_MIN_HEIGHT = 70.dp
 
-    /** Height of the "See details" link of a hub card (hub-widgets RF-13). */
+    /** Height of the "See details" link of a hub card. */
     val CARD_LINK_HEIGHT = 40.dp
 
     /** Name and sentence of a hub card: one line by design, a second one before cutting (RF-16). */
@@ -23,10 +23,10 @@ object CustomizeMetrics {
     const val POPUP_EDGE_ALPHA = 0.22f
     const val PREVIEW_OUTLINE_ALPHA = 0.14f
 
-    /** Alpha of the fill of the size badge of a hub card, under its `onSurfaceMedium` text (customize-hub-changes). */
+    /** Alpha of the fill of the size badge of a hub card, under its `onSurfaceMedium` text. */
     const val SIZE_BADGE_ALPHA = 0.2f
 
-    /** Alpha of the flat `onSurfaceMedium` outline of a hub card (customize-hub-changes D-01 B). */
+    /** Alpha of the flat `onSurfaceMedium` outline of a hub card. */
     const val CARD_BORDER_ALPHA = 0.18f
 
     /** The glow behind the title of the hub: alpha of its `outline` centre and its radius at rest (RF-09, D-11 D). */

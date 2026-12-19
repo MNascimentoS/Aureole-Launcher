@@ -25,7 +25,7 @@ import dev.mnascimentos.aureole.feature.home.components.onboarding.model.Onboard
 import dev.mnascimentos.aureole.feature.home.components.overlays.model.CustomizeMetrics
 
 /**
- * What sits behind the title and the grid of the widget hub (customize-hub-changes RF-09, D-11 D): the stars of the
+ * What sits behind the title and the grid of the widget hub: the stars of the
  * welcome and its radial glow in the theme's `outline`, centred on the title at [glowCenterY] from the top. It does not
  * scroll with the grid. The glow pulses and the stars twinkle in the times of the welcome; with the animations off
  * both stand still.

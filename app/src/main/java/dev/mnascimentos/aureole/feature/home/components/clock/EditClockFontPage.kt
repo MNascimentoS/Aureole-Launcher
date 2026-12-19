@@ -32,9 +32,9 @@ import dev.mnascimentos.aureole.feature.home.model.MainUiState
 import dev.mnascimentos.aureole.feature.home.model.createDefaultHomeScreenActions
 
 /**
- * The "Clock font" page of the clock editor, shown in the sheet itself in place of the tabs (clock-round-11 RF-05):
+ * The "Clock font" page of the clock editor, shown in the sheet itself in place of the tabs:
  * "Launcher font" first, the time in [uiState]'s format written in each font ([nowMillis]), the "Clock weight" switch
- * (RF-05, D-04 A) and the "Text size" (clock-round-10-2 RF-06), with its "No room to grow" notice (RF-10). Every
+ * (RF-05, D-04 A) and the "Text size", with its "No room to grow" notice (RF-10). Every
  * choice goes straight to [actions] (auto-save, like the rest of the editor), so the preview shows it at once, and
  * the page stays open.
  */

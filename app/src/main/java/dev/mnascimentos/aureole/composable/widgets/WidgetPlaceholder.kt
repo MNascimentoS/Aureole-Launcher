@@ -25,7 +25,7 @@ private const val PREVIEW_SIZE_IN_ICONS = 4
 
 /**
  * A box where a widget is, with the corners of a widget and the "Widgets" label: the miniature of the home shows it
- * in place of the widget itself, whose view can only be in one place (preview-home-real D-03).
+ * in place of the widget itself, whose view can only be in one place.
  */
 @Composable
 fun WidgetPlaceholder(modifier: Modifier = Modifier) {

@@ -18,7 +18,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** The group sheet changes the draft through these (grupo-apps-pastas RF-C3 to RF-C6, RF-E3); plain JVM. */
+/** The group sheet changes the draft through these; plain JVM. */
 class EditContainerStateGroupTest {
 
     private fun state(items: List<ContainerItemEntity> = emptyList(), folders: List<AppFolder> = emptyList()) =

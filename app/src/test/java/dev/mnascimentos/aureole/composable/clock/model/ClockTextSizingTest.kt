@@ -7,7 +7,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** Text size of the clock over the size the card gives it (clock-round-10-2 RF-07, RF-10, D-09 A, D-10 B). */
+/** Text size of the clock over the size the card gives it. */
 class ClockTextSizingTest {
 
     private val full = ClockLayout.MSG_TIME_DATE.lines

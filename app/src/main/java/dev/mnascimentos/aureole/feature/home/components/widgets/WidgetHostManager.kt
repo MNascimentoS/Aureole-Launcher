@@ -107,7 +107,7 @@ class WidgetHostManager(
         viewModel.setPendingWidgetId(-1)
     }
 
-    /** Until it is shown, the provider gets the size it asks for (widgets-refactor RF-07). */
+    /** Until it is shown, the provider gets the size it asks for. */
     private fun updateWidgetOptions(widgetId: Int, provider: AppWidgetProviderInfo?) {
         if (provider == null) return
         // The info has pixels; the provider expects dp.
@@ -117,8 +117,8 @@ class WidgetHostManager(
     }
 
     /**
-     * Opens the configuration screen of the widget [widgetId] again, from the "Widgets" editor (widgets-refactor
-     * RF-08); the widget updates itself when it is done. Nothing happens when the screen cannot open.
+     * Opens the configuration screen of the widget [widgetId] again, from the "Widgets" editor; the widget updates
+     * itself when it is done. Nothing happens when the screen cannot open.
      */
     fun reconfigureWidget(activity: Activity, widgetId: Int) {
         try {

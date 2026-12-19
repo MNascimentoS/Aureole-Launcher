@@ -8,7 +8,7 @@ import org.junit.Test
 
 private val BOUNDS = SheetBounds(restMaxPx = 600f, expandedPx = 900f)
 
-/** The sheet tells when a release would close it (relogio-home-sheet RF-D8). */
+/** The sheet tells when a release would close it. */
 class SheetDismissFeedbackTest {
 
     private var armedCount = 0

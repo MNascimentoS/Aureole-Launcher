@@ -14,7 +14,7 @@ private const val ADD_BUTTON_ID = "example_add"
 private val EXAMPLE_FAVORITES = listOf("com.example.phone", "com.example.messages", "com.example.camera")
 
 /**
- * A home de exemplo dos screenshots, perto da do aparelho (home-preview RF-03, D-05): relógio, "Add widget", 3
+ * A home de exemplo dos screenshots, perto da do aparelho: relógio, "Add widget", 3
  * favoritos, Browser e Settings em "All apps" e, à direita, o grupo de atalhos com Browser, Camera, o botão de
  * adicionar e a pasta "Work". A grade é a padrão (`GridDefaults`) da orientação e da mão pedidas.
  */

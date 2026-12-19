@@ -28,8 +28,8 @@ import dev.mnascimentos.aureole.feature.home.model.MainUiState
 import kotlinx.coroutines.launch
 
 /**
- * The header of a page of the editor (RF-E4, clock-round-11 RF-05): "Text color", "Card color" or "Clock font", no
- * subtitle and no back arrow (clock-round-10 RF-14, D-13 A). The system back ([onBack]) returns to the tab; dragging
+ * The header of a page of the editor (RF-E4): "Text color", "Card color" or "Clock font", no
+ * subtitle and no back arrow. The system back ([onBack]) returns to the tab; dragging
  * down or tapping outside still closes the editor ([onClose]).
  */
 @Composable
@@ -62,8 +62,8 @@ internal fun clockColorUpdate(actions: HomeScreenActions, role: ComponentColorRo
 }
 
 /**
- * The bottom bar under the tabs: on a page the tab bar shrinks and fades out with the tabs ([tabBar], clock-round-11
- * RF-07), then the sheet has none, as the color page always did (RF-E5).
+ * The bottom bar under the tabs: on a page the tab bar shrinks and fades out with the tabs ([tabBar]), then the sheet
+ * has none, as the color page always did (RF-E5).
  */
 internal fun clockBottomBar(
     tabBar: MutableTransitionState<Boolean>,
@@ -77,8 +77,8 @@ internal fun clockBottomBar(
 }
 
 /**
- * The sheet content: the page open ([page]: a color page, RF-E4, or "Clock font", clock-round-11 RF-05), else the
- * tabs, whose measured heights go to [pageHeights] (clock-round-10 RF-21).
+ * The sheet content: the page open ([page]: a color page, RF-E4, or "Clock font"), else the
+ * tabs, whose measured heights go to [pageHeights].
  */
 @Composable
 internal fun EditClockSheetBody(
@@ -90,7 +90,7 @@ internal fun EditClockSheetBody(
 ) {
     // Outlives the pages, so coming back to the tabs keeps the height of the session (RF-C2).
     val sessionTallest = remember { IntArray(1) }
-    // The page slides in over the tabs and back, as in Settings (clock-round-11 RF-07, D-06 A).
+    // The page slides in over the tabs and back, as in Settings.
     SheetPageSwitch(page = page, isOnTabs = { it == null }) { shown ->
         when (shown) {
             is ClockSheetPage.Color -> EditClockColorPage(

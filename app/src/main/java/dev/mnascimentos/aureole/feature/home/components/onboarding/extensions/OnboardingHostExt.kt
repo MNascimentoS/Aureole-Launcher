@@ -39,8 +39,7 @@ val OnboardingUiState.isChecklistMinimized: Boolean
     get() = stage == OnboardingStage.CHECKLIST && !isChecklistExpanded && activePicker == null && !isHomePeeking
 
 /**
- * The home shows alone after a task, with the pill in its place (the peek bubble is gone, onboarding-redesenho
- * RF-D2) until the list comes back.
+ * The home shows alone after a task, with the pill in its place (the peek bubble is gone) until the list comes back.
  */
 val OnboardingUiState.isHomePeekShown: Boolean
     get() = stage == OnboardingStage.CHECKLIST && isHomePeeking && activePicker == null && pendingTask == null

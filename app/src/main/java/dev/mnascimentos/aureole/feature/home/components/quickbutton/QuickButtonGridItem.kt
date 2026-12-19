@@ -59,7 +59,7 @@ fun QuickButtonGridItem(
 
     val backgroundColor = model.appearance.backgroundColor.resolve(AureoleDS.colors)
 
-    // The name (or the click action) is what TalkBack reads for the button (botao-rapido RF-01).
+    // The name (or the click action) is what TalkBack reads for the button.
     val name = model.displayTitle(appInfo?.label)
 
     val baseModifier = modifier

@@ -42,7 +42,7 @@ private const val HALO_START_PROGRESS = 0.86f
 private const val TEXT_FADE_PORTION = 0.15f
 
 /**
- * "All set" (onboarding-redesenho RF-D5, D-18): over a light scrim with no strong blur, the halo closes its circle
+ * "All set": over a light scrim with no strong blur, the halo closes its circle
  * inside a solid card with the message, and particles burst from the center. Leaves after
  * [OnboardingMotionSpec.CELEBRATION_MS] (~2.4 s), or at a tap anywhere; the host fades it out.
  */

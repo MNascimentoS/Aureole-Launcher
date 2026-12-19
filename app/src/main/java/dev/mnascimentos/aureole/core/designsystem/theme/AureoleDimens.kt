@@ -61,7 +61,7 @@ data class AureoleDimens(
     val iconLarge: Dp = 24.dp,
     val iconXLargeSmall: Dp = 26.dp,
     val iconXLargeMedium: Dp = 28.dp,
-    /** Color dot of a color row, centered in the 36 dp icon column (`clock-round-11` D-03). */
+    /** Color dot of a color row, centered in the 36 dp icon column. */
     val iconXLargeDot: Dp = 32.dp,
     val iconXLarge: Dp = 36.dp,
     val iconHuge: Dp = 40.dp,

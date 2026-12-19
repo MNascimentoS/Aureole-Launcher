@@ -25,7 +25,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 
-/** The hold of the home (customize-screen-refactor RF-15, RF-16): tap, menu, Customize, cancel and empty spot. */
+/** The hold of the home: tap, menu, Customize, cancel and empty spot. */
 @RunWith(RobolectricTestRunner::class)
 class HomeHoldGestureTest {
 

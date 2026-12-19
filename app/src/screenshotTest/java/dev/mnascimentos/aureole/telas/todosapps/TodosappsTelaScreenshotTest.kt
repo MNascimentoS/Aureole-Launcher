@@ -110,8 +110,7 @@ private fun PadraoScreenshotTest() = DrawerCase(
 /**
  * Cantos retos.
  *
- * Com o raio 0 do "Cartões e vidro", o "Aureole settings" no fim fica quadrado como os ícones de app
- * (general-changes-home RF-01).
+ * Com o raio 0 do "Cartões e vidro", o "Aureole settings" no fim fica quadrado como os ícones de app.
  *
  * @en Straight corners
  */
@@ -162,7 +161,7 @@ private fun AlfabetoScreenshotTest() = DrawerHeldOnLetter(letter = 'P')
 /**
  * Gaveta puxada.
  *
- * A home com a gaveta a meio caminho de um swipe up: a gaveta sobe, a home escurece e encolhe (gestos-swipe RF-04).
+ * A home com a gaveta a meio caminho de um swipe up: a gaveta sobe, a home escurece e encolhe.
  *
  * @en Pulled drawer
  */

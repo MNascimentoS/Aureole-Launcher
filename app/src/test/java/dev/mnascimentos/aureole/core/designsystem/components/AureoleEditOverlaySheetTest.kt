@@ -204,7 +204,7 @@ class AureoleEditOverlaySheetTest {
     }
 
     @Test
-    fun `the preview shows with no Preview label under it (clock-round-10 RF-08)`() {
+    fun `the preview shows with no Preview label under it`() {
         renderLazySheet(AureoleEditOverlayState())
 
         composeTestRule.onNodeWithText("Lazy Preview").assertIsDisplayed()

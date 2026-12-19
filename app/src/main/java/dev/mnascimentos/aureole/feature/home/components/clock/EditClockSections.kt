@@ -65,7 +65,7 @@ internal fun EditClockStyleSection(
             showsMessage = choice.layout.showsMessage,
             nowMillis = nowMillis,
             // No "Custom text" switch: the field is always there; typing makes the message the text, clearing it
-            // brings the greeting back (clock-round-11 D-10).
+            // brings the greeting back.
             text = if (choice.message == ClockMessage.CUSTOM) tempCustomGreeting else "",
             onTextChange = { text ->
                 onGreetingChange(text)
@@ -79,7 +79,7 @@ internal fun EditClockStyleSection(
 /**
  * Style › Message. With a layout that has no message the section stays on screen but disabled, as Format › Date: the
  * title and the field dimmed, the field not editable, and the notice "This layout doesn't show the message." above
- * it; the saved message is kept and shows in the field (clock-round-13 D-14, D-17 B).
+ * it; the saved message is kept and shows in the field.
  */
 @Composable
 private fun EditClockMessageSubsection(
@@ -91,7 +91,7 @@ private fun EditClockMessageSubsection(
     val dimmed = Modifier.alpha(if (showsMessage) 1f else EditClockMetrics.DISABLED_ALPHA)
     Column {
         Box(modifier = dimmed) { EditClockSectionHeader(title = stringResource(R.string.home_clock_message)) }
-        // The notice comes in and goes out with the motion of "No room to grow" (clock-round-13 D-07 C).
+        // The notice comes in and goes out with the motion of "No room to grow".
         AnimatedVisibility(visible = !showsMessage, enter = editClockPartEnter(), exit = editClockPartExit()) {
             EditClockNotice(
                 text = stringResource(R.string.home_clock_style_no_message),
@@ -125,7 +125,7 @@ internal fun EditClockAlignmentSection(
 
 /**
  * Style › "Change font": the same row as the settings, with the clock's font (and its bold) below the title.
- * [onOpenFontPicker] opens the "Clock font" page in the sheet (clock-round-11 RF-05).
+ * [onOpenFontPicker] opens the "Clock font" page in the sheet.
  */
 @Composable
 internal fun EditClockFontSection(uiState: MainUiState, onOpenFontPicker: () -> Unit) {
@@ -145,7 +145,7 @@ internal fun EditClockFontSection(uiState: MainUiState, onOpenFontPicker: () -> 
 
 /**
  * Name of the clock's font ("Launcher font", "Montserrat"), with "· Bold" when the bold switch is on and the text
- * size when it is not Medium ("Launcher font · Bold · Large", clock-round-10-2 RF-06).
+ * size when it is not Medium ("Launcher font · Bold · Large").
  */
 @Composable
 @ReadOnlyComposable
@@ -213,8 +213,8 @@ private fun EditClockDateSubsection(
 
 /**
  * A notice of the clock editor: the info icon (16 dp) and [text] ("This layout doesn't show the date.", and "No room
- * to grow…" under "Text size", clock-round-10-2 RF-10). The icon sits on the first line, centered on its height, so a
- * notice of two lines does not leave it floating between them (clock-round-13 RF-08, D-06 A).
+ * to grow…" under "Text size"). The icon sits on the first line, centered on its height, so a
+ * notice of two lines does not leave it floating between them.
  */
 @Composable
 internal fun EditClockNotice(text: String, modifier: Modifier = Modifier) {

@@ -4,7 +4,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
 /**
- * What a tip card shows (grupo-apps-pastas RF-F2): its [step] of [stepCount], [title], [text] and, when there is one,
+ * What a tip card shows: its [step] of [stepCount], [title], [text] and, when there is one,
  * the [actionLabel] of its button ([onAction]). [onSkip] ends every tip ("Skip tips").
  */
 data class TipCardContent(

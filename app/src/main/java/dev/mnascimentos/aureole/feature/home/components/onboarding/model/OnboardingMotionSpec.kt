@@ -61,7 +61,7 @@ object OnboardingMotionSpec {
     val CHECKLIST_MORPH_EASING = CubicBezierEasing(CHECKLIST_MORPH_EASE_X1, 0f, 0f, 1f)
     val CHECKLIST_MAX_WIDTH = 420.dp
 
-    // New item highlight (onboarding-redesenho RF-D1, D-01): a dashed outline ~6 dp outside the item draws itself in
+    // New item highlight: a dashed outline ~6 dp outside the item draws itself in
     // ~500 ms and then marches (one dash cycle per second); the chip sits on its top-start corner.
     const val NEW_ITEM_DRAW_MS = 500
     const val NEW_ITEM_MARCH_MS = 1000

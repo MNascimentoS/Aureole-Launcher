@@ -14,7 +14,7 @@ import dev.mnascimentos.aureole.feature.home.grid.model.GridItemSpec
 import dev.mnascimentos.aureole.feature.home.grid.model.shouldDropNewEmptyGroup
 
 /**
- * Widget hub › Clock (hub-widgets RF-19): the new clock opens its "Customize clock" sheet at once. Closing the sheet
+ * Widget hub › Clock: the new clock opens its "Customize clock" sheet at once. Closing the sheet
  * keeps the clock, with the default look when nothing changed. A full grid adds nothing and opens nothing.
  */
 fun HomeViewModel.addClockAndEdit() {
@@ -22,7 +22,7 @@ fun HomeViewModel.addClockAndEdit() {
 }
 
 /**
- * Widget hub › an item of [spec] (hub-widgets RF-21, RF-22, RF-25): it enters the home and its editor opens at once.
+ * Widget hub › an item of [spec]: it enters the home and its editor opens at once.
  * A scrolling group opens the sheet that edits one on the home, as a new group ([closeEditGridItem] takes it off if
  * it closes empty); a quick button opens its settings; a group of apps and folders already opens its own editor.
  */
@@ -42,7 +42,7 @@ private fun HomeViewModel.openNewScrollGroupEditor(id: String) {
 
 /**
  * Closes the grid item sheet. A scrolling group just added that is still empty leaves the home, with the "not
- * added" notice (hub-widgets RF-21, RF-23); one that got an item stays as it is.
+ * added" notice; one that got an item stays as it is.
  */
 fun HomeViewModel.closeEditGridItem() {
     val state = uiState.value
@@ -57,7 +57,7 @@ fun HomeViewModel.closeEditGridItem() {
 }
 
 /**
- * Says a group of apps and folders just added left the home because it closed empty (hub-widgets RF-22, RF-23);
+ * Says a group of apps and folders just added left the home because it closed empty;
  * "Try again" puts [item] back in its cell and opens its editor as a new group again.
  */
 internal fun HomeViewModel.showContainerNotAdded(item: LauncherItemState) {

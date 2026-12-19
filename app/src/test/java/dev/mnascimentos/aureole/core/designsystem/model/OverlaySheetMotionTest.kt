@@ -333,7 +333,7 @@ class OverlaySheetMotionTest {
     @Test
     fun `resettle keeps the measured rest height, so the preview stays and the sheet still bounces`() {
         // The clock sheet rests taller than its content (the tallest tab of the session): the rest height is the
-        // measured one, not the content's, or the sheet at rest reads as expanded (clock-round-13 RF-13).
+        // measured one, not the content's, or the sheet at rest reads as expanded.
         val motion = OverlaySheetMotion().apply { restHeight = 500f }
         motion.updateContentFullHeight(450f, BOUNDS, resettles = false)
         val controller = controller(motion, isExpanded = true)

@@ -15,7 +15,7 @@ import dev.mnascimentos.aureole.core.designsystem.utils.AureolePreview
 
 /**
  * The one tile for picking a component color, in the loose color picker and the color pages of the clock and the
- * group (clock-round-10-2 RF-13, D-17 A): a [PaletteChip] with the background and the name of its palette and the
+ * group: a [PaletteChip] with the background and the name of its palette and the
  * strip in the color it saves for [role]. "Theme" ([themeColor]) and "Current" take the background and the text of
  * the current theme, with the strip in their own color.
  */

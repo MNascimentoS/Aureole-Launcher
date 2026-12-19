@@ -7,13 +7,13 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 
-/** How long the title band takes to change color, in ms (a short transition, clock-round-10 RF-10). */
+/** How long the title band takes to change color, in ms (a short transition). */
 const val TITLE_BAND_TRANSITION_MS = 180
 
 /**
  * The band at the top of an overlay sheet, from its top edge to where its scrolling list starts: the handle, the
  * title and whatever is fixed between the title and the list (a switch, a divider, a grid label, a search). It
- * changes color, edge to edge, while the list has content scrolled up behind it (clock-round-10 RF-10, D-11 B,
+ * changes color, edge to edge, while the list has content scrolled up behind it (D-11 B,
  * D-20 A). The sheet hands it to its content ([LocalSheetTitleBand]); the scrolling list of the page in front
  * (`fadingEdges`) reports into it, so no sheet repeats the logic. One list owns it at a time: the last one that
  * reported, until it leaves.

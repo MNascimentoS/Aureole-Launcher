@@ -58,7 +58,7 @@ private class CloudLook(val style: Int, val size: Float, val dim: Float)
 /**
  * Nuvens do rastro do Aislan, de trás para a frente (a de cima e a maior primeiro): 4 ondas emendadas de 2 ou 3
  * nuvens sobem da base [length] larguras do rosto, na mesma velocidade das letras do código
- * ([secretCodeRiseSpeed], `jogo-secreto-play-nuvens` RF-03) em qualquer nível; cada nuvem nasce grande e diminui
+ * ([secretCodeRiseSpeed]) em qualquer nível; cada nuvem nasce grande e diminui
  * subindo, balança e some no topo. [seed] = id do rosto, [timeS] = relógio do jogo em segundos (pausa congela). O
  * sorteio de cada nuvem (estilo, tamanho, posição e quanto ela fica apagada) só muda quando ela some.
  */

@@ -31,7 +31,7 @@ class OverlaySheetBoundsFactoryTest {
     }
 
     @Test
-    fun `the end margin of the content adds to the fit slack (clock-round-13 D-19)`() {
+    fun `the end margin of the content adds to the fit slack`() {
         val bounds = sheetBoundsFor(
             density,
             screenHeightPx = 1000f,

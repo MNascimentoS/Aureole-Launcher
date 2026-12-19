@@ -81,7 +81,7 @@ internal fun ClockHeaderContent(params: ClockHeaderContentParams) {
     }
 }
 
-/** The lines of the clock, top to bottom, at the same visible distance from each other (clock-round-13 D-16). */
+/** The lines of the clock, top to bottom, at the same visible distance from each other. */
 @Composable
 private fun ClockLines(
     params: ClockHeaderContentParams,
@@ -255,7 +255,7 @@ private fun ClockTimeTextClock(params: ClockTimeDisplayParams, sizeSp: Float) {
  * One line, laid out at the view's own width. A plain single-line TextView scrolls horizontally: it lays the text out
  * about a million pixels wide and centers or ends it through a huge `scrollX`, set at its last pre-draw. When the
  * width changes (another font, size or weight) or the view is drawn in a scaled layer (the editor preview), that
- * offset lands off and the end of the time is cut ("00:5", clock-round-13 RF-05). Without horizontal scrolling the
+ * offset lands off and the end of the time is cut ("00:5"). Without horizontal scrolling the
  * alignment comes from the layout itself and `scrollX` stays 0; the text always fits, sized by [rememberFittedLineSp].
  */
 private fun TextClock.keepOnOneLine() {

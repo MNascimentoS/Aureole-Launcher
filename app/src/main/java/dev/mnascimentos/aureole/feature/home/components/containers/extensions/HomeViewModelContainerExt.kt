@@ -101,8 +101,8 @@ fun HomeViewModel.closeEditContainerDialog(panelId: String? = null) {
 /**
  * Saves the group closed in the editor, or any change to it, and offers what fits (RF-B7, RF-B8): "Group updated"
  * with an Undo that puts back how it was, "Group added to the home" with an Undo that removes a group just added, or,
- * for a group just added and closed empty, takes it off the grid and says it was not added, with "Try again"
- * (hub-widgets RF-22, RF-23). A new group inside a scrolling group has no cell of its own: it leaves with no notice.
+ * for a group just added and closed empty, takes it off the grid and says it was not added, with "Try again".
+ * A new group inside a scrolling group has no cell of its own: it leaves with no notice.
  */
 fun HomeViewModel.saveContainerModel(panel: ContainerModel) {
     val state = uiState.value

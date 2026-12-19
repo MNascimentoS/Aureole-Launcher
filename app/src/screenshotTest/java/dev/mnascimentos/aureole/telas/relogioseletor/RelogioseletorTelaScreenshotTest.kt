@@ -42,10 +42,10 @@ private const val HOME_CLOCK_HEIGHT = 150
 private const val FIXED_NOW_MILLIS = 1_794_418_140_000L
 
 /**
- * Página "Fonte do relógio" dentro da sheet "Personalizar relógio", sobre a home borrada (clock-round-11 RF-05): título
- * sem seta e sem barra de abas; "Peso do relógio", "Tamanho do texto" e a grade rolam juntos (clock-round-13 RF-03).
+ * Página "Fonte do relógio" dentro da sheet "Personalizar relógio", sobre a home borrada: título
+ * sem seta e sem barra de abas; "Peso do relógio", "Tamanho do texto" e a grade rolam juntos.
  * Com [isLarge], uma fonte larga (Michroma, negrito) em "Grande": a prévia encolhe a hora até caber e o aviso "Sem
- * espaço para crescer" aparece, com o ícone na primeira linha (clock-round-13 RF-05, RF-08, D-05 B).
+ * espaço para crescer" aparece, com o ícone na primeira linha.
  */
 @Composable
 private fun FontCase(isExpanded: Boolean, isLarge: Boolean = false) {
@@ -85,9 +85,8 @@ private fun PadraoScreenshotTest() = FontCase(isExpanded = false)
 /**
  * Fonte expandida.
  *
- * RF-F2: a página de fonte com a sheet expandida para 16 dp abaixo do relógio, preso no topo (teto ≤ 0,9,
- * clock-round-14 RF-03); aqui com uma fonte larga em "Grande" e o aviso "Sem espaço para crescer" (clock-round-10-2
- * RF-10, clock-round-13 D-05 B).
+ * RF-F2: a página de fonte com a sheet expandida para 16 dp abaixo do relógio, preso no topo (teto ≤ 0,9); aqui com uma
+ * fonte larga em "Grande" e o aviso "Sem espaço para crescer".
  *
  * @en Font expanded
  */

@@ -19,7 +19,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.GraphicsMode
 
-/** The themed icon of an app: its glyph, drawn from the icon's layers and painted in the tint (themed-icons). */
+/** The themed icon of an app: its glyph, drawn from the icon's layers and painted in the tint. */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class AppIconThemingTest {

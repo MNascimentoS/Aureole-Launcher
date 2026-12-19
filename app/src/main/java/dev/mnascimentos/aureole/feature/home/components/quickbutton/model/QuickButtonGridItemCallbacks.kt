@@ -31,7 +31,7 @@ data class QuickButtonGlass(val hazeState: HazeState, val opacity: Float)
 
 /**
  * The glass of the quick button for the user's settings: only with the glass on and something to blur; otherwise
- * null, the flat background (general-changes-home RF-04).
+ * null, the flat background.
  */
 fun quickButtonGlassOf(hazeState: HazeState?, isHazeEnabled: Boolean, hazeOpacity: Float): QuickButtonGlass? =
     if (isHazeEnabled && hazeState != null) QuickButtonGlass(hazeState, hazeOpacity) else null

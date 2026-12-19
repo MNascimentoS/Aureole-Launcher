@@ -12,8 +12,8 @@ import dev.mnascimentos.aureole.feature.home.grid.model.GridItemSpec
 import dev.mnascimentos.aureole.feature.home.model.MainUiState
 
 /**
- * Opens the widget picker to start a new "Widgets" group: the widget picked becomes the group (widgets-refactor
- * RF-02, D-03 A). Closing the picker, or the bind or configure screen, adds nothing.
+ * Opens the widget picker to start a new "Widgets" group: the widget picked becomes the group. Closing the picker, or
+ * the bind or configure screen, adds nothing.
  */
 fun HomeViewModel.startAddingWidgetGroup() {
     updateUiState { it.copy(isAddingWidgetGroup = true, targetWidgetStackId = null, showWidgetPicker = true) }
@@ -44,7 +44,7 @@ internal fun HomeViewModel.addWidgetGroup(widgetId: Int) {
 }
 
 /**
- * Turns the one-widget items of the saved layouts into "Widgets" groups, once (widgets-refactor RF-03, D-01 A):
+ * Turns the one-widget items of the saved layouts into "Widgets" groups, once:
  * same id, cell and size, the widget in the group's list and its dots off, in portrait and landscape.
  */
 internal fun HomeViewModel.migrateSingleWidgetsOnce() {

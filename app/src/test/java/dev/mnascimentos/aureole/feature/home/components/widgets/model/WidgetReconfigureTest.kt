@@ -6,7 +6,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** "Reconfigure" only for a widget its provider lets configure again (widgets-refactor RF-08, D-09). */
+/** "Reconfigure" only for a widget its provider lets configure again. */
 class WidgetReconfigureTest {
 
     private val reconfigurable = AppWidgetProviderInfo.WIDGET_FEATURE_RECONFIGURABLE

@@ -80,7 +80,7 @@ fun GridContainerContent(
     val actions = LocalHomeActions.current
     val containerConfig = uiState.containerConfigFor(item, if (isInScrollView) null else hazeState)
     val density = LocalDensity.current
-    // The editor preview draws this group at the size it has here (grupo-apps-pastas RF-B3).
+    // The editor preview draws this group at the size it has here.
     Box(
         modifier = modifier
             .fillMaxSize()
@@ -135,7 +135,7 @@ fun GridItemContent(params: GridItemContentParams) {
             uiState,
             isInScrollView = params.isInScrollView
         )
-        // A saved single widget is migrated on load; the branch only keeps the when exhaustive (widgets-refactor).
+        // A saved single widget is migrated on load; the branch only keeps the when exhaustive.
         LauncherItemType.WIDGET_LIST,
         LauncherItemType.SINGLE_APP_WIDGET -> GridWidgetListContent(params)
         LauncherItemType.QUICK_BUTTON -> GridQuickButtonContent(item, actions, hazeState = params.hazeState)

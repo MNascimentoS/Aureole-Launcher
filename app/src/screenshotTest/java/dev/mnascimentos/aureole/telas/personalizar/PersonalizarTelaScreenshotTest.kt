@@ -58,7 +58,7 @@ private fun CustomizeCase(
     }
 }
 
-/** O Hub de widgets aberto como [hub] pede (hub-widgets); [dimens] troca o "Border" do usuário. */
+/** O Hub de widgets aberto como [hub] pede; [dimens] troca o "Border" do usuário. */
 @Composable
 private fun HubCase(
     hub: AddWidgetsOptions = AddWidgetsOptions(),
@@ -290,7 +290,7 @@ private fun HubRaioZeroScreenshotTest() = HubCase(dimens = AureoleDimens.forCorn
 /**
  * Hub sem vidro.
  *
- * "Cards and glass" desligado: os cards lisos, iguais aos de com vidro (customize-hub-changes D-01 A).
+ * "Cards and glass" desligado: os cards lisos, iguais aos de com vidro.
  *
  * @en Widget hub without glass
  */

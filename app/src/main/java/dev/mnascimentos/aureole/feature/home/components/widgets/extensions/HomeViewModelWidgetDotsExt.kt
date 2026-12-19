@@ -13,7 +13,7 @@ internal fun HomeViewModel.putDots(dotsMap: MutableMap<String, Boolean>, stackId
 }
 
 /**
- * Turns the dots of [stackId] on or off as it goes from [before] to [after] widgets (widgets-refactor RF-04, D-02 B),
+ * Turns the dots of [stackId] on or off as it goes from [before] to [after] widgets,
  * in portrait and landscape; a change that crosses no turn keeps what the user chose.
  */
 internal fun HomeViewModel.applyDotsRule(stackId: String, before: Int, after: Int) {

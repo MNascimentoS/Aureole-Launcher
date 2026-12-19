@@ -16,7 +16,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
-/** What's new in landscape (general-changes RF-08, RF-10): a tall sheet, the chips and "Got it" in view. */
+/** What's new in landscape: a tall sheet, the chips and "Got it" in view. */
 @RunWith(RobolectricTestRunner::class)
 @Config(qualifiers = "w891dp-h411dp-land")
 class ReleaseNotesLandscapeTest {
@@ -46,7 +46,7 @@ class ReleaseNotesLandscapeTest {
         composeTestRule.onNodeWithText("Got it").assertIsDisplayed()
         composeTestRule.onNodeWithText("v${versions.first { it.isCurrent }.versionName} (Current)").assertIsDisplayed()
         // Before (60% of the height) the first card was cut in the middle; tall, it ends above the bottom bar
-        // (general-changes D-06: two whole cards do not fit in a 411 dp tall phone with the real notes).
+        // (two whole cards do not fit in a 411 dp tall phone with the real notes).
         assertTrue(top(items[0].title) > header)
         assertTrue(bottom(items[0].description) < top("Got it"))
     }

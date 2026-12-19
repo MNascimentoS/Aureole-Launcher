@@ -130,10 +130,10 @@ data class MainUiState(
     val gridLimits: GridLimits = GridLimits(),
     val isLandscape: Boolean = false,
     val isGridEditMode: Boolean = false,
-    /** This state is drawn by the miniature of the home (preview-home-real): widgets are a still picture there. */
+    /** This state is drawn by the miniature of the home: widgets are a still picture there. */
     val isMiniature: Boolean = false,
     val editingGridItem: LauncherItemState? = null,
-    /** The scrolling group just added from the Widget hub: closing its sheet empty removes it (hub-widgets RF-21). */
+    /** The scrolling group just added from the Widget hub: closing its sheet empty removes it. */
     val newScrollGroupId: String? = null,
     val showAddContainerDialog: Boolean = false,
     val showCustomizeBottomSheet: Boolean = false,
@@ -144,7 +144,7 @@ data class MainUiState(
     val editingClockId: String? = null,
     /**
      * Size each clock has on the home, by `clockSizeKey` (grid item id, or the list header), measured and kept in
-     * memory only: the editor preview draws the clock at that size (relogio-home-sheet RF-B5).
+     * memory only: the editor preview draws the clock at that size.
      */
     val clockSizes: Map<String, DpSize> = emptyMap(),
     /** The look the edited clock had when the editor opened: closing with another look offers an undo (RF-D7). */
@@ -160,7 +160,7 @@ data class MainUiState(
     val targetParentContainerId: String? = null,
     val gridErrorMessage: TextResource? = null,
     /**
-     * The widget picker is open to start a new "Widgets" group (widgets-refactor RF-02): the widget picked becomes a
+     * The widget picker is open to start a new "Widgets" group: the widget picked becomes a
      * new group, in the scroll group of [targetParentContainerId] when set, and its editor opens.
      */
     val isAddingWidgetGroup: Boolean = false,
