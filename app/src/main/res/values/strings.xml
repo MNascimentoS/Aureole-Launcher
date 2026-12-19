@@ -166,6 +166,8 @@
     <string name="home_customize_add_button_description">Add %1$s to home</string>
     <string name="home_customize_card_details">See details</string>
     <string name="home_customize_card_details_description">See details, %1$s</string>
+    <string name="home_customize_card_size">%1$d×%2$d</string>
+    <string name="home_customize_card_size_description">Takes %1$d by %2$d</string>
     <string name="home_customize_item_clock_sheet">Shows the time, the date and a greeting that changes through the day. Change its layout, font and colors whenever you want.</string>
     <string name="home_customize_item_quick_button_sheet">One button for what you do most: open all apps, the assistant, a system shortcut like the flashlight or Wi-Fi, or any app.</string>
     <string name="home_customize_item_container_sheet">Apps, folders and quick buttons side by side in one block. Choose the layout and the look in its editor.</string>

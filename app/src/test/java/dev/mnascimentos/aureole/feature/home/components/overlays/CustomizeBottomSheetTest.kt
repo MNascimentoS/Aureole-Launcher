@@ -243,7 +243,7 @@ class CustomizeBottomSheetTest {
         show(createDefaultHomeScreenActions().copy(onAddClock = { added++ }))
         openHub()
 
-        composeTestRule.onNodeWithContentDescription("Clock. Time, date, message").performScrollTo().performClick()
+        composeTestRule.onNodeWithContentDescription("Clock. Time, date, message. Takes 4 by 2").performScrollTo().performClick()
         composeTestRule.waitForIdle()
 
         composeTestRule.onNodeWithText(CLOCK_SENTENCE, substring = true).assertIsDisplayed()

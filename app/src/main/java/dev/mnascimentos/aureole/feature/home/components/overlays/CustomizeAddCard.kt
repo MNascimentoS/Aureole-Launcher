@@ -37,6 +37,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.style.TextOverflow
 import dev.mnascimentos.aureole.R
 import dev.mnascimentos.aureole.core.designsystem.components.AureoleText
@@ -51,6 +52,8 @@ import dev.mnascimentos.aureole.core.designsystem.utils.AureolePreview
 import dev.mnascimentos.aureole.feature.home.components.overlays.model.AddWidgetsGridCallbacks
 import dev.mnascimentos.aureole.feature.home.components.overlays.model.CustomizeAddItem
 import dev.mnascimentos.aureole.feature.home.components.overlays.model.CustomizeMetrics
+import dev.mnascimentos.aureole.feature.home.components.overlays.model.HubBlockSize
+import dev.mnascimentos.aureole.feature.home.components.overlays.model.blockSize
 
 /**
  * A card of the widget hub (hub-widgets RF-13 to RF-16; customize-hub-changes RF-01 to RF-03): the icon on the top
@@ -99,7 +102,7 @@ internal fun CustomizeAddCard(
 
 /**
  * Everything above the divider but the "+": the icon, the name and the sentence. One button for TalkBack, which reads
- * "name. sentence" with the action "See details" (RF-02).
+ * "name. sentence. takes 4 by 2" with the action "See details" (RF-02, RF-04).
  */
 @Composable
 private fun CardBody(
@@ -111,12 +114,14 @@ private fun CardBody(
     val name = stringResource(item.labelRes)
     val sentence = stringResource(item.descriptionRes)
     val detailsLabel = stringResource(R.string.home_customize_card_details)
+    val size = item.blockSize()
+    val sizeLabel = stringResource(R.string.home_customize_card_size_description, size.columns, size.rows)
     Column(
         modifier = modifier
             .fillMaxHeight()
             .clickable(onClick = onDetails)
             .clearAndSetSemantics {
-                contentDescription = "$name. $sentence"
+                contentDescription = "$name. $sentence. $sizeLabel"
                 role = Role.Button
                 onClick(label = detailsLabel) {
                     onDetails()
@@ -132,23 +137,31 @@ private fun CardBody(
             CustomizeItemIcon(item = item, modifier = Modifier.size(AureoleDS.dimens.iconLarge), tint = tint)
         }
         Spacer(modifier = Modifier.height(AureoleDS.dimens.small))
-        CardTexts(name = name, sentence = sentence)
+        CardTexts(name = name, sentence = sentence, size = size)
         Spacer(modifier = Modifier.height(AureoleDS.dimens.small))
     }
 }
 
-/** Name and sentence: written to fit one line at 384 dp, they may take a second one before cutting (RF-16). */
+/**
+ * Name and sentence: written to fit one line at 384 dp, they may take a second one before cutting (RF-16). The size
+ * badge sits on the line of the name, against the end, `xSmall` after the name, which gives way (D-03 A).
+ */
 @Composable
-private fun CardTexts(name: String, sentence: String) {
-    AureoleText(
-        text = name,
-        color = AureoleDS.colors.onSurfaceHigh,
-        format = AureoleTextFormatParams(
-            style = AureoleDS.typography.titleMedium,
-            maxLines = CustomizeMetrics.CARD_TEXT_MAX_LINES,
-            overflow = TextOverflow.Ellipsis
+private fun CardTexts(name: String, sentence: String, size: HubBlockSize) {
+    Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        AureoleText(
+            text = name,
+            color = AureoleDS.colors.onSurfaceHigh,
+            modifier = Modifier.weight(1f),
+            format = AureoleTextFormatParams(
+                style = AureoleDS.typography.titleMedium,
+                maxLines = CustomizeMetrics.CARD_TEXT_MAX_LINES,
+                overflow = TextOverflow.Ellipsis
+            )
         )
-    )
+        Spacer(modifier = Modifier.width(AureoleDS.dimens.xSmall))
+        CardSizeBadge(size = size)
+    }
     AureoleText(
         text = sentence,
         color = AureoleDS.colors.onSurfaceMedium,
@@ -159,6 +172,31 @@ private fun CardTexts(name: String, sentence: String) {
             overflow = TextOverflow.Ellipsis
         )
     )
+}
+
+/**
+ * The size the item arrives on the home with, in blocks ("4×2"), in the style of the badge of the release notes
+ * (RF-04). Always read left to right, in the mirrored card too. TalkBack reads it with the body of the card.
+ */
+@Composable
+private fun CardSizeBadge(size: HubBlockSize, modifier: Modifier = Modifier) {
+    val tone = AureoleDS.colors.onSurfaceMedium
+    Box(
+        modifier = modifier
+            .clip(RoundedCornerShape(AureoleDS.dimens.radiusXSmall))
+            .background(tone.copy(alpha = CustomizeMetrics.SIZE_BADGE_ALPHA))
+            .padding(horizontal = AureoleDS.dimens.xSmall, vertical = AureoleDS.dimens.minimal)
+    ) {
+        AureoleText(
+            text = stringResource(R.string.home_customize_card_size, size.columns, size.rows),
+            color = tone,
+            format = AureoleTextFormatParams(
+                style = AureoleDS.typography.labelSmall.copy(textDirection = TextDirection.Ltr),
+                fontWeight = FontWeight.Bold,
+                maxLines = 1
+            )
+        )
+    }
 }
 
 /**

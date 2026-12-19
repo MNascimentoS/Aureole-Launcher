@@ -23,6 +23,9 @@ object CustomizeMetrics {
     const val POPUP_EDGE_ALPHA = 0.22f
     const val PREVIEW_OUTLINE_ALPHA = 0.14f
 
+    /** Alpha of the fill of the size badge of a hub card, under its `onSurfaceMedium` text (customize-hub-changes). */
+    const val SIZE_BADGE_ALPHA = 0.2f
+
     /** Border of the card whose action sheet is open (print 21). */
     val SELECTED_BORDER = 1.5.dp
 
