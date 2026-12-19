@@ -42,7 +42,6 @@ import dev.mnascimentos.aureole.feature.home.components.overlays.model.Customize
 import dev.mnascimentos.aureole.feature.home.components.overlays.model.CustomizeAdjustItem
 import dev.mnascimentos.aureole.feature.home.components.overlays.model.CustomizeMetrics
 import dev.mnascimentos.aureole.feature.home.components.overlays.model.CustomizeMotionSpec
-import dev.mnascimentos.aureole.feature.home.components.overlays.model.HubGlass
 
 /**
  * The four rows of the Customize sheet, one per line, with no label above them (RF-01, RF-07, D-38). Mirrored in the
@@ -125,23 +124,18 @@ private fun CustomizeRow(
 }
 
 /**
- * The 40 dp square of a row or card icon; [isSelected] fills it with the primary color (print 21, D-24). With
- * [isElevated] (the cards of the widget hub) it has a shadow and a shine on its top edge (hub-widgets RF-17, print 12).
+ * The 40 dp square of a row or card icon; [isSelected] fills it with the primary color (print 21, D-24).
  */
 @Composable
 internal fun CustomizeIconBox(
     isSelected: Boolean,
     modifier: Modifier = Modifier,
-    isElevated: Boolean = false,
     icon: @Composable (tint: Color) -> Unit
 ) {
-    val shape = RoundedCornerShape(AureoleDS.dimens.radiusSmall)
-    val elevation = if (isElevated) Modifier.hubElevation(shape, CustomizeMetrics.ICON_SHINE_ALPHA) else Modifier
     Box(
         modifier = modifier
             .size(AureoleDS.dimens.iconHuge)
-            .then(elevation)
-            .clip(shape)
+            .clip(RoundedCornerShape(AureoleDS.dimens.radiusSmall))
             .background(if (isSelected) AureoleDS.colors.onSurfaceHigh else AureoleDS.colors.surfaceVariant),
         contentAlignment = Alignment.Center
     ) {
@@ -152,15 +146,14 @@ internal fun CustomizeIconBox(
 /**
  * The grid of the widget hub: each group under its sublabel, two columns, `medium` more before the second group
  * (RF-03, print 31). [selected] is the card whose preview sheet is open. Mirrored in the left-handed mode. The cards
- * ([CustomizeAddCard]) come in as a cascade and are glass or solid as [glass] says.
+ * ([CustomizeAddCard]) come in as a cascade.
  */
 @Composable
 internal fun CustomizeAddGrid(
     callbacks: AddWidgetsGridCallbacks,
     isLeftHanded: Boolean,
     modifier: Modifier = Modifier,
-    selected: CustomizeAddItem? = null,
-    glass: HubGlass = HubGlass()
+    selected: CustomizeAddItem? = null
 ) {
     Column(modifier = modifier.fillMaxWidth()) {
         CustomizeAddGroup.entries.forEachIndexed { index, group ->
@@ -169,7 +162,7 @@ internal fun CustomizeAddGrid(
             LeftHandMirror(isLeftHanded) {
                 Column(verticalArrangement = Arrangement.spacedBy(AureoleDS.dimens.xSmall)) {
                     CustomizeAddItem.rowsOf(group).forEach { row ->
-                        AddCardRow(row = row, selected = selected, callbacks = callbacks, glass = glass)
+                        AddCardRow(row = row, selected = selected, callbacks = callbacks)
                     }
                 }
             }
@@ -181,8 +174,7 @@ internal fun CustomizeAddGrid(
 private fun AddCardRow(
     row: List<CustomizeAddItem>,
     selected: CustomizeAddItem?,
-    callbacks: AddWidgetsGridCallbacks,
-    glass: HubGlass
+    callbacks: AddWidgetsGridCallbacks
 ) {
     Row(
         modifier = Modifier.height(IntrinsicSize.Max),
@@ -196,8 +188,7 @@ private fun AddCardRow(
                 modifier = Modifier
                     .weight(1f)
                     .fillMaxHeight()
-                    .cascadeIn(item.ordinal, SheetRevealSpec.CASCADE_DELAY_MS),
-                glass = glass
+                    .cascadeIn(item.ordinal, SheetRevealSpec.CASCADE_DELAY_MS)
             )
         }
         repeat(CUSTOMIZE_ADD_COLUMNS - row.size) { Spacer(modifier = Modifier.weight(1f)) }

@@ -71,19 +71,6 @@ class HubModelsTest {
     }
 
     @Test
-    fun `glass alpha is the drawn one at the default opacity and follows the user's`() {
-        assertEquals(0.3f, hubGlassAlpha(base = 0.3f, opacity = 0.5f), 0.0001f)
-        assertEquals(0.6f, hubGlassAlpha(base = 0.3f, opacity = 1f), 0.0001f)
-        assertEquals(0.15f, hubGlassAlpha(base = 0.3f, opacity = 0.25f), 0.0001f)
-        assertEquals(0f, hubGlassAlpha(base = 0.3f, opacity = 0f), 0f)
-    }
-
-    @Test
-    fun `glass alpha never passes opaque`() {
-        assertEquals(1f, hubGlassAlpha(base = 0.72f, opacity = 1f), 0f)
-    }
-
-    @Test
     fun `preview sheet leaves by the whole of its height`() {
         assertEquals(0f, previewExitOffset(exit = 0f, dragY = 0f, height = 800f), 0f)
         assertEquals(400f, previewExitOffset(exit = 0.5f, dragY = 0f, height = 800f), 0f)

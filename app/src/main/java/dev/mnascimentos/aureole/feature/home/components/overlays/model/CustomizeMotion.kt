@@ -41,10 +41,10 @@ object CustomizeMotionSpec {
 fun previewEnterOffset(progress: Float, height: Float): Float = (1f - progress.coerceIn(0f, 1f)) * height
 
 /**
- * What a card of the widget hub tells the screen (hub-widgets RF-14, RF-15).
+ * What a card of the widget hub tells the screen (hub-widgets RF-14, RF-15; customize-hub-changes RF-02).
  *
- * @property onAdd The "+" or the body of the card was tapped: add the item; the bounds are its icon's, in the window.
- * @property onDetails The "See details" link was tapped: open the preview sheet.
+ * @property onAdd The "+" of the card was tapped: add the item; the bounds are its icon's, in the window.
+ * @property onDetails The card was tapped anywhere else, "See details" included: open the preview sheet.
  */
 data class AddWidgetsGridCallbacks(
     val onAdd: (CustomizeAddItem, Rect?) -> Unit,

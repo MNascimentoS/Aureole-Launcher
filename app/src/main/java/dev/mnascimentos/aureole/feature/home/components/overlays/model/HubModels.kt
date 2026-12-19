@@ -10,7 +10,8 @@ private const val DEFAULT_HEADER_OFFSET_PERCENT = 10
  * How the widget hub opens (hub-widgets RF-01, RF-12).
  *
  * @property headerOffsetPercent The "Header offset" of Settings › Behavior: how far below the status bar it stops.
- * @property glass The user's "Cards and glass": glass or solid cards and preview sheet (RF-17, D-15 A).
+ * @property glass The user's "Cards and glass", for the preview sheet; the cards are plain (customize-hub-changes
+ * D-01 A).
  * @property initialSelected The item whose preview sheet is open when it opens (screenshot tests).
  * @property frozenProgress The hub held at this share of its way up, with no animation (screenshot tests); null for
  * the real one.
@@ -52,7 +53,7 @@ fun hubTitleBarAt(scrollPx: Int, offsetPx: Int): HubTitleBar {
 /** Glass opacity the hub's alphas were drawn for: the default of "Cards and glass". */
 const val HUB_DEFAULT_GLASS_OPACITY = 0.5f
 
-/** How a card of the hub and its preview sheet are filled. */
+/** How the preview sheet of the hub is drawn. */
 enum class HubSurface { GLASS, SOLID }
 
 /**
@@ -62,7 +63,7 @@ enum class HubSurface { GLASS, SOLID }
  * @property opacity The opacity chosen there, 0 to 1.
  */
 data class HubGlass(val isEnabled: Boolean = true, val opacity: Float = HUB_DEFAULT_GLASS_OPACITY) {
-    /** On: glass at the chosen opacity; off: solid, with the same shadow and outline. */
+    /** On: glass at the chosen opacity; off: solid. */
     val surface: HubSurface
         get() = if (isEnabled) HubSurface.GLASS else HubSurface.SOLID
 }
@@ -70,7 +71,3 @@ data class HubGlass(val isEnabled: Boolean = true, val opacity: Float = HUB_DEFA
 /** The hub's glass for the home's settings: on only with the switch on and blur supported. */
 fun hubGlassFor(isHazeEnabled: Boolean, isHazeSupported: Boolean, hazeOpacity: Float): HubGlass =
     HubGlass(isEnabled = isHazeEnabled && isHazeSupported, opacity = hazeOpacity)
-
-/** [base], an alpha drawn for the default glass opacity, at the user's [opacity]. */
-fun hubGlassAlpha(base: Float, opacity: Float): Float =
-    (base * opacity / HUB_DEFAULT_GLASS_OPACITY).coerceIn(0f, 1f)

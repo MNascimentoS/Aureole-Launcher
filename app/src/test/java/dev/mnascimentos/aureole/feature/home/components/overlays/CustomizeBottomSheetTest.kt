@@ -5,6 +5,8 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithContentDescription
+import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -145,8 +147,8 @@ class CustomizeBottomSheetTest {
         composeTestRule.onNodeWithText("Layout").assertDoesNotExist()
         val clocks = composeTestRule.onNodeWithText("CLOCKS & SYSTEM").getUnclippedBoundsInRoot().top
         val apps = composeTestRule.onNodeWithText("APPS & FOLDERS").getUnclippedBoundsInRoot().top
-        val quick = card("Quick button").getUnclippedBoundsInRoot().top
-        val group = card("App group").getUnclippedBoundsInRoot().top
+        val quick = plus("Quick button").getUnclippedBoundsInRoot().top
+        val group = plus("App group").getUnclippedBoundsInRoot().top
         assertTrue(clocks < quick && quick < apps && apps < group)
     }
 
@@ -202,15 +204,15 @@ class CustomizeBottomSheetTest {
     }
 
     @Test
-    fun `when the app group card is tapped, should add a shortcuts container, which opens its own editor`() =
+    fun `when the plus of the app group card is tapped, should add a shortcuts container, which opens its own editor`() =
         assertAddsType("App group", LauncherItemType.SHORTCUTS_CONTAINER, opensEditor = false)
 
     @Test
-    fun `when the scrolling group card is tapped, should add a scroll view with its editor open and dismiss`() =
+    fun `when the plus of the scrolling group card is tapped, should add a scroll view with its editor open and dismiss`() =
         assertAddsType("Scrolling group", LauncherItemType.SCROLL_VIEW, opensEditor = true)
 
     @Test
-    fun `when the quick button card is tapped, should add a quick button with its editor open and dismiss`() =
+    fun `when the plus of the quick button card is tapped, should add a quick button with its editor open and dismiss`() =
         assertAddsType("Quick button", LauncherItemType.QUICK_BUTTON, opensEditor = true)
 
     @Test
@@ -231,7 +233,20 @@ class CustomizeBottomSheetTest {
         openSheet("Clock")
 
         composeTestRule.onNodeWithText(CLOCK_SENTENCE, substring = true).assertIsDisplayed()
-        composeTestRule.onNodeWithContentDescription("Add Clock to home").assertIsDisplayed()
+        sheetPlus("Clock").assertIsDisplayed()
+        assertEquals(0, added)
+    }
+
+    @Test
+    fun `when the body of a card is tapped, should open its preview and add nothing (customize-hub-changes RF-02)`() {
+        var added = 0
+        show(createDefaultHomeScreenActions().copy(onAddClock = { added++ }))
+        openHub()
+
+        composeTestRule.onNodeWithContentDescription("Clock. Time, date, message").performScrollTo().performClick()
+        composeTestRule.waitForIdle()
+
+        composeTestRule.onNodeWithText(CLOCK_SENTENCE, substring = true).assertIsDisplayed()
         assertEquals(0, added)
     }
 
@@ -242,7 +257,7 @@ class CustomizeBottomSheetTest {
         show(createDefaultHomeScreenActions().copy(onAddClock = { added++ }), onDismiss = { dismissed++ })
         openSheet("Clock")
 
-        composeTestRule.onNodeWithContentDescription("Add Clock to home").performClick()
+        sheetPlus("Clock").performClick()
         composeTestRule.mainClock.advanceTimeBy(DISMISS_WAIT_MS)
 
         assertEquals(1, added)
@@ -339,9 +354,12 @@ class CustomizeBottomSheetTest {
         val ROWS_IN_ORDER = listOf("Layout", "Appearance", "Behavior", "Widget hub", "Settings")
     }
 
-    /** The body of the card of [label]: tapping it adds the item at once (hub-widgets RF-14). */
-    private fun card(label: String) =
-        composeTestRule.onNodeWithContentDescription("Add $label to home. ", substring = true)
+    /** The "+" of the card of [label]: the only part of it that adds the item (customize-hub-changes RF-02). */
+    private fun plus(label: String) = composeTestRule.onNodeWithContentDescription("Add $label to home")
+
+    /** The "+" of the open preview sheet of [label], drawn over the card's. */
+    private fun sheetPlus(label: String) =
+        composeTestRule.onAllNodesWithContentDescription("Add $label to home").onLast()
 
     private fun openHub() {
         composeTestRule.onNodeWithText("Widget hub").performScrollTo().performClick()
@@ -356,7 +374,7 @@ class CustomizeBottomSheetTest {
 
     private fun addFromScreen(label: String) {
         openHub()
-        card(label).performScrollTo().performClick()
+        plus(label).performScrollTo().performClick()
     }
 
     @Test

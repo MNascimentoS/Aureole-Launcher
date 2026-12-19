@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -25,12 +26,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
@@ -55,71 +51,89 @@ import dev.mnascimentos.aureole.core.designsystem.utils.AureolePreview
 import dev.mnascimentos.aureole.feature.home.components.overlays.model.AddWidgetsGridCallbacks
 import dev.mnascimentos.aureole.feature.home.components.overlays.model.CustomizeAddItem
 import dev.mnascimentos.aureole.feature.home.components.overlays.model.CustomizeMetrics
-import dev.mnascimentos.aureole.feature.home.components.overlays.model.HubGlass
-import dev.mnascimentos.aureole.feature.home.components.overlays.model.HubSurface
-import dev.mnascimentos.aureole.feature.home.components.overlays.model.hubGlassAlpha
 
 /**
- * A card of the widget hub (hub-widgets RF-13 to RF-17, print 08): the icon on the top start and a "+" on the top
- * end, the name and the sentence, a divider and the "See details" link. Tapping the "+" or anywhere above the divider
- * adds the item, telling [AddWidgetsGridCallbacks.onAdd] where the icon is, in the window; only the link opens the
- * preview sheet ([AddWidgetsGridCallbacks.onDetails]). [isSelected] marks the card whose sheet is open. It is glass
- * or solid as [glass] says (D-13 A, D-15 A).
+ * A card of the widget hub (hub-widgets RF-13 to RF-16; customize-hub-changes RF-01 to RF-03): the icon on the top
+ * start and a "+" on the top end, the name and the sentence, a divider and the "See details" line. Tapping anywhere
+ * above the divider, or the line, opens the preview sheet ([AddWidgetsGridCallbacks.onDetails]); only the "+" adds the
+ * item, telling [AddWidgetsGridCallbacks.onAdd] where the icon is, in the window. [isSelected] marks the card whose
+ * sheet is open. The card is plain, whatever the user's "Cards and glass": the fill of the Customize rows, with no
+ * outline, shine or shadow (D-01 A).
  */
 @Composable
 internal fun CustomizeAddCard(
     item: CustomizeAddItem,
     isSelected: Boolean,
     callbacks: AddWidgetsGridCallbacks,
-    modifier: Modifier = Modifier,
-    glass: HubGlass = HubGlass()
+    modifier: Modifier = Modifier
 ) {
     var icon by remember { mutableStateOf<Rect?>(null) }
     val name = stringResource(item.labelRes)
-    val sentence = stringResource(item.descriptionRes)
-    val addLabel = stringResource(R.string.home_customize_add_button_description, name)
-    val onAdd = { callbacks.onAdd(item, icon) }
     val shape = RoundedCornerShape(AureoleDS.dimens.radiusMedium)
+    val onDetails = { callbacks.onDetails(item) }
     Column(
         modifier = modifier
-            .hubCardSurface(glass, shape)
+            .clip(shape)
+            .background(AureoleDS.colors.surfaceVariant.copy(alpha = CustomizeMetrics.CARD_ALPHA))
             .selectedBorder(isSelected, shape)
     ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .weight(1f)
-                .clickable(onClick = onAdd)
-                .clearAndSetSemantics {
-                    contentDescription = "$addLabel. $sentence"
-                    role = Role.Button
-                    onClick {
-                        onAdd()
-                        true
-                    }
-                }
-                .padding(start = AureoleDS.dimens.small, top = AureoleDS.dimens.small, end = AureoleDS.dimens.small)
-        ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.Top
-            ) {
-                CustomizeIconBox(
-                    isSelected = false,
-                    modifier = Modifier.onGloballyPositioned { icon = it.boundsInWindow() },
-                    isElevated = true
-                ) { tint ->
-                    CustomizeItemIcon(item = item, modifier = Modifier.size(AureoleDS.dimens.iconLarge), tint = tint)
-                }
-                CardPlusButton(onClick = onAdd)
-            }
-            Spacer(modifier = Modifier.height(AureoleDS.dimens.small))
-            CardTexts(name = name, sentence = sentence)
-            Spacer(modifier = Modifier.height(AureoleDS.dimens.small))
+        Box(modifier = Modifier.fillMaxWidth().weight(1f)) {
+            CardBody(
+                item = item,
+                onDetails = onDetails,
+                onIconPlaced = { icon = it },
+                modifier = Modifier.fillMaxWidth().align(Alignment.TopStart)
+            )
+            CardPlusButton(
+                description = stringResource(R.string.home_customize_add_button_description, name),
+                onClick = { callbacks.onAdd(item, icon) },
+                modifier = Modifier
+                    .align(Alignment.TopEnd)
+                    .padding(top = AureoleDS.dimens.small, end = AureoleDS.dimens.small)
+            )
         }
         CardDivider()
-        CardDetailsLink(name = name, onClick = { callbacks.onDetails(item) })
+        CardDetailsLink(name = name, onClick = onDetails)
+    }
+}
+
+/**
+ * Everything above the divider but the "+": the icon, the name and the sentence. One button for TalkBack, which reads
+ * "name. sentence" with the action "See details" (RF-02).
+ */
+@Composable
+private fun CardBody(
+    item: CustomizeAddItem,
+    onDetails: () -> Unit,
+    onIconPlaced: (Rect) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val name = stringResource(item.labelRes)
+    val sentence = stringResource(item.descriptionRes)
+    val detailsLabel = stringResource(R.string.home_customize_card_details)
+    Column(
+        modifier = modifier
+            .fillMaxHeight()
+            .clickable(onClick = onDetails)
+            .clearAndSetSemantics {
+                contentDescription = "$name. $sentence"
+                role = Role.Button
+                onClick(label = detailsLabel) {
+                    onDetails()
+                    true
+                }
+            }
+            .padding(start = AureoleDS.dimens.small, top = AureoleDS.dimens.small, end = AureoleDS.dimens.small)
+    ) {
+        CustomizeIconBox(
+            isSelected = false,
+            modifier = Modifier.onGloballyPositioned { onIconPlaced(it.boundsInWindow()) }
+        ) { tint ->
+            CustomizeItemIcon(item = item, modifier = Modifier.size(AureoleDS.dimens.iconLarge), tint = tint)
+        }
+        Spacer(modifier = Modifier.height(AureoleDS.dimens.small))
+        CardTexts(name = name, sentence = sentence)
+        Spacer(modifier = Modifier.height(AureoleDS.dimens.small))
     }
 }
 
@@ -147,21 +161,32 @@ private fun CardTexts(name: String, sentence: String) {
     )
 }
 
-/** The "+" in a 36 dp circle, on a 48 dp touch target that reaches into the card's padding (RF-13). */
+/**
+ * The "+" in a 36 dp circle, on a 48 dp touch target that reaches into the card's padding (RF-13): the only part of
+ * the card that adds the item. TalkBack reads "Add [name] to home".
+ */
 @Composable
-private fun CardPlusButton(onClick: () -> Unit) {
-    Box(modifier = Modifier.size(AureoleDS.dimens.iconXLarge), contentAlignment = Alignment.Center) {
+private fun CardPlusButton(description: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    Box(modifier = modifier.size(AureoleDS.dimens.iconXLarge), contentAlignment = Alignment.Center) {
         Box(
             modifier = Modifier
                 .requiredSize(AureoleDS.dimens.minTouchTarget)
                 .clip(CircleShape)
-                .clickable(role = Role.Button, onClick = onClick),
+                .clickable(role = Role.Button, onClick = onClick)
+                .clearAndSetSemantics {
+                    contentDescription = description
+                    role = Role.Button
+                    onClick {
+                        onClick()
+                        true
+                    }
+                },
             contentAlignment = Alignment.Center
         ) {
             Box(
                 modifier = Modifier
                     .size(AureoleDS.dimens.iconXLarge)
-                    .hubElevation(CircleShape, CustomizeMetrics.PLUS_SHINE_ALPHA)
+                    .clip(CircleShape)
                     .background(AureoleDS.colors.onSurfaceMedium),
                 contentAlignment = Alignment.Center
             ) {
@@ -185,7 +210,10 @@ private fun CardDivider() {
     )
 }
 
-/** "See details ›": the only part of the card that opens the preview sheet (RF-15), 48 dp tall with its padding. */
+/**
+ * "See details" at the start and the chevron on the far end, `small` from the edge, as in the rows of the menu (RF-03);
+ * 48 dp tall with its padding. It opens the preview sheet, as the body of the card does.
+ */
 @Composable
 private fun CardDetailsLink(name: String, onClick: () -> Unit) {
     val description = stringResource(R.string.home_customize_card_details_description, name)
@@ -208,7 +236,7 @@ private fun CardDetailsLink(name: String, onClick: () -> Unit) {
         AureoleText(
             text = stringResource(R.string.home_customize_card_details),
             color = AureoleDS.colors.onSurfaceHigh,
-            modifier = Modifier.weight(1f, fill = false),
+            modifier = Modifier.weight(1f),
             format = AureoleTextFormatParams(
                 style = AureoleDS.typography.smallText,
                 fontWeight = FontWeight.Bold,
@@ -218,7 +246,7 @@ private fun CardDetailsLink(name: String, onClick: () -> Unit) {
         )
         Spacer(modifier = Modifier.width(AureoleDS.dimens.xxSmall))
         val chevron = Modifier.size(AureoleDS.dimens.iconSmall)
-        // The card is mirrored as a whole: the chevron points to where the row ends.
+        // The card is mirrored as a whole: the chevron points to where it sits, the outer edge.
         if (LocalLeftHanded.current) {
             AureoleDS.icons.ChevronLeft(modifier = chevron, tint = AureoleDS.colors.onSurfaceMedium)
         } else {
@@ -232,59 +260,6 @@ private fun CardDetailsLink(name: String, onClick: () -> Unit) {
 private fun Modifier.selectedBorder(isSelected: Boolean, shape: Shape): Modifier =
     if (isSelected) border(CustomizeMetrics.SELECTED_BORDER, AureoleDS.colors.onSurfaceHigh, shape) else this
 
-/**
- * The surface of a hub card (RF-17). The hub is flat behind it, so there is nothing to blur: the glass is a light
- * gradient from the top corner, a light outline brighter on the top edge and a shadow. With the user's glass off it is
- * the solid `surfaceVariant` at half strength, with the same outline and shadow (D-15 A). The fill sits on an opaque
- * `background`, so the shadow never shows through the card.
- */
-@Composable
-@ReadOnlyComposable
-private fun Modifier.hubCardSurface(glass: HubGlass, shape: Shape): Modifier {
-    val colors = AureoleDS.colors
-    val fill = when (glass.surface) {
-        HubSurface.GLASS -> {
-            val top = hubGlassAlpha(CustomizeMetrics.GLASS_TOP_ALPHA, glass.opacity)
-            val mid = hubGlassAlpha(CustomizeMetrics.GLASS_MID_ALPHA, glass.opacity)
-            val bottom = hubGlassAlpha(CustomizeMetrics.GLASS_BOTTOM_ALPHA, glass.opacity)
-            val stops = arrayOf(
-                0f to colors.onSurfaceMedium.copy(alpha = top),
-                CustomizeMetrics.GLASS_MID_STOP to colors.surfaceVariant.copy(alpha = mid),
-                1f to colors.surface.copy(alpha = bottom)
-            )
-            Modifier.drawBehind {
-                val end = Offset(size.height * CustomizeMetrics.GLASS_SLANT, size.height)
-                drawRect(Brush.linearGradient(colorStops = stops, start = Offset.Zero, end = end))
-            }
-        }
-        HubSurface.SOLID -> Modifier.background(colors.surfaceVariant.copy(alpha = CustomizeMetrics.CARD_ALPHA))
-    }
-    val shine = CustomizeMetrics.GLASS_BORDER_ALPHA + CustomizeMetrics.CARD_SHINE_ALPHA
-    val outline = Brush.verticalGradient(
-        0f to colors.onSurfaceHigh.copy(alpha = shine),
-        CustomizeMetrics.SHINE_END to colors.onSurfaceMedium.copy(alpha = CustomizeMetrics.GLASS_BORDER_ALPHA),
-        1f to colors.onSurfaceMedium.copy(alpha = CustomizeMetrics.GLASS_BORDER_ALPHA)
-    )
-    return shadow(AureoleDS.dimens.floatingElevation, shape)
-        .clip(shape)
-        .background(colors.background)
-        .then(fill)
-        .border(AureoleDS.dimens.borderMinimal, outline, shape)
-}
-
-/** A raised piece of a hub card (the "+", the icon square): a 4 dp shadow and a shine on its top edge (RF-17). */
-@Composable
-@ReadOnlyComposable
-internal fun Modifier.hubElevation(shape: Shape, shineAlpha: Float): Modifier {
-    val shine = Brush.verticalGradient(
-        0f to AureoleDS.colors.onSurfaceHigh.copy(alpha = shineAlpha),
-        CustomizeMetrics.SHINE_END to Color.Transparent
-    )
-    return shadow(CustomizeMetrics.ELEVATED_SHADOW, shape)
-        .clip(shape)
-        .border(AureoleDS.dimens.borderMinimal, shine, shape)
-}
-
 @AureolePreview
 @Composable
 private fun CustomizeAddCardPreview() {
@@ -295,13 +270,7 @@ private fun CustomizeAddCardPreview() {
         ) {
             val callbacks = AddWidgetsGridCallbacks(onAdd = { _, _ -> }, onDetails = {})
             CustomizeAddCard(CustomizeAddItem.CLOCK, isSelected = false, callbacks, Modifier.weight(1f))
-            CustomizeAddCard(
-                item = CustomizeAddItem.QUICK_BUTTON,
-                isSelected = true,
-                callbacks = callbacks,
-                modifier = Modifier.weight(1f),
-                glass = HubGlass(isEnabled = false)
-            )
+            CustomizeAddCard(CustomizeAddItem.QUICK_BUTTON, isSelected = true, callbacks, Modifier.weight(1f))
         }
     }
 }
