@@ -204,15 +204,15 @@ class CustomizeBottomSheetTest {
     }
 
     @Test
-    fun `when the plus of the app group card is tapped, should add a shortcuts container, which opens its own editor`() =
+    fun `the plus of the app group card adds a shortcuts container, which opens its own editor`() =
         assertAddsType("App group", LauncherItemType.SHORTCUTS_CONTAINER, opensEditor = false)
 
     @Test
-    fun `when the plus of the scrolling group card is tapped, should add a scroll view with its editor open and dismiss`() =
+    fun `the plus of the scrolling group card adds a scroll view with its editor open and dismisses`() =
         assertAddsType("Scrolling group", LauncherItemType.SCROLL_VIEW, opensEditor = true)
 
     @Test
-    fun `when the plus of the quick button card is tapped, should add a quick button with its editor open and dismiss`() =
+    fun `the plus of the quick button card adds a quick button with its editor open and dismisses`() =
         assertAddsType("Quick button", LauncherItemType.QUICK_BUTTON, opensEditor = true)
 
     @Test
@@ -238,12 +238,14 @@ class CustomizeBottomSheetTest {
     }
 
     @Test
-    fun `when the body of a card is tapped, should open its preview and add nothing (customize-hub-changes RF-02)`() {
+    fun `the body of a card opens its preview and adds nothing (customize-hub-changes RF-02)`() {
         var added = 0
         show(createDefaultHomeScreenActions().copy(onAddClock = { added++ }))
         openHub()
 
-        composeTestRule.onNodeWithContentDescription("Clock. Time, date, message. Takes 4 by 2").performScrollTo().performClick()
+        composeTestRule.onNodeWithContentDescription(
+            "Clock. Time, date, message. Takes 4 by 2"
+        ).performScrollTo().performClick()
         composeTestRule.waitForIdle()
 
         composeTestRule.onNodeWithText(CLOCK_SENTENCE, substring = true).assertIsDisplayed()

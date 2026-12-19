@@ -147,7 +147,7 @@ private fun CardBody(
  * badge sits on the line of the name, against the end, `xSmall` after the name, which gives way (D-03 A).
  */
 @Composable
-private fun CardTexts(name: String, sentence: String, size: HubBlockSize) {
+private fun CardTexts(name: String, sentence: String, size: HubBlockSize) = Column {
     Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         AureoleText(
             text = name,
