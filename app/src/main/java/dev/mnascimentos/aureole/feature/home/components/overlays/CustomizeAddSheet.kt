@@ -59,7 +59,7 @@ import dev.mnascimentos.aureole.R
 import dev.mnascimentos.aureole.core.designsystem.components.AureoleSheetHandle
 import dev.mnascimentos.aureole.core.designsystem.components.AureoleText
 import dev.mnascimentos.aureole.core.designsystem.components.AureoleTextFormatParams
-import dev.mnascimentos.aureole.core.designsystem.icons.AddNew
+import dev.mnascimentos.aureole.core.designsystem.icons.Plus
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleDS
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleLauncherTheme
 import dev.mnascimentos.aureole.core.designsystem.utils.AureolePreview
@@ -189,8 +189,8 @@ private fun AddSheetGroup(
 /**
  * The card: edge to edge, on the bottom edge with the navigation inset inside, rounded on top by the user's "Border".
  * Handle and margins are the action sheets' (RF-18, D-16 A): `xxSmall` around, the title centered in a 48 dp line,
- * the sentence `xxSmall` below, both and the "+" 16 dp from the sides, the "+" `medium` below the sentence and 20 dp
- * above the inset.
+ * the sentence `xxSmall` below, aligned to the start (customize-hub-changes RF-06, D-05 A), both and the "+" 16 dp
+ * from the sides, the "+" `medium` below the sentence and 20 dp above the inset.
  */
 @Composable
 private fun AddSheetCard(item: CustomizeAddItem, onAdd: () -> Unit) {
@@ -244,7 +244,7 @@ private fun AddSheetTexts(name: String, sentence: String) = Column {
         text = sentence,
         color = AureoleDS.colors.onSurfaceMedium,
         modifier = Modifier.fillMaxWidth().padding(top = AureoleDS.dimens.xxSmall),
-        format = AureoleTextFormatParams(style = AureoleDS.typography.bodyMedium, textAlign = TextAlign.Center)
+        format = AureoleTextFormatParams(style = AureoleDS.typography.bodyMedium, textAlign = TextAlign.Start)
     )
 }
 
@@ -283,8 +283,8 @@ private fun Modifier.previewOutline(look: AddSheetLook): Modifier =
     }
 
 /**
- * Full width, at least 48 dp, only an outline on the user's "Border" and a "+" (D-07 A), as the "Play" of the secret
- * game's popup. TalkBack reads "Add [name] to home".
+ * Full width, at least 48 dp, only an outline on the user's "Border" and the "+" glyph of the hub's cards, with no
+ * circle (D-07 A; customize-hub-changes RF-07, D-06 A). TalkBack reads "Add [name] to home".
  */
 @Composable
 private fun AddToHomeButton(name: String, onClick: () -> Unit) {
@@ -307,8 +307,8 @@ private fun AddToHomeButton(name: String, onClick: () -> Unit) {
             },
         contentAlignment = Alignment.Center
     ) {
-        AureoleDS.icons.AddNew(
-            modifier = Modifier.size(AureoleDS.dimens.iconXLargeMedium),
+        AureoleDS.icons.Plus(
+            modifier = Modifier.size(AureoleDS.dimens.iconMedium),
             tint = AureoleDS.colors.onSurfaceMedium
         )
     }
