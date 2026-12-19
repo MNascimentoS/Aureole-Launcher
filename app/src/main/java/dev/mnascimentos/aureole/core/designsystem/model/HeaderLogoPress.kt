@@ -7,7 +7,7 @@ const val HEADER_LOGO_PRESS_MS = 180
 const val HEADER_LOGO_RELEASE_DAMPING = 0.45f
 
 /**
- * Pose of the sheet header logo (RF-06).
+ * Pose of the sheet header logo.
  *
  * @property scale Size of the logo, 1 at rest.
  * @property rotation Tilt in degrees, negative to the left.

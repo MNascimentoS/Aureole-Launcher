@@ -28,7 +28,7 @@ import dev.mnascimentos.aureole.feature.home.model.MainUiState
 import kotlinx.coroutines.launch
 
 /**
- * The header of a page of the editor (RF-E4): "Text color", "Card color" or "Clock font", no
+ * The header of a page of the editor: "Text color", "Card color" or "Clock font", no
  * subtitle and no back arrow. The system back ([onBack]) returns to the tab; dragging
  * down or tapping outside still closes the editor ([onClose]).
  */
@@ -63,7 +63,7 @@ internal fun clockColorUpdate(actions: HomeScreenActions, role: ComponentColorRo
 
 /**
  * The bottom bar under the tabs: on a page the tab bar shrinks and fades out with the tabs ([tabBar]), then the sheet
- * has none, as the color page always did (RF-E5).
+ * has none, as the color page always did.
  */
 internal fun clockBottomBar(
     tabBar: MutableTransitionState<Boolean>,
@@ -77,7 +77,7 @@ internal fun clockBottomBar(
 }
 
 /**
- * The sheet content: the page open ([page]: a color page, RF-E4, or "Clock font"), else the
+ * The sheet content: the page open ([page]: a color page or "Clock font"), else the
  * tabs, whose measured heights go to [pageHeights].
  */
 @Composable
@@ -88,7 +88,7 @@ internal fun EditClockSheetBody(
     pageHeights: SnapshotStateList<Int>,
     onColorPicked: (ComponentColorRole, ThemeColorRef?) -> Unit
 ) {
-    // Outlives the pages, so coming back to the tabs keeps the height of the session (RF-C2).
+    // Outlives the pages, so coming back to the tabs keeps the height of the session.
     val sessionTallest = remember { IntArray(1) }
     // The page slides in over the tabs and back, as in Settings.
     SheetPageSwitch(page = page, isOnTabs = { it == null }) { shown ->
@@ -114,7 +114,7 @@ internal fun EditClockSheetBody(
     }
 }
 
-/** Below the tabs' content: the onboarding notice (RF-D2) and the tab bar. */
+/** Below the tabs' content: the onboarding notice and the tab bar. */
 @Composable
 internal fun ColumnScope.EditClockBottomBar(
     clockState: MainUiState,

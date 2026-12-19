@@ -42,7 +42,7 @@ private const val CLOSE_STEPS = 4
 private const val TOLERANCE_DP = 1f
 private const val EXPANDED_AT_LEAST_DP = 40f
 
-/** Appearance and Behavior as pages of the Customize sheet (D-50), with the settings' own sheets. */
+/** Appearance and Behavior as pages of the Customize sheet, with the settings' own sheets. */
 @RunWith(RobolectricTestRunner::class)
 class CustomizeSettingsPageTest {
 
@@ -94,7 +94,7 @@ class CustomizeSettingsPageTest {
 
     @Test
     @Config(qualifiers = "w411dp-h891dp")
-    fun `scrolling Behavior expands the sheet, and back brings the rows at the height they had (D-59)`() {
+    fun `scrolling Behavior expands the sheet, and back brings the rows at the height they had`() {
         show()
         val rowsTop = topOf("Customize")
         tap("Behavior")
@@ -117,7 +117,7 @@ class CustomizeSettingsPageTest {
 
     @Test
     @Config(qualifiers = "w411dp-h891dp")
-    fun `back from an expanded picker brings the list at rest (D-59)`() {
+    fun `back from an expanded picker brings the list at rest`() {
         show()
         tap("Appearance")
         composeTestRule.mainClock.advanceTimeBy(CLOSE_STEP_MS)
@@ -277,11 +277,11 @@ class CustomizeSettingsPageTest {
 
     @Test
     @Config(qualifiers = "w411dp-h914dp")
-    fun `the sheet keeps its height as Behavior comes and goes (D-53)`() = assertSheetKeepsItsHeight("Behavior")
+    fun `the sheet keeps its height as Behavior comes and goes`() = assertSheetKeepsItsHeight("Behavior")
 
     @Test
     @Config(qualifiers = "w360dp-h640dp")
-    fun `the sheet keeps its height on a short screen, where the rows take most of it (D-53)`() =
+    fun `the sheet keeps its height on a short screen, where the rows take most of it`() =
         assertSheetKeepsItsHeight("Appearance")
 
     private companion object {

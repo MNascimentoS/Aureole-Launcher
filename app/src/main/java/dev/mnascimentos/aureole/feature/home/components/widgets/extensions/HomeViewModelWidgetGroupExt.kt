@@ -26,7 +26,7 @@ fun HomeViewModel.cancelAddingWidgetGroup() {
 
 /**
  * A new "Widgets" group with [widgetId], in the largest free slot (or the scroll group being filled), with its dots
- * off since it has one widget (RF-04), and its editor open (D-03 A). No room: no group, as for any new item.
+ * off since it has one widget, and its editor open. No room: no group, as for any new item.
  */
 internal fun HomeViewModel.addWidgetGroup(widgetId: Int) {
     val groupId = addGridItem(GridItemSpec(type = LauncherItemType.WIDGET_LIST)) ?: return

@@ -9,11 +9,11 @@ import dev.mnascimentos.aureole.core.data.model.ShortcutAction
 import dev.mnascimentos.aureole.core.data.model.withDetails
 import java.util.UUID
 
-/** "Quick button": adds a button whose tap runs [action] (RF-C5). */
+/** "Quick button": adds a button whose tap runs [action]. */
 internal fun EditContainerState.addQuickButton(action: ShortcutAction): String =
     addQuickButton(QuickButtonModel(shortcuts = QuickButtonShortcuts(click = action)))
 
-/** Adds a quick button and returns its id, so the sheet can open its editor right away (RF-07). */
+/** Adds a quick button and returns its id, so the sheet can open its editor right away. */
 internal fun EditContainerState.addQuickButton(model: QuickButtonModel = QuickButtonModel()): String {
     val qbId = if (model.id.isNotEmpty()) model.id else UUID.randomUUID().toString()
     val newQuickButton = model.copy(id = qbId)

@@ -53,7 +53,7 @@ private object CrestPoints {
     val rippleSin = FloatArray(COUNT) { sin(CREST_RIPPLES * angles[it]) }
 }
 
-/** The whole effect of [ring] around [center]: the circle while it fills, then the waves it becomes (D-37). */
+/** The whole effect of [ring] around [center]: the circle while it fills, then the waves it becomes. */
 internal fun DrawScope.drawHold(ring: HomeHoldRing, center: Offset, look: HomeHoldLook, paths: HomeHoldPaths) {
     if (ring.hasWaves) {
         drawHoldWaves(ring, center, look, paths)
@@ -79,7 +79,7 @@ internal fun DrawScope.drawHoldCircle(center: Offset, progress: Float, color: Co
 }
 
 /**
- * The waves over the color of the Customize sheet, which floods the home with them (D-36) and, for a hold under the
+ * The waves over the color of the Customize sheet, which floods the home with them and, for a hold under the
  * sheet's edge, stops at it.
  */
 private fun DrawScope.drawHoldWaves(ring: HomeHoldRing, center: Offset, look: HomeHoldLook, paths: HomeHoldPaths) {
@@ -138,8 +138,8 @@ internal fun DrawScope.drawHoldFront(
 }
 
 /**
- * The outline of the marked component at [bounds] (D-33): "this item", before the circle makes it the whole home. The
- * same gap all around, corners included: its corners share the center of the component's, of [cornerRadius] (D-41).
+ * The outline of the marked component at [bounds]: "this item", before the circle makes it the whole home. The
+ * same gap all around, corners included: its corners share the center of the component's, of [cornerRadius].
  */
 internal fun DrawScope.drawHoldMark(bounds: Rect, cornerRadius: Dp, color: Color) {
     val outset = HomeHoldMetrics.MARK_OUTSET.toPx()

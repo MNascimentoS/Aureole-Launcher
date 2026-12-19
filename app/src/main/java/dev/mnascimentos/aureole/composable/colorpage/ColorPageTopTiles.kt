@@ -44,7 +44,7 @@ fun NoneColorTile(
     }
 }
 
-/** A fill of the card (D-52), the size of the color tiles: its strip and its name, next to "None". */
+/** A fill of the card, the size of the color tiles: its strip and its name, next to "None". */
 @Composable
 internal fun ColorPageFillTile(fill: ColorPageFill, modifier: Modifier = Modifier) {
     ThemeTile(name = fill.name, isSelected = fill.isSelected, onSelect = fill.onSelect, modifier = modifier) {

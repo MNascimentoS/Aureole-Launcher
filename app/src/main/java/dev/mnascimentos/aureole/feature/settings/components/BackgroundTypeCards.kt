@@ -39,8 +39,8 @@ import dev.mnascimentos.aureole.feature.settings.model.BackgroundType
 
 /**
  * The two background types as selectable cards side by side, both as tall as the taller one; the selected one gets
- * a ring. With a photo applied ([photo]), the "Custom image" card shows it with "Edit photo" and "Change photo"
- * (RF-02); the "Solid color" content stays centered.
+ * a ring. With a photo applied ([photo]), the "Custom image" card shows it with "Edit photo" and "Change photo";
+ * the "Solid color" content stays centered.
  */
 @Composable
 internal fun BackgroundTypeCards(

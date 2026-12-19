@@ -2,7 +2,7 @@ package dev.mnascimentos.aureole.feature.home.components.overlays.model
 
 import androidx.compose.ui.unit.dp
 
-/** Sizes of the Customize flow with no design-system token (RF-01, RF-03, RF-18; print 08). */
+/** Sizes of the Customize flow with no design-system token (print 08). */
 object CustomizeMetrics {
     /** Minimum height of a row of the Customize sheet ("Grupos" card of print 08). */
     val ROW_MIN_HEIGHT = 70.dp
@@ -10,7 +10,7 @@ object CustomizeMetrics {
     /** Height of the "See details" link of a hub card. */
     val CARD_LINK_HEIGHT = 40.dp
 
-    /** Name and sentence of a hub card: one line by design, a second one before cutting (RF-16). */
+    /** Name and sentence of a hub card: one line by design, a second one before cutting. */
     const val CARD_TEXT_MAX_LINES = 2
 
     /** Alpha of the divider above the link of a hub card. */
@@ -29,11 +29,11 @@ object CustomizeMetrics {
     /** Alpha of the flat `onSurfaceMedium` outline of a hub card. */
     const val CARD_BORDER_ALPHA = 0.18f
 
-    /** The glow behind the title of the hub: alpha of its `outline` centre and its radius at rest (RF-09, D-11 D). */
+    /** The glow behind the title of the hub: alpha of its `outline` centre and its radius at rest. */
     const val HUB_GLOW_ALPHA = 0.28f
     val HUB_GLOW_RADIUS = 260.dp
 
-    /** Where the stars of the hub stand with the animations off (RF-09). */
+    /** Where the stars of the hub stand with the animations off. */
     const val HUB_STILL_TWINKLE = 0.5f
 
     /** Border of the card whose action sheet is open (print 21). */
@@ -42,13 +42,13 @@ object CustomizeMetrics {
     /** Alpha of the `surfaceVariant` background of rows and cards. */
     const val CARD_ALPHA = 0.5f
 
-    /** Height of the preview area of the action sheet (RF-18). */
+    /** Height of the preview area of the action sheet. */
     val PREVIEW_HEIGHT = 200.dp
 
     /** Tile of an item in the group preview, the group editor's. */
     val GROUP_TILE = 52.dp
 
-    /** The small clock of the scrolling group preview: low enough for the next components to show under it (D-48). */
+    /** The small clock of the scrolling group preview: low enough for the next components to show under it. */
     val SCROLL_CLOCK_HEIGHT = 56.dp
 
     /** Width of the scrollbar of the scrolling group preview. */

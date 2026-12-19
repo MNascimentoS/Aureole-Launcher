@@ -16,7 +16,7 @@ internal const val DEFAULT_FONT_NAME = "Istok Web"
 internal val visualDefaults = VisualChoice(paletteName = DEFAULT_PALETTE_NAME, fontName = DEFAULT_FONT_NAME)
 
 /**
- * The Visual step opens its sheet (Palette | Font, RF-C1) on the home. Every other task opens its own screen or the
+ * The Visual step opens its sheet (Palette | Font) on the home. Every other task opens its own screen or the
  * edit mode, so the list collapses to the pill first: the onboarding is the top layer and must not cover it.
  * A skipped task tapped again is taken back.
  */
@@ -33,7 +33,7 @@ fun HomeViewModel.openVisualSheet(tab: AppearancePicker = AppearancePicker.PALET
 }
 
 /**
- * The Visual sheet closed, whichever way (no button, D-05): applies what was tapped, and the defaults of the tabs
+ * The Visual sheet closed, whichever way (no button): applies what was tapped, and the defaults of the tabs
  * left untouched the first time ([resolveVisualClose]), then completes the step.
  */
 fun HomeViewModel.closeVisualSheet(tapped: VisualChoice) {

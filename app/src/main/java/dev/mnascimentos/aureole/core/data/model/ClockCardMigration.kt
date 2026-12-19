@@ -11,7 +11,7 @@ import dev.mnascimentos.aureole.core.designsystem.palette.parseThemeColorRef
 val CLOCK_CARD_THEME_REF: ThemeColorRef = ThemeColorRef.Role(ThemeColorRole.VARIANT)
 
 /**
- * The card color, as [ThemeColorRef] JSON, of a clock saved with the removed card switch (RF-E3): switched off is
+ * The card color, as [ThemeColorRef] JSON, of a clock saved with the removed card switch: switched off is
  * no card (null); on with a saved color keeps it ([refJson], else the old ARGB [legacyArgb]); on with no color is
  * the theme card ([CLOCK_CARD_THEME_REF]). The clock keeps the look it had.
  */

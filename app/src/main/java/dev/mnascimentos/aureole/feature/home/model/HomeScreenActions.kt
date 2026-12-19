@@ -48,7 +48,7 @@ data class HomeScreenActions(
     val onAddClock: () -> Unit = {},
     val onSelectPalette: (String) -> Unit = {},
     val onSelectFont: (String) -> Unit = {},
-    /** Reads the settings again, after the Appearance opened by the Customize changed them (D-25). */
+    /** Reads the settings again, after the Appearance opened by the Customize changed them. */
     val onReloadSettings: () -> Unit = {},
     /** The hold every component of the home shares; null outside the home. */
     val holdController: HomeHoldController? = null,
@@ -78,7 +78,7 @@ data class HomeScreenActions(
     val onOpenAddContainerDialog: () -> Unit = {},
     val onCloseAddContainerDialog: () -> Unit = {},
     val onAddGridItem: (LauncherItemType, Int?, ScrollOrientation?) -> Unit = { _, _, _ -> },
-    /** Adds the item and opens its editor at once: the Widget hub's scrolling group and quick button (RF-21, RF-25). */
+    /** Adds the item and opens its editor at once: the Widget hub's scrolling group and quick button. */
     val onAddGridItemAndEdit: (LauncherItemType, ScrollOrientation?) -> Unit = { _, _ -> },
     val onOpenEditGridItemDialog: (LauncherItemState) -> Unit = {},
     val onCloseEditGridItemDialog: () -> Unit = {},
@@ -100,7 +100,7 @@ data class HomeScreenActions(
     val onDeleteContainerInstance: (String) -> Unit = {},
     /** The first group's tips were skipped or finished. */
     val onContainerTipsSeen: () -> Unit = {},
-    /** Reports the size a group has on the home (grid item id), for the editor preview (RF-B3). */
+    /** Reports the size a group has on the home (grid item id), for the editor preview. */
     val onContainerMeasured: (String, DpSize) -> Unit = { _, _ -> },
 
     val onOpenCustomizeBottomSheet: () -> Unit = {},

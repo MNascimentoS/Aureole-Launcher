@@ -120,7 +120,7 @@ class ClockPreviewPinTest {
     @Test
     // Tall enough for the short "Time only" clock to leave room above the 0.9 ceiling.
     @Config(qualifiers = "w411dp-h1400dp")
-    fun `with time only the sheet stops at the 0_9 ceiling and the clock stays 16 dp above it (D-06 B)`() {
+    fun `with time only the sheet stops at the 0_9 ceiling and the clock stays 16 dp above it`() {
         setSheet(uiState = MainUiState(clockStyle = "TIME_ONLY"))
 
         composeTestRule.onNodeWithContentDescription(HANDLE).performCustomAccessibilityActionWithLabel("Expand")
@@ -146,7 +146,7 @@ class ClockPreviewPinTest {
     }
 
     @Test
-    fun `a big clock stays whole at the top and the expanded sheet starts 16 dp below it (D-03 A)`() {
+    fun `a big clock stays whole at the top and the expanded sheet starts 16 dp below it`() {
         setSheet(uiState = BIG_CLOCK)
         val restHeight = previewBottom() - previewTop()
         assertPreviewRightAboveTheSheet()

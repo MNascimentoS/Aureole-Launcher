@@ -15,7 +15,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 
-/** The clock editor explains, only in the onboarding, that it closes by dragging and saves as it goes (RF-D2). */
+/** The clock editor explains, only in the onboarding, that it closes by dragging and saves as it goes. */
 @RunWith(RobolectricTestRunner::class)
 class EditClockSaveHintTest {
 

@@ -32,8 +32,8 @@ import dev.mnascimentos.aureole.feature.home.model.landingStart
 import kotlinx.coroutines.flow.first
 
 /**
- * The home steps back while the Customize is up, and comes forward when it closes (D-32). With the waves of a hold it
- * steps back under them, so it is still by the time the Customize blurs it (D-37).
+ * The home steps back while the Customize is up, and comes forward when it closes. With the waves of a hold it
+ * steps back under them, so it is still by the time the Customize blurs it.
  */
 @Composable
 fun Modifier.customizeRecede(motion: HomeCustomizeMotion): Modifier {
@@ -53,7 +53,7 @@ fun Modifier.customizeRecede(motion: HomeCustomizeMotion): Modifier {
 
 /**
  * A cell born right after a component was added from the Customize flies from where its preview was to its place,
- * lands with a soft bounce and gets an outline that opens and fades (D-32). Any other cell is left as it is.
+ * lands with a soft bounce and gets an outline that opens and fades. Any other cell is left as it is.
  */
 @Composable
 fun Modifier.homeLanding(motion: HomeCustomizeMotion?): Modifier {

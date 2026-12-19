@@ -164,9 +164,9 @@ private fun EditWidgetGroupSheetContent(
             .padding(bottom = AureoleDS.dimens.xLarge)
     ) {
         params.selected?.let { id ->
-            // The row follows the ‹ › of the card: both move the selected widget one step (RF-05, D-04 F).
+            // The row follows the ‹ › of the card: both move the selected widget one step.
             WidgetMoveRow(params = widgetMoveParams(params.widgets, id) { start -> onStep(id, start) })
-            // Only for a widget whose provider can be configured again (RF-08, D-07 A).
+            // Only for a widget whose provider can be configured again.
             if (rememberCanReconfigure(id)) {
                 AureoleMenuRow(
                     MenuRowParams(

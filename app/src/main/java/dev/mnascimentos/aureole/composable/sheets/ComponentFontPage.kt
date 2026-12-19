@@ -62,12 +62,12 @@ internal fun ComponentFontPage(
                             hasSideInset = false
                         ),
                         // Up by the empty room above the switch, so the space after the title matches the color
-                        // page's (RF-15, D-14 A); the row keeps 48 dp of touch target below the header.
+                        // page's; the row keeps 48 dp of touch target below the header.
                         modifier = Modifier.lineGap(-AureoleDS.dimens.xSmall)
                     )
                     options.extraSection?.invoke()
                     AureoleDivider()
-                    // 16 dp from the divider to "CLOCK FONT", as in the print (RF-12).
+                    // 16 dp from the divider to "CLOCK FONT", as in the print.
                     Spacer(modifier = Modifier.height(AureoleDS.dimens.xxSmall))
                 }
             }

@@ -8,7 +8,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** Undo of the clock editor (RF-D7) and its onboarding notice (RF-D2). */
+/** Undo of the clock editor and its onboarding notice. */
 class ClockEditorSessionTest {
 
     private val opened = ClockConfig(alignment = "START")

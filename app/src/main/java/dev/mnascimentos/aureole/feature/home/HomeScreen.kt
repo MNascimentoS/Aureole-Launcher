@@ -104,7 +104,7 @@ private fun rememberDrawerDrag(): DrawerDragState {
 fun HomeScreen(
     appWidgetHost: AppWidgetHost?,
     modifier: Modifier = Modifier,
-    // With the animations off the drawer ends a drag at its final state, with no animation (RF-08).
+    // With the animations off the drawer ends a drag at its final state, with no animation.
     drawerDrag: DrawerDragState = rememberDrawerDrag()
 ) {
     val uiState = LocalHomeUiState.current
@@ -172,7 +172,7 @@ fun HomeScreen(
     }
 }
 
-/** Home vertical swipes and the alphabet edge scrub (RF-20), for the current hand and screen size. */
+/** Home vertical swipes and the alphabet edge scrub, for the current hand and screen size. */
 @Composable
 private fun Modifier.homeDragModifier(
     screenWidthPx: Float,
@@ -189,7 +189,7 @@ private fun Modifier.homeDragModifier(
     val haptics = LocalHapticFeedback.current
     val down = rememberSwipeDownNested(uiState, actions)
     val up = rememberSwipeUpNested(uiState, actions)
-    // A swipe that is off installs nothing: the home and what is on it keep every touch (RF-02).
+    // A swipe that is off installs nothing: the home and what is on it keep every touch.
     val nested = this.then(down.modifier).then(up.modifier)
     return nested.homeDragGestures(
         HomeDragParams(
@@ -233,7 +233,7 @@ private fun rememberWidgetRowHeightPx(height: Dp, density: Density): Float {
 @Composable
 private fun BoxScope.HomeUndoSnackbar(uiState: MainUiState, actions: HomeScreenActions) {
     AureoleUndoSnackbar(
-        // During the onboarding its layer draws the offer above itself (the preset's undo, RF-F5).
+        // During the onboarding its layer draws the offer above itself (the preset's undo).
         state = uiState.undoSnackbar.takeIf { uiState.onboarding.stage == OnboardingStage.COMPLETED },
         isLeftHanded = uiState.isLeftHandedMode,
         onUndo = actions.onUndo,
@@ -254,7 +254,7 @@ private fun BoxScope.HomeScreenBody(
     // home get the blur by hand there. On a device `previewBlurSource` is a no-op.
     val isHomeBlurredByOnboarding = onboarding.isChoosingPreset || onboarding.activePicker != null ||
         (onboarding.stage == OnboardingStage.CHECKLIST && onboarding.isChecklistExpanded)
-    // One hold for the whole home: components and empty spots open the Customize when the ring closes (RF-15).
+    // One hold for the whole home: components and empty spots open the Customize when the ring closes.
     val isLandscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
     val holdController = rememberHomeHoldController(
         onCustomize = config.actions.onOpenCustomizeBottomSheet,
@@ -295,7 +295,7 @@ private fun BoxScope.HomeScreenBody(
             }
         }
     }
-    // Over the home and outside it, so it is never in what the backdrops blur (D-36).
+    // Over the home and outside it, so it is never in what the backdrops blur.
     HomeHoldRingLayer(ring = holdController.ring, onWavesArrive = holdController.onCustomize)
 
     val overlaysConfig = HomeOverlaysConfig(

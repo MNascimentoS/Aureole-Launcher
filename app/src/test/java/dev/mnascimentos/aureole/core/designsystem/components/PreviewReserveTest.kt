@@ -33,7 +33,7 @@ import org.robolectric.annotation.Config
 /**
  * A preview with a reserve keeps its height above the expanded sheet: the sheet top
  * stays where the reserve puts it as the preview changes height, and the preview sits 16 dp above it. With no reserve
- * (outside the clock editor, RF-04) the sheet follows the measured preview, as before.
+ * (outside the clock editor) the sheet follows the measured preview, as before.
  */
 @OptIn(ExperimentalTestApi::class)
 @RunWith(RobolectricTestRunner::class)

@@ -44,7 +44,7 @@ data class ContainerConfig(
     val itemColorRef: ThemeColorRef? = CONTAINER_ITEM_THEME_REF,
     /** Glass or solid, for the background of each item. */
     val itemFill: ClockCardFill = ClockCardFill.LAUNCHER,
-    /** The "+" slots the editor preview adds after the items (RF-B4); 0 on the home. */
+    /** The "+" slots the editor preview adds after the items; 0 on the home. */
     val addSlotCount: Int = 0,
     val onAddSlotClick: () -> Unit = {},
 )

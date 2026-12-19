@@ -6,7 +6,7 @@ import org.junit.Test
 class CustomizeBlockSizeTest {
 
     @Test
-    fun `each item shows the size it arrives with, in blocks of five cells rounded up (D-02 B)`() {
+    fun `each item shows the size it arrives with, in blocks of five cells rounded up`() {
         assertEquals(HubBlockSize(columns = 4, rows = 2), CustomizeAddItem.CLOCK.blockSize())
         assertEquals(HubBlockSize(columns = 1, rows = 1), CustomizeAddItem.QUICK_BUTTON.blockSize())
         assertEquals(HubBlockSize(columns = 2, rows = 3), CustomizeAddItem.CONTAINER.blockSize())

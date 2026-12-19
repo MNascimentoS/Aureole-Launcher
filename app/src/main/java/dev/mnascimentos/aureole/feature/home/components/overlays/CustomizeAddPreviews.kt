@@ -48,9 +48,9 @@ import dev.mnascimentos.aureole.feature.home.components.quickbutton.ShortcutSele
 import kotlin.random.Random
 
 /**
- * The preview of [item] in its action sheet (RF-18, D-18 A): the component itself, with the current theme, font and
+ * The preview of [item] in its action sheet: the component itself, with the current theme, font and
  * glass, at its real size and with no touch, over the home's dark background, cut at [CustomizeMetrics.PREVIEW_HEIGHT].
- * The group and the calendar, shorter than that, take their own height, so no empty band is left around them (D-48).
+ * The group and the calendar, shorter than that, take their own height, so no empty band is left around them.
  * The apps and the folder icon it shows are drawn again every time it opens, from the installed apps and the folder
  * icons; [seed] fixes the draw (screenshot tests). The app icons follow the user's
  * "Themed icons".
@@ -95,7 +95,7 @@ internal fun CustomizeAddPreview(item: CustomizeAddItem, modifier: Modifier = Mo
 private val CustomizeAddItem.hugsPreview: Boolean
     get() = this == CustomizeAddItem.CONTAINER || this == CustomizeAddItem.WIDGETS
 
-/** An app of a preview, monochrome on its tile with the user's "Themed icons" on (RF-05). */
+/** An app of a preview, monochrome on its tile with the user's "Themed icons" on. */
 @Composable
 private fun PreviewAppIcon(app: AppInfo, size: Dp, isThemed: Boolean) {
     AureoleAppIcon(app = app, size = size, params = AureoleAppIconParams(isThemed = isThemed))

@@ -84,7 +84,7 @@ internal fun EditClockPager(
             modifier = Modifier
                 .fillMaxWidth()
                 .semantics { contentDescription = description }
-                // Only the page in front tells the sheet whether content is behind its title (RF-10).
+                // Only the page in front tells the sheet whether content is behind its title.
                 .fadingEdges(scrollState, AureoleDS.dimens.fadingEdge, isActive = page == pagerState.settledPage)
                 .verticalScroll(scrollState)
                 .padding(horizontal = AureoleDS.dimens.small)
@@ -100,7 +100,7 @@ internal fun EditClockPager(
                     ClockTab.COLORS -> EditClockColorsPage(params)
                 }
                 // At the end of the scroll the last control stays 16 dp away from the tab bar, the height of the fade;
-                // counted in the page height, so the bounce rule sees it (RF-21).
+                // counted in the page height, so the bounce rule sees it.
                 Spacer(modifier = Modifier.height(AureoleDS.dimens.fadingEdge))
             }
         }
@@ -114,7 +114,7 @@ internal fun rememberClockPageHeights(): SnapshotStateList<Int> =
 
 @Composable
 private fun ColumnScope.EditClockStylePage(params: EditClockPagerParams) {
-    // Alignment first (D-10): its effect shows on the layout tiles right below.
+    // Alignment first: its effect shows on the layout tiles right below.
     EditClockAlignmentSection(uiState = params.uiState, actions = params.actions)
     Spacer(modifier = Modifier.height(AureoleDS.dimens.medium))
     EditClockStyleSection(

@@ -43,7 +43,7 @@ private const val GLASS_FILL_ALPHA = 0.92f
 private const val GLASS_EDGE_ALPHA = 0.6f
 
 /**
- * Large letter of the drawer scrub (RF-21): a glass bubble inward of and above the finger at [touchYPx], scaling and
+ * Large letter of the drawer scrub: a glass bubble inward of and above the finger at [touchYPx], scaling and
  * fading in when the scrub starts, swapping letters quickly and fading out when the finger lifts. [selectedChar] is
  * null while nothing is selected; the last letter stays on the bubble during its exit.
  */

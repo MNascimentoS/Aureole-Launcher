@@ -40,7 +40,7 @@ private object StyleCardMetrics {
  * Clock layout picker: one card per [ClockLayoutOption], three per row, each with a miniature of its lines (the
  * time is the thick bar; the date and the message are thin, the message lighter). Stateless: the tapped layout is
  * reported through [onSelect]. The rows are not mirrored in the left-handed mode. The bars follow the clock's
- * [alignment] key (left, center, right; RF-D5); the tile label is always centered.
+ * [alignment] key (left, center, right); the tile label is always centered.
  * The cards of a row share the height of the tallest one, so a one-line label ("Time only")
  * does not leave its card shorter than its neighbours.
  */

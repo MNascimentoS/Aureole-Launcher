@@ -9,8 +9,8 @@ import dev.mnascimentos.aureole.feature.home.components.containers.model.withEdi
 import kotlinx.coroutines.launch
 
 /**
- * Opens "Customize group" right away on the group [panelId] just added from "Add component" (RF-A4): closing it
- * empty takes it off the grid (RF-B8), closing it with items says it was added (RF-B7).
+ * Opens "Customize group" right away on the group [panelId] just added from "Add component": closing it
+ * empty takes it off the grid, closing it with items says it was added.
  */
 fun HomeViewModel.openNewContainerEditor(panelId: String) {
     viewModelScope.launch {
@@ -21,13 +21,13 @@ fun HomeViewModel.openNewContainerEditor(panelId: String) {
     }
 }
 
-/** The first group's tips were skipped or finished (RF-F1): they, and "Start here", never show again. */
+/** The first group's tips were skipped or finished: they, and "Start here", never show again. */
 fun HomeViewModel.markContainerTipsSeen() {
     settingsRepository.isContainerTipsSeen = true
     updateUiState { it.copy(isContainerTipsSeen = true) }
 }
 
-/** Keeps in memory the size the group [panelId] has on the home, for the editor preview (RF-B3). */
+/** Keeps in memory the size the group [panelId] has on the home, for the editor preview. */
 fun HomeViewModel.recordContainerSize(panelId: String, size: DpSize) {
     if (uiState.value.containerSizes[panelId] == size) return
     updateUiState { it.withContainerSize(panelId, size) }

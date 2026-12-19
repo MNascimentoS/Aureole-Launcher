@@ -46,7 +46,7 @@ import dev.mnascimentos.aureole.feature.home.components.onboarding.model.tabLabe
 
 /**
  * The Visual step: one sheet with the tabs Palette | Font fixed at the bottom
- * and no button. The mini-home above shows the real time and date, written as the user's clock writes them (D-06).
+ * and no button. The mini-home above shows the real time and date, written as the user's clock writes them.
  * A tap repaints the mini-home and the sheet at once; closing the sheet, whichever way, saves what was tapped and
  * completes the step ([OnboardingActions.onCloseVisual]). Under the palettes sits the "Themed icons" switch.
  * [picker] is the tab it opens on; null shows nothing.

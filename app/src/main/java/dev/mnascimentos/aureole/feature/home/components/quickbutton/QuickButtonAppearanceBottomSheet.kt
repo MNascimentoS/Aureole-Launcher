@@ -39,10 +39,10 @@ import dev.mnascimentos.aureole.feature.home.model.MainUiState
 
 /**
  * Quick button sheet in an edit overlay. The button is anchored above the sheet with its name pill
- * under it (the name is typed there, RF-01), and the sheet has Icon | Colors (RF-03). The edits go to a draft that
+ * under it (the name is typed there), and the sheet has Icon | Colors. The edits go to a draft that
  * the live preview follows; closing the sheet (tap outside, back, swipe down) writes it to the button when it
- * changed, and the caller offers an "Undo". No logo in the title (RF-02b): `onSettingsClick` stays null. In
- * landscape the overlay puts the preview on one side and the sheet on the other (RF-08).
+ * changed, and the caller offers an "Undo". No logo in the title: `onSettingsClick` stays null. In
+ * landscape the overlay puts the preview on one side and the sheet on the other.
  */
 @Composable
 fun QuickButtonAppearanceBottomSheet(
@@ -71,7 +71,7 @@ fun QuickButtonAppearanceBottomSheet(
             onCommit = { actions.onUpdateQuickButtonAppearance(draft.normalized()) },
             onDismissRequest = onDismissRequest,
             isLeftHanded = uiState.isLeftHandedMode,
-            // Item editors have no logo on the title line (RF-02b).
+            // Item editors have no logo on the title line.
             hazeState = if (uiState.isHazeEnabled) hazeState else null
         ),
         modifier = modifier,
@@ -94,7 +94,7 @@ fun QuickButtonAppearanceBottomSheet(
 
 /**
  * The button as it will look on the Home, with its name under it when "Show name" is on, a short warning when the
- * icon barely contrasts with the background (RF-06; the icon gets an outline) and the name pill (RF-01).
+ * icon barely contrasts with the background (the icon gets an outline) and the name pill.
  */
 @Composable
 internal fun QuickButtonSheetPreview(

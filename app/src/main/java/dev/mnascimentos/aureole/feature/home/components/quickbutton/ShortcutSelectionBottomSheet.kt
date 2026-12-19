@@ -192,7 +192,7 @@ private fun ShortcutSelectionOverlay(
                     animated = true,
                     isLeftHanded = params.uiState.isLeftHandedMode,
                     onSettingsClick = callbacks.onSettingsClick,
-                    // Part of the quick button editor: no logo on the title line (RF-05b).
+                    // Part of the quick button editor: no logo on the title line.
                     showHeaderAction = false
                 ),
                 previewContent = {

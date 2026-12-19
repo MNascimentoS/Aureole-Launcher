@@ -33,7 +33,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 
-/** Style › Layout and Message, and Format › Date with a layout without date (RF-H1, RF-H2, RF-H4). */
+/** Style › Layout and Message, and Format › Date with a layout without date. */
 @RunWith(RobolectricTestRunner::class)
 class EditClockLayoutSectionsTest {
 
@@ -56,7 +56,7 @@ class EditClockLayoutSectionsTest {
     }
 
     @Test
-    fun `when the layout has no message, the notice shows above the field, which is disabled (D-14, D-17 B)`() {
+    fun `when the layout has no message, the notice shows above the field, which is disabled`() {
         setStyleSection(MainUiState(clockStyle = "TIME_ON_TOP"))
 
         composeTestRule.onNodeWithText("LAYOUT").assertIsDisplayed()
@@ -89,7 +89,7 @@ class EditClockLayoutSectionsTest {
     }
 
     @Test
-    fun `typing makes the message the custom text and clearing it brings the greeting back (D-10)`() {
+    fun `typing makes the message the custom text and clearing it brings the greeting back`() {
         var message by mutableStateOf("GREETING")
         var saved = ""
         val actions = createDefaultHomeScreenActions().copy(onUpdateClockMessage = { message = it })
@@ -119,7 +119,7 @@ class EditClockLayoutSectionsTest {
     }
 
     @Test
-    fun `a text saved while the greeting is picked is not shown in the field (D-10)`() {
+    fun `a text saved while the greeting is picked is not shown in the field`() {
         composeTestRule.setContent {
             AureoleLauncherTheme {
                 Column(modifier = Modifier.verticalScroll(rememberScrollState())) {

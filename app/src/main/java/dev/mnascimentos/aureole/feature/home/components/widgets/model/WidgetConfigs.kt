@@ -34,7 +34,7 @@ data class EditWidgetCarouselParams(
     val onSelectWidget: (Int) -> Unit = {},
     val onMoveWidget: (Int, Int) -> Unit = { _, _ -> },
     val onMoveEnd: () -> Unit = {},
-    /** The ‹ › of the selected card (or TalkBack) moved a widget one step: towards the start when true (RF-05). */
+    /** The ‹ › of the selected card (or TalkBack) moved a widget one step: towards the start when true. */
     val onStepWidget: (id: Int, towardsStart: Boolean) -> Unit = { _, _ -> }
 )
 
@@ -67,7 +67,7 @@ data class EditWidgetGroupActions(
     val onReorderWidgets: (List<Int>) -> Unit = {},
     /** Opens the Aureole settings from the sheet's header logo; null hides the logo. */
     val onSettingsClick: (() -> Unit)? = null,
-    /** "Reconfigure": opens the provider's configuration screen of this widget again (RF-08). */
+    /** "Reconfigure": opens the provider's configuration screen of this widget again. */
     val onReconfigure: (widgetId: Int) -> Unit = {}
 )
 

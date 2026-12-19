@@ -147,9 +147,9 @@ data class MainUiState(
      * memory only: the editor preview draws the clock at that size.
      */
     val clockSizes: Map<String, DpSize> = emptyMap(),
-    /** The look the edited clock had when the editor opened: closing with another look offers an undo (RF-D7). */
+    /** The look the edited clock had when the editor opened: closing with another look offers an undo. */
     val editingClockSnapshot: ClockConfig? = null,
-    /** The user tapped "Got it" on the editor's onboarding notice; it never shows again (RF-D2). */
+    /** The user tapped "Got it" on the editor's onboarding notice; it never shows again. */
     val isClockSaveHintDismissed: Boolean = false,
     val showQuickButtonSettingsBottomSheet: Boolean = false,
     val showQuickButtonAppearanceBottomSheet: Boolean = false,
@@ -170,11 +170,11 @@ data class MainUiState(
     val editingContainerId: String? = null,
     val isEditContainerDialogVisible: Boolean = false,
     val editContainerOpenCount: Int = 0,
-    /** The group being edited was just added from "Add component": closing it empty removes it (RF-B8, D-11). */
+    /** The group being edited was just added from "Add component": closing it empty removes it. */
     val editingContainerIsNew: Boolean = false,
-    /** The tips of the first group were seen (RF-F1): no tips and no "Start here" any more. */
+    /** The tips of the first group were seen: no tips and no "Start here" any more. */
     val isContainerTipsSeen: Boolean = false,
-    /** Size each group has on the home, by grid item id, in memory only: the editor preview draws it so (RF-B3). */
+    /** Size each group has on the home, by grid item id, in memory only: the editor preview draws it so. */
     val containerSizes: Map<String, DpSize> = emptyMap(),
 
     // Contextual Bottom Sheets

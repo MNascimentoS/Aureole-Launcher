@@ -10,12 +10,12 @@ import dev.mnascimentos.aureole.core.data.model.PresetCatalog
 import dev.mnascimentos.aureole.feature.home.components.quickbutton.model.systemShortcutPackage
 
 /**
- * The system roles the presets look for first, in order (RF-F2): dialer, SMS, camera, browser, e-mail, calendar.
+ * The system roles the presets look for first, in order: dialer, SMS, camera, browser, e-mail, calendar.
  * They are the targets of the system shortcuts, resolved through the `<queries>` the manifest already declares.
  */
 private val PRESET_ROLE_TARGETS = listOf("Dialer", "Messages", "Camera", "Browser", "Email", "Calendar")
 
-/** The folder name of each app category the presets turn into a folder (RF-F3). */
+/** The folder name of each app category the presets turn into a folder. */
 private val PRESET_CATEGORY_NAMES: Map<Int, Int> = mapOf(
     ApplicationInfo.CATEGORY_SOCIAL to R.string.home_onboarding_preset_category_social,
     ApplicationInfo.CATEGORY_PRODUCTIVITY to R.string.home_onboarding_preset_category_productivity,
@@ -29,7 +29,7 @@ private val PRESET_CATEGORY_NAMES: Map<Int, Int> = mapOf(
 )
 
 /**
- * Reads what the presets need with no permission (D-14): the launchable apps with their category, the packages of
+ * Reads what the presets need with no permission: the launchable apps with their category, the packages of
  * the system roles and the category names. Blocking: call it off the main thread.
  */
 internal fun Context.readPresetCatalog(): PresetCatalog {

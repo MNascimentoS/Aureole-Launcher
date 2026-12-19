@@ -77,7 +77,7 @@ private fun HubCase(
     }
 }
 
-/** Celular estreito (384 dp, o Galaxy Ultra) em português, onde os nomes e as frases são mais longos (RF-13). */
+/** Celular estreito (384 dp, o Galaxy Ultra) em português, onde os nomes e as frases são mais longos. */
 @Preview(
     name = "Dark Mode 384 pt-BR",
     uiMode = Configuration.UI_MODE_NIGHT_YES,
@@ -100,7 +100,7 @@ private annotation class NarrowPtPreview
 )
 private annotation class NarrowEnPreview
 
-/** Celular baixo, onde os seis cards não cabem e a lista rola de verdade (RF-05). */
+/** Celular baixo, onde os seis cards não cabem e a lista rola de verdade. */
 @Preview(
     name = "Dark Mode Short",
     uiMode = Configuration.UI_MODE_NIGHT_YES,
@@ -120,7 +120,7 @@ private const val PREVIEW_SEED = 7
 private val HUB_SCROLLED = 400.dp
 
 /**
- * Uma área das Configurações como página da folha do Customize (D-50). O print é de uma composição só: a área vem antes
+ * Uma área das Configurações como página da folha do Customize. O print é de uma composição só: a área vem antes
  * da folha, para a página já estar nela.
  */
 @Composable

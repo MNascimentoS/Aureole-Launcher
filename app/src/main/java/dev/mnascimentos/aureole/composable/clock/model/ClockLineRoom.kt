@@ -33,7 +33,7 @@ data class ClockLineRooms(val message: ClockLineRoom, val time: ClockLineRoom, v
 /**
  * How far down to move the lines of a card, in pixels, so the margins the eye sees are the same: from the top edge to
  * the ink of the [first] line and from the ink of the [last] one to the bottom edge. The card is padded by
- * [topPadding] and [bottomPadding], worked out for the launcher font; other fonts leave other rooms (D-46).
+ * [topPadding] and [bottomPadding], worked out for the launcher font; other fonts leave other rooms.
  */
 fun clockCenterShift(
     topPadding: Float,

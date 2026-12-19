@@ -10,7 +10,7 @@ import dev.mnascimentos.aureole.core.designsystem.model.AureoleEditOverlayConfig
 import dev.mnascimentos.aureole.core.designsystem.model.AureoleEditOverlayState
 
 /**
- * An area of the settings as a page of a sheet that is not its own (D-50).
+ * An area of the settings as a page of a sheet that is not its own.
  *
  * @property area The open area.
  * @property inner Picker shown in place of its list; null for the list.
@@ -36,8 +36,8 @@ data class AreaSheetPage(
 }
 
 /**
- * The sheet that takes an area of the settings as one of its pages, sliding in from the side (the home's Customize,
- * D-50), instead of the area opening a sheet over it. The settings host puts the [page] here; who owns the sheet
+ * The sheet that takes an area of the settings as one of its pages, sliding in from the side (the home's Customize),
+ * instead of the area opening a sheet over it. The settings host puts the [page] here; who owns the sheet
  * draws it.
  *
  * @property state State of that sheet.

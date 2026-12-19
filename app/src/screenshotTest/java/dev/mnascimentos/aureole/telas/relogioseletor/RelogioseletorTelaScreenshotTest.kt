@@ -28,7 +28,7 @@ import dev.mnascimentos.aureole.feature.home.model.MainUiState
 import dev.mnascimentos.aureole.fixtures.HomeBehindCase
 import dev.mnascimentos.aureole.fixtures.createSampleHomeData
 
-/** O relógio sendo editado, nítido acima da sheet (RF-03). */
+/** O relógio sendo editado, nítido acima da sheet. */
 @Composable
 private fun ClockPreview(uiState: MainUiState): @Composable BoxScope.() -> Unit = {
     EditClockPreviewCard(uiState = uiState, tempCustomGreeting = "")
@@ -85,7 +85,7 @@ private fun PadraoScreenshotTest() = FontCase(isExpanded = false)
 /**
  * Fonte expandida.
  *
- * RF-F2: a página de fonte com a sheet expandida para 16 dp abaixo do relógio, preso no topo (teto ≤ 0,9); aqui com uma
+ * A página de fonte com a sheet expandida para 16 dp abaixo do relógio, preso no topo (teto ≤ 0,9); aqui com uma
  * fonte larga em "Grande" e o aviso "Sem espaço para crescer".
  *
  * @en Font expanded
@@ -98,7 +98,7 @@ private fun ExpandidoScreenshotTest() = FontCase(isExpanded = true, isLarge = tr
 /**
  * Cor.
  *
- * Seletor de cor do cartão solto, com o cartão "Nenhuma" escolhido; o de cor do texto tem o mesmo layout (D-18).
+ * Seletor de cor do cartão solto, com o cartão "Nenhuma" escolhido; o de cor do texto tem o mesmo layout.
  *
  * @en Color
  */

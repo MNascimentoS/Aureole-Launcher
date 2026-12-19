@@ -19,6 +19,6 @@ data class GestureCoachConfig(
 fun GestureCoachConfig.isWaitingForAlphabet(step: GestureCoachStep): Boolean =
     step == GestureCoachStep.ALPHABET_SCRUB && isAlphabetLoading
 
-/** Touch and hold is a home gesture: it never shows over the all-apps drawer (RF-02). */
+/** Touch and hold is a home gesture: it never shows over the all-apps drawer. */
 fun GestureCoachConfig.isHiddenOverDrawer(step: GestureCoachStep): Boolean =
     isAllAppsOpen && step == GestureCoachStep.CUSTOMIZE

@@ -29,7 +29,7 @@ class CustomizeActionsTest {
     }
 
     @Test
-    fun `when adding a scrolling group or a quick button, should add it with its editor open (RF-21, RF-25)`() {
+    fun `when adding a scrolling group or a quick button, should add it with its editor open`() {
         val calls = mutableListOf<Call>()
         val edited = mutableListOf<Call>()
         val actions = createDefaultHomeScreenActions().copy(

@@ -106,7 +106,7 @@ class FavoriteAppsDialogTest {
 
     @Test
     fun `when opened from Settings, should have neither the logo nor Customize home`() {
-        // The Settings sheet passes no settings shortcut, no Customize home and no switches (RF-04, RF-07).
+        // The Settings sheet passes no settings shortcut, no Customize home and no switches.
         composeTestRule.setContent {
             AureoleLauncherTheme {
                 FavoriteAppsDialog(

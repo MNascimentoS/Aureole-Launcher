@@ -24,7 +24,7 @@ const val CLOCK_MIN_RADIUS_DP = 12f
  * of the time size: the same between the message and the time as between the time and the date. It is the middle of
  * what the two used to be in the launcher font (about 13 dp above the time and 16 dp
  * below it at the large size; other fonts were further apart), so a clock with the three lines keeps its height.
- * Never under [CLOCK_MIN_VISIBLE_GAP_DP], so a small clock keeps its lines apart (RF-B4).
+ * Never under [CLOCK_MIN_VISIBLE_GAP_DP], so a small clock keeps its lines apart.
  */
 private const val VISIBLE_GAP_SHARE = 0.22f
 const val CLOCK_MIN_VISIBLE_GAP_DP = 2f

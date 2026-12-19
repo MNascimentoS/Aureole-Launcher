@@ -56,7 +56,7 @@ import dev.mnascimentos.aureole.feature.home.components.onboarding.model.Onboard
 import dev.mnascimentos.aureole.feature.home.components.onboarding.model.PresetContentLine
 
 /**
- * "Pick a starting point" (RF-F1): one selectable card per preset (mini home, name, one line, what it brings)
+ * "Pick a starting point": one selectable card per preset (mini home, name, one line, what it brings)
  * and a fixed "Use <name>" at the bottom. The back arrow (and the system back) returns to the welcome.
  */
 @Composable

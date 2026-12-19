@@ -51,7 +51,7 @@ fun QuickButtonGridItem(
     val shape = style.shape ?: RoundedCornerShape(AureoleDS.dimens.radiusMedium)
     val currentModel by rememberUpdatedState(model)
     val currentOnAction by rememberUpdatedState(callbacks.onAction)
-    // Tap runs the action, hold marks and lets go into its settings, a longer hold opens the Customize (RF-15).
+    // Tap runs the action, hold marks and lets go into its settings, a longer hold opens the Customize.
     val hold = rememberHomeHold(
         onMenu = callbacks.onLongPress,
         onClick = { currentOnAction(currentModel.shortcuts.click) }
@@ -83,7 +83,7 @@ fun QuickButtonGridItem(
             AureoleAppIcon(app = appInfo, size = iconSize)
         } else {
             if (outlineIcon) {
-                // Low contrast (RF-06): a slightly larger copy in a readable color sits behind the icon as its outline.
+                // Low contrast: a slightly larger copy in a readable color sits behind the icon as its outline.
                 Icon(
                     painter = painterResource(id = model.appearance.iconRes),
                     contentDescription = null,
@@ -102,7 +102,7 @@ fun QuickButtonGridItem(
 }
 
 /**
- * Glass tinted with the chosen color when the glass is on (RF-04), the flat color otherwise. [blurRadius] is read by
+ * Glass tinted with the chosen color when the glass is on, the flat color otherwise. [blurRadius] is read by
  * the caller so no composition local is read conditionally.
  */
 private fun Modifier.quickButtonSurface(

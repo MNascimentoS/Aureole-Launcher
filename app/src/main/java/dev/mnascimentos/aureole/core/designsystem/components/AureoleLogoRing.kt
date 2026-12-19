@@ -43,7 +43,7 @@ private const val FULL_SWEEP = 360f
 private const val SPIN_MS = 1100
 
 /**
- * The Aureole logo inside its ring, the one way the app shows that something is on its way (RF-12).
+ * The Aureole logo inside its ring, the one way the app shows that something is on its way.
  *
  * @param progress Completed fraction, clamped to 0..1 and animated with a spring; `null` is a wait with no known
  * end, and the arc spins. With the system animations off the arc stands still.

@@ -27,7 +27,7 @@ class WallpaperUndoStash(
     val lockImageFile get() = File(context.filesDir, LOCK_IMAGE_NAME)
     private val stashedLockImageFile get() = File(context.filesDir, STASHED_LOCK_IMAGE_NAME)
 
-    /** Keeps the current lock image aside, because a new one is about to overwrite it (RF-17). */
+    /** Keeps the current lock image aside, because a new one is about to overwrite it. */
     fun keepLockImage() {
         stashedLockImageFile.delete()
         if (lockImageFile.exists()) runCatching { lockImageFile.copyTo(stashedLockImageFile, overwrite = true) }

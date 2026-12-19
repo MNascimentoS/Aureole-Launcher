@@ -29,8 +29,8 @@ import dev.mnascimentos.aureole.core.designsystem.theme.AureoleDS
 import dev.mnascimentos.aureole.feature.home.components.containers.model.GroupColorTarget
 
 /**
- * The Appearance tab (RF-E1, RF-E4, RF-E5): the color row of the group, no section label, opening its color page
- * ([onOpenColor]); FOLDERS IN THE GROUP (app preview or folder icon, D-06); and "Show names" (D-15).
+ * The Appearance tab: the color row of the group, no section label, opening its color page
+ * ([onOpenColor]); FOLDERS IN THE GROUP (app preview or folder icon); and "Show names".
  */
 @Composable
 internal fun ColumnScope.GroupAppearanceTab(state: EditContainerState, onOpenColor: (GroupColorTarget) -> Unit) {
@@ -55,7 +55,7 @@ internal fun ColumnScope.GroupAppearanceTab(state: EditContainerState, onOpenCol
 }
 
 /**
- * The color page of [target], in the sheet in place of the tabs (RF-E2, D-04): the card page of the clock.
+ * The color page of [target], in the sheet in place of the tabs: the card page of the clock.
  * Its first line, under the title of the page as a label, is "None", Glass and
  * Solid ([groupFills]; "None" alone where the device cannot blur); then the palettes: "Theme", "Current" when the
  * saved color is in no palette, and the others. A tap reports the color through [onPick] (null: "None").

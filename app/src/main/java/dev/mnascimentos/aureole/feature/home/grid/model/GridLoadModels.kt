@@ -25,7 +25,7 @@ fun gridLimitsFor(isLandscape: Boolean): GridLimits = if (isLandscape) {
 
 /**
  * Applies a finished load; the active grid and its limits follow [isLandscape], which comes from the current
- * `Configuration` (RF-12). An edit in progress is never overwritten.
+ * `Configuration`. An edit in progress is never overwritten.
  */
 fun MainUiState.withLoadedGrid(loaded: LoadedGrid, isLandscape: Boolean): MainUiState {
     if (isGridEditMode) return this
@@ -40,7 +40,7 @@ fun MainUiState.withLoadedGrid(loaded: LoadedGrid, isLandscape: Boolean): MainUi
 
 /**
  * A measure of the grid ([limits], [measuredLandscape]) only fits the items to the limits; it never decides the
- * orientation on its own (RF-12): a frame measured for the other orientation is transient, or a rotation whose
+ * orientation on its own: a frame measured for the other orientation is transient, or a rotation whose
  * load (from the `Configuration`, in `MainLifecycleObserver`) is on its way, and is ignored. During a grid edit the
  * loads are held back, so there the measure still moves the edit to the new orientation, as before.
  */

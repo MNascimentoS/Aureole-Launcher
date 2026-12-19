@@ -51,7 +51,7 @@ class OnboardingCelebrationComponentTest {
     }
 
     @Test
-    fun `should stay for about two and a half seconds (RF-D5)`() {
+    fun `should stay for about two and a half seconds`() {
         assertEquals(2_400L, OnboardingMotionSpec.CELEBRATION_MS)
     }
 

@@ -14,10 +14,10 @@ import dev.mnascimentos.aureole.core.designsystem.palette.ThemeColorRef
 /**
  * Parameters for [dev.mnascimentos.aureole.feature.home.components.containers.EditContainerScreen].
  *
- * @property isNew The group was just added from "Add component" (RF-A4): closing it empty removes it.
- * @property areTipsSeen The first group's tips were already seen (RF-F1).
+ * @property isNew The group was just added from "Add component": closing it empty removes it.
+ * @property areTipsSeen The first group's tips were already seen.
  * @property onTipsSeen Saves that the tips were seen (skipped or finished).
- * @property homeSize Size the group has on the home, for the preview (RF-B3); null when never measured.
+ * @property homeSize Size the group has on the home, for the preview; null when never measured.
  * @property initialTab Tab the sheet opens on.
  * @property initialPage Page the sheet opens on, in place of the tabs.
  * @property startTip Tip the sheet opens with, in place of the one [isNew] and [areTipsSeen] give.
@@ -62,7 +62,7 @@ data class ContainerOptionsState(
 )
 
 /**
- * One row of "In the group" (RF-C2): the [item], what it needs to show its icon and name, [onOpen] for the editor
+ * One row of "In the group": the [item], what it needs to show its icon and name, [onOpen] for the editor
  * of a folder or a quick button (null for apps) and [onRemove] for its ×.
  */
 data class GroupItemRowParams(

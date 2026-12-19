@@ -8,7 +8,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
 
-/** The group colors as references and the item spacing (RF-D3). */
+/** The group colors as references and the item spacing. */
 class ContainerColorsTest {
 
     @Test

@@ -13,7 +13,7 @@ import kotlin.math.pow
 import kotlin.math.sin
 import kotlin.math.sqrt
 
-/** Times and sizes of the waves that flood the home and become the Customize sheet (D-36). */
+/** Times and sizes of the waves that flood the home and become the Customize sheet. */
 object HomeFloodMetrics {
     /** The flood drains to the sheet in about [OPEN_MS]; by [END_MS] it matches the sheet to the pixel. */
     const val OPEN_MS = 560

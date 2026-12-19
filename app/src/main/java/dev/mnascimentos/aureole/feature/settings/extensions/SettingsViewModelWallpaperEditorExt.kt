@@ -15,7 +15,7 @@ fun SettingsViewModel.wallpaperEditorOpened() {
 }
 
 /**
- * The photo editor closed (RF-06): saves [after] when it differs from [before] and offers the undo that
+ * The photo editor closed: saves [after] when it differs from [before] and offers the undo that
  * [wallpaperEditorCloseOf] picks (the opening adjustments, or the previous photo when one was just picked).
  */
 fun SettingsViewModel.finishWallpaperEditor(before: WallpaperAdjustments, after: WallpaperAdjustments) {

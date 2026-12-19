@@ -23,7 +23,7 @@ fun MainUiState.defaultClockConfig(): ClockConfig = ClockConfig(
     cardFill = clockCardFill
 )
 
-/** Whether the clock look of the state has a card: it has a card color (null is "None", RF-E2). */
+/** Whether the clock look of the state has a card: it has a card color (null is "None"). */
 val MainUiState.isClockBackgroundEnabled: Boolean
     get() = clockBackgroundColorRef != null || clockBackgroundColor != 0
 

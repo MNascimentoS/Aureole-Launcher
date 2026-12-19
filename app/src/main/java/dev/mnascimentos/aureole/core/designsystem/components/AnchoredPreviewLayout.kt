@@ -32,7 +32,7 @@ import kotlin.math.roundToInt
  * layout pass. The preview follows the sheet while it is dragged, settles, expands or slides in and out with the
  * overlay (the hidden fraction of the sheet height below its place), so the room it takes shrinks
  * with the rising sheet. It keeps the size it gets above the sheet at rest: no scale, so it is never cut at the
- * sides (a scaled layer also threw off the clock's Haze glass, RF-G1). Fully faded (preview alpha 0) it is not
+ * sides (a scaled layer also threw off the clock's Haze glass). Fully faded (preview alpha 0) it is not
  * placed, so it takes no touch. The sheet is centered in the safe area, at most [maxSheetWidth] wide (null: the whole
  * safe area), and never taller than the screen below the status bar.
  *
@@ -40,8 +40,8 @@ import kotlin.math.roundToInt
  * safe area and stays there, and sets how tall the sheet may get ([OverlaySheetMotion.previewCeilingPx]): the sheet
  * stops 16 dp below it and its content scrolls in the room left, so the preview is never covered. With a
  * [AnchoredPreview.reserve] the sheet stops below the reserved height instead, when it is taller than the preview
- * (`reservedPreviewHeight`): the preview stays 16 dp above the sheet, the spare room above it
- * (D-02 A), and the sheet does not move as the preview changes between the looks the reserve holds.
+ * (`reservedPreviewHeight`): the preview stays 16 dp above the sheet, the spare room above it,
+ * and the sheet does not move as the preview changes between the looks the reserve holds.
  */
 @Composable
 internal fun AnchoredPreviewLayout(

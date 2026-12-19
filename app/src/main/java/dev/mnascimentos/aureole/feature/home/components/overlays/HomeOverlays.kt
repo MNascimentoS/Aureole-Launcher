@@ -109,7 +109,7 @@ fun AppsDrawerOverlay(
     }
     val visibleState = remember { MutableTransitionState(config.isAllAppsDrawerOpen) }
     visibleState.targetState = config.isAllAppsDrawerOpen
-    // Closed and gone from the screen: the next opening starts at the first app (RF-02).
+    // Closed and gone from the screen: the next opening starts at the first app.
     LaunchedEffect(visibleState.targetState, visibleState.currentState) {
         if (shouldResetDrawerScroll(isOpen = visibleState.targetState, isStillVisible = visibleState.currentState)) {
             config.listState.requestScrollToItem(0)

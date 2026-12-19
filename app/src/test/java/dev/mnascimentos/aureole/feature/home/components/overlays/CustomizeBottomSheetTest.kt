@@ -56,7 +56,7 @@ class CustomizeBottomSheetTest {
                     uiState = uiState,
                     actions = actions,
                     onDismissRequest = onDismiss,
-                    // The real settings need their view model (D-25); their pages are in CustomizeSettingsPageTest.
+                    // The real settings need their view model; their pages are in CustomizeSettingsPageTest.
                     options = CustomizeSheetOptions(isShowcase = isShowcase, settings = {})
                 )
             }
@@ -77,7 +77,7 @@ class CustomizeBottomSheetTest {
 
     @Test
     @Config(qualifiers = "w411dp-h740dp")
-    fun `at rest every row shows, and the sheet is no taller than them (D-47)`() {
+    fun `at rest every row shows, and the sheet is no taller than them`() {
         show()
 
         composeTestRule.onNodeWithText("Settings").assertIsDisplayed()
@@ -87,7 +87,7 @@ class CustomizeBottomSheetTest {
 
     @Test
     @Config(qualifiers = "w891dp-h411dp-land")
-    fun `in landscape the sheet opens as tall as it gets (D-47)`() {
+    fun `in landscape the sheet opens as tall as it gets`() {
         show()
 
         assertTrue(composeTestRule.onNodeWithText("Customize").getUnclippedBoundsInRoot().top < 70.dp)
@@ -380,7 +380,7 @@ class CustomizeBottomSheetTest {
     }
 
     @Test
-    fun `the waves of a completed hold become the sheet, in its place, and leave (D-36)`() {
+    fun `the waves of a completed hold become the sheet, in its place, and leave`() {
         val ring = HomeHoldRing().apply {
             bounds = Rect(0f, 0f, 320f, 470f)
             show(Offset(100f, 20f), 1f)
@@ -403,7 +403,7 @@ class CustomizeBottomSheetTest {
     }
 
     @Test
-    fun `opened with no hold, the sheet has no waves (D-36)`() {
+    fun `opened with no hold, the sheet has no waves`() {
         val ring = HomeHoldRing()
         show(actions = createDefaultHomeScreenActions().copy(customizeMotion = HomeCustomizeMotion(ring)))
 

@@ -28,7 +28,7 @@ import dev.mnascimentos.aureole.feature.home.components.containers.model.GroupTa
 import dev.mnascimentos.aureole.feature.home.components.containers.model.GroupTip
 import dev.mnascimentos.aureole.feature.home.components.quickbutton.QuickButtonShortcutPickerContent
 
-/** The content of the group sheet: the tab chosen, or the page open in its place (RF-B10). */
+/** The content of the group sheet: the tab chosen, or the page open in its place. */
 @Composable
 internal fun ColumnScope.GroupSheetBody(params: GroupSheetBodyParams) {
     val state = params.state

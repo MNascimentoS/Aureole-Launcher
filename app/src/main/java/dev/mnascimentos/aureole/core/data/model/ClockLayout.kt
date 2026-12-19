@@ -23,7 +23,7 @@ enum class ClockLayout(val key: String, val lines: List<ClockLine>) {
     val showsMessage: Boolean get() = ClockLine.MESSAGE in lines
 
     companion object {
-        /** The look of a new install: the old default style, "Date on top" (D-15). */
+        /** The look of a new install: the old default style, "Date on top". */
         val DEFAULT = DATE_ON_TOP
 
         /** The layout saved as [key], or null when it is not a layout key (an old style or garbage). */
@@ -52,10 +52,10 @@ private const val LEGACY_DAILY_GREETING = "DYNAMIC_GREETING"
 private const val LEGACY_CUSTOM_GREETING = "CUSTOM_GREETING"
 
 /**
- * Reads a saved clock [style] and [message] as a layout and its message (D-13). A layout key stays as it is. The
+ * Reads a saved clock [style] and [message] as a layout and its message. A layout key stays as it is. The
  * old styles keep their look: "Info and date", "Daily greeting" and "Custom text" all drew the greeting, the time
  * and the date (`ClockHeaderContent` before 0.9.60), so they become [ClockLayout.MSG_TIME_DATE] with the greeting
- * or the custom text (D-19). Anything else falls back to the default layout.
+ * or the custom text. Anything else falls back to the default layout.
  */
 fun resolveClockLayout(style: String?, message: String?): ClockLayoutChoice {
     ClockLayout.fromKey(style)?.let { return ClockLayoutChoice(it, ClockMessage.fromKey(message)) }

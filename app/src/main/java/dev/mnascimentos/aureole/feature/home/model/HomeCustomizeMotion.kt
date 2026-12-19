@@ -36,10 +36,10 @@ object HomeMotionMetrics {
 data class HomeLandingStart(val offset: Offset, val scale: Float)
 
 /**
- * The motion the Customize shares with the home (D-32): the home steps back while it is up ([isReceded]), and a
+ * The motion the Customize shares with the home: the home steps back while it is up ([isReceded]), and a
  * component added from its preview flies from there ([takeOff]) to the cell that is born for it ([claimLanding]).
  *
- * @property ring The hold of the home, whose waves become the sheet (D-36); null with no home behind.
+ * @property ring The hold of the home, whose waves become the sheet; null with no home behind.
  */
 class HomeCustomizeMotion(val ring: HomeHoldRing? = null) {
     var isReceded by mutableStateOf(false)

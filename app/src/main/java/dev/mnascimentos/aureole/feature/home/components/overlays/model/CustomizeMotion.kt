@@ -59,7 +59,7 @@ fun previewExitOffset(exit: Float, dragY: Float, height: Float): Float =
     (height - dragY).coerceAtLeast(0f) * exit.coerceIn(0f, 1f)
 
 /**
- * How the preview sheet of the hub is drawn (D-15 A): the card is always solid; only the outline of the preview
+ * How the preview sheet of the hub is drawn: the card is always solid; only the outline of the preview
  * follows the user's "Cards and glass".
  *
  * @property glass The user's "Cards and glass".

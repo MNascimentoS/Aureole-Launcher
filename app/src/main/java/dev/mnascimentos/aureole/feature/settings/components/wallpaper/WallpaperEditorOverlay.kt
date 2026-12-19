@@ -50,7 +50,7 @@ import kotlinx.coroutines.launch
 private const val STAGE_FADE_MS = 300
 
 /**
- * The photo editor, in full screen over the settings (RF-03 to RF-06): the photo with the ghost home and the frame,
+ * The photo editor, in full screen over the settings: the photo with the ghost home and the frame,
  * which gestures move, and the sheet with the tabs below. A tap around the sheet does not close it (the photo takes
  * the screen); back or a swipe down on the sheet does, and then [WallpaperEditorParams.onFinish] gets the opening and
  * the final adjustments, once. Saving happens there, with the undo, because a photo picked right before the editor

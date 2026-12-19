@@ -26,7 +26,7 @@ import dev.mnascimentos.aureole.feature.home.components.overlays.model.Customize
 import dev.mnascimentos.aureole.feature.home.components.overlays.model.calendarWeeks
 import java.text.DateFormatSymbols
 
-/** A month of the sample calendar (D-18 A): a fixed drawing, not a system widget; today in the primary color. */
+/** A month of the sample calendar: a fixed drawing, not a system widget; today in the primary color. */
 @Composable
 internal fun CalendarWidgetPreview() {
     val locale = LocalConfiguration.current.locales[0]

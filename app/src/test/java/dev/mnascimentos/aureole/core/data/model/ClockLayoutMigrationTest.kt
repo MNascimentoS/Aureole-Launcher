@@ -24,12 +24,12 @@ class ClockLayoutMigrationTest {
     }
 
     @Test
-    fun `when the old style is Daily greeting, should keep its greeting, time and date (D-19)`() {
+    fun `when the old style is Daily greeting, should keep its greeting, time and date`() {
         assertEquals(choice(ClockLayout.MSG_TIME_DATE), resolveClockLayout("DYNAMIC_GREETING", null))
     }
 
     @Test
-    fun `when the old style is Custom text, should keep the layout and show the custom text (D-19)`() {
+    fun `when the old style is Custom text, should keep the layout and show the custom text`() {
         assertEquals(
             choice(ClockLayout.MSG_TIME_DATE, ClockMessage.CUSTOM),
             resolveClockLayout("CUSTOM_GREETING", "GREETING")

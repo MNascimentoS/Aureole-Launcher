@@ -9,7 +9,7 @@ import dev.mnascimentos.aureole.composable.dialogs.model.initialFolderDraft
 import dev.mnascimentos.aureole.core.data.model.AppFolder
 
 /**
- * Where the group sheet is (RF-B1, RF-B10): the [tab] and, in its place, the [page] open; and while a folder is
+ * Where the group sheet is: the [tab] and, in its place, the [page] open; and while a folder is
  * edited in place, the form's draft (the typed name stays as typed; the group gets the resolved one).
  */
 class GroupSheetNav(initialTab: GroupTab = GroupTab.ITEMS) {
@@ -21,7 +21,7 @@ class GroupSheetNav(initialTab: GroupTab = GroupTab.ITEMS) {
         private set
     var folderMode: FolderFormMode by mutableStateOf(FolderFormMode.FORM)
 
-    /** What "New folder" has so far: the name typed and the apps picked, in order (RF-C4). */
+    /** What "New folder" has so far: the name typed and the apps picked, in order. */
     var newFolder: NewFolderDraft by mutableStateOf(NewFolderDraft())
 
     /** True while a page covers the tabs. */

@@ -116,7 +116,7 @@ internal fun OverlayContentBox(
         val state = AnchoredSheetState(bounds, motion, stateData.isExpanded)
         val maxSheetWidth = params.config.host.maxSheetWidth
         val hiddenFraction = rememberSheetHiddenFraction(stateData, isInPlace, opening)
-        // Above the sheet the preview only fades as it expands (D-04); next to it or pinned,
+        // Above the sheet the preview only fades as it expands; next to it or pinned,
         // never.
         val pins = params.config.pinsPreview && params.previewContent != null
         val alpha: () -> Float = { previewAlphaOf(overlayLayout, motion, stateData.isExpanded, bounds, pins) }
@@ -274,7 +274,7 @@ internal fun OverlaySheetBody(
         verticalArrangement = Arrangement.SpaceBetween
     ) {
         // Never filled: at rest the sheet is as tall as what it shows (no empty band above the buttons of a short
-        // confirmation, RF-10); expanded, SpaceBetween still puts the free space above the bottom bar. The
+        // confirmation); expanded, SpaceBetween still puts the free space above the bottom bar. The
         // weight only bounds tall content to the room left by the bottom bar.
         Column(modifier = Modifier.weight(1f, fill = false)) {
             decorations.gestureZone?.invoke()

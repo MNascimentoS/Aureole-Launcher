@@ -49,7 +49,7 @@ import org.robolectric.RuntimeEnvironment
 /**
  * "Widgets" starts from the widget picker: the widget picked becomes a new group
  * with its dots off and its editor open; closing the picker adds nothing. The one-widget items of an older layout
- * become groups once, on the first start (RF-03, D-01 A).
+ * become groups once, on the first start.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 @RunWith(RobolectricTestRunner::class)

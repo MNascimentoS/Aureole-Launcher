@@ -35,7 +35,7 @@ internal fun clockPreviewReserve(
 /**
  * Height of the tallest of the clock's looks in every font, measured once per size of the room it gets and kept: the
  * clocks are composed only to measure, then let go. Size, weight and layout are the current ones, so changing them
- * measures again (RF-03); picking another font gives the same looks, so it keeps the height.
+ * measures again; picking another font gives the same looks, so it keeps the height.
  *
  * Only an expanded sheet needs it, and these clocks are heavy: they wait for the sheet to open and come one per frame,
  * so they hold neither its opening nor a change of size back. Meanwhile the last height known stays.

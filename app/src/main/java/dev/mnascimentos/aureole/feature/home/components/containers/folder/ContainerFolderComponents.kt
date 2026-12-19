@@ -175,7 +175,7 @@ fun ContainerFolderButton(
     val iconSize = if (isBackgroundEnabled) AureoleDS.dimens.large else AureoleDS.dimens.iconXLarge
     val cornerRadius = AureoleDS.dimens.radiusMedium
 
-    // Tap opens, hold marks and lets go into the menu, a longer hold opens the Customize (RF-15).
+    // Tap opens, hold marks and lets go into the menu, a longer hold opens the Customize.
     val hold = rememberHomeHold(onMenu = { onLongClick?.invoke() }, onClick = onClick)
     val customizeHomeLabel = stringResource(R.string.home_menu_customize_home)
     val clickModifier = if (onLongClick != null) {
@@ -296,7 +296,7 @@ fun ContainerAppItem(
                 .aspectRatio(1f)
                 .homeHold(appHold, customizeLabel = stringResource(R.string.home_menu_customize_home))
                 .semantics(mergeDescendants = true) {}
-                // An original icon has no tile behind it and no gap around it: it fills the square (RF-07). A themed
+                // An original icon has no tile behind it and no gap around it: it fills the square. A themed
                 // one sits on the background of the items of the group, glass or solid.
                 .then(
                     if (tileColor != null) {

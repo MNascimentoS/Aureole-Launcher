@@ -104,7 +104,7 @@ class HomeHoldGestureTest {
     }
 
     @Test
-    fun `on the home, the closed circle runs its waves before the Customize opens (D-37)`() {
+    fun `on the home, the closed circle runs its waves before the Customize opens`() {
         show(hasLayer = true)
         composeTestRule.mainClock.autoAdvance = false
         composeTestRule.onNodeWithTag(ITEM).performTouchInput {
@@ -179,7 +179,7 @@ class HomeHoldGestureTest {
     }
 
     @Test
-    fun `the outline goes around the component as it shrinks, as round as it is (D-41)`() {
+    fun `the outline goes around the component as it shrinks, as round as it is`() {
         show()
         composeTestRule.onNodeWithTag(ITEM).performTouchInput {
             down(center)

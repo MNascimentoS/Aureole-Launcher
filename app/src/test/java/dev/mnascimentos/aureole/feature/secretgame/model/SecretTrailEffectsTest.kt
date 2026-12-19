@@ -7,7 +7,7 @@ import org.junit.Test
 import dev.mnascimentos.aureole.feature.secretgame.model.SecretGameDrawing as D
 import dev.mnascimentos.aureole.feature.secretgame.model.SecretGameTuning as T
 
-/** RF-04/RF-05: geometria pura da nuvem, do código e da máscara, em larguras do rosto a partir da base. */
+/** Geometria pura da nuvem, do código e da máscara, em larguras do rosto a partir da base. */
 class SecretTrailEffectsTest {
     private val layout = SecretGameLayout(aspect = 2.144f, logoX = 0.5f, logoY = 0.425f, logoWidth = 0.33f)
     private val length = SecretGameState(layout, phase = SecretGamePhase.PLAY).faceTrail() / T.FACE_SIZE

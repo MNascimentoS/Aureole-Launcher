@@ -10,13 +10,13 @@ import dev.mnascimentos.aureole.core.designsystem.utils.AppMotion
 import dev.mnascimentos.aureole.feature.settings.SettingsActivity
 
 /**
- * Whether the settings can grow over the screen that opened them, seen through their window until they cover it (D-54).
+ * Whether the settings can grow over the screen that opened them, seen through their window until they cover it.
  * Before Android 11 a window cannot stop being see-through, so they rise into place instead.
  */
 val canRevealSettings: Boolean
     get() = Build.VERSION.SDK_INT >= Build.VERSION_CODES.R
 
-/** Opens the Aureole settings, growing out of the sheet under them as "Add widgets" does (D-54). */
+/** Opens the Aureole settings, growing out of the sheet under them as "Add widgets" does. */
 fun Context.openAureoleSettings() {
     val rise = if (canRevealSettings || !AppMotion.areAnimationsEnabled) 0 else R.anim.settings_open
     val options = ActivityOptions.makeCustomAnimation(this, rise, 0)

@@ -14,7 +14,7 @@ data class HubBlockSize(val columns: Int, val rows: Int)
 /** [cells] of the fine grid in blocks, rounded up; never less than one block. */
 fun blocksOf(cells: Int): Int = ((cells + SIZE_BLOCK_CELLS - 1) / SIZE_BLOCK_CELLS).coerceAtLeast(1)
 
-/** The size the item arrives with, from the default span of its type in [GridDefaults] (D-02 B). */
+/** The size the item arrives with, from the default span of its type in [GridDefaults]. */
 fun CustomizeAddItem.blockSize(): HubBlockSize {
     val (columns, rows) = GridDefaults.getDefaultSpanForType(type).first
     return HubBlockSize(columns = blocksOf(columns), rows = blocksOf(rows))

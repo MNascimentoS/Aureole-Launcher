@@ -49,8 +49,8 @@ import dev.mnascimentos.aureole.feature.home.model.homeHoldStage
 import dev.mnascimentos.aureole.feature.home.model.tutorialHoldStage
 
 /**
- * The home's hold controller (RF-15, RF-16): one ring for the whole home, [onCustomize] when it closes, the
- * tutorial's "Touch and hold" while [isTutorial], the mark alone while [isDemo] (D-33), and the vibration of the
+ * The home's hold controller: one ring for the whole home, [onCustomize] when it closes, the
+ * tutorial's "Touch and hold" while [isTutorial], the mark alone while [isDemo], and the vibration of the
  * mark.
  */
 @Composable
@@ -77,9 +77,9 @@ fun rememberHomeHoldController(
 }
 
 /**
- * One component's hold (RF-15): [onClick] on a tap, [onMenu] when let go after the mark, the Customize when the ring
+ * One component's hold: [onClick] on a tap, [onMenu] when let go after the mark, the Customize when the ring
  * closes. Outside the home (no [HomeScreenActions.holdController]) it keeps a controller of its own, with no
- * Customize. [cornerRadius] is how round the component is: its press and its outline follow it (D-41).
+ * Customize. [cornerRadius] is how round the component is: its press and its outline follow it.
  */
 @Composable
 fun rememberHomeHold(
@@ -98,12 +98,12 @@ fun rememberHomeHold(
 }
 
 /**
- * The hold of a component (RF-15, D-09 D): marked and vibrating at the system long press, its menu when let go, and
- * the ring under the finger 750 ms later (D-42), which opens the Customize when it closes. Moving past the touch slop
+ * The hold of a component: marked and vibrating at the system long press, its menu when let go, and
+ * the ring under the finger 750 ms later, which opens the Customize when it closes. Moving past the touch slop
  * cancels. TalkBack gets the tap, the menu ([menuLabel]) and "Customize home" ([customizeLabel]). Widgets listen on
  * the [PointerEventPass.Initial] pass, since their view takes the touches. [showsPress] draws the press ripple,
  * clipped as it shrinks with the component. It goes before the component's own clip and background, so the whole of it
- * shrinks (D-41).
+ * shrinks.
  */
 fun Modifier.homeHold(
     handle: HomeHoldHandle,
@@ -146,7 +146,7 @@ fun Modifier.homeHold(
     .pointerInput(handle, pass) { detectComponentHold(handle, pass) }
 
 /**
- * The hold of an empty spot of the home (RF-15, D-11 B): nothing until 650 ms, then the ring, which opens the
+ * The hold of an empty spot of the home: nothing until 650 ms, then the ring, which opens the
  * Customize when it closes; letting go before does nothing. During the tutorial it opens at the system time.
  */
 fun Modifier.homeEmptyHold(controller: HomeHoldController): Modifier {
@@ -170,7 +170,7 @@ fun Modifier.homeEmptyHold(controller: HomeHoldController): Modifier {
         }
 }
 
-/** The tap and hold of a row of a list on the home (RF-15), for [AppItemRowActions.press]. */
+/** The tap and hold of a row of a list on the home, for [AppItemRowActions.press]. */
 @Composable
 fun homeHoldPress(): @Composable (onClick: () -> Unit, onLongClick: () -> Unit) -> Modifier {
     val label = stringResource(R.string.home_menu_customize_home)
@@ -201,7 +201,7 @@ private suspend fun PointerInputScope.detectComponentHold(handle: HomeHoldHandle
         },
         onRelease = { stage ->
             when (stage) {
-                // The demo teaches the hold: a tap there must not leave the home (D-33).
+                // The demo teaches the hold: a tap there must not leave the home.
                 HomeHoldStage.Idle -> if (!controller.isDemo.value) handle.onClick.value?.invoke()
                 HomeHoldStage.Marked, is HomeHoldStage.Ring -> handle.onMenu.value()
                 HomeHoldStage.Customize -> Unit
@@ -219,8 +219,8 @@ private suspend fun PointerInputScope.detectComponentHold(handle: HomeHoldHandle
 }
 
 /**
- * The stage by [normal], the tutorial's while it teaches "Touch and hold" (RF-16), or [demo]'s while the onboarding
- * shows how to hold a component (D-33).
+ * The stage by [normal], the tutorial's while it teaches "Touch and hold", or [demo]'s while the onboarding
+ * shows how to hold a component.
  */
 private fun HomeHoldController.stageOf(
     elapsedMs: Long,
@@ -234,7 +234,7 @@ private fun HomeHoldController.stageOf(
 }
 
 /**
- * The ring follows the stage. When it closes the Customize opens, once: at the end of the waves (D-37), or right away
+ * The ring follows the stage. When it closes the Customize opens, once: at the end of the waves, or right away
  * with none (the tutorial's step, the system animations off, nothing to draw them).
  */
 private fun HomeHoldController.showStage(stage: HomeHoldStage, at: Offset) {

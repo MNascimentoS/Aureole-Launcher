@@ -63,7 +63,7 @@ data class FavoriteAppsBodyParams(
     val searchQuery: String,
     val filteredFavorites: List<AppInfo>,
     val filteredRemaining: List<AppInfo>,
-    /** Whether the options chips open the list; false when the footer holds them (landscape, RF-05). */
+    /** Whether the options chips open the list; false when the footer holds them (landscape). */
     val showOptions: Boolean = true
 )
 
@@ -77,7 +77,7 @@ data class FavoriteAppsPreviewParams(
 
 /**
  * What the "Choose favorites" overlay reads besides its config: whether it shows, the search and whether it lays the
- * preview and the sheet side by side (landscape), where the options chips go next to the search (RF-05).
+ * preview and the sheet side by side (landscape), where the options chips go next to the search.
  */
 data class FavoriteAppsOverlayState(
     val isVisible: Boolean,

@@ -6,15 +6,15 @@ import dev.mnascimentos.aureole.core.data.model.LayoutPreset
 import dev.mnascimentos.aureole.core.data.model.PresetApp
 import dev.mnascimentos.aureole.core.data.model.PresetCatalog
 
-/** A category needs this many installed apps to become a folder (RF-F3). */
+/** A category needs this many installed apps to become a folder. */
 const val PRESET_FOLDER_MIN_APPS = 2
 
-/** A preset folder holds at most this many apps, in alphabetical order (RF-F3). */
+/** A preset folder holds at most this many apps, in alphabetical order. */
 const val PRESET_FOLDER_MAX_APPS = 9
 
 /**
- * The category order of the presets (D-33): the example order of RF-F3, then games and accessibility. Apps with
- * no category come after all of these and never become a folder.
+ * The category order of the presets: the order of the examples shown to the user, then games and
+ * accessibility. Apps with no category come after all of these and never become a folder.
  */
 val presetCategoryOrder: List<Int> = listOf(
     ApplicationInfo.CATEGORY_SOCIAL,
@@ -38,7 +38,7 @@ private val PresetCatalog.uniqueApps: List<PresetApp>
     get() = apps.distinctBy { it.packageName }
 
 /**
- * Every installed app, best first, always in the same order for the same device (RF-F2): the apps that answer
+ * Every installed app, best first, always in the same order for the same device: the apps that answer
  * the system roles, in role order (an uninstalled or repeated one is left out), then the rest by category order
  * and alphabetically inside a category.
  */
@@ -54,7 +54,7 @@ fun PresetCatalog.rankedPackages(): List<String> {
 
 /**
  * One folder per category with [PRESET_FOLDER_MIN_APPS] or more installed apps, in category order, each with at
- * most [PRESET_FOLDER_MAX_APPS] apps in alphabetical order and the category's translated name (RF-F3). A category
+ * most [PRESET_FOLDER_MAX_APPS] apps in alphabetical order and the category's translated name. A category
  * with no name is left out.
  */
 fun PresetCatalog.categoryFolders(): List<PresetFolder> = uniqueApps

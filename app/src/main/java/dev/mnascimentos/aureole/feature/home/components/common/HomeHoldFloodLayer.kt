@@ -47,7 +47,7 @@ internal fun holdLook(): HomeHoldLook = HomeHoldLook(
 )
 
 /**
- * The waves of the hold as they become the Customize sheet (D-36): the flood drains to the sheet's place, right behind
+ * The waves of the hold as they become the Customize sheet: the flood drains to the sheet's place, right behind
  * it and in its color. Draws nothing while [ring] has no flood.
  */
 @Composable
@@ -61,7 +61,7 @@ internal fun HomeHoldFloodLayer(ring: HomeHoldRing, modifier: Modifier = Modifie
 }
 
 /**
- * Runs the flood as the Customize opens (D-36): it takes the waves that wait in [ring] and drains them to the sheet.
+ * Runs the flood as the Customize opens: it takes the waves that wait in [ring] and drains them to the sheet.
  * True until it ends; always false when it opened any other way. Closing the Customize ends it at once.
  */
 @Composable

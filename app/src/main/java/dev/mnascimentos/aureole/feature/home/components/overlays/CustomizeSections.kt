@@ -44,9 +44,9 @@ import dev.mnascimentos.aureole.feature.home.components.overlays.model.Customize
 import dev.mnascimentos.aureole.feature.home.components.overlays.model.CustomizeMotionSpec
 
 /**
- * The four rows of the Customize sheet, one per line, with no label above them (RF-01, RF-07, D-38). Mirrored in the
- * left-handed mode: the icon goes to the right and the chevron to the left (RF-08). They come in as a cascade, unless
- * the sheet opens from the waves of the hold (D-36).
+ * The four rows of the Customize sheet, one per line, with no label above them. Mirrored in the
+ * left-handed mode: the icon goes to the right and the chevron to the left. They come in as a cascade, unless
+ * the sheet opens from the waves of the hold.
  */
 @Composable
 internal fun CustomizeRowsSection(
@@ -124,7 +124,7 @@ private fun CustomizeRow(
 }
 
 /**
- * The 40 dp square of a row or card icon; [isSelected] fills it with the primary color (print 21, D-24).
+ * The 40 dp square of a row or card icon; [isSelected] fills it with the primary color (print 21).
  */
 @Composable
 internal fun CustomizeIconBox(
@@ -145,7 +145,7 @@ internal fun CustomizeIconBox(
 
 /**
  * The grid of the widget hub: each group under its sublabel, two columns, `medium` more before the second group
- * (RF-03, print 31). [selected] is the card whose preview sheet is open. Mirrored in the left-handed mode. The cards
+ * (print 31). [selected] is the card whose preview sheet is open. Mirrored in the left-handed mode. The cards
  * ([CustomizeAddCard]) come in as a cascade.
  */
 @Composable

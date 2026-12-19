@@ -44,7 +44,7 @@ import dev.mnascimentos.aureole.feature.home.components.containers.model.groupIt
 import dev.mnascimentos.aureole.feature.home.model.LocalHomeActions
 
 /**
- * The header of the page open in [nav] (RF-B10): back arrow, title and subtitle, no tab bar; on the tabs, [this].
+ * The header of the page open in [nav]: back arrow, title and subtitle, no tab bar; on the tabs, [this].
  * Back ([onBack]) returns to the tab; dragging down or tapping outside closes the sheet ([onClose]). While the tab bar
  * still shrinks away under a color page ([isTabBarDrawn]) it keeps its margins, so the sheet does
  * not jump.
@@ -85,7 +85,7 @@ internal fun AureoleEditOverlayConfig.forGroupPage(
 }
 
 /**
- * The group drawn above the sheet as on the home (RF-B3, RF-B4): at the size of its cell, shrunk if it does not fit,
+ * The group drawn above the sheet as on the home: at the size of its cell, shrunk if it does not fit,
  * inside the dashed outline of the cell, with the "+" slots that open "Add apps" ([onAddApps]). Never measured yet,
  * it keeps the old bounded preview.
  */
@@ -120,8 +120,8 @@ internal fun GroupSheetPreview(state: EditContainerState, homeSize: DpSize?, onA
 }
 
 /**
- * Below the tabs' content (RF-B6, RF-C6): the "removed" snackbar with Undo while one shows, the "saved when you
- * close" line on the Items tab during the onboarding only (D-19), and the tab bar; [isLayoutPulsing] rings the
+ * Below the tabs' content: the "removed" snackbar with Undo while one shows, the "saved when you
+ * close" line on the Items tab during the onboarding only, and the tab bar; [isLayoutPulsing] rings the
  * Layout tab (tip 2).
  */
 @Composable

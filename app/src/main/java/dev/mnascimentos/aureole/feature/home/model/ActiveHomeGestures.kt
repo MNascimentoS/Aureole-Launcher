@@ -4,13 +4,13 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.unit.dp
 
-/** Width, in dp, of the strip at each side of the screen that belongs to the system back gesture (RF-07). */
+/** Width, in dp, of the strip at each side of the screen that belongs to the system back gesture. */
 const val SYSTEM_GESTURE_EDGE_DP = 20
 
-/** Height, in dp, of the strip at the bottom that belongs to the system navigation gesture (RF-07). */
+/** Height, in dp, of the strip at the bottom that belongs to the system navigation gesture. */
 const val SYSTEM_GESTURE_BOTTOM_DP = 32
 
-/** Which vertical swipes of the home are on, from the two Settings › Behavior toggles (RF-02). */
+/** Which vertical swipes of the home are on, from the two Settings › Behavior toggles. */
 data class ActiveHomeGestures(val isSwipeDownOn: Boolean, val isSwipeUpOn: Boolean) {
     /** The vertical detector is installed only when at least one swipe is on: otherwise the home sees every touch. */
     val isAnyOn: Boolean get() = isSwipeDownOn || isSwipeUpOn

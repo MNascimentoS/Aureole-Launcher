@@ -24,7 +24,7 @@ object ScrubberDimensions {
     /** Width of the screen edge that starts a scrub; the coach's finger enters by it too. */
     val EdgeGestureStartWidth = 32.dp
 
-    /** Large letter badge of the drawer scrub (RF-21). */
+    /** Large letter badge of the drawer scrub. */
     val ProminentBadgeSize = 76.dp
 
     /** Gap from the alphabet edge of the column to the near side of the large badge, clear of the bulged letters. */
@@ -78,7 +78,7 @@ data class ScrubberOptions(
     /** Draws a narrow pill behind the letters (the folder picker); the touch area keeps its full width. */
     val hasPillBackground: Boolean = false,
     /**
-     * The drawer highlight (RF-21): large badge inward of and above the finger, letters growing around it and a
+     * The drawer highlight: large badge inward of and above the finger, letters growing around it and a
      * light tick on each letter. Off keeps the small badge on the letter (pickers, which tick on their own).
      */
     val isProminentSelection: Boolean = false

@@ -39,7 +39,7 @@ object OnboardingMotionSpec {
     const val HAND_PRESS_LOOP_MS = 2400
     const val HAND_HOLD_LOOP_MS = 1800
 
-    // After the right gesture, "Nice!" stays this long and then shrinks into the "Go back" chip (RF-E2, D-04).
+    // After the right gesture, "Nice!" stays this long and then shrinks into the "Go back" chip.
     const val COACH_SUCCESS_CARD_MS = 2_000L
     val HAND_FINGER_RADIUS = 18.dp
     val HAND_EDGE_PULL_TRAVEL = 56.dp
@@ -54,8 +54,8 @@ object OnboardingMotionSpec {
     val CHECKLIST_ITEM_OFFSET = 16.dp
     const val NEXT_ITEM_BREATH_MS = 2200
 
-    // Pill ↔ card (D-19): one container transform of ~300 ms with the emphasized easing; the glass blur is off while
-    // it moves and the task's screen only rises once it is over (RF-B3, RF-B5).
+    // Pill ↔ card: one container transform of ~300 ms with the emphasized easing; the glass blur is off while
+    // it moves and the task's screen only rises once it is over.
     const val CHECKLIST_MORPH_MS = 300
     private const val CHECKLIST_MORPH_EASE_X1 = 0.2f
     val CHECKLIST_MORPH_EASING = CubicBezierEasing(CHECKLIST_MORPH_EASE_X1, 0f, 0f, 1f)
@@ -67,7 +67,7 @@ object OnboardingMotionSpec {
     const val NEW_ITEM_MARCH_MS = 1000
     val NEW_ITEM_MARGIN = 6.dp
 
-    // Celebration ("All set", RF-D5, D-18): ~2.4 s on a light scrim, then a fade.
+    // Celebration ("All set"): ~2.4 s on a light scrim, then a fade.
     const val CELEBRATION_MS = 2400L
     const val CELEBRATION_SCRIM_ALPHA = 0.25f
     const val CELEBRATION_BURST_MS = 2000

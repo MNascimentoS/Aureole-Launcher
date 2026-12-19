@@ -102,7 +102,7 @@ data class GridItemContentParams(
     val stackedWidgetConfig: StackedWidgetConfig,
     val hazeState: HazeState?,
     val isInScrollView: Boolean = false,
-    /** In a group that scrolls sideways: the apps list is one page wide and scrolls on its own (RF-C7). */
+    /** In a group that scrolls sideways: the apps list is one page wide and scrolls on its own. */
     val isInHorizontalGroup: Boolean = false
 )
 

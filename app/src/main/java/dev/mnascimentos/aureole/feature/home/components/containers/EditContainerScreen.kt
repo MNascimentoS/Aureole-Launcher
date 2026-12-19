@@ -150,7 +150,7 @@ private fun groupBottomBar(
     }
 }
 
-/** The item removed with × and its Undo for 4 s (RF-C6); a new removal replaces the one still offered. */
+/** The item removed with × and its Undo for 4 s; a new removal replaces the one still offered. */
 @Composable
 private fun rememberGroupRemoval(state: EditContainerState, isLeftHanded: Boolean): GroupRemoval {
     var removed by remember { mutableStateOf<RemovedGroupItem?>(null) }

@@ -80,7 +80,7 @@ class MainUiStateClockExtTest {
     }
 
     @Test
-    fun `the fill picked for a clock wins over the glass of the launcher, where the device can blur (D-44)`() {
+    fun `the fill picked for a clock wins over the glass of the launcher, where the device can blur`() {
         val glass = ClockConfig(cardFill = "GLASS").toHeaderConfig()
         val solid = ClockConfig(cardFill = "SOLID").toHeaderConfig()
         val glassOff = MainUiState(isHazeEnabled = false)

@@ -38,7 +38,7 @@ import dev.mnascimentos.aureole.core.designsystem.utils.LongPressViewConfigurati
 private const val GESTURE_ZONE_LONG_PRESS_TIMEOUT_MS = 600L
 
 /**
- * Handle at the top of the overlay sheet (RF-C1, RF-C2, D-05): a short rounded bar, centered in the same thin strip
+ * Handle at the top of the overlay sheet: a short rounded bar, centered in the same thin strip
  * the sheet always had (so no sheet grows), with a touch area as tall as the minimum touch target running from the
  * strip down over the top of the header.
  *

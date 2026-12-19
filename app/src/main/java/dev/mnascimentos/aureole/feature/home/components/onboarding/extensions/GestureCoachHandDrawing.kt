@@ -31,7 +31,7 @@ private const val FADE_OUT_START = 0.8f
 /** When the circle of the "touch and hold" closes; the waves take the rest of the loop. */
 private const val PRESS_CLOSE = 0.55f
 
-/** The "hold and let go" loop (D-33): when the outline of the item shows, and when the finger lifts. */
+/** The "hold and let go" loop: when the outline of the item shows, and when the finger lifts. */
 private const val HOLD_MARK_START = 0.25f
 private const val HOLD_LIFT_START = 0.6f
 private const val HOLD_RAMP = 0.1f

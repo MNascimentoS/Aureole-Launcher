@@ -18,7 +18,7 @@ class PreviewFillScaleTest {
     }
 
     @Test
-    fun `the preview never grows past one and a half times its size on the home (D-15)`() {
+    fun `the preview never grows past one and a half times its size on the home`() {
         // The text of a clock without a card (print 21) would take the whole column and look oversized.
         assertEquals(PREVIEW_MAX_GROWTH, previewFillScale(166f, 60f, 402f, 380f), DELTA)
         assertEquals(PREVIEW_MAX_GROWTH, previewFillScale(100f, 100f, 300f, Float.POSITIVE_INFINITY), DELTA)

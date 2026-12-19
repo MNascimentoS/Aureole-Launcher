@@ -1,6 +1,6 @@
 package dev.mnascimentos.aureole.core.designsystem.model
 
-/** Which edges of a scrollable area fade out: only an edge with content hidden behind it (RF-E3). */
+/** Which edges of a scrollable area fade out: only an edge with content hidden behind it. */
 data class FadeEdges(val top: Boolean, val bottom: Boolean)
 
 /**

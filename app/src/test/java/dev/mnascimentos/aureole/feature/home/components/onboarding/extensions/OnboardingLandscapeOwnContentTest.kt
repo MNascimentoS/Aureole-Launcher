@@ -10,7 +10,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** The landscape copy of the onboarding gives its own, empty content to containers and widgets (RF-L1 to RF-L6). */
+/** The landscape copy of the onboarding gives its own, empty content to containers and widgets. */
 class OnboardingLandscapeOwnContentTest {
 
     private fun item(type: LauncherItemType, id: String = "p_${type.name}", col: Int = 1) = LauncherItemState(

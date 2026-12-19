@@ -23,7 +23,7 @@ class SecretMusicTest {
     }
 
     @Test
-    fun `each phase maps to the table of RF-08`() {
+    fun `each phase maps to its music state`() {
         val expected = mapOf(
             SecretGamePhase.ENTER to SecretMusicState.STOPPED,
             SecretGamePhase.INTIMIDATE to SecretMusicState.STOPPED,

@@ -146,7 +146,7 @@ class AppRepository(
         }
     }
 
-    /** The installed apps, system roles and category names the ready-made layouts are built from (RF-F2, F3). */
+    /** The installed apps, system roles and category names the ready-made layouts are built from. */
     suspend fun readPresetCatalog(): PresetCatalog = withContext(Dispatchers.IO) { context.readPresetCatalog() }
 
     suspend fun removePackage(packageName: String) = withContext(Dispatchers.IO) {

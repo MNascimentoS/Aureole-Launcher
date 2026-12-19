@@ -17,7 +17,7 @@ enum class OverlayLayout {
     SIDE_BY_SIDE
 }
 
-/** How the overlay around this preview is laid out; the preview grows to its column side by side (RF-12). */
+/** How the overlay around this preview is laid out; the preview grows to its column side by side. */
 val LocalOverlayLayout = staticCompositionLocalOf { OverlayLayout.STACKED }
 
 /** The layout for a screen of [width] x [height] (any unit): side by side only in landscape with a preview. */

@@ -44,7 +44,7 @@ class ClockTextSizeOptionTest {
     }
 
     @Test
-    fun `a clock saved before the field reads Medium (RF-08)`() {
+    fun `a clock saved before the field reads Medium`() {
         val config = Gson().fromJson("""{"style":"TIME_ONLY","isFontBold":false}""", ClockConfig::class.java)
 
         assertEquals(ClockConfig.DEFAULT_TEXT_SIZE, config.textSize)

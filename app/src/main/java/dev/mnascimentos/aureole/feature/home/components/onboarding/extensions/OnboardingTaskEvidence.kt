@@ -45,8 +45,8 @@ internal val MainUiState.isTaskInProgress: Boolean
 
 /**
  * Whether the home shows what [task] asks for once its screen closed: a clock, an apps list with at least one
- * favorite ("show all apps" alone does not count, RF-C5), a widget in the stack. The container task has its own
- * confirmation: the editor saved it with at least one item (RF-C6), so an empty group leaves the task pending.
+ * favorite ("show all apps" alone does not count), a widget in the stack. The container task has its own
+ * confirmation: the editor saved it with at least one item, so an empty group leaves the task pending.
  */
 internal fun MainUiState.meetsRequirement(task: OnboardingTask): Boolean = when (task) {
     OnboardingTask.ADD_CLOCK -> gridItems.any { it.safeType == LauncherItemType.CLOCK }
@@ -61,7 +61,7 @@ internal fun MainUiState.meetsRequirement(task: OnboardingTask): Boolean = when 
 internal fun MainUiState.hasFavorites(item: LauncherItemState): Boolean =
     favoritesOf(item.id).isNotEmpty()
 
-/** An apps list with at least one favorite (RF-C5, D-12), on the home or inside a scroll group. */
+/** An apps list with at least one favorite, on the home or inside a scroll group. */
 private fun MainUiState.hasAppsListWithFavorites(item: LauncherItemState): Boolean =
     (item.safeType == LauncherItemType.APPS_LIST && hasFavorites(item)) ||
         item.safeChildren.any { hasAppsListWithFavorites(it) }

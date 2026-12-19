@@ -61,8 +61,8 @@ import dev.mnascimentos.aureole.feature.home.components.overlays.model.blockSize
  * above the divider, or the line, opens the preview sheet ([AddWidgetsGridCallbacks.onDetails]); only the "+" adds the
  * item, telling [AddWidgetsGridCallbacks.onAdd] where the icon is, in the window. [isSelected] marks the card whose
  * sheet is open. The card is plain, whatever the user's "Cards and glass": the fill of the Customize rows and a flat
- * outline, with no gradient, shine or shadow (D-01 B). The opaque `background` under the fill keeps the backdrop of
- * the hub from showing through the card (RF-09).
+ * outline, with no gradient, shine or shadow. The opaque `background` under the fill keeps the backdrop of
+ * the hub from showing through the card.
  */
 @Composable
 internal fun CustomizeAddCard(
@@ -104,7 +104,7 @@ internal fun CustomizeAddCard(
 
 /**
  * Everything above the divider but the "+": the icon, the name and the sentence. One button for TalkBack, which reads
- * "name. sentence. takes 4 by 2" with the action "See details" (RF-02, RF-04).
+ * "name. sentence. takes 4 by 2" with the action "See details".
  */
 @Composable
 private fun CardBody(
@@ -145,8 +145,8 @@ private fun CardBody(
 }
 
 /**
- * Name and sentence: written to fit one line at 384 dp, they may take a second one before cutting (RF-16). The size
- * badge sits on the line of the name, against the end, `xSmall` after the name, which gives way (D-03 A).
+ * Name and sentence: written to fit one line at 384 dp, they may take a second one before cutting. The size
+ * badge sits on the line of the name, against the end, `xSmall` after the name, which gives way.
  */
 @Composable
 private fun CardTexts(name: String, sentence: String, size: HubBlockSize) = Column {
@@ -177,8 +177,8 @@ private fun CardTexts(name: String, sentence: String, size: HubBlockSize) = Colu
 }
 
 /**
- * The size the item arrives on the home with, in blocks ("4×2"), in the style of the badge of the release notes
- * (RF-04). Always read left to right, in the mirrored card too. TalkBack reads it with the body of the card.
+ * The size the item arrives on the home with, in blocks ("4×2"), in the style of the badge of the release notes.
+ * Always read left to right, in the mirrored card too. TalkBack reads it with the body of the card.
  */
 @Composable
 private fun CardSizeBadge(size: HubBlockSize, modifier: Modifier = Modifier) {
@@ -202,7 +202,7 @@ private fun CardSizeBadge(size: HubBlockSize, modifier: Modifier = Modifier) {
 }
 
 /**
- * The "+" in a 36 dp circle, on a 48 dp touch target that reaches into the card's padding (RF-13): the only part of
+ * The "+" in a 36 dp circle, on a 48 dp touch target that reaches into the card's padding: the only part of
  * the card that adds the item. TalkBack reads "Add [name] to home".
  */
 @Composable
@@ -251,7 +251,7 @@ private fun CardDivider() {
 }
 
 /**
- * "See details" at the start and the chevron on the far end, `small` from the edge, as in the rows of the menu (RF-03);
+ * "See details" at the start and the chevron on the far end, `small` from the edge, as in the rows of the menu;
  * 48 dp tall with its padding. It opens the preview sheet, as the body of the card does.
  */
 @Composable
@@ -295,7 +295,7 @@ private fun CardDetailsLink(name: String, onClick: () -> Unit) {
     }
 }
 
-/** The flat outline of the card (D-01 B); the one whose sheet is open takes the thicker, lighter border instead. */
+/** The flat outline of the card; the one whose sheet is open takes the thicker, lighter border instead. */
 @Composable
 @ReadOnlyComposable
 private fun Modifier.cardBorder(isSelected: Boolean, shape: Shape): Modifier = if (isSelected) {

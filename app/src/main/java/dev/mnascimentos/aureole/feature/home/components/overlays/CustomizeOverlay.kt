@@ -38,7 +38,7 @@ private const val CUSTOMIZE_HEIGHT_FRACTION = 0.9f
 
 /**
  * The Customize sheet: its rows or, with an area of the settings open, the page that area put in the frame, sliding in
- * from the side (D-50). The whole sheet follows the palette and the font tapped in the pickers of the Appearance.
+ * from the side. The whole sheet follows the palette and the font tapped in the pickers of the Appearance.
  */
 @Composable
 internal fun CustomizeOverlay(
@@ -97,12 +97,12 @@ private fun customizeRowsConfig(
         title = stringResource(R.string.home_customize_title),
         isVisible = params.isVisible,
         isLeftHanded = uiState.isLeftHandedMode,
-        // No logo on the title line: Settings is the last row (RF-14). Only the showcase keeps its slot, for the
+        // No logo on the title line: Settings is the last row. Only the showcase keeps its slot, for the
         // countdown ring.
         showHeaderAction = isShowcase,
         hasExternalBackdrop = true,
         // It opens showing every row, no taller than them: at rest up to the height of an expanded sheet, and in
-        // landscape all the height there is (D-47).
+        // landscape all the height there is.
         restHeightFraction = CUSTOMIZE_HEIGHT_FRACTION,
         expandedHeightFraction = CUSTOMIZE_HEIGHT_FRACTION,
         host = OverlayHostSpec(isTallInLandscape = true),

@@ -4,7 +4,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 
-/** The three tips of the first group (RF-F2), in order; [number] is the step shown on the card. */
+/** The three tips of the first group, in order; [number] is the step shown on the card. */
 enum class GroupTip {
     /** Items tab of the empty group: "This is your app & folder group", button "Add app". */
     FIRST_APP,
@@ -28,12 +28,12 @@ enum class GroupTip {
     }
 }
 
-/** The tip a group sheet opens with: the first one for a group just added, while the tips were never seen (D-07). */
+/** The tip a group sheet opens with: the first one for a group just added, while the tips were never seen. */
 fun firstGroupTip(isNew: Boolean, areTipsSeen: Boolean): GroupTip? =
     if (isNew && !areTipsSeen) GroupTip.FIRST_APP else null
 
 /**
- * The tips of the first group as the user goes (RF-F1, RF-F2): [tip] is the one shown, null once they are over.
+ * The tips of the first group as the user goes: [tip] is the one shown, null once they are over.
  * Skipping or the last tip ends them and calls [onFinished] once, which saves `container_tips_seen`.
  */
 class GroupTipFlow(initial: GroupTip?, private val onFinished: () -> Unit) {

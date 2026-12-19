@@ -36,7 +36,7 @@ data class QuickButtonGlass(val hazeState: HazeState, val opacity: Float)
 fun quickButtonGlassOf(hazeState: HazeState?, isHazeEnabled: Boolean, hazeOpacity: Float): QuickButtonGlass? =
     if (isHazeEnabled && hazeState != null) QuickButtonGlass(hazeState, hazeOpacity) else null
 
-/** Tint of the glass: the background color the user chose, at the opacity of the glass (D-02 A). */
+/** Tint of the glass: the background color the user chose, at the opacity of the glass. */
 fun quickButtonGlassTint(background: Color, opacity: Float): Color = background.copy(alpha = opacity)
 
 /** Callbacks of a cell that does nothing, for previews of the button. */

@@ -50,8 +50,8 @@ private const val PROGRESS_TEXT_KEY = "onboarding-progress-text"
  * is gone), and then grows into the list the same way. Showing or hiding the layer for
  * anything else (a picker, another overlay, the end of the tour) keeps the plain crossfade of the other onboarding
  * surfaces. With animations off the swap is immediate.
- * Pill ↔ list is a ~300 ms emphasized tween with the blur off while it moves (D-19); a tapped step first shrinks
- * the list into the pill and only then opens its screen (RF-B5).
+ * Pill ↔ list is a ~300 ms emphasized tween with the blur off while it moves; a tapped step first shrinks
+ * the list into the pill and only then opens its screen.
  */
 @OptIn(ExperimentalSharedTransitionApi::class)
 @Composable

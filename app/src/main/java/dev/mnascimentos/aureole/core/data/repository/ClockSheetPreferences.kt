@@ -35,7 +35,7 @@ var SettingsRepository.clockTextSize: String
     get() = prefs.getString(KEY_CLOCK_TEXT_SIZE, ClockConfig.DEFAULT_TEXT_SIZE) ?: ClockConfig.DEFAULT_TEXT_SIZE
     set(value) = prefs.edit { putString(KEY_CLOCK_TEXT_SIZE, value) }
 
-/** Card fill of the settings clock look, the one a new clock starts with (D-44): a `ClockCardFill` key. */
+/** Card fill of the settings clock look, the one a new clock starts with: a `ClockCardFill` key. */
 var SettingsRepository.clockCardFill: String
     get() = prefs.getString(KEY_CLOCK_CARD_FILL, ClockConfig.DEFAULT_CARD_FILL) ?: ClockConfig.DEFAULT_CARD_FILL
     set(value) = prefs.edit { putString(KEY_CLOCK_CARD_FILL, value) }
@@ -56,7 +56,7 @@ internal fun SettingsRepository.clockCardPrefs(): SharedPreferences {
 }
 
 /**
- * One-time migration of the removed "Show background card" switch of the settings clock look (RF-E3): off becomes
+ * One-time migration of the removed "Show background card" switch of the settings clock look: off becomes
  * no card color ("None"), on keeps its color or takes the theme card ([migratedClockCardRef]). The switch key is
  * deleted, so this runs once and the key is never written again.
  */

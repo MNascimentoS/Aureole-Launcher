@@ -97,7 +97,7 @@ internal fun ContainerColumn(
     val scrollState = rememberScrollState()
 
     val renderItems = resolveContainerRenderItems(config, uiState.apps)
-    // Holding the group opens "Customize group" (RF-B9); TalkBack reads it as the long press action.
+    // Holding the group opens "Customize group"; TalkBack reads it as the long press action.
     val customizeLabel = stringResource(R.string.home_container_edit_title)
     val customizeHomeLabel = stringResource(R.string.home_menu_customize_home)
     val groupHold = rememberHomeHold(
@@ -212,7 +212,7 @@ internal fun ContainerRow(
     val scrollState = rememberScrollState()
 
     val renderItems = resolveContainerRenderItems(config, uiState.apps)
-    // Holding the group opens "Customize group" (RF-B9); TalkBack reads it as the long press action.
+    // Holding the group opens "Customize group"; TalkBack reads it as the long press action.
     val customizeLabel = stringResource(R.string.home_container_edit_title)
     val customizeHomeLabel = stringResource(R.string.home_menu_customize_home)
     val groupHold = rememberHomeHold(

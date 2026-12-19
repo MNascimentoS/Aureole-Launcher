@@ -24,8 +24,8 @@ import dev.mnascimentos.aureole.core.designsystem.utils.AureolePreview
 
 /**
  * While the onboarding adds the home components, a line says the sizes can be adjusted later, in the "Adjust your
- * layout" step (D-03). The dashed frame around the whole screen is gone: only the new item is outlined now.
- * It only fades, never slides (RF-D6), and draws no pointer input, so the home
+ * layout" step. The dashed frame around the whole screen is gone: only the new item is outlined now.
+ * It only fades, never slides, and draws no pointer input, so the home
  * underneath keeps every touch.
  */
 @Composable

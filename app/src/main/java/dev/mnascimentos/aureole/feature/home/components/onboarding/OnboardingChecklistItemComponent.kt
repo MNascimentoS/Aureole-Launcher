@@ -58,10 +58,10 @@ private const val BREATH_MIN_ALPHA = 0.25f
 private const val LOCKED_ALPHA = 0.4f
 
 /**
- * One "First steps" row. Pending rows are buttons; done rows show a check and tap back into their screen (RF-A3).
- * The next row has "Skip" at its end (D-11); a skipped row shows "– · skipped" and taps back into a pending one.
- * A locked extra is dimmed, does not react and reads as disabled (RF-A4). [presetLabelRes] names the ready-made
- * layout that did the step (RF-F4).
+ * One "First steps" row. Pending rows are buttons; done rows show a check and tap back into their screen.
+ * The next row has "Skip" at its end; a skipped row shows "– · skipped" and taps back into a pending one.
+ * A locked extra is dimmed, does not react and reads as disabled. [presetLabelRes] names the ready-made
+ * layout that did the step.
  */
 @Composable
 fun OnboardingChecklistItemComponent(
@@ -133,7 +133,7 @@ private fun OnboardingTaskStatus.a11yRes(): Int = when (this) {
     else -> R.string.home_onboarding_task_pending_a11y
 }
 
-/** Title of the row and, under it, the "LAYOUT <NAME> APPLIED" line (RF-F4). */
+/** Title of the row and, under it, the "LAYOUT <NAME> APPLIED" line. */
 @Composable
 private fun ChecklistRowText(
     title: AnnotatedString,

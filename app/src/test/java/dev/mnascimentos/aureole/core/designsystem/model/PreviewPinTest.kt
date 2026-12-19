@@ -29,7 +29,7 @@ class PreviewPinTest {
         )
 
         assertEquals(606f, ceiling, 0f)
-        // The whole sheet slot, bottom inset included, is under three quarters of the screen (D-03 A).
+        // The whole sheet slot, bottom inset included, is under three quarters of the screen.
         assertEquals(0.72f, (ceiling + 48) / 914, 0.01f)
     }
 

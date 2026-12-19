@@ -24,7 +24,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 
-/** The "Also use on lock screen" switch of the background sheet and the questions around it (RF-13, 15, 16, 17). */
+/** The "Also use on lock screen" switch of the background sheet and the questions around it. */
 @RunWith(RobolectricTestRunner::class)
 class BackgroundLockScreenRowTest {
 

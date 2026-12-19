@@ -46,7 +46,7 @@ private const val PULL_STEP_PX = 30f
 private const val PULL_STEPS = 3
 private const val EDGE_X_PX = 4f
 
-/** The letter the home computes for a Y is the letter the drawer scrubber selects for it (RF-20). */
+/** The letter the home computes for a Y is the letter the drawer scrubber selects for it. */
 @RunWith(RobolectricTestRunner::class)
 @Config(qualifiers = "w411dp-h891dp-xxhdpi")
 class ScrubberHomeHandoffTest {

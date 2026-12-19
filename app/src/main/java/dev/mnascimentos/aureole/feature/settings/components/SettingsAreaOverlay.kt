@@ -29,7 +29,7 @@ import dev.mnascimentos.aureole.feature.settings.model.SettingsUiState
  * An area of the settings drawn over another screen (the home's Customize): the same list as in the settings,
  * Appearance with its pickers, "Set background", the photo editor and
  * "Cards and glass", over the blurred screen. It is up while [request] has an area, as a page of the sheet of that
- * screen when it gives a frame (D-50). The Undo of a change stays at the bottom while it is offered, even after the
+ * screen when it gives a frame. The Undo of a change stays at the bottom while it is offered, even after the
  * sheets close.
  */
 @Composable

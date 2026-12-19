@@ -78,7 +78,7 @@ fun EditWidgetGroupCarousel(
     params: EditWidgetCarouselParams,
     modifier: Modifier = Modifier
 ) {
-    // In landscape the preview is a column beside the sheet: one whole widget at a time (RF-11).
+    // In landscape the preview is a column beside the sheet: one whole widget at a time.
     if (LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE) {
         EditWidgetGroupLandscapePager(params = params, modifier = modifier)
         return

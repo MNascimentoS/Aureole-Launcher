@@ -72,7 +72,7 @@ internal class EditContainerState(
         return panel.copy(
             position = position,
             orientation = orientation,
-            // The old switch follows the color, for what still reads it (sizes of the items, RF-E3).
+            // The old switch follows the color, for what still reads it (sizes of the items).
             isBackgroundEnabled = backgroundColorRef != null,
             backgroundColorRef = backgroundColorRef,
             itemSpacing = itemSpacing,
@@ -119,7 +119,7 @@ internal class EditContainerState(
 
     fun addFolder(name: String) = addFolder(FolderDetails(name = name))
 
-    /** Adds a new folder with the name and look chosen in the folder form, holding [apps] (RF-C4). */
+    /** Adds a new folder with the name and look chosen in the folder form, holding [apps]. */
     fun addFolder(details: FolderDetails, apps: List<String> = emptyList()) {
         val newFolder = AppFolder(
             id = UUID.randomUUID().toString(),
@@ -150,17 +150,17 @@ internal class EditContainerState(
         }
     }
 
-    /** Whether the app [pkg] is an item of the group (the mark of "Add apps", RF-C3). */
+    /** Whether the app [pkg] is an item of the group (the mark of "Add apps"). */
     fun hasApp(pkg: String): Boolean = itemsList.any { it.itemType == ContainerItemType.APP && it.packageName == pkg }
 
-    /** "Add apps": a tap puts the app [pkg] at the end of the group, or takes it out when it is there (RF-C3). */
+    /** "Add apps": a tap puts the app [pkg] at the end of the group, or takes it out when it is there. */
     fun toggleApp(pkg: String) {
         val index = itemsList.indexOfFirst { it.itemType == ContainerItemType.APP && it.packageName == pkg }
         if (index >= 0) removeItem(index) else addApp(pkg)
     }
 
     /**
-     * Removes the item at [index] (×, RF-C6) and returns what puts it back ([restore]): the item, where it was, and
+     * Removes the item at [index] (×) and returns what puts it back ([restore]): the item, where it was, and
      * the folder or quick button it took along; null out of range. [name] is what the snackbar calls it.
      */
     fun removeItemAt(index: Int, id: Long, name: String): RemovedGroupItem? {
@@ -179,7 +179,7 @@ internal class EditContainerState(
         return removed
     }
 
-    /** Puts a removed item back where it was (Undo, RF-C6), with its folder or quick button. */
+    /** Puts a removed item back where it was (Undo), with its folder or quick button. */
     fun restore(removed: RemovedGroupItem) {
         if (itemsList.any { it.id == removed.item.id }) return
         val list = itemsList.toMutableList()

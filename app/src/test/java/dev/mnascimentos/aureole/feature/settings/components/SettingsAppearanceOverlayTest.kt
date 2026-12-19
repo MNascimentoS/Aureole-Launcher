@@ -40,7 +40,7 @@ class SettingsAppearanceOverlayTest {
     }
 
     @Test
-    fun `opens straight on the whole Appearance list, with nothing above (D-49)`() {
+    fun `opens straight on the whole Appearance list, with nothing above`() {
         show()
 
         composeTestRule.onNodeWithText("09:41").assertDoesNotExist()

@@ -48,7 +48,7 @@ import dev.mnascimentos.aureole.core.designsystem.utils.glassBlurRadius
  * The clock card. Its sizes come from the room it gets (`resolveClockSizing`): the time takes the biggest size that
  * fits the width and the height, and every other size is a share of it, so the card is
  * the same at any size on the grid and in the editor preview. [onLongClick] opens the editor,
- * with no ripple (RF-A1); the tap of the home clock comes in [modifier]. With [isCentered], a card taller than its
+ * with no ripple; the tap of the home clock comes in [modifier]. With [isCentered], a card taller than its
  * lines (a tall cell on the grid) centers them.
  */
 @Composable
@@ -154,8 +154,8 @@ private fun Modifier.clockLongPressOf(onLongClick: (() -> Unit)?): Modifier {
 }
 
 /**
- * Long press only, with no press indication (RF-A1, RF-A2): holding runs [onHold]. No button role; TalkBack reads
- * the merged clock and offers "double tap and hold to [label]" (RF-A3). Not [isEnabled]: no gesture at all.
+ * Long press only, with no press indication: holding runs [onHold]. No button role; TalkBack reads
+ * the merged clock and offers "double tap and hold to [label]". Not [isEnabled]: no gesture at all.
  */
 private fun Modifier.clockLongPress(isEnabled: Boolean, label: String, onHold: () -> Unit): Modifier {
     if (!isEnabled) return this

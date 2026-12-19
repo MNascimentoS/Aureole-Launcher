@@ -33,7 +33,7 @@ fun activePageHeight(pageHeights: List<Int>, settledPage: Int): Int? =
 
 /**
  * What tells the clock sheet its content swapped for one of another height: the tab in front once it settles and
- * its measured height (a message section that opens, a larger system font, RF-21).
+ * its measured height (a message section that opens, a larger system font).
  */
 fun clockSheetContentKey(settledPage: Int, pageHeights: List<Int>): Pair<Int, Int> =
     settledPage to (pageHeights.getOrNull(settledPage) ?: 0)

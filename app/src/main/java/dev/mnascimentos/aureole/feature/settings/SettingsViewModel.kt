@@ -145,7 +145,7 @@ class SettingsViewModel(
             }
 
             if (success) {
-                // The editor opens on the new photo (RF-01); its close offers the undo of the swap.
+                // The editor opens on the new photo; its close offers the undo of the swap.
                 pendingPhotoSwap = pendingPhotoSwapOf(before, kept)
                 _uiState.update {
                     it.copy(

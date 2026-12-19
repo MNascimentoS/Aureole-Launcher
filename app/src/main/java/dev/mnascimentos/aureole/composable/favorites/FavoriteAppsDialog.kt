@@ -50,7 +50,7 @@ fun FavoriteAppsDialog(
 
     val previewParams = rememberPreviewParams(config)
 
-    // The overlay fills the screen: side by side (landscape), the options chips move next to the search (RF-05).
+    // The overlay fills the screen: side by side (landscape), the options chips move next to the search.
     BoxWithConstraints(modifier = modifier.fillMaxSize()) {
         val isSideBySide = overlayLayoutFor(
             width = maxWidth.value,

@@ -80,7 +80,7 @@ import dev.mnascimentos.aureole.feature.home.components.overlays.model.previewEx
  * which runs [AddSheetActions.onAdd]. Dragging it down, tapping outside it or back call [AddSheetActions.onDismiss]
  * and add nothing. The blur behind is the screen's. Preview and card rise together from below the screen, on the
  * spring of the other action sheets. Closing slides them back down, from where a drag left them, and touches nothing
- * of the screen behind (RF-09). The button tells [AddSheetActions.onTakeOff] where the preview is, in
+ * of the screen behind. The button tells [AddSheetActions.onTakeOff] where the preview is, in
  * the window, before it adds.
  */
 @Composable
@@ -189,7 +189,7 @@ private fun AddSheetGroup(
 
 /**
  * The card: edge to edge, on the bottom edge with the navigation inset inside, rounded on top by the user's "Border".
- * Handle and margins are the action sheets' (RF-18, D-16 A): `xxSmall` around, the title centered in a 48 dp line,
+ * Handle and margins are the action sheets': `xxSmall` around, the title centered in a 48 dp line,
  * the sentence `xxSmall` below, aligned to the start, both and the "+" 16 dp
  * from the sides, the "+" `medium` below the sentence and 20 dp above the inset.
  */
@@ -269,7 +269,7 @@ private fun Modifier.addSheetSurface(): Modifier {
         .border(AureoleDS.dimens.borderMinimal, edge, shape)
 }
 
-/** With glass the preview gets only a light outline: no shadow, so it does not float (D-14 A). */
+/** With glass the preview gets only a light outline: no shadow, so it does not float. */
 @Composable
 @ReadOnlyComposable
 private fun Modifier.previewOutline(look: AddSheetLook): Modifier =
@@ -285,7 +285,7 @@ private fun Modifier.previewOutline(look: AddSheetLook): Modifier =
 
 /**
  * Full width, at least 48 dp, only an outline on the user's "Border" and the "+" glyph of the hub's cards, with no
- * circle (D-07 A). TalkBack reads "Add [name] to home".
+ * circle. TalkBack reads "Add [name] to home".
  */
 @Composable
 private fun AddToHomeButton(name: String, onClick: () -> Unit) {

@@ -109,7 +109,7 @@ internal fun EditClockOverlay(
     val pageHeights = rememberClockPageHeights()
     val effectiveHazeState = if (clockState.isHazeEnabled) options.hazeState else null
     var openPage by remember { mutableStateOf(options.initialPage) }
-    // The clock may be glass with the glass of the launcher off (D-44): its preview always gets what to blur.
+    // The clock may be glass with the glass of the launcher off: its preview always gets what to blur.
     val preview = clockPreview(clockState, tempCustomGreeting, options.hazeState)
     val greeting = EditClockGreeting(tempCustomGreeting) {
         tempCustomGreeting = it
@@ -123,15 +123,15 @@ internal fun EditClockOverlay(
 
     val page = openPage
     val tabBar = rememberSheetTabBarState(isOnTabs = page == null)
-    // The color pages and the "Clock font" page replace the tabs inside this sheet (RF-E4, D-02).
+    // The color pages and the "Clock font" page replace the tabs inside this sheet.
     Box(modifier = modifier.fillMaxSize()) {
         AureoleEditOverlay(
             onDismissRequest = { isVisible = false },
             state = options.overlayState,
             params = AureoleEditOverlayParams(
                 config = clockOverlayConfig(clockState, actions, effectiveHazeState, isVisible).copy(
-                    // The tab the sheet follows and its height (or the page open): it bounces when it fits at rest
-                    // (RF-21); an expanded sheet starts back to rest as the tab is tapped, with the page.
+                    // The tab the sheet follows and its height (or the page open): it bounces when it fits at rest;
+                    // an expanded sheet starts back to rest as the tab is tapped, with the page.
                     contentKey = page ?: clockSheetContentKey(rememberClockFrontPage(pagerState), pageHeights),
                     followsContentHeight = true
                 ).withPage(
@@ -139,7 +139,7 @@ internal fun EditClockOverlay(
                     onBack = { openPage = null },
                     onClose = { isVisible = false }
                 ).copy(
-                    // While the tab bar shrinks away it keeps its margins, so the sheet does not jump (RF-07).
+                    // While the tab bar shrinks away it keeps its margins, so the sheet does not jump.
                     hasTabBottomBar = tabBar.isTabBarDrawn
                 ),
                 previewContent = preview,
@@ -177,11 +177,11 @@ private fun clockOverlayConfig(
     isLeftHanded = clockState.isLeftHandedMode,
     edgeToEdgeContent = true,
     hasTabBottomBar = true,
-    // No save button (D-06): the sheet closes by dragging, so the handle shows when a release would close it.
+    // No save button: the sheet closes by dragging, so the handle shows when a release would close it.
     showsDismissFeedback = true,
     // Next to the preview the sheet stays narrow, so the clock grows in its column.
     host = OverlayHostSpec(sideBySideMaxSheetWidth = AureoleDS.dimens.sideSheetMaxWidth),
-    // The pages end with this margin before the tab bar: alone it does not make the sheet expand (D-19).
+    // The pages end with this margin before the tab bar: alone it does not make the sheet expand.
     contentEndMargin = AureoleDS.dimens.fadingEdge
 )
 
@@ -236,8 +236,8 @@ private fun rememberClockPagerState(initialTab: ClockTab): PagerState {
 }
 
 /**
- * The clock being edited, drawn as on the home (RF-B5): at the size it has there, shrunk if it does not fit above
- * the sheet, with the real glass opacity (RF-B6). Next to the sheet (landscape) it grows instead, to the width of its
+ * The clock being edited, drawn as on the home: at the size it has there, shrunk if it does not fit above
+ * the sheet, with the real glass opacity. Next to the sheet (landscape) it grows instead, to the width of its
  * column less 16 dp on each side and no taller than the column: the card, or the text of a clock without a card, which
  * is all that shows of it. Never measured yet: it fills the width, as before.
  */
@@ -290,7 +290,7 @@ internal fun EditClockPreviewCard(
 }
 
 /**
- * What of the clock fills its column next to the sheet (RF-12): null for the whole card, or without a card the span
+ * What of the clock fills its column next to the sheet: null for the whole card, or without a card the span
  * of its text, the only part that shows.
  */
 @Composable

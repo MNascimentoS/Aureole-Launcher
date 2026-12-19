@@ -11,7 +11,7 @@ import dev.mnascimentos.aureole.core.designsystem.utils.AureolePreview
 
 /**
  * The one tab bar of every sheet with pages (clock: Style | Format | Colors; quick button: Icon | Colors): a
- * segmented control fixed at the bottom of the sheet, the selected tab light with dark text (RF-E1, RF-E2).
+ * segmented control fixed at the bottom of the sheet, the selected tab light with dark text.
  * A target selector inside a page ("Icon color | Background color") is not this bar and stays in the content.
  */
 @Composable

@@ -54,7 +54,7 @@ private const val GREETING_CROSSFADE_DURATION_MS = 500
 
 @Composable
 internal fun ClockHeaderContent(params: ClockHeaderContentParams) {
-    // Every size is a share of the time (D-08), so the card looks the same at any size on the grid.
+    // Every size is a share of the time, so the card looks the same at any size on the grid.
     val sizing = params.sizing
     val font = resolveClockFont(params.fontFamily, params.isFontBold)
     val (format12, format24) = ClockHeaderUtils.resolveClockTimeFormats(params.timeFormat)
@@ -69,7 +69,7 @@ internal fun ClockHeaderContent(params: ClockHeaderContentParams) {
     val datePattern = ClockHeaderUtils.resolveClockDatePattern(params.dateFormat, LocalConfiguration.current.locales[0])
 
     // Each line keeps its own height, even when the card is shorter than the estimate: a line is never squeezed
-    // into the next one (RF-B4); what does not fit is clipped by the card, centered.
+    // into the next one; what does not fit is clipped by the card, centered.
     BoxWithConstraints(modifier = Modifier.fillMaxWidth().wrapContentHeight(unbounded = true)) {
         // One line each, never wider than the card: the widest time and date the clock can show set their sizes.
         val sizes = ClockLineSizes(
@@ -146,7 +146,7 @@ private fun Density.centerShiftPx(
     ).roundToInt()
 }
 
-/** The message line, in the clock's family and in [ClockFontChoice.messageWeight] (bold with the switch, RF-04). */
+/** The message line, in the clock's family and in [ClockFontChoice.messageWeight] (bold with the switch). */
 @Composable
 private fun ClockGreetingDisplay(
     greeting: String,

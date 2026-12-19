@@ -144,7 +144,7 @@ private fun SettingsEntry(actions: HomeScreenActions) {
                     .background(AureoleDS.colors.surfaceVariant),
                 contentAlignment = Alignment.Center
             ) {
-                // The Aureole logo instead of the gear, on a tile shaped like the app icons (RF-08).
+                // The Aureole logo instead of the gear, on a tile shaped like the app icons.
                 AureoleDS.icons.Logo(
                     tint = AureoleDS.colors.onSurfaceHigh,
                     modifier = Modifier.size(AppsListMetrics.SettingsGlyphSize)

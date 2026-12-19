@@ -30,7 +30,7 @@ object ThemedIconsPreviewMetrics {
 
 /**
  * System shortcuts whose apps the preview shows, in order: the four every device has, then the ones that fill in
- * for a missing one (D-06 D). The names are the targets of the quick button shortcuts.
+ * for a missing one. The names are the targets of the quick button shortcuts.
  */
 val THEMED_ICONS_PREVIEW_TARGETS: List<String> =
     listOf("Dialer", "Contacts", "Calendar", "Camera", "Messages", "Settings", "Clock", "Browser")
@@ -72,9 +72,9 @@ fun ThemedIconsPreviewState.stayOver(tap: Int): ThemedIconsPreviewState =
 enum class AppearancePreviewKind { PICKER, THEMED_ICONS }
 
 /**
- * The preview above the Appearance sheet, or null for none (D-49): the one of the open picker [inner]; on the list,
+ * The preview above the Appearance sheet, or null for none: the one of the open picker [inner]; on the list,
  * the icons of "Themed icons" while [themedIcons] is shown. In landscape a preview moves the sheet to the side, so
- * the list gets none there and stays where it is (D-08).
+ * the list gets none there and stays where it is.
  */
 fun appearancePreviewKind(
     inner: SettingsInnerKind?,
@@ -91,7 +91,7 @@ fun appearancePreviewKind(
  * shown: the sheet stops below a preview, so without the room it would move each time they come and go. Only where
  * they show at all: on the list ([inner] null), and not in landscape. A short screen ([screenHeightDp] under
  * [THEMED_ICONS_ROOM_MIN_SCREEN_DP]) has no room to spare: there the rows take most of it, and the sheet keeps the
- * height it has in the Customize (D-53).
+ * height it has in the Customize.
  */
 fun keepsThemedIconsRoom(inner: SettingsInnerKind?, isLandscape: Boolean, screenHeightDp: Int): Boolean =
     inner == null && !isLandscape && screenHeightDp >= THEMED_ICONS_ROOM_MIN_SCREEN_DP
@@ -109,7 +109,7 @@ private fun lerp(from: Float, to: Float, t: Float): Float = from + (to - from) *
 
 /**
  * Scale of an icon at [progress] of its pulse (0 the original icon, 1 the themed one): it shrinks, then comes back a
- * little over its size and settles (D-05 A).
+ * little over its size and settles.
  */
 fun themedPulseScale(progress: Float): Float {
     val m = ThemedIconsPreviewMetrics
@@ -127,6 +127,6 @@ fun themedPulseFade(progress: Float): Float {
     return ((progress - m.FADE_START) / (m.FADE_END - m.FADE_START)).coerceIn(0f, 1f)
 }
 
-/** Time to go [from] one point of the pulse [to] another: a tap in the middle only runs what is left (RF-06). */
+/** Time to go [from] one point of the pulse [to] another: a tap in the middle only runs what is left. */
 fun themedPulseDurationMs(from: Float, to: Float): Int =
     (ThemedIconsPreviewMetrics.PULSE_MS * abs(to - from)).roundToInt()

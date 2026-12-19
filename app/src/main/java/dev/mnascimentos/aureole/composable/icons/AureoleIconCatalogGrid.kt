@@ -87,7 +87,7 @@ fun AureoleIconCatalogGrid(
         derivedStateOf { iconGridCategoryAt(items, gridState.firstVisibleItemIndex) ?: categories.first() }
     }
     val scope = rememberCoroutineScope()
-    // The category names keep the reading direction, at the start like every section label (RF-13).
+    // The category names keep the reading direction, at the start like every section label.
     val readingDirection = LocalLayoutDirection.current
     LeftHandMirror(isLeftHanded = isLeftHanded) {
         Column(

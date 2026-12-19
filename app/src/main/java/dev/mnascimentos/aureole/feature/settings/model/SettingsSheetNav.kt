@@ -100,7 +100,7 @@ private fun SettingsSheet?.afterBack(): SettingsSheet? = when (this) {
 private fun SettingsSheet.Child.backToArea(): SettingsSheet? = returnTo?.let { SettingsSheet.Area(it, returnInner) }
 
 /**
- * Only the Appearance sheet has pickers inside it (D-09), with the mini-home preview above them (D-04), which shows
- * what they choose; its list has none (D-49).
+ * Only the Appearance sheet has pickers inside it, with the mini-home preview above them, which shows
+ * what they choose; its list has none.
  */
 fun settingsAreaHasInner(area: SettingsArea): Boolean = area == SettingsArea.APPEARANCE

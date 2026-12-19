@@ -15,7 +15,7 @@ fun pinnedPreviewTop(sheetTopPx: Int, gapPx: Int, previewHeightPx: Int, topLimit
  * Height a pinned preview takes above the expanded sheet, in pixels: the measured
  * [measuredPx], or [reservePx] (the tallest look the preview can take, e.g. the clock in every font) when that is
  * taller. Never less than the measured height, so the preview is never cut or covered. Since the sheet stops below
- * the reserved height, a shorter preview sits [PreviewPinSpace.gapPx] above it with the spare room on top (D-02 A).
+ * the reserved height, a shorter preview sits [PreviewPinSpace.gapPx] above it with the spare room on top.
  */
 fun reservedPreviewHeight(measuredPx: Int, reservePx: Int?): Int = maxOf(measuredPx, reservePx ?: 0)
 

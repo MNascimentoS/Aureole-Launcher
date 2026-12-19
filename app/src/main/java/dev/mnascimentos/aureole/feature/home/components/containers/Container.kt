@@ -64,7 +64,7 @@ fun Container(
     modifier: Modifier = Modifier,
 ) {
     val uiState = LocalHomeUiState.current
-    // The group background (RF-E3): "Theme" is the theme surface of before; null draws no background and no glass.
+    // The group background: "Theme" is the theme surface of before; null draws no background and no glass.
     val hasBackground = config.backgroundColorRef != null
     val surfaceColor = config.backgroundColorRef?.resolve(AureoleDS.colors) ?: AureoleDS.colors.surface
     // Glass or solid is the group's pick, over the glass of the launcher; never glass where the device cannot blur.
@@ -116,7 +116,7 @@ fun Container(
     }
 }
 
-/** Room around each item for the group's [ContainerItemSpacing] (RF-D3): NORMAL is the old one. */
+/** Room around each item for the group's [ContainerItemSpacing]: NORMAL is the old one. */
 @Composable
 @ReadOnlyComposable
 internal fun ContainerItemSpacing.itemPadding(): Dp = when (this) {

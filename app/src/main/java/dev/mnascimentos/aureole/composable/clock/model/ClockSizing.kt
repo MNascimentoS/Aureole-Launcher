@@ -36,7 +36,7 @@ const val CLOCK_MIN_TIME_SP = 12f
 /** The time [ClockTextSize.LARGE] aims at: 120% of the ceiling (about 82 sp). */
 val CLOCK_LARGE_TARGET_TIME_SP = CLOCK_MAX_TIME_SP * ClockTextSize.LARGE.scale
 
-/** How far under its target Large may fall before the editor says there is no room to grow (RF-10). */
+/** How far under its target Large may fall before the editor says there is no room to grow. */
 private const val LARGE_ROOM_TOLERANCE_SP = 0.5f
 
 /** Rounding room of a measured height (px to dp), so a card given its own height keeps its size. */
@@ -68,8 +68,8 @@ data class ClockSizing(
 /**
  * Sizes a clock card drawing [lines] (top to bottom) in a room [maxTextWidthDp] wide for the text and
  * [maxHeightDp] tall for the whole card (edges included): the time takes the biggest size, from
- * [CLOCK_MIN_TIME_SP] to [CLOCK_MAX_TIME_SP], whose card fits both (RF-B2), and every other size follows it
- * (D-08). Every line of the layout counts: a short card makes the time smaller so the message still shows.
+ * [CLOCK_MIN_TIME_SP] to [CLOCK_MAX_TIME_SP], whose card fits both, and every other size follows it.
+ * Every line of the layout counts: a short card makes the time smaller so the message still shows.
  * The message is dropped only when the card does not fit it even with the time at
  * [CLOCK_MIN_TIME_SP]. [isTwelveHour] leaves room for the AM/PM of the 12 h time. The text size is Medium; see the
  * overload with a [ClockFit] for the others.

@@ -5,7 +5,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
 
-/** A background saved from the removed "Vivid" swatches goes back to the default palette (RF-03, D-04/D-11). */
+/** A background saved from the removed "Vivid" swatches goes back to the default palette. */
 class VividBackgroundMigrationTest {
 
     @Test

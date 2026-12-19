@@ -31,7 +31,7 @@ internal fun ClockFontChoice.fontFamilyFor(themeFamily: FontFamily): FontFamily 
 internal val ClockFontChoice.timeWeight: FontWeight
     get() = if (isBold) FontWeight.Bold else FontWeight.Normal
 
-/** Weight of the clock's message: bold when the bold switch is on, medium (as before) when it is off (RF-04). */
+/** Weight of the clock's message: bold when the bold switch is on, medium (as before) when it is off. */
 internal val ClockFontChoice.messageWeight: FontWeight
     get() = if (isBold) FontWeight.Bold else FontWeight.Medium
 

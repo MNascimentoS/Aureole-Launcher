@@ -292,7 +292,7 @@ class OverlaySheetMotionTest {
     }
 
     @Test
-    fun `expanded, content that now fits asks to settle again from the old expanded height (RF-21)`() {
+    fun `expanded, content that now fits asks to settle again from the old expanded height`() {
         val motion = OverlaySheetMotion().apply { restHeight = 500f }
         motion.updateContentFullHeight(800f, BOUNDS, resettles = false)
 
@@ -345,7 +345,7 @@ class OverlaySheetMotionTest {
     }
 
     @Test
-    fun `collapse takes an expanded sheet back to rest from where it is (D-18)`() {
+    fun `collapse takes an expanded sheet back to rest from where it is`() {
         val motion = OverlaySheetMotion().apply { restHeight = 500f }
         val controller = controller(motion, isExpanded = true)
 
@@ -371,7 +371,7 @@ class OverlaySheetMotionTest {
     }
 
     @Test
-    fun `how much the sheet grows is its expanded height less the rest height (D-19)`() {
+    fun `how much the sheet grows is its expanded height less the rest height`() {
         val motion = OverlaySheetMotion().apply { restHeight = 600f }
         motion.updateContentFullHeight(630f, BOUNDS, resettles = false)
         assertEquals(30f, motion.expandGrowth(BOUNDS), 0.001f)
@@ -381,7 +381,7 @@ class OverlaySheetMotionTest {
     }
 
     @Test
-    fun `content that passes rest only by its end margin does not expand the sheet (D-19)`() {
+    fun `content that passes rest only by its end margin does not expand the sheet`() {
         // Slack of 8 plus an end margin of 16.
         val bounds = BOUNDS.copy(fitSlackPx = 24f)
         val motion = OverlaySheetMotion().apply { restHeight = 600f }

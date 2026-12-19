@@ -17,8 +17,8 @@ import dev.mnascimentos.aureole.feature.settings.screens.settingsScreenActions
 import org.koin.androidx.compose.koinViewModel
 
 /**
- * The Appearance and the Behavior of the Customize (RF-02, RF-13, D-25, D-43): that area of the settings
- * ([CustomizeSettingsRequest.area]) as a page of the Customize sheet (D-50), on the same [SettingsViewModel] as the
+ * The Appearance and the Behavior of the Customize: that area of the settings
+ * ([CustomizeSettingsRequest.area]) as a page of the Customize sheet, on the same [SettingsViewModel] as the
  * settings, so the rows, the pickers, "Set background", the photo editor and their saving and Undo are the settings'
  * own. The home reads the settings again whenever one it shows changes ([onSettingsChanged]).
  * While an Undo is offered it asks to stay ([CustomizeSettingsRequest.onKeepAlive]); if the Customize goes away

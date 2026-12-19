@@ -77,7 +77,7 @@ internal fun OpenChild(
     )
 }
 
-/** A photo was just picked: the editor opens on it over the background picker (RF-01), once. */
+/** A photo was just picked: the editor opens on it over the background picker, once. */
 @Composable
 internal fun OpenEditorOnRequest(isRequested: Boolean, onOpen: () -> Unit, onOpened: () -> Unit) {
     val currentOnOpen by rememberUpdatedState(onOpen)

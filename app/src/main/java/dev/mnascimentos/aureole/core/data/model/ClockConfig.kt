@@ -10,7 +10,7 @@ import dev.mnascimentos.aureole.core.designsystem.theme.model.FONT_KEY_LAUNCHER
  * as the launcher; how strong the glass is (blur and opacity) is the launcher's, shared by every container.
  * [fontFamily] is a catalog key or `FONT_KEY_LAUNCHER`; a key saved by an older version reads as its catalog font
  * ([withMigratedFont]). [isFontBold] draws the time in bold. The clock has a card when it has a card color
- * ([backgroundColorRef]); none is "None" (D-09). [legacyBackgroundEnabled] is the removed card switch: read from an
+ * ([backgroundColorRef]); none is "None". [legacyBackgroundEnabled] is the removed card switch: read from an
  * older JSON and folded into the card color by [withMigratedCard], then null, which Gson leaves out, so it is never
  * written again. [textSize] is a [ClockTextSize] key; a JSON saved without it reads the default, Medium, so the clock
  * keeps its look.

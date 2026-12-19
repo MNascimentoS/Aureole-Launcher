@@ -32,7 +32,7 @@ import dev.mnascimentos.aureole.feature.home.model.isInSystemZone
 /**
  * Home gestures: a vertical swipe opens the drawer (up) or the notification shade (down); a finger that comes in from
  * the alphabet edge, as tall as the letters, opens the drawer on the letter at its height and keeps scrubbing as it
- * goes down, until it lifts (RF-20). It is the "L" the onboarding coach draws.
+ * goes down, until it lifts. It is the "L" the onboarding coach draws.
  *
  * The edge detector is the inner modifier, so it sees each event before the vertical one and only what the
  * children under the finger left; the vertical one ignores gestures that started on the edge.
@@ -48,7 +48,7 @@ fun Modifier.homeDragGestures(params: HomeDragParams): Modifier =
 /**
  * A swipe that starts on something scrollable (the apps list, a scrolling group, a widget) is taken by it, so the
  * home sees only the delta it leaves: a swipe down at its top opens the shade, a swipe up at its bottom opens the
- * drawer, each through its [tracker] (RF-B2). The tracker starts over on every new finger.
+ * drawer, each through its [tracker]. The tracker starts over on every new finger.
  */
 fun Modifier.homeSwipeNestedScroll(
     tracker: SwipeScrollTracker,
@@ -97,7 +97,7 @@ private fun Modifier.verticalDetector(params: HomeDragParams): Modifier = pointe
     params.screenHeightPx,
     params.screenWidthPx
 ) {
-    // A swipe that is off detects nothing: the home and what is on it keep every touch (RF-02).
+    // A swipe that is off detects nothing: the home and what is on it keep every touch.
     if (!params.isSwipeDownEnabled && !params.isSwipeUpEnabled) return@pointerInput
     val edgeZone = params.scrubberEdgeZone()
     val gesture = VerticalGestureState()

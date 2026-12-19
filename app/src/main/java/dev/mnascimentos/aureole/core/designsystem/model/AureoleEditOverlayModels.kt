@@ -96,8 +96,8 @@ fun rememberAureoleEditOverlayState(
  * the content scrolls inside.
  * @property pinsPreview The preview above the sheet stays in sight: fully opaque while the sheet scrolls, expands or
  * is dragged, rising with the sheet up to the top of the safe area and pinned there, and the expanded sheet stops
- * 16 dp below it. On by default for every sheet with a preview (D-01 C); false keeps
- * the fade of the preview as the sheet expands (confirmations, D-09). No effect on a sheet with no preview.
+ * 16 dp below it. On by default for every sheet with a preview; false keeps
+ * the fade of the preview as the sheet expands (confirmations). No effect on a sheet with no preview.
  */
 data class AureoleEditOverlayConfig(
     val title: String? = null,

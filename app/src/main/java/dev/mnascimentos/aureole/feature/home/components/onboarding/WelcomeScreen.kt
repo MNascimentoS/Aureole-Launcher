@@ -43,7 +43,7 @@ private const val BACKDROP_GLOW_ALPHA = 0.35f
 /**
  * "Halo ignition": the first screen of a fresh install. It covers the first app sync, so the
  * home never shows a bare spinner. "Start from scratch" plays the exit burst before moving on; "Use a ready-made
- * layout" ([onUsePreset], null hides it) opens the presets (RF-E1).
+ * layout" ([onUsePreset], null hides it) opens the presets.
  */
 @Composable
 fun WelcomeScreen(
@@ -144,7 +144,7 @@ private fun WelcomeContent(
         Spacer(modifier = Modifier.height(AureoleDS.dimens.xxLarge))
         Column(modifier = entering(2), horizontalAlignment = Alignment.CenterHorizontally) {
             OnboardingPrimaryButton(text = stringResource(R.string.home_onboarding_welcome_start), onClick = onStart)
-            // Only an empty home takes a preset (D-22): otherwise the button is not there.
+            // Only an empty home takes a preset: otherwise the button is not there.
             if (onUsePreset != null) {
                 Spacer(modifier = Modifier.height(AureoleDS.dimens.small))
                 OnboardingOutlinedButton(

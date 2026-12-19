@@ -42,7 +42,7 @@ internal const val THEMED_ICONS_PREVIEW_TAG = "themed_icons_preview"
 /**
  * The preview of "Themed icons": a row of the user's own [apps] turning themed one
  * after the other when [isThemed] is on, and back when it is off. A change in the middle goes on from where each
- * icon is (RF-06). With [startsSettled] the icons are already at [isThemed], for a still render; with the animations
+ * icon is. With [startsSettled] the icons are already at [isThemed], for a still render; with the animations
  * off they swap with no motion.
  */
 @Composable
@@ -104,7 +104,7 @@ private fun MorphingIcon(app: AppInfo, progress: () -> Float) {
 }
 
 /**
- * The apps of the preview out of the installed [apps] (D-06 D): the default Phone, Contacts, Calendar and Camera of
+ * The apps of the preview out of the installed [apps]: the default Phone, Contacts, Calendar and Camera of
  * this device, found off the main thread while the sheet is open; empty until then. A still render has no time to
  * wait, so it looks them up at once.
  */

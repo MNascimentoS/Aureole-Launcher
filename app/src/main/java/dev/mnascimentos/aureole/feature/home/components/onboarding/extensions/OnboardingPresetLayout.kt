@@ -16,13 +16,13 @@ internal const val PRESET_DOCK_ROW_SPAN = 4
 
 private const val GROUP_ORIENTATION_DOCK = "Horizontal"
 
-/** The grid a preset leaves empty: only one that is empty in both orientations can take a preset (D-22). */
+/** The grid a preset leaves empty: only one that is empty in both orientations can take a preset. */
 internal fun canTakeLayoutPreset(portrait: List<LauncherItemState>, landscape: List<LauncherItemState>): Boolean =
     portrait.isEmpty() && landscape.isEmpty()
 
 /**
- * The portrait home of [plan], on the default layout (RF-F1): the clock on top; the widget rows left free, so the
- * widget step drops its group there (D-34); the favorites below, with the group on the side or as a dock under
+ * The portrait home of [plan], on the default layout: the clock on top; the widget rows left free, so the
+ * widget step drops its group there; the favorites below, with the group on the side or as a dock under
  * them, or across the whole width without a group. Every item gets a fresh id, so nothing an earlier item with a
  * stable id left behind comes back. Mirrored for left-handed.
  */

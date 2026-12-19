@@ -77,7 +77,7 @@ fun GestureCoachComponent(
         ?: return
     if (config.isHiddenOverDrawer(step)) return
     val succeeded = onboarding.succeededStep != null
-    // "Nice!" stays a moment, then shrinks into the chip so the list behind it is free again (RF-E2, D-04).
+    // "Nice!" stays a moment, then shrinks into the chip so the list behind it is free again.
     var isChip by remember(step, succeeded) { mutableStateOf(false) }
     if (succeeded && !isChip) {
         LaunchedEffect(step) {
@@ -140,7 +140,7 @@ private fun GestureCoachCard(
     }
 }
 
-/** "◁ Go back to continue", in the top end corner once "Nice!" shrank (RF-E2). */
+/** "◁ Go back to continue", in the top end corner once "Nice!" shrank. */
 @Composable
 fun GestureCoachBackChip(glass: OnboardingGlass, modifier: Modifier = Modifier) {
     Box(modifier = modifier.fillMaxWidth(), contentAlignment = Alignment.TopEnd) {
@@ -204,7 +204,7 @@ private fun GestureCoachCardContent(
     }
 }
 
-/** "Show me" is there from the start, so the card never changes its layout while the step is taught (RF-E2). */
+/** "Show me" is there from the start, so the card never changes its layout while the step is taught. */
 @Composable
 private fun GestureCoachButtons(
     actions: OnboardingActions,

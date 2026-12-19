@@ -13,7 +13,7 @@ import androidx.compose.ui.MotionDurationScale
 import androidx.compose.ui.platform.createLifecycleAwareWindowRecomposer
 
 /**
- * Whether the app animates: "Disable animations" (Settings › Behavior, D-51) on top of the system's own setting. Every
+ * Whether the app animates: "Disable animations" (Settings › Behavior) on top of the system's own setting. Every
  * Compose animation of an activity made with [motionCompositionContext] follows it through [durationScale]; what runs
  * on its own (a frame loop, a press pose, a hold's waves) asks [areAnimationsEnabled].
  */

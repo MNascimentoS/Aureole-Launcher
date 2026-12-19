@@ -28,7 +28,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 
-/** Style tab: the layout tiles follow the alignment (RF-D5) and both are radio choices for TalkBack (RF-D6). */
+/** Style tab: the layout tiles follow the alignment and both are radio choices for TalkBack. */
 @RunWith(RobolectricTestRunner::class)
 class EditClockStyleTilesTest {
 

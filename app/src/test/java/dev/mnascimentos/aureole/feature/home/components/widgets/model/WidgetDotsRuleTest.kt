@@ -3,7 +3,7 @@ package dev.mnascimentos.aureole.feature.home.components.widgets.model
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
-/** The dots of a group follow its number of widgets at each turn, the user's choice in between (RF-04, D-02 B). */
+/** The dots of a group follow its number of widgets at each turn, the user's choice in between. */
 class WidgetDotsRuleTest {
 
     @Test

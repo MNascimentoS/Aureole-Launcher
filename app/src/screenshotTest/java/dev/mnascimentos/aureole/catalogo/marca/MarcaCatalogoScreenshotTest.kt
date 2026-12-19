@@ -67,7 +67,7 @@ private const val SPARKS = 40
 private const val ANGLE_STEP = 0.157f
 private const val RING = 0.2f
 
-/** Uma célula da grade de uma home de 411 dp com quatro colunas; a baixa testa a data longe da hora (RF-B4). */
+/** Uma célula da grade de uma home de 411 dp com quatro colunas; a baixa testa a data longe da hora. */
 private val CELL_WIDTH = 92.dp
 private val CELL_HEIGHT = 88.dp
 private val LOW_CELL_HEIGHT = 64.dp
@@ -109,7 +109,7 @@ private fun IconsAtRadius(radiusDp: Int) {
     }
 }
 
-/** O relógio da home nos tamanhos da grade (RF-B1 a RF-B3): a mesma organização de 4×2 até um 2×1 baixo. */
+/** O relógio da home nos tamanhos da grade: a mesma organização de 4×2 até um 2×1 baixo. */
 @Composable
 private fun ClockCell(columns: Int, height: Dp) {
     Box(modifier = Modifier.background(AureoleDS.colors.surface).padding(AureoleDS.dimens.xSmall)) {

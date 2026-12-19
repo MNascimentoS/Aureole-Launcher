@@ -54,7 +54,7 @@ fun SingleScrollViewChildRow(
 }
 
 /**
- * One item of a scroll group, compact (RF-C4): the reorder arrows stacked at the start, then the type icon, the
+ * One item of a scroll group, compact: the reorder arrows stacked at the start, then the type icon, the
  * name with edit and remove at the end, and below the name the size control ("Height" or "Width" with "- Nx +"),
  * or "Full list" for the apps list, which has no size. Every button is at least 48 dp and has a description.
  */

@@ -37,7 +37,7 @@ private val LEGACY_CLOCK_FONTS: Map<String, String> = mapOf(
 private const val LEGACY_CLOCK_BOLD = true
 
 /**
- * Reads a saved clock font (RF-C1). A catalog key or [FONT_KEY_LAUNCHER] stays as it is, with [storedBold]. An old
+ * Reads a saved clock font. A catalog key or [FONT_KEY_LAUNCHER] stays as it is, with [storedBold]. An old
  * key becomes the catalog font with the same look (Theme default and Bold → launcher font, Serif, Monospaced,
  * Rounded), bold on; anything unknown becomes the launcher font. Running it again changes nothing.
  */

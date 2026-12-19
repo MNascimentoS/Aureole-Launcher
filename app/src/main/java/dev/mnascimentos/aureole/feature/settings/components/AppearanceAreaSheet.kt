@@ -56,7 +56,7 @@ import dev.mnascimentos.aureole.feature.settings.model.toBackgroundParams
 import kotlinx.coroutines.delay
 
 /**
- * The Appearance sheet. Its list has nothing above it (D-49). The palette, font and background tapped in its pickers
+ * The Appearance sheet. Its list has nothing above it. The palette, font and background tapped in its pickers
  * stay a draft, drawn live in the sheet and in the preview above the picker (the background picker shows its color or
  * photo there): going back from a picker saves that choice and keeps the sheet; closing the sheet saves what is left,
  * with the usual Undo. The photo editor opens full screen from the background picker and gives it back when it closes.
@@ -93,7 +93,7 @@ internal fun AppearanceAreaSheet(
             dispatch(SettingsSheetEvent.Back)
         }
     )
-    // The sheet goes back to rest as a picker opens, so its preview has room above, and as the list comes back (D-59).
+    // The sheet goes back to rest as a picker opens, so its preview has room above, and as the list comes back.
     LaunchedEffect(spec.inner) { state.collapse() }
     val preview = rememberAppearanceAreaPreview(spec.inner, host) { inner ->
         val shown = shownBackground.takeIf { inner == SettingsInnerKind.BACKGROUND }
@@ -129,7 +129,7 @@ internal fun AppearanceAreaSheet(
 
 /**
  * What goes above the Appearance sheet: [pickerPreview] while a picker ([inner]) is open; on the list, the icons of
- * "Themed icons" for a moment after its switch changes; else nothing (D-49).
+ * "Themed icons" for a moment after its switch changes; else nothing.
  */
 @Composable
 private fun rememberAppearanceAreaPreview(
@@ -191,7 +191,7 @@ private fun rememberThemedIconsPreview(isThemed: Boolean, initiallyShown: Boolea
 }
 
 /**
- * The preview [kind] above the sheet, fading in and out. Null for no [kind]: the list has nothing above it (D-49).
+ * The preview [kind] above the sheet, fading in and out. Null for no [kind]: the list has nothing above it.
  */
 @Composable
 private fun rememberAppearancePreview(

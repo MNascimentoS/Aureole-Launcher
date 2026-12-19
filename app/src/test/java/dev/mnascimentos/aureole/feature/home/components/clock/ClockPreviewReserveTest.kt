@@ -34,8 +34,8 @@ import org.robolectric.annotation.Config
 
 /**
  * With the clock editor expanded, picking a font does not move the sheet: the clock
- * keeps the room of the tallest font above it, 16 dp above the sheet (D-02 A). A bigger text size is a bigger clock,
- * and moves it (RF-03); back to rest the sheet is where it was.
+ * keeps the room of the tallest font above it, 16 dp above the sheet. A bigger text size is a bigger clock,
+ * and moves it; back to rest the sheet is where it was.
  *
  * Under Robolectric the clock measures the same height in every font, so this guards the editor flow; the sheet
  * staying put while the preview changes height is proven by `PreviewReserveTest`.

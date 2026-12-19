@@ -36,7 +36,7 @@ internal fun ContainerFolderBottomSheet(
     val onCustomize = LocalHomeActions.current.onOpenCustomizeBottomSheet
     val folder = params.folder
     AureoleMenuListSheet(
-        // The folder's own name and icon, like the app sheet uses the app's (D-01); the logo stays at the end.
+        // The folder's own name and icon, like the app sheet uses the app's; the logo stays at the end.
         title = folder?.name?.takeIf { it.isNotBlank() } ?: stringResource(R.string.home_folder_settings),
         onDismiss = onDismiss,
         modifier = modifier,

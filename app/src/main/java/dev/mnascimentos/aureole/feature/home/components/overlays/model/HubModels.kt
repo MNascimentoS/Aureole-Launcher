@@ -28,7 +28,7 @@ data class AddWidgetsOptions(
 
 /**
  * Where the hub starts, from 0 (below the screen) to 1 (in place). With animations it always starts below the screen,
- * even when it is born visible, so every opening slides up (RF-12); with none it is in place at once, when visible.
+ * even when it is born visible, so every opening slides up; with none it is in place at once, when visible.
  */
 fun initialHubProgress(isVisible: Boolean, animationsEnabled: Boolean): Float =
     if (isVisible && !animationsEnabled) 1f else 0f
@@ -38,13 +38,13 @@ fun initialHubProgress(isVisible: Boolean, animationsEnabled: Boolean): Float =
  *
  * @property translationY How far below the top of the screen the bar is drawn, in pixels.
  * @property isPinned The bar reached the top of the screen and stays there.
- * @property hasBand The bar is pinned with content scrolled behind it: it shows its `surface` band (RF-05).
+ * @property hasBand The bar is pinned with content scrolled behind it: it shows its `surface` band.
  */
 data class HubTitleBar(val translationY: Float, val isPinned: Boolean, val hasBand: Boolean)
 
 /**
  * The title bar with the grid scrolled [scrollPx], over a header offset of [offsetPx]: the offset scrolls away with
- * the grid, then the bar pins to the top of the screen (D-02 A); the band shows only past that point.
+ * the grid, then the bar pins to the top of the screen; the band shows only past that point.
  */
 fun hubTitleBarAt(scrollPx: Int, offsetPx: Int): HubTitleBar {
     val left = (offsetPx - scrollPx).coerceAtLeast(0)
@@ -58,7 +58,7 @@ const val HUB_DEFAULT_GLASS_OPACITY = 0.5f
 enum class HubSurface { GLASS, SOLID }
 
 /**
- * The user's "Cards and glass" (Settings › Appearance) as the hub uses it (RF-17, D-15 A).
+ * The user's "Cards and glass" (Settings › Appearance) as the hub uses it.
  *
  * @property isEnabled Glass is on, and the device can draw it.
  * @property opacity The opacity chosen there, 0 to 1.

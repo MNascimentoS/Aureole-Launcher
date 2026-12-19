@@ -25,7 +25,7 @@ import dev.mnascimentos.aureole.feature.home.components.containers.model.Contain
 import dev.mnascimentos.aureole.feature.home.components.containers.model.GroupSheetMetrics
 
 /**
- * The dashed "+" slots the editor preview draws after the items (RF-B4): one after the last item, three in an empty
+ * The dashed "+" slots the editor preview draws after the items: one after the last item, three in an empty
  * group, where only the first takes a tap ([ContainerConfig.onAddSlotClick] opens "Add apps"). None on the home.
  */
 @Composable

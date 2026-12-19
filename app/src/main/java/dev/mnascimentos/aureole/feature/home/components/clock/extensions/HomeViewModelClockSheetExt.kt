@@ -21,7 +21,7 @@ fun HomeViewModel.openEditClockBottomSheet(clockId: String? = null) {
     }
 }
 
-/** Closes the clock editor; when the look changed, offers an "Undo" that puts back the look it opened with (RF-D7). */
+/** Closes the clock editor; when the look changed, offers an "Undo" that puts back the look it opened with. */
 fun HomeViewModel.closeEditClockBottomSheet() {
     val state = uiState.value
     val clockId = state.editingClockId
@@ -32,7 +32,7 @@ fun HomeViewModel.closeEditClockBottomSheet() {
     }
 }
 
-/** Hides the editor's onboarding notice for good: the user tapped "Got it" (RF-D2). */
+/** Hides the editor's onboarding notice for good: the user tapped "Got it". */
 fun HomeViewModel.dismissClockSaveHint() {
     settingsRepository.isClockSaveHintDismissed = true
     updateUiState { it.copy(isClockSaveHintDismissed = true) }

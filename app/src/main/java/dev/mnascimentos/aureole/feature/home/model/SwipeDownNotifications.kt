@@ -29,7 +29,7 @@ fun VerticalSwipe.opensHome(isUpEnabled: Boolean, isDownEnabled: Boolean): Boole
 }
 
 /**
- * What decides whether a swipe down on the home opens the notification shade (RF-B1, RF-B2). The home grid itself
+ * What decides whether a swipe down on the home opens the notification shade. The home grid itself
  * never scrolls, so "at the top" is about what is under the finger: [hasScrolledContent] is true once something
  * scrollable (the apps list, a scrolling group, a scrollable widget) moved during the gesture, that is, it could
  * still scroll up when the finger came down.

@@ -30,7 +30,7 @@ import kotlinx.coroutines.launch
 /**
  * Fades the content of a scrollable area into transparency where it meets the fixed header (top) or the tab bar
  * (bottom), only on the edges that have more content behind them. The fade height is a DS dimen and only paints
- * over the content: it takes no space and no touch area, so the last item stays whole above the bar (RF-E3, RF-E4).
+ * over the content: it takes no space and no touch area, so the last item stays whole above the bar.
  *
  * Inside an overlay sheet ([LocalSheetTitleBand]) the top does not fade: while [isActive] (the page in front), the
  * area tells the sheet where it starts and whether content is scrolled behind the title, and the sheet's title band

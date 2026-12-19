@@ -146,7 +146,7 @@ class GroupSheetScreenTest {
     }
 
     @Test
-    fun `when a color is picked, the color page stays open and the system back returns to the tab (D-03 B)`() {
+    fun `when a color is picked, the color page stays open and the system back returns to the tab`() {
         setSheet(isNew = false)
         composeTestRule.onNodeWithText("Appearance").performClick()
         composeTestRule.waitForIdle()

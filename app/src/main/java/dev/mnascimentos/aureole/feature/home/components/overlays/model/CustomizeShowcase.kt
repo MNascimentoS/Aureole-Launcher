@@ -4,12 +4,12 @@ import dev.mnascimentos.aureole.core.data.model.GestureCoachStep
 import dev.mnascimentos.aureole.core.data.model.OnboardingStage
 import dev.mnascimentos.aureole.feature.home.model.MainUiState
 
-/** How long the Customize showcase stays open before it closes on its own (D-01). */
+/** How long the Customize showcase stays open before it closes on its own. */
 const val CUSTOMIZE_SHOWCASE_MS = 3_000L
 
 /**
  * The Customize sheet opened as the coach's customize step (by the long press or "Show me"): it opens as a showcase,
- * where nothing responds and it closes itself after [CUSTOMIZE_SHOWCASE_MS] (RF-01 to RF-03). Outside the tour, false.
+ * where nothing responds and it closes itself after [CUSTOMIZE_SHOWCASE_MS]. Outside the tour, false.
  */
 val MainUiState.isCustomizeShowcase: Boolean
     get() = showCustomizeBottomSheet &&

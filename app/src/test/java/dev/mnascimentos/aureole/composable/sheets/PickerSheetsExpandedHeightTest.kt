@@ -37,7 +37,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 /**
- * Expanded, the font and palette pickers reach the ceiling of the overlay (RF-F1 to RF-F3, D-03), on a phone-sized
+ * Expanded, the font and palette pickers reach the ceiling of the overlay, on a phone-sized
  * screen where the catalog is shorter than the ceiling. The clock pages and the pickers with the mini-home stop below
  * their pinned preview instead; the color mode, with no preview, still reaches 0.9.
  */

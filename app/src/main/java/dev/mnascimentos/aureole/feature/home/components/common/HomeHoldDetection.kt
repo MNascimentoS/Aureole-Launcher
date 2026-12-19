@@ -15,7 +15,7 @@ import dev.mnascimentos.aureole.feature.home.model.HomeHoldStage
 import dev.mnascimentos.aureole.feature.home.model.HomeHoldTracker
 
 /**
- * One hold at a time, from down to up (RF-15), as [callbacks] say. Only the innermost listener of a touch (the first
+ * One hold at a time, from down to up, as [callbacks] say. Only the innermost listener of a touch (the first
  * to see its down, [controller]) holds it; the others let it go. Moving past the touch slop, or a touch taken by
  * someone else (a scroll) before the mark, cancels. From the mark on, every move and the lift are consumed, so
  * nothing under reacts to the same hold. A listener on the [PointerEventPass.Initial] pass sees a tap before what is

@@ -113,7 +113,7 @@ class ThemedIconsPreviewTest {
         assertEquals(true, keepsThemedIconsRoom(inner = null, isLandscape = false, screenHeightDp = tall))
         assertEquals(false, keepsThemedIconsRoom(inner = null, isLandscape = true, screenHeightDp = tall))
         assertEquals(false, keepsThemedIconsRoom(SettingsInnerKind.PALETTE, isLandscape = false, screenHeightDp = tall))
-        // A short screen has no room to spare: the sheet keeps the height it has in the Customize (D-53).
+        // A short screen has no room to spare: the sheet keeps the height it has in the Customize.
         assertEquals(false, keepsThemedIconsRoom(inner = null, isLandscape = false, screenHeightDp = tall - 1))
     }
 

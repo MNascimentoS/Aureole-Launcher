@@ -87,7 +87,7 @@ fun OnboardingHoldDemoCard(
 }
 
 /**
- * The ghost finger of the "hold the clock" demo (D-33), over the item to hold: it presses, the item gets the
+ * The ghost finger of the "hold the clock" demo, over the item to hold: it presses, the item gets the
  * outline of a marked component, and it lifts. A plain canvas with no pointer input, so the real hold reaches the
  * item; still, in its marked frame, with the system animations off.
  */

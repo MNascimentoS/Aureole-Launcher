@@ -24,7 +24,7 @@ import dev.mnascimentos.aureole.feature.home.components.onboarding.model.newItem
 /**
  * "New · Clock": the chip of the item a step just added, sitting on the top-start corner
  * of its dashed outline (`onboardingNewItemOutline`), half above it. Place it at the top-start of the item; it draws
- * nothing for a [type] no step adds. It never moves on its own, so it needs no reduced-motion variant (RF-D6).
+ * nothing for a [type] no step adds. It never moves on its own, so it needs no reduced-motion variant.
  */
 @Composable
 fun OnboardingNewItemChip(type: LauncherItemType?, modifier: Modifier = Modifier) {

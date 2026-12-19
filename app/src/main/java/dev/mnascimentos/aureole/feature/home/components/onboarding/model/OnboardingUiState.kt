@@ -61,13 +61,13 @@ data class OnboardingUiState(
      * editor opens when it is held and let go. Never persisted.
      */
     val holdDemoItemId: String? = null,
-    /** The welcome shows the ready-made layouts ("Use a ready-made layout", RF-F1). Never persisted. */
+    /** The welcome shows the ready-made layouts ("Use a ready-made layout"). Never persisted. */
     val isChoosingPreset: Boolean = false,
     /** The presets worked out for this device, empty while the apps are read. Never persisted. */
     val presetPlans: List<LayoutPresetPlan> = emptyList(),
     /** The card selected on the presets screen. Never persisted. */
     val selectedPreset: LayoutPreset = LayoutPreset.MINIMAL,
-    /** The preset the welcome applied; the checklist names it on the steps it did (RF-F4). */
+    /** The preset the welcome applied; the checklist names it on the steps it did. */
     val appliedPreset: LayoutPreset? = null
 )
 
@@ -132,22 +132,22 @@ fun OnboardingProgress.toUiState(isDefaultLauncher: Boolean): OnboardingUiState 
     appliedPreset = appliedPreset
 )
 
-/** The "Your home" section of the checklist, in list order (RF-A1). */
+/** The "Your home" section of the checklist, in list order. */
 val onboardingHomeTasks: List<OnboardingTask> = OnboardingTask.entries.filterNot { it.isExtra }
 
-/** The "Extras" section, locked until the home section is resolved (RF-A4, D-09). */
+/** The "Extras" section, locked until the home section is resolved. */
 val onboardingExtraTasks: List<OnboardingTask> = OnboardingTask.entries.filter { it.isExtra }
 
 /** Every step of "Your home" is done or skipped: the extras unlock. */
 val OnboardingUiState.isHomeBuilt: Boolean
     get() = resolvedTasks.containsAll(onboardingHomeTasks)
 
-/** True while the extra [task] waits for the home section to be done or skipped (RF-A4). */
+/** True while the extra [task] waits for the home section to be done or skipped. */
 fun OnboardingUiState.isTaskLocked(task: OnboardingTask): Boolean =
     task.isExtra && task !in resolvedTasks && !isHomeBuilt
 
 /**
- * A done step taps back into its screen to redo it (RF-A3); the home app has nothing to redo once it is set.
+ * A done step taps back into its screen to redo it; the home app has nothing to redo once it is set.
  * Skipped and pending steps always react, locked ones never.
  */
 fun OnboardingTaskStatus.isClickable(task: OnboardingTask): Boolean = when (this) {
@@ -156,12 +156,12 @@ fun OnboardingTaskStatus.isClickable(task: OnboardingTask): Boolean = when (this
     else -> true
 }
 
-/** The preset whose name a done step shows below its title ("Layout <name> applied"), or null (RF-F4). */
+/** The preset whose name a done step shows below its title ("Layout <name> applied"), or null. */
 fun OnboardingUiState.presetAppliedTo(task: OnboardingTask): LayoutPreset? =
     appliedPreset?.takeIf { task in presetLayoutTasks && task in completedTasks }
 
 /**
- * The welcome applied [plan] (RF-F4): the tour goes on to the gestures (through the home app step when needed, as
+ * The welcome applied [plan]: the tour goes on to the gestures (through the home app step when needed, as
  * "Start from scratch"), with the steps the preset did already done.
  */
 fun OnboardingUiState.applyingPreset(plan: LayoutPresetPlan): OnboardingUiState = copy(
@@ -171,6 +171,6 @@ fun OnboardingUiState.applyingPreset(plan: LayoutPresetPlan): OnboardingUiState 
     isChoosingPreset = false
 )
 
-/** "Undo" on the applied preset (RF-F5): back to the welcome as it was before, with its buttons, not the list. */
+/** "Undo" on the applied preset: back to the welcome as it was before, with its buttons, not the list. */
 fun OnboardingUiState.undoingPreset(before: OnboardingUiState): OnboardingUiState =
     before.copy(isChoosingPreset = false, presetPlans = presetPlans, isDefaultLauncher = isDefaultLauncher)

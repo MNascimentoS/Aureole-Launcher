@@ -8,7 +8,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** The removed card switch becomes the card color, keeping the look every clock had (RF-E3). */
+/** The removed card switch becomes the card color, keeping the look every clock had. */
 class ClockCardMigrationTest {
 
     private val gson = Gson()

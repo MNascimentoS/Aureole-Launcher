@@ -91,7 +91,7 @@ class ClockHeaderStyleTest {
     }
 
     @Test
-    fun `messageWeight is bold with the bold switch on and medium with it off (RF-04)`() {
+    fun `messageWeight is bold with the bold switch on and medium with it off`() {
         assertEquals(FontWeight.Bold, ClockFontChoice(FONT_KEY_SERIF, isBold = true).messageWeight)
         assertEquals(FontWeight.Medium, ClockFontChoice(FONT_KEY_SERIF, isBold = false).messageWeight)
     }

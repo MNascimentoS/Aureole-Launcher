@@ -12,7 +12,7 @@ import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** The Customize showcase of the coach's customize step (RF-01 to RF-04), in plain JVM. */
+/** The Customize showcase of the coach's customize step, in plain JVM. */
 class CustomizeShowcaseTest {
 
     /** The coach teaching the last step: opening Customize finishes the gestures. */

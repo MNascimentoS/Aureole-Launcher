@@ -40,7 +40,7 @@ import dev.mnascimentos.aureole.core.designsystem.theme.AureoleDS
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleLauncherTheme
 import dev.mnascimentos.aureole.core.designsystem.utils.AureolePreview
 
-/** The ghost home is drawn at this opacity, so the photo shows through it (RF-03). */
+/** The ghost home is drawn at this opacity, so the photo shows through it. */
 private const val GHOST_ALPHA = 0.4f
 
 /** Opacity of the app squares of the ghost home (before [GHOST_ALPHA]). */
@@ -114,7 +114,7 @@ private fun GhostApps(color: Color) {
     }
 }
 
-/** A dashed line around the screen area; the thin strip outside it is dimmed (RF-03). */
+/** A dashed line around the screen area; the thin strip outside it is dimmed. */
 @Composable
 internal fun WallpaperEditorScreenFrame(modifier: Modifier = Modifier) {
     val line = AureoleDS.colors.onSurfaceHigh.copy(alpha = FRAME_LINE_ALPHA)

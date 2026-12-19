@@ -10,7 +10,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 
 /**
- * Opens the settings ([onOpen]) over the Customize sheet, which stays there while they grow out of it (D-54) and
+ * Opens the settings ([onOpen]) over the Customize sheet, which stays there while they grow out of it and
  * goes ([onCovered]) once the home is fully covered, so it is not there on the way back. A second tap meanwhile does
  * nothing.
  */

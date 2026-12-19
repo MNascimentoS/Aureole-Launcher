@@ -40,7 +40,7 @@ import dev.mnascimentos.aureole.fixtures.CatalogoLabel
 
 private val OVERLAY_FRAME = 480.dp
 
-/** Meio da linha do título: padding do corpo 4 dp + topo do cabeçalho 4 dp + metade do slot de 48 dp (RF-05). */
+/** Meio da linha do título: padding do corpo 4 dp + topo do cabeçalho 4 dp + metade do slot de 48 dp. */
 private val TITLE_LINE_CENTER = 32.dp
 
 private const val TALL_SHEET_ROWS = 40
@@ -59,7 +59,7 @@ private fun SheetBodyCase() {
     )
 }
 
-/** RF-05: texto e logo sobre a régua vermelha no meio da linha do título, destro e canhoto. */
+/** Texto e logo sobre a régua vermelha no meio da linha do título, destro e canhoto. */
 @Composable
 private fun HeaderWithRuler(isLeftHanded: Boolean) {
     val rulerColor = AureoleDS.colors.error
@@ -80,7 +80,7 @@ private fun HeaderWithRuler(isLeftHanded: Boolean) {
     }
 }
 
-/** RF-19: título maior que a linha corta com reticências entre os slots de 48 dp. */
+/** Título maior que a linha corta com reticências entre os slots de 48 dp. */
 @Composable
 private fun LongTitleCase(isLeftHanded: Boolean) {
     OverlaySheetBody(
@@ -92,7 +92,7 @@ private fun LongTitleCase(isLeftHanded: Boolean) {
     )
 }
 
-/** RF-A1/A2/A4: a prévia cabe acima de uma sheet curta e só ocupa o que sobra acima de uma alta. */
+/** A prévia cabe acima de uma sheet curta e só ocupa o que sobra acima de uma alta. */
 @Composable
 private fun PreviewFitCase(rows: Int) {
     AureoleEditOverlay(

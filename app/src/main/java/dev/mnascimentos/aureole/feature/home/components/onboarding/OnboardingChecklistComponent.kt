@@ -163,7 +163,7 @@ private fun ChecklistRow(
     )
 }
 
-/** "YOUR HOME" / "EXTRAS" above each section (RF-A1); the extras label says when they unlock (RF-A4). */
+/** "YOUR HOME" / "EXTRAS" above each section; the extras label says when they unlock. */
 @Composable
 private fun ChecklistSectionLabel(text: String, shared: ChecklistSharedModifiers, hint: String? = null) {
     Column(
@@ -193,7 +193,7 @@ private fun ChecklistHeader(onboarding: OnboardingUiState, shared: ChecklistShar
     val total = OnboardingTask.entries.size
     val resolved = onboarding.resolvedTasks.size
     val progressText = pluralStringResource(R.plurals.home_onboarding_checklist_progress, resolved, resolved, total)
-    // Once the home is built only the extras are left, and the subtitle says so (RF-A4).
+    // Once the home is built only the extras are left, and the subtitle says so.
     val subtitle = if (onboarding.isHomeBuilt) {
         stringResource(R.string.home_onboarding_checklist_home_built)
     } else {
@@ -206,7 +206,7 @@ private fun ChecklistHeader(onboarding: OnboardingUiState, shared: ChecklistShar
     ) {
         AureoleLogoRing(
             progress = onboarding.taskProgress,
-            // ~40 dp of logo in a 64 dp ring, as in the prototype (RF-14): the ring grows so the logo can.
+            // ~40 dp of logo in a 64 dp ring, as in the prototype: the ring grows so the logo can.
             modifier = shared.halo.size(AureoleDS.dimens.avatarSize),
             logoFraction = LOGO_RING_LOGO_FRACTION_LARGE,
             contentDescription = progressText
@@ -228,7 +228,7 @@ private fun ChecklistHeader(onboarding: OnboardingUiState, shared: ChecklistShar
     }
 }
 
-/** "Dismiss guide" asks for a second tap ("Tap again to dismiss") before it ends the tour (RF-A7, D-17). */
+/** "Dismiss guide" asks for a second tap ("Tap again to dismiss") before it ends the tour. */
 @Composable
 private fun ChecklistFooter(actions: OnboardingActions, modifier: Modifier = Modifier) {
     val context = LocalContext.current

@@ -64,7 +64,7 @@ internal fun groupItemName(item: ContainerItemEntity, folders: List<AppFolder>, 
     }
 
 /**
- * One row of "In the group" (RF-C2): the drag handle (hold and drag), the icon, the name and what it is ("App",
+ * One row of "In the group": the drag handle (hold and drag), the icon, the name and what it is ("App",
  * "Folder · 4 apps", "Quick button"), and the × inside the row, 48 dp, "Remove <name>". A folder or a quick button
  * opens its editor on tap.
  */
@@ -119,7 +119,7 @@ internal fun GroupItemRow(params: GroupItemRowParams) {
     }
 }
 
-/** The handle that starts the drag (hold, then drag): the reorderable list gives it its gesture (RF-C7). */
+/** The handle that starts the drag (hold, then drag): the reorderable list gives it its gesture. */
 @Composable
 private fun GroupItemDragHandle() {
     val handle = LocalReorderHandle.current

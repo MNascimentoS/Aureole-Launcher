@@ -9,14 +9,14 @@ const val PREVIEW_APPS = 3
 /**
  * What the previews with app icons draw.
  *
- * @property apps The apps drawn from the installed ones: up to [PREVIEW_APPS], never a fake one (D-04 C).
+ * @property apps The apps drawn from the installed ones: up to [PREVIEW_APPS], never a fake one.
  * @property folderIcon Key of the icon of the preview's folder, drawn from the folder icons.
  */
 data class HubPreviewSample<T>(val apps: List<T>, val folderIcon: String)
 
 /**
  * [count] of the installed [apps], drawn with [random]. With fewer than [count] installed it is the ones there are,
- * and none with no app: the preview never completes itself with fake apps (D-04 C).
+ * and none with no app: the preview never completes itself with fake apps.
  */
 fun <T> previewApps(apps: List<T>, random: Random, count: Int = PREVIEW_APPS): List<T> =
     apps.shuffled(random).take(count)
@@ -32,7 +32,7 @@ fun <T> hubPreviewSample(apps: List<T>, folderIcons: List<String>, seed: Int): H
 }
 
 /**
- * The days of the calendar preview of "App widgets" (RF-18), week by week: null before the first day, so day 1 falls
+ * The days of the calendar preview of "App widgets", week by week: null before the first day, so day 1 falls
  * on [firstWeekday] (0 = the first column), then 1 to [days]; the last week is filled with null.
  */
 fun calendarWeeks(

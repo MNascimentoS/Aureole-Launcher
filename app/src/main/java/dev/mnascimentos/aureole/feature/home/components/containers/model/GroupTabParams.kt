@@ -24,7 +24,7 @@ internal class GroupAppListParams(
     val onToggle: (String) -> Unit
 )
 
-/** The "removed" snackbar of the sheet: the item just removed ([removed]), its Undo and its time out (RF-C6). */
+/** The "removed" snackbar of the sheet: the item just removed ([removed]), its Undo and its time out. */
 internal class GroupRemovalBar(
     val removed: RemovedGroupItem?,
     val isLeftHanded: Boolean,

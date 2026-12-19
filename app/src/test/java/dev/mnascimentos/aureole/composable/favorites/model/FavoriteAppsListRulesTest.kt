@@ -8,7 +8,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
 
-/** The list of "Choose favorites": its two parts, the search (RF-04) and the notice without favorites (RF-03). */
+/** The list of "Choose favorites": its two parts, the search and the notice without favorites. */
 class FavoriteAppsListRulesTest {
 
     private fun app(label: String): AppInfo {

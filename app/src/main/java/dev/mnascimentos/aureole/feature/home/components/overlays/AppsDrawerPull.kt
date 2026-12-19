@@ -31,7 +31,7 @@ import dev.mnascimentos.aureole.feature.home.model.homeScale
 import kotlinx.coroutines.launch
 
 /**
- * The home content shrinks while the drawer is pulled up (RF-04, D-06); nothing without a [drawerDrag]. Only the
+ * The home content shrinks while the drawer is pulled up; nothing without a [drawerDrag]. Only the
  * content scales: the wallpaper stays full, so the edges never show the window behind.
  */
 fun Modifier.drawerPullScale(drawerDrag: DrawerDragState?): Modifier {
@@ -53,9 +53,9 @@ fun Modifier.drawerPullDim(drawerDrag: DrawerDragState?): Modifier {
 }
 
 /**
- * A drag down on the open drawer, with its list at the top, takes the drawer down with the finger (RF-05): on release
+ * A drag down on the open drawer, with its list at the top, takes the drawer down with the finger: on release
  * it closes ([onClose]) or comes back, by the same limit and speed as the swipe up, mirrored. With the
- * animations off it jumps to its end (RF-08).
+ * animations off it jumps to its end.
  */
 @Composable
 fun Modifier.drawerCloseDrag(listState: LazyListState, onClose: () -> Unit): Modifier {

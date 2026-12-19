@@ -4,7 +4,7 @@ import dev.mnascimentos.aureole.core.data.model.ContainerModel
 import dev.mnascimentos.aureole.core.data.model.LauncherItemType
 import dev.mnascimentos.aureole.feature.home.grid.model.shouldDropNewEmptyGroup
 
-/** What closing the group sheet does on the home (RF-B7, RF-B8). */
+/** What closing the group sheet does on the home. */
 sealed interface GroupCloseOutcome {
     /** Nothing changed: no snackbar. */
     data object Unchanged : GroupCloseOutcome
@@ -19,7 +19,7 @@ sealed interface GroupCloseOutcome {
     data object DiscardedEmpty : GroupCloseOutcome
 }
 
-/** The outcome of closing the sheet on [saved], opened on [previous]; [isNew] for a group just added (RF-A4). */
+/** The outcome of closing the sheet on [saved], opened on [previous]; [isNew] for a group just added. */
 fun groupCloseOutcome(previous: ContainerModel?, saved: ContainerModel, isNew: Boolean): GroupCloseOutcome = when {
     shouldDropNewEmptyGroup(LauncherItemType.SHORTCUTS_CONTAINER, saved.items.size, isNew) ->
         GroupCloseOutcome.DiscardedEmpty

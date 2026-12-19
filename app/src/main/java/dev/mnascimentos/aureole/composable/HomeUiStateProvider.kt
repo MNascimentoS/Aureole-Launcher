@@ -20,7 +20,7 @@ fun ProvideHomeUiState(uiState: MainUiState, content: @Composable () -> Unit) {
     )
 }
 
-/** Whether the home's sheets show the Aureole logo in their title: not while the onboarding runs (RF-03). */
+/** Whether the home's sheets show the Aureole logo in their title: not while the onboarding runs. */
 @Composable
 @ReadOnlyComposable
 fun showsHomeSheetLogo(): Boolean = LocalHomeUiState.current.onboarding.showsSheetLogo

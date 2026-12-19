@@ -27,7 +27,7 @@ import dev.mnascimentos.aureole.core.designsystem.theme.AureoleLauncherTheme
 import dev.mnascimentos.aureole.core.designsystem.utils.AureolePreview
 
 /**
- * One-line notice of the list without favorites (RF-03): with [FavoritesEmptyNotice.HOME_SHOWS_ALL] the Home shows
+ * One-line notice of the list without favorites: with [FavoritesEmptyNotice.HOME_SHOWS_ALL] the Home shows
  * all [appCount] apps, with [FavoritesEmptyNotice.HOME_STAYS_EMPTY] the list stays empty there.
  */
 @Composable

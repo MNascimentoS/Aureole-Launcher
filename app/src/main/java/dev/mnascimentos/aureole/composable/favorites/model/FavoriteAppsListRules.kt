@@ -21,7 +21,7 @@ fun favoriteAppsLists(allApps: List<AppInfo>, favoritePackages: List<String>): F
     )
 }
 
-/** The apps whose name contains [query], ignoring case; a blank query keeps them all (RF-04). */
+/** The apps whose name contains [query], ignoring case; a blank query keeps them all. */
 fun filterAppsByQuery(apps: List<AppInfo>, query: String): List<AppInfo> {
     if (query.isBlank()) return apps
     return apps.filter { it.label.contains(query, ignoreCase = true) }
@@ -33,7 +33,7 @@ fun FavoriteAppsLists.filteredBy(query: String): FavoriteAppsLists = FavoriteApp
     remaining = filterAppsByQuery(remaining, query)
 )
 
-/** The one-line notice of the list without favorites (RF-03): what the Home shows meanwhile. */
+/** The one-line notice of the list without favorites: what the Home shows meanwhile. */
 enum class FavoritesEmptyNotice {
     /** "Show all apps" on (or no switch, as in Settings): the Home lists every app. */
     HOME_SHOWS_ALL,

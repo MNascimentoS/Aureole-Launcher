@@ -36,7 +36,7 @@ private const val CLOCK_A = "clock_a"
 private const val CLOCK_B = "clock_b"
 private const val CLOCK_HEIGHT_DP = 200
 
-/** Each clock of the grid is drawn, and edited, with the config of its own id (RF-12, RF-13). */
+/** Each clock of the grid is drawn, and edited, with the config of its own id. */
 @RunWith(RobolectricTestRunner::class)
 class ClockPerItemRenderTest {
 

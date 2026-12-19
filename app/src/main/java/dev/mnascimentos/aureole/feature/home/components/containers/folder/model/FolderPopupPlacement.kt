@@ -1,7 +1,7 @@
 package dev.mnascimentos.aureole.feature.home.components.containers.folder.model
 
 /**
- * The room an opened folder has on the screen, in pixels of the home (RF-16).
+ * The room an opened folder has on the screen, in pixels of the home.
  *
  * @property screenHeightPx Height of the home, status and navigation bars included (edge to edge).
  * @property statusInsetPx Height of the status bar at the top.
@@ -38,7 +38,7 @@ data class FolderPopupBounds(
 data class FolderPopupPlacement(val topPx: Float, val heightPx: Float)
 
 /**
- * Placement of the folder opened as a list (RF-16): the popup takes its content height, capped by
+ * Placement of the folder opened as a list: the popup takes its content height, capped by
  * [FolderPopupBounds.maxHeightPx]. When it fits below [anchorTopPx] it opens there, lined up with the folder;
  * otherwise it moves up until its bottom touches the margin above the navigation bar, and never above the status bar.
  */
@@ -53,7 +53,7 @@ fun folderPopupPlacement(
     return FolderPopupPlacement(topPx = fittedTop.coerceAtLeast(bounds.topLimitPx), heightPx = height)
 }
 
-/** Placement of the folder opened as a grid: centered in the usable height, with the same height limit (RF-16). */
+/** Placement of the folder opened as a grid: centered in the usable height, with the same height limit. */
 fun gridFolderPopupPlacement(popupHeightPx: Float, bounds: FolderPopupBounds): FolderPopupPlacement {
     val height = popupHeightPx.coerceIn(0f, bounds.maxHeightPx)
     return FolderPopupPlacement(topPx = bounds.topLimitPx + (bounds.usableHeightPx - height) / 2, heightPx = height)

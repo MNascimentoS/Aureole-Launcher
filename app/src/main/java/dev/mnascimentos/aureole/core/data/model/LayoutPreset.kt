@@ -16,7 +16,7 @@ const val CATEGORY_ACCESSIBILITY_VALUE = 8
 data class PresetApp(val packageName: String, val label: String, val category: Int)
 
 /**
- * What the presets read from the device with no permission (D-14): the launchable apps, the package that answers
+ * What the presets read from the device with no permission: the launchable apps, the package that answers
  * each system role in role order (dialer, SMS, camera, browser, e-mail, calendar; null when none does) and the
  * translated folder name of each app category.
  */

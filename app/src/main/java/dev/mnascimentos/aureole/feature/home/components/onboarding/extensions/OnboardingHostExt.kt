@@ -45,8 +45,8 @@ val OnboardingUiState.isHomePeekShown: Boolean
     get() = stage == OnboardingStage.CHECKLIST && isHomePeeking && activePicker == null && pendingTask == null
 
 /**
- * The item the step just added, highlighted on the home (RF-D1) until the list opens or the next step starts
- * (RF-D3, D-02); null when nothing is highlighted. Only during the onboarding.
+ * The item the step just added, highlighted on the home until the list opens or the next step starts;
+ * null when nothing is highlighted. Only during the onboarding.
  */
 val OnboardingUiState.highlightedItemId: String?
     get() = peekItemId?.takeIf { isHomePeekShown && !isChecklistExpanded }
@@ -54,7 +54,7 @@ val OnboardingUiState.highlightedItemId: String?
 /** What the checklist layer shows; the pill hides while [isOtherOverlayActive], so it never covers an editor. */
 fun OnboardingUiState.checklistMorph(isOtherOverlayActive: Boolean): ChecklistMorph = when {
     visibleSurface == OnboardingSurface.CHECKLIST -> ChecklistMorph.EXPANDED
-    // The "hold the clock" demo has its own card and leaves the home free for the hold (D-33).
+    // The "hold the clock" demo has its own card and leaves the home free for the hold.
     isOtherOverlayActive || holdDemoItemId != null -> ChecklistMorph.HIDDEN
     isChecklistMinimized || isHomePeekShown -> ChecklistMorph.MINIMIZED
     else -> ChecklistMorph.HIDDEN

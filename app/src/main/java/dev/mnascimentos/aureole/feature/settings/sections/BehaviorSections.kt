@@ -38,7 +38,7 @@ private const val MIN_OFFSET_PERCENT = 0
 private const val MAX_OFFSET_PERCENT = 60
 
 /**
- * The Behavior groups: "Gestures and app list" and "Home screen". "Check for updates" lives in Advanced (D-03).
+ * The Behavior groups: "Gestures and app list" and "Home screen". "Check for updates" lives in Advanced.
  */
 @Composable
 fun BehaviorSections(

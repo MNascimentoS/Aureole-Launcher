@@ -109,7 +109,7 @@ fun CustomizeAddWidgetsScreen(
             ),
             options = options
         )
-        // The scrim and the blur leave in the time the preview sheet takes to slide out (RF-09).
+        // The scrim and the blur leave in the time the preview sheet takes to slide out.
         AnimatedVisibility(
             visible = selected != null,
             enter = fadeIn(),
@@ -122,7 +122,7 @@ fun CustomizeAddWidgetsScreen(
             actions = AddSheetActions(
                 onAdd = actions.onAdd,
                 onDismiss = { selected = null },
-                // Only the item that opens no editor of its own flies to the home (RF-19 to RF-25).
+                // Only the item that opens no editor of its own flies to the home.
                 onTakeOff = { bounds -> if (selected?.takesOff == true) actions.onTakeOff(bounds) }
             ),
             look = AddSheetLook(glass = options.glass, previewSeed = options.previewSeed)
@@ -131,8 +131,8 @@ fun CustomizeAddWidgetsScreen(
 }
 
 /**
- * The hub sliding up from below the screen, and back down (RF-01, RF-02). It always starts below the screen, so it
- * slides in even when it is born visible (RF-12); with the animations off it shows and leaves at once. With
+ * The hub sliding up from below the screen, and back down. It always starts below the screen, so it
+ * slides in even when it is born visible; with the animations off it shows and leaves at once. With
  * [frozenProgress] it stays at that share of the way.
  */
 @Composable
@@ -180,14 +180,14 @@ private fun AddWidgetsContent(
             .fillMaxSize()
             .background(AureoleDS.colors.background)
             .hazeSource(haze)
-            // Nothing reaches the home under the screen, the space above the title included (D-01 B).
+            // Nothing reaches the home under the screen, the space above the title included.
             .pointerInput(Unit) { detectTapGestures { } }
     ) {
         val statusBar = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
         val offset = headerOffsetHeight(maxHeight - statusBar, options.headerOffsetPercent, AureoleDS.dimens.medium)
         val defaultBar = AureoleDS.dimens.controlHeight + AureoleDS.dimens.xSmall * 2
         var barHeightPx by remember { mutableIntStateOf(with(density) { defaultBar.roundToPx() }) }
-        // Behind the grid and still while it scrolls: the glow stays where the title rests (RF-09).
+        // Behind the grid and still while it scrolls: the glow stays where the title rests.
         CustomizeHubBackdrop(
             glowCenterY = statusBar + offset + with(density) { barHeightPx.toDp() } / 2,
             modifier = Modifier.matchParentSize()
@@ -199,7 +199,7 @@ private fun AddWidgetsContent(
                 .padding(horizontal = AureoleDS.dimens.medium)
                 .navigationBarsPadding()
         ) {
-            // The header offset scrolls away with the grid (D-02 A); the title bar is drawn over its own space.
+            // The header offset scrolls away with the grid; the title bar is drawn over its own space.
             Spacer(modifier = Modifier.height(statusBar + offset + with(density) { barHeightPx.toDp() }))
             CustomizeAddGrid(
                 callbacks = grid,
@@ -220,7 +220,7 @@ private fun AddWidgetsContent(
 /**
  * The title of the hub: it rides the grid until the header offset is gone, then pins to the top of the screen, behind
  * the status bar. Pinned over scrolled content it shows a `surface` band with the bottom corners on the user's
- * "Border" (RF-05, D-08 A), in the short transition of the sheets' title band.
+ * "Border", in the short transition of the sheets' title band.
  */
 @Composable
 private fun HubTitleBar(scroll: ScrollState, offsetPx: Int, statusBar: Dp, onBarHeight: (Int) -> Unit) {

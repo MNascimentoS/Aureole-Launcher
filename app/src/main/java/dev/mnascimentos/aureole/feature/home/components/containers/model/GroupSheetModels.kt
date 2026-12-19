@@ -6,7 +6,7 @@ import dev.mnascimentos.aureole.core.data.model.CONTAINER_BACKGROUND_THEME_REF
 import dev.mnascimentos.aureole.core.data.model.CONTAINER_ITEM_THEME_REF
 import dev.mnascimentos.aureole.core.designsystem.palette.ThemeColorRef
 
-/** Tabs of "Customize group", in the order of the bar at the foot of the sheet (RF-B1, D-03). */
+/** Tabs of "Customize group", in the order of the bar at the foot of the sheet. */
 enum class GroupTab(@StringRes val labelRes: Int) {
     ITEMS(R.string.home_container_group_tab_items),
     LAYOUT(R.string.home_container_group_tab_layout),
@@ -14,7 +14,7 @@ enum class GroupTab(@StringRes val labelRes: Int) {
 }
 
 /**
- * A color of a group, a row of the Appearance tab and a color page (RF-E1, RF-E2): its background, and the
+ * A color of a group, a row of the Appearance tab and a color page: its background, and the
  * background of each of its items. [colorLabelRes] is the label over the palettes of the page, whose title is
  * the label over the line of "None", Glass and Solid.
  */
@@ -36,7 +36,7 @@ enum class GroupColorTarget(
 }
 
 /**
- * What the group sheet shows: its tabs, or a page in their place (RF-B10, D-04), with a back arrow to the tab it
+ * What the group sheet shows: its tabs, or a page in their place, with a back arrow to the tab it
  * came from and no tab bar.
  */
 sealed interface GroupSheetPage {
@@ -49,7 +49,7 @@ sealed interface GroupSheetPage {
     data class QuickButtonEditor(val quickButtonId: String) : GroupSheetPage
 }
 
-/** The alignment options of the Layout tab (RF-D2), each with the position it saves. */
+/** The alignment options of the Layout tab, each with the position it saves. */
 enum class GroupAlignment(val position: String) {
     START("Top"),
     CENTER("Center"),
@@ -64,7 +64,7 @@ fun orientationOf(isLyingDown: Boolean): String = if (isLyingDown) ORIENTATION_H
 
 /**
  * The label of [alignment] for a group standing up (Top / Center / Bottom) or lying down (Left / Center / Right):
- * the same saved value, named after where the items go (RF-D2).
+ * the same saved value, named after where the items go.
  */
 @StringRes
 fun alignmentLabelRes(alignment: GroupAlignment, isLyingDown: Boolean): Int = when (alignment) {
@@ -75,25 +75,25 @@ fun alignmentLabelRes(alignment: GroupAlignment, isLyingDown: Boolean): Int = wh
         if (isLyingDown) R.string.home_container_group_align_right else R.string.home_container_group_align_bottom
 }
 
-/** The alignment option a saved [position] stands for; -1 for the old spread ones, which stay as they are (D-14). */
+/** The alignment option a saved [position] stands for; -1 for the old spread ones, which stay as they are. */
 fun alignmentIndexOf(position: String): Int = GroupAlignment.entries.indexOfFirst { it.position == position }
 
 /** Fixed values of the group sheet that are not design system tokens. */
 object GroupSheetMetrics {
-    /** The "+" slots after the first one in the preview of an empty group (RF-B4). */
+    /** The "+" slots after the first one in the preview of an empty group. */
     const val FADED_SLOT_ALPHA = 0.4f
 
-    /** Fewest apps a new folder takes (D-09). */
+    /** Fewest apps a new folder takes. */
     const val MIN_FOLDER_APPS = 2
 
-    /** "+" slots in the preview of an empty group, and after the items of one that has some (RF-B4). */
+    /** "+" slots in the preview of an empty group, and after the items of one that has some. */
     const val EMPTY_GROUP_SLOTS = 3
 
     /** Opacity of a disabled button (Material's 38%). */
     const val DISABLED_ALPHA = 0.38f
 }
 
-/** How many "+" slots the preview shows after [itemCount] items (RF-B4). */
+/** How many "+" slots the preview shows after [itemCount] items. */
 fun addSlotCountFor(itemCount: Int): Int = if (itemCount == 0) GroupSheetMetrics.EMPTY_GROUP_SLOTS else 1
 
 private const val ORIENTATION_HORIZONTAL = "Horizontal"

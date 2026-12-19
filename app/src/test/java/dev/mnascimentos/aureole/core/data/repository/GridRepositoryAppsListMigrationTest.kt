@@ -13,7 +13,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 
-/** RF-12: the layout JSON saved by 0.9.30 or older is migrated on the first read and saved back. */
+/** The layout JSON saved by 0.9.30 or older is migrated on the first read and saved back. */
 @RunWith(RobolectricTestRunner::class)
 class GridRepositoryAppsListMigrationTest {
 

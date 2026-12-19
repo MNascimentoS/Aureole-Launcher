@@ -17,7 +17,7 @@ import dev.mnascimentos.aureole.core.designsystem.icons.VerticalContainer
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleDS
 import dev.mnascimentos.aureole.feature.home.model.HomeScreenActions
 
-/** What a row of a scroll group shows and does by item type: edit, icon and name (RF-C4, RF-C5). */
+/** What a row of a scroll group shows and does by item type: edit, icon and name. */
 
 internal fun handleEditChildClick(
     child: LauncherItemState,

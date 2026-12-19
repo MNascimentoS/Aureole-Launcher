@@ -8,7 +8,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** RF-12: a home saved by 0.9.30 or older looks the same after the update. */
+/** A home saved by 0.9.30 or older looks the same after the update. */
 class AppsListMigrationTest {
 
     private fun item(id: String, type: LauncherItemType, showAllApps: Boolean? = null) =

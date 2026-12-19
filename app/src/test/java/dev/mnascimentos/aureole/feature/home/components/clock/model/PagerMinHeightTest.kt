@@ -29,7 +29,7 @@ class PagerMinHeightTest {
     }
 
     @Test
-    fun `the active page height is the one in front, and none until it is measured (RF-21)`() {
+    fun `the active page height is the one in front, and none until it is measured`() {
         assertEquals(420, activePageHeight(listOf(900, 420, 300), settledPage = 1))
         assertEquals(null, activePageHeight(listOf(900, 0, 300), settledPage = 1))
         assertEquals(null, activePageHeight(listOf(900), settledPage = 2))

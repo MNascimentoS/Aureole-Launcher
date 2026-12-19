@@ -137,7 +137,7 @@ internal fun MainHomeLayout(
 /**
  * Inert until the tour is over: the overlay takes the touch away from the item (its list, widget or button) and
  * leaves it unconsumed, so the home's own gestures and the coach still see it. The item of the "hold the clock" demo
- * (D-33) is the exception: it takes the hold, under the ghost finger.
+ * is the exception: it takes the hold, under the ghost finger.
  */
 @Composable
 private fun BoxScope.OnboardingItemGuard(itemId: String) {

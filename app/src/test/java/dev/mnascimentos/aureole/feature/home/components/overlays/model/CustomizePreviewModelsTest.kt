@@ -51,7 +51,7 @@ class CustomizePreviewModelsTest {
     }
 
     @Test
-    fun `with fewer than three apps the preview shows the ones there are, never a fake one (D-04 C)`() {
+    fun `with fewer than three apps the preview shows the ones there are, never a fake one`() {
         assertEquals(listOf("only"), previewApps(listOf("only"), Random(1)))
         assertEquals(setOf("a", "b"), previewApps(listOf("a", "b"), Random(1)).toSet())
     }

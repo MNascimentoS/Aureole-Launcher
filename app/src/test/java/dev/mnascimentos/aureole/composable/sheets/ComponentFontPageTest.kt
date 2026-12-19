@@ -88,7 +88,7 @@ class ComponentFontPageTest {
     }
 
     @Test
-    fun `tapping a font applies it at once and the page stays (RF-03)`() {
+    fun `tapping a font applies it at once and the page stays`() {
         renderPage()
 
         composeTestRule.onNodeWithText("Roboto").performClick()
@@ -99,7 +99,7 @@ class ComponentFontPageTest {
     }
 
     @Test
-    fun `with its own label, the switch is named after the component (RF-05)`() {
+    fun `with its own label, the switch is named after the component`() {
         renderPage(boldLabel = "Clock weight")
 
         composeTestRule.onNodeWithText("Clock weight").assertIsDisplayed()

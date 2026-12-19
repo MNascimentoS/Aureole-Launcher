@@ -43,7 +43,7 @@ class ContainerRepository(
 
     /**
      * The group [panelId], created with the initial values when it does not exist yet: it starts with no background
-     * and its items with the theme item background (D-12, D-19).
+     * and its items with the theme item background.
      */
     suspend fun ensureContainerExists(
         panelId: String,

@@ -54,7 +54,7 @@ import dev.mnascimentos.aureole.core.designsystem.utils.AureolePreview
 import dev.mnascimentos.aureole.core.designsystem.utils.areAnimationsEnabled
 
 /**
- * Title line of the overlay sheet (RF-05, RF-19). With an [action] (the logo), the line is a Row of a 48 dp slot,
+ * Title line of the overlay sheet. With an [action] (the logo), the line is a Row of a 48 dp slot,
  * the title and another 48 dp slot: the logo sits in one slot, centered on the title line, and the other stays empty
  * so the title keeps the center of the sheet and never runs under the logo (a long one is cut). Left-handed mirrors
  * it: the logo goes to the start. A [leadingAction] (a shortcut of the sheet) fills the slot across from the logo,
@@ -62,7 +62,7 @@ import dev.mnascimentos.aureole.core.designsystem.utils.areAnimationsEnabled
  * With a [titleIcon] (the app or the folder the sheet is about) icon and title sit at the start of the line, with
  * no empty slot before them, and the logo stays at the end; a long title is cut before the logo.
  * A subtitle sits under the title, one step smaller (`bodySmall`), with the same alignment: centered on the title
- * without an icon, at the start with one (RF-C3, RF-C4).
+ * without an icon, at the start with one.
  */
 @Composable
 internal fun OverlaySheetHeader(
@@ -123,7 +123,7 @@ private fun HeaderTitle(title: OverlayHeaderTitle) {
             }
             Spacer(modifier = Modifier.width(AureoleDS.dimens.small))
         }
-        // Without an icon, title and subtitle center on each other, not only on the sheet (RF-C3).
+        // Without an icon, title and subtitle center on each other, not only on the sheet.
         val isCentered = titleIcon == null
         val textAlign = if (isCentered) TextAlign.Center else TextAlign.Start
         Column(
@@ -178,7 +178,7 @@ private fun HeaderSlot(content: (@Composable () -> Unit)?) {
 /**
  * The logo of the sheet header (or [headerIcon] in its place): ~20 dp wide in a 48 dp touch area. While the finger
  * is on it, it shrinks and tilts over a light circle; it springs back on release and [onClick] runs then.
- * Dragging the finger away only brings it back. With the system animations off it does not move (RF-06, D-09).
+ * Dragging the finger away only brings it back. With the system animations off it does not move.
  */
 @Composable
 internal fun OverlaySheetHeaderLogo(

@@ -4,7 +4,7 @@ import dev.mnascimentos.aureole.core.data.repository.SettingsRepository
 
 /**
  * Palette and font currently applied, so the Visual sheet can mark the active option, and the clock formats its
- * mini-home writes the real time and date with (RF-C1, D-06). [isThemedIcons] is the "Themed icons" setting, which
+ * mini-home writes the real time and date with. [isThemedIcons] is the "Themed icons" setting, which
  * the Visual sheet shows and changes under the palettes.
  */
 data class AppearanceSelection(

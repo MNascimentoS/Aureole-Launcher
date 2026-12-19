@@ -118,7 +118,7 @@ class ClockSettingsRepositoryTest {
     }
 
     @Test
-    fun `the card fill follows the launcher until picked, persists and goes back on reset (D-44)`() {
+    fun `the card fill follows the launcher until picked, persists and goes back on reset`() {
         assertEquals("LAUNCHER", repository.clockCardFill)
 
         repository.clockCardFill = "GLASS"

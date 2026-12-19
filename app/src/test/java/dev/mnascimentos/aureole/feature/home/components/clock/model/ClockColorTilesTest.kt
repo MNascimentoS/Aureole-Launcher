@@ -12,7 +12,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** Tiles of the clock's color page: "None" first for the card, "Theme" for the theme card (RF-E2, RF-E4). */
+/** Tiles of the clock's color page: "None" first for the card, "Theme" for the theme card. */
 class ClockColorTilesTest {
 
     private val theme = ColorPageTile.Entry(ComponentColorEntry.Theme)

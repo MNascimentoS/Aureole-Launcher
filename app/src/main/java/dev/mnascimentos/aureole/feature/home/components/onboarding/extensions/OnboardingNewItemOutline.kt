@@ -25,7 +25,7 @@ import dev.mnascimentos.aureole.feature.home.components.onboarding.model.newItem
 /**
  * The highlight of the item a step just added: a dashed outline in the palette's
  * primary tone, ~6 dp outside the item, that draws itself in ~500 ms and then marches. With the system animations
- * off it is drawn whole and still (RF-D6). Nothing is drawn when [isHighlighted] is false; the chip that goes with
+ * off it is drawn whole and still. Nothing is drawn when [isHighlighted] is false; the chip that goes with
  * it is `OnboardingNewItemChip`.
  */
 @Composable

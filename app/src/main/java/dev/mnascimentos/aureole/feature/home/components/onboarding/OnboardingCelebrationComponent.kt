@@ -80,7 +80,7 @@ fun OnboardingCelebrationComponent(
             Canvas(modifier = Modifier.fillMaxSize()) { drawParticles(burst.value, particleColor) }
         }
         OnboardingGlassCard(
-            // No blur behind the card (D-18): the solid surface keeps the text readable over any home.
+            // No blur behind the card: the solid surface keeps the text readable over any home.
             glass = glass.copy(isHazeEnabled = false),
             modifier = Modifier
                 .widthIn(max = OnboardingMotionSpec.CHECKLIST_MAX_WIDTH)

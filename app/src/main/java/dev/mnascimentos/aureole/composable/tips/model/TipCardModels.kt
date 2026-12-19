@@ -24,7 +24,7 @@ object TipCardMetrics {
     val StepWidth: Dp = 8.dp
     val StepHeight: Dp = 4.dp
 
-    /** One beat of the ring around the target (RF-F3). */
+    /** One beat of the ring around the target. */
     const val PULSE_MS = 1600
 
     /** Ring opacity at the start of each beat; it fades to 0. */

@@ -118,7 +118,7 @@ internal fun EditClockAlignmentSection(
         options = ClockAlignmentOption.entries.map { stringResource(it.labelRes) },
         selectedIndex = ClockAlignmentOption.indexOfKey(uiState.clockAlignment),
         onSelect = { actions.onUpdateClockAlignment(ClockAlignmentOption.entries[it].key) },
-        // A choice of one value, read as "selected, 2 of 3" (RF-D6).
+        // A choice of one value, read as "selected, 2 of 3".
         style = SegmentStyle(role = Role.RadioButton)
     )
 }
@@ -182,7 +182,7 @@ internal fun EditClockFormatSection(
 }
 
 /**
- * Format › Date. With a layout that has no date (D-14) it stays on screen but disabled: dimmed, not tappable and
+ * Format › Date. With a layout that has no date it stays on screen but disabled: dimmed, not tappable and
  * exposed as disabled, with a notice; the saved date format is kept.
  */
 @Composable

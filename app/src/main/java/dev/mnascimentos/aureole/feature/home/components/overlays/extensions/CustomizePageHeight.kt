@@ -22,7 +22,7 @@ private const val MAX_FRACTION_WITH_PREVIEW = 0.66f
 private const val PAGE_SETTLED_MS = SHEET_PAGE_SLIDE_MS + 50L
 
 /**
- * Share of the screen the Customize sheet takes at rest with a page in front (D-50, D-53): the height the rows had
+ * Share of the screen the Customize sheet takes at rest with a page in front: the height the rows had
  * ([rowsHeightPx]), so the sheet stays the same size as a page comes and goes. A picker ([hasPreview]) over tall rows
  * stops where its preview still fits. With the rows not measured it is the page's own [fallback].
  */
@@ -40,7 +40,7 @@ internal fun rememberPageRestFraction(rowsHeightPx: Float, hasPreview: Boolean, 
 
 /**
  * Tells the sheet its content swapped for [front] (null for the rows): a page rests at the height of the rows, so the
- * size alone does not show there is more to scroll, and the sheet would not expand (D-59). It changes again once the
+ * size alone does not show there is more to scroll, and the sheet would not expand. It changes again once the
  * slide is over, when only [front] is left to measure.
  */
 @Composable

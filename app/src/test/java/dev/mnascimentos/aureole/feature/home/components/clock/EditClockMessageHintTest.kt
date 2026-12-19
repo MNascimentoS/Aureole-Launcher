@@ -90,7 +90,7 @@ class EditClockMessageHintTest {
     }
 
     @Test
-    fun `with the greeting picked, the field is there and its hint is the greeting (D-10)`() {
+    fun `with the greeting picked, the field is there and its hint is the greeting`() {
         setEditor(saved = "Old text", message = "GREETING")
 
         composeTestRule.onNode(hasSetTextAction()).performScrollTo()

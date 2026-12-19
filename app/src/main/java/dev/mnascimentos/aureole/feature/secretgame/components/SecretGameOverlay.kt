@@ -89,7 +89,7 @@ fun SecretGameOverlay(
         val engine = remember { SecretGameEngine() }
         var state by remember { mutableStateOf(engine.start(layout, bestScore)) }
         LaunchedEffect(layout) {
-            // Dobrou, girou ou a janela mudou de tamanho: pausa e leva a partida para a arena nova (D-03).
+            // Dobrou, girou ou a janela mudou de tamanho: pausa e leva a partida para a arena nova.
             if (state.layout != layout) state = engine.onLifecyclePause(state).rescaledTo(layout)
         }
         val haptic = LocalHapticFeedback.current
@@ -143,7 +143,7 @@ fun SecretGameOverlay(
     }
 }
 
-/** Keyboard (D-05): with [focus], arrows, A/D and Space reach [onAction] on key down. */
+/** Keyboard: with [focus], arrows, A/D and Space reach [onAction] on key down. */
 private fun Modifier.secretKeys(focus: FocusRequester, onAction: (SecretKeyAction) -> Unit): Modifier =
     onKeyEvent { event ->
         val action = secretKeyAction(event.key)?.takeIf { event.type == KeyEventType.KeyDown }
@@ -207,7 +207,7 @@ private fun BoxWithConstraintsScope.PausedSoundButton(
 
 /**
  * Transparent touch targets: over the ← → frames (bigger than the frames themselves) or, when the frames are on
- * the sides of a wide window, the whole side, to play holding the device with both hands (D-04).
+ * the sides of a wide window, the whole side, to play holding the device with both hands.
  */
 @Composable
 private fun MoveTargets(

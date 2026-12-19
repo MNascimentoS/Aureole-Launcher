@@ -26,8 +26,8 @@ data class HomeEdgeSizes(val grabZone: Dp, val sideZone: Dp, val gap: Dp, val ca
 
 /**
  * Home grid padding. Portrait: the empty [HomeEdgeSizes.grabZone] on top and the small gap on
- * both sides, as before. Landscape: the gap on top (D-01 B) and the side strip on the camera side, 64 dp, the status
- * bar plus the top space of portrait (D-02 B), taking the larger of the strip and the cutout inset instead of adding
+ * both sides, as before. Landscape: the gap on top and the side strip on the camera side, 64 dp, the status
+ * bar plus the top space of portrait, taking the larger of the strip and the cutout inset instead of adding
  * them.
  */
 fun homeEdgePadding(isLandscape: Boolean, side: HomeSide, sizes: HomeEdgeSizes): HomeEdgePadding {

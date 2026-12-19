@@ -80,7 +80,7 @@ class EditClockBounceTest {
 
     @Test
     @Config(qualifiers = PHONE_SCREEN)
-    fun `expanded on Style, going to Format brings the sheet back to rest by itself (D-21 A)`() {
+    fun `expanded on Style, going to Format brings the sheet back to rest by itself`() {
         val state = AureoleEditOverlayState()
         // With a message the Style tab is taller than the rest height of this screen; Format fits.
         setSheet(ClockTab.STYLE, state, MainUiState(clockStyle = "MSG_TIME_DATE"))

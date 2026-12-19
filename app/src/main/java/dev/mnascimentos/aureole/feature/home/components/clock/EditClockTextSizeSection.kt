@@ -28,9 +28,9 @@ import dev.mnascimentos.aureole.feature.home.components.clock.model.EditClockMet
 /**
  * "Text size" of the clock font sheet, between "Clock weight" and the
  * divider: Small, Medium and Large in the segmented control of "Alignment". A pick applies at once and keeps the
- * sheet open. With [showsNoRoom] (Large without room to grow, RF-10; or the time shrunk to fit) the notice comes in
+ * sheet open. With [showsNoRoom] (Large without room to grow, or the time shrunk to fit) the notice comes in
  * under the control, animated. Spaces as in
- * the print (RF-12): about 20 dp from the switch to the label and from the control, or the notice, to the divider.
+ * the print: about 20 dp from the switch to the label and from the control, or the notice, to the divider.
  */
 @Composable
 internal fun EditClockTextSizeSection(

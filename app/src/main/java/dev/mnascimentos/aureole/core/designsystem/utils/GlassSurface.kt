@@ -20,7 +20,7 @@ private const val FALLBACK_ALPHA = 0.85f
 
 /**
  * Blur layer of the content of the home; the wallpaper is on layer 0. A glass card in the home only blurs what is in a
- * lower layer than the content it is in: on the same one it would draw nothing, not even its color (D-44).
+ * lower layer than the content it is in: on the same one it would draw nothing, not even its color.
  */
 const val HOME_CONTENT_HAZE_LAYER = 1f
 
