@@ -176,11 +176,11 @@
     <string name="home_customize_item_widgets_sheet">Widgets dos apps que você instalou. Empilhe vários no mesmo lugar e deslize entre eles.</string>
     <string name="settings_advanced_update_new_available">Nova atualização disponível</string>
     <string name="settings_advanced_update_new_body">Uma nova versão do Aureole Launcher está disponível na Google Play. Deseja atualizar agora?</string>
-    <string name="settings_advanced_update_now">Atualizar agora</string>
+    <string name="settings_advanced_update_now">Atualizar</string>
     <string name="settings_advanced_update_later">Agora não</string>
     <string name="settings_advanced_update_ready">Atualização pronta</string>
     <string name="settings_advanced_update_ready_body">A nova versão foi baixada com sucesso. Reinicie o aplicativo para concluir a instalação.</string>
-    <string name="settings_advanced_update_restart_now">Reiniciar agora</string>
+    <string name="settings_advanced_update_restart_now">Reiniciar</string>
     <string name="settings_advanced_update_restart_later">Depois</string>
     <string name="settings_advanced_release_notes_whats_new">O que há de novo</string>
     <string name="settings_advanced_release_notes_version_current">v%1$s (Atual)</string>

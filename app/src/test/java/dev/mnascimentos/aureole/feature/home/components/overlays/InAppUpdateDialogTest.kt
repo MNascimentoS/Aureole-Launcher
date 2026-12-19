@@ -33,7 +33,7 @@ class InAppUpdateDialogTest {
         }
 
         composeTestRule.onNodeWithText("New update available").assertIsDisplayed()
-        composeTestRule.onNodeWithText("Update now").performClick()
+        composeTestRule.onNodeWithText("Update").performClick()
 
         assertTrue(confirmed)
     }
@@ -71,7 +71,7 @@ class InAppUpdateDialogTest {
         }
 
         composeTestRule.onNodeWithText("Update ready").assertIsDisplayed()
-        composeTestRule.onNodeWithText("Restart now").performClick()
+        composeTestRule.onNodeWithText("Restart").performClick()
 
         assertTrue(confirmed)
     }
