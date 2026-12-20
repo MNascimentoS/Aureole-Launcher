@@ -78,7 +78,7 @@ import dev.mnascimentos.aureole.feature.home.components.overlays.model.previewEx
  * component ([CustomizeAddPreview]) in a block of its own, `medium` above a card that goes from edge to edge, sits on
  * the bottom edge and is rounded only on top, with the handle, the name, the sentence and the outlined "+" button,
  * which runs [AddSheetActions.onAdd]. Dragging it down, tapping outside it or back call [AddSheetActions.onDismiss]
- * and add nothing. The blur behind is the screen's. Preview and card rise together from below the screen, on the
+ * and add nothing. Behind it the screen is only darkened. Preview and card rise together from below the screen, on the
  * spring of the other action sheets. Closing slides them back down, from where a drag left them, and touches nothing
  * of the screen behind. The button tells [AddSheetActions.onTakeOff] where the preview is, in
  * the window, before it adds.
@@ -251,7 +251,7 @@ private fun AddSheetTexts(name: String, sentence: String) = Column {
 
 /**
  * The surface of the card: the solid `surface` with a light top edge and a shadow, as the other action sheets. It has
- * no glass and no blur of its own, whatever the user's "Cards and glass": only the screen behind is blurred.
+ * no glass and no blur of its own, whatever the user's "Cards and glass": the screen behind is only darkened.
  */
 @Composable
 @ReadOnlyComposable

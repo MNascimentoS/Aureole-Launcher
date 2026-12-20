@@ -1,6 +1,5 @@
 package dev.mnascimentos.aureole.feature.home.components.overlays
 
-import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
@@ -27,39 +26,31 @@ import dev.mnascimentos.aureole.feature.home.components.overlays.model.Customize
 /**
  * What sits behind the title and the grid of the widget hub: the stars of the
  * welcome and its radial glow in the theme's `outline`, centred on the title at [glowCenterY] from the top. It does not
- * scroll with the grid. The glow pulses and the stars twinkle in the times of the welcome; with the animations off
- * both stand still.
+ * scroll with the grid. The glow pulses in the time of the welcome and the stars glow, dim and drift as they do there;
+ * with the animations off both stand still.
  */
 @Composable
 internal fun CustomizeHubBackdrop(glowCenterY: Dp, modifier: Modifier = Modifier) {
-    if (areAnimationsEnabled()) {
+    val isAnimated = areAnimationsEnabled()
+    if (isAnimated) {
         val transition = rememberInfiniteTransition(label = "hubBackdrop")
-        val twinkle = transition.animateFloat(
-            initialValue = 0f,
-            targetValue = 1f,
-            animationSpec = infiniteRepeatable(
-                tween(OnboardingMotionSpec.GLOW_PULSE_MS, easing = LinearEasing),
-                RepeatMode.Restart
-            ),
-            label = "hubTwinkle"
-        )
         val pulse = transition.animateFloat(
             initialValue = 1f,
             targetValue = OnboardingMotionSpec.GLOW_PULSE_SCALE,
             animationSpec = infiniteRepeatable(tween(OnboardingMotionSpec.GLOW_PULSE_MS / 2), RepeatMode.Reverse),
             label = "hubGlowPulse"
         )
-        HubBackdropLayers(glowCenterY, twinkle = { twinkle.value }, pulse = { pulse.value }, modifier = modifier)
+        HubBackdropLayers(glowCenterY, isAnimated = true, pulse = { pulse.value }, modifier = modifier)
     } else {
-        HubBackdropLayers(glowCenterY, twinkle = { CustomizeMetrics.HUB_STILL_TWINKLE }, pulse = { 1f }, modifier)
+        HubBackdropLayers(glowCenterY, isAnimated = false, pulse = { 1f }, modifier = modifier)
     }
 }
 
-/** Glow under the stars; [twinkle] and [pulse] are read in the draw phase, so nothing recomposes as they move. */
+/** Glow under the stars; [pulse] is read in the draw phase, so nothing recomposes as it moves. */
 @Composable
 private fun HubBackdropLayers(
     glowCenterY: Dp,
-    twinkle: () -> Float,
+    isAnimated: Boolean,
     pulse: () -> Float,
     modifier: Modifier = Modifier
 ) {
@@ -72,7 +63,7 @@ private fun HubBackdropLayers(
                 center = Offset(size.width / 2, glowCenterY.toPx())
             )
         }
-        WelcomeStarsComponent(twinkle = twinkle, modifier = Modifier.matchParentSize())
+        WelcomeStarsComponent(isAnimated = isAnimated, modifier = Modifier.matchParentSize())
     }
 }
 

@@ -7,6 +7,7 @@ import androidx.compose.animation.core.SpringSpec
 import androidx.compose.animation.core.spring
 import androidx.compose.runtime.MutableFloatState
 import androidx.compose.ui.geometry.Rect
+import dev.mnascimentos.aureole.composable.sheets.model.SheetRevealSpec
 
 /** Lets the entry spring settle to the pixel instead of stopping 1% short. */
 private const val PREVIEW_ENTER_THRESHOLD = 0.001f
@@ -15,6 +16,28 @@ private const val PREVIEW_ENTER_THRESHOLD = 0.001f
 object CustomizeMotionSpec {
     /** The rows of the Customize sheet start their cascade this long after it starts rising. */
     const val ROWS_CASCADE_DELAY_MS = 80
+
+    /**
+     * The widget hub springing up: it goes past its place, reaching the farthest point at this time, and comes back.
+     * The spring itself depends on the height of the screen ([hubRiseSpring]).
+     */
+    const val HUB_RISE_PEAK_MS = 392
+
+    /** Lets the spring of the hub run to the end instead of stopping 1% short, in the middle of the way back. */
+    const val HUB_RISE_THRESHOLD = 0.0005f
+
+    /**
+     * The pieces of the hub coming in, each fading in and rising in this time: the title first, then each label and
+     * each card, a row after the other and the second column after the first.
+     */
+    const val HUB_ITEM_ENTER_MS = 380
+    val HUB_ITEM_EASING: Easing = SheetRevealSpec.EASING
+    const val HUB_TITLE_DELAY_MS = 80
+    const val HUB_LABEL_DELAY_MS = 110
+    const val HUB_LABEL_STEP_MS = 140
+    const val HUB_CARD_DELAY_MS = 140
+    const val HUB_ROW_STEP_MS = 70
+    const val HUB_COLUMN_STEP_MS = 30
 
     /**
      * The preview sheet of the widget hub coming in: it rises from below the screen on the spring of the other action
@@ -27,7 +50,7 @@ object CustomizeMotionSpec {
     )
 
     /**
-     * The preview sheet of the widget hub leaving: it slides down, the scrim and the blur behind it fade, all in this
+     * The preview sheet of the widget hub leaving: it slides down, the scrim behind it fades, all in this
      * time and on the exit curve of the overlay sheets.
      */
     const val PREVIEW_EXIT_MS = 300

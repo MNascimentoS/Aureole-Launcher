@@ -26,7 +26,6 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import dev.mnascimentos.aureole.composable.menu.AureoleMenuSectionLabel
 import dev.mnascimentos.aureole.composable.mirror.LeftHandMirror
-import dev.mnascimentos.aureole.composable.sheets.model.SheetRevealSpec
 import dev.mnascimentos.aureole.core.designsystem.components.AureoleText
 import dev.mnascimentos.aureole.core.designsystem.components.AureoleTextFormatParams
 import dev.mnascimentos.aureole.core.designsystem.icons.ChevronLeft
@@ -42,6 +41,8 @@ import dev.mnascimentos.aureole.feature.home.components.overlays.model.Customize
 import dev.mnascimentos.aureole.feature.home.components.overlays.model.CustomizeAdjustItem
 import dev.mnascimentos.aureole.feature.home.components.overlays.model.CustomizeMetrics
 import dev.mnascimentos.aureole.feature.home.components.overlays.model.CustomizeMotionSpec
+import dev.mnascimentos.aureole.feature.home.components.overlays.model.hubCardDelayMs
+import dev.mnascimentos.aureole.feature.home.components.overlays.model.hubLabelDelayMs
 
 /**
  * The four rows of the Customize sheet, one per line, with no label above them. Mirrored in the
@@ -146,7 +147,7 @@ internal fun CustomizeIconBox(
 /**
  * The grid of the widget hub: each group under its sublabel, two columns, `medium` more before the second group
  * (print 31). [selected] is the card whose preview sheet is open. Mirrored in the left-handed mode. The cards
- * ([CustomizeAddCard]) come in as a cascade.
+ * ([CustomizeAddCard]) and the labels come in line by line as the hub opens ([hubEnter]).
  */
 @Composable
 internal fun CustomizeAddGrid(
@@ -156,13 +157,25 @@ internal fun CustomizeAddGrid(
     selected: CustomizeAddItem? = null
 ) {
     Column(modifier = modifier.fillMaxWidth()) {
+        var rowsBefore = 0
         CustomizeAddGroup.entries.forEachIndexed { index, group ->
+            val rows = CustomizeAddItem.rowsOf(group)
+            val firstRow = rowsBefore
+            rowsBefore += rows.size
             if (index > 0) Spacer(modifier = Modifier.height(AureoleDS.dimens.medium))
-            AureoleMenuSectionLabel(text = stringResource(group.labelRes))
+            AureoleMenuSectionLabel(
+                text = stringResource(group.labelRes),
+                modifier = Modifier.hubEnter(hubLabelDelayMs(index))
+            )
             LeftHandMirror(isLeftHanded) {
                 Column(verticalArrangement = Arrangement.spacedBy(AureoleDS.dimens.xSmall)) {
-                    CustomizeAddItem.rowsOf(group).forEach { row ->
-                        AddCardRow(row = row, selected = selected, callbacks = callbacks)
+                    rows.forEachIndexed { rowIndex, row ->
+                        AddCardRow(
+                            row = row,
+                            rowIndex = firstRow + rowIndex,
+                            selected = selected,
+                            callbacks = callbacks
+                        )
                     }
                 }
             }
@@ -173,6 +186,7 @@ internal fun CustomizeAddGrid(
 @Composable
 private fun AddCardRow(
     row: List<CustomizeAddItem>,
+    rowIndex: Int,
     selected: CustomizeAddItem?,
     callbacks: AddWidgetsGridCallbacks
 ) {
@@ -180,7 +194,7 @@ private fun AddCardRow(
         modifier = Modifier.height(IntrinsicSize.Max),
         horizontalArrangement = Arrangement.spacedBy(AureoleDS.dimens.xSmall)
     ) {
-        row.forEach { item ->
+        row.forEachIndexed { column, item ->
             CustomizeAddCard(
                 item = item,
                 isSelected = item == selected,
@@ -188,7 +202,7 @@ private fun AddCardRow(
                 modifier = Modifier
                     .weight(1f)
                     .fillMaxHeight()
-                    .cascadeIn(item.ordinal, SheetRevealSpec.CASCADE_DELAY_MS)
+                    .hubEnter(hubCardDelayMs(rowIndex, column))
             )
         }
         repeat(CUSTOMIZE_ADD_COLUMNS - row.size) { Spacer(modifier = Modifier.weight(1f)) }

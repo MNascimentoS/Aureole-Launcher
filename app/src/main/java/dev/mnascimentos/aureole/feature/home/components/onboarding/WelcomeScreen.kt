@@ -76,7 +76,7 @@ fun WelcomeScreen(
             .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {},
         contentAlignment = Alignment.Center
     ) {
-        WelcomeStarsComponent(twinkle = { motion.twinkle.value }, modifier = Modifier.matchParentSize())
+        WelcomeStarsComponent(isAnimated = loopsEnabled, modifier = Modifier.matchParentSize())
         WelcomeContent(
             motion = motion,
             onStart = {

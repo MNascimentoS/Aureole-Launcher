@@ -33,8 +33,9 @@ object CustomizeMetrics {
     const val HUB_GLOW_ALPHA = 0.28f
     val HUB_GLOW_RADIUS = 260.dp
 
-    /** Where the stars of the hub stand with the animations off. */
-    const val HUB_STILL_TWINKLE = 0.5f
+    /** How far past its place the hub goes as it springs up, and how far each of its items rises as it comes in. */
+    val HUB_RISE_OVERSHOOT = 10.dp
+    val HUB_ITEM_RISE = 48.dp
 
     /** Border of the card whose action sheet is open (print 21). */
     val SELECTED_BORDER = 1.5.dp

@@ -1,9 +1,12 @@
 package dev.mnascimentos.aureole.feature.home.components.onboarding
 
+import androidx.compose.animation.core.withInfiniteAnimationFrameMillis
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -15,13 +18,17 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.unit.Dp
 import dev.mnascimentos.aureole.core.designsystem.icons.Logo
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleDS
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleLauncherTheme
 import dev.mnascimentos.aureole.core.designsystem.utils.AureolePreview
 import dev.mnascimentos.aureole.feature.home.components.onboarding.model.WelcomeMotion
-import kotlin.random.Random
+import dev.mnascimentos.aureole.feature.home.components.onboarding.model.WelcomeStarsSpec
+import dev.mnascimentos.aureole.feature.home.components.onboarding.model.alphaAt
+import dev.mnascimentos.aureole.feature.home.components.onboarding.model.driftDpAt
+import dev.mnascimentos.aureole.feature.home.components.onboarding.model.welcomeStars
 
 private const val RING_STROKE_FRACTION = 0.025f
 private const val LOGO_FRACTION = 0.5f
@@ -29,11 +36,6 @@ private const val GLOW_RADIUS_FACTOR = 1.6f
 private const val GLOW_ALPHA = 0.55f
 private const val START_ANGLE = -90f
 private const val FULL_SWEEP = 360f
-private const val STAR_COUNT = 36
-private const val STAR_SEED = 7
-private const val STAR_MAX_RADIUS = 1.6f
-private const val STAR_MIN_ALPHA = 0.15f
-private const val STAR_ALPHA_RANGE = 0.5f
 
 /**
  * Ring, radial glow and logo of the welcome. [motion] is read in the draw and layer phases,
@@ -91,25 +93,33 @@ fun DrawScope.drawRadialGlow(color: Color, radius: Float, center: Offset = this.
     )
 }
 
-/** Twinkling star field behind the welcome and the widget hub; [twinkle] is read in the draw phase. */
+/**
+ * The star field behind the welcome and the widget hub. With [isAnimated] each star glows and dims softly in a rhythm
+ * of its own and drifts up and down; without it, and in a preview, they stand still. The clock is read in the draw
+ * phase, so nothing recomposes as they move.
+ */
 @Composable
 fun WelcomeStarsComponent(
-    twinkle: () -> Float,
+    isAnimated: Boolean,
     modifier: Modifier = Modifier
 ) {
-    val stars = remember {
-        val random = Random(STAR_SEED)
-        List(STAR_COUNT) { Triple(random.nextFloat(), random.nextFloat(), random.nextFloat()) }
-    }
+    val stars = remember { welcomeStars() }
     val starColor = AureoleDS.colors.onSurfaceHigh
+    val clock = remember { mutableLongStateOf(0L) }
+    val isMoving = isAnimated && !LocalInspectionMode.current
+    if (isMoving) {
+        LaunchedEffect(Unit) {
+            val start = withInfiniteAnimationFrameMillis { it }
+            while (true) clock.longValue = withInfiniteAnimationFrameMillis { it } - start
+        }
+    }
     Canvas(modifier = modifier) {
-        val phase = twinkle()
-        stars.forEach { (x, y, depth) ->
-            val shimmer = (phase + depth) % 1f
+        val timeMs = if (isMoving) clock.longValue else null
+        stars.forEach { star ->
             drawCircle(
-                color = starColor.copy(alpha = STAR_MIN_ALPHA + STAR_ALPHA_RANGE * shimmer),
-                radius = STAR_MAX_RADIUS * density * depth,
-                center = Offset(x * this.size.width, y * this.size.height)
+                color = starColor.copy(alpha = star.alphaAt(timeMs)),
+                radius = WelcomeStarsSpec.MAX_RADIUS_DP * density * star.depth,
+                center = Offset(star.x * size.width, star.y * size.height + star.driftDpAt(timeMs) * density)
             )
         }
     }
@@ -120,7 +130,7 @@ fun WelcomeStarsComponent(
 private fun WelcomeHaloPreview() {
     AureoleLauncherTheme {
         Box {
-            WelcomeStarsComponent(twinkle = { 0.5f }, modifier = Modifier.matchParentSize())
+            WelcomeStarsComponent(isAnimated = false, modifier = Modifier.matchParentSize())
             WelcomeHaloComponent(motion = remember { WelcomeMotion(isSettled = true) })
         }
     }

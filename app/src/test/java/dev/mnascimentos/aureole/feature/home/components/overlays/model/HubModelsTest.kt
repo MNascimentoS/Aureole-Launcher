@@ -4,6 +4,9 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import kotlin.math.PI
+import kotlin.math.exp
+import kotlin.math.sqrt
 
 class HubModelsTest {
 
@@ -90,5 +93,64 @@ class HubModelsTest {
         val look = AddSheetLook()
         assertEquals(HubSurface.GLASS, look.glass.surface)
         assertEquals(300, CustomizeMotionSpec.PREVIEW_EXIT_MS)
+    }
+
+    @Test
+    fun `the hub springs past its place by the same distance on any screen`() {
+        listOf(1600f, 2400f, 3120f).forEach { height ->
+            val rise = hubRiseSpring(heightPx = height, overshootPx = 30f)
+            assertEquals(30f / height, overshootShareOf(rise), 0.0001f)
+            assertEquals(CustomizeMotionSpec.HUB_RISE_PEAK_MS.toFloat(), peakMsOf(rise), 0.5f)
+            assertTrue(rise.dampingRatio > 0f && rise.dampingRatio < 1f)
+        }
+    }
+
+    @Test
+    fun `a taller screen gets a stiffer, more damped spring for the same overshoot`() {
+        val short = hubRiseSpring(heightPx = 1600f, overshootPx = 30f)
+        val tall = hubRiseSpring(heightPx = 3200f, overshootPx = 30f)
+
+        assertTrue(tall.dampingRatio > short.dampingRatio)
+        assertTrue(tall.stiffness > short.stiffness)
+    }
+
+    @Test
+    fun `with no height yet the spring still bounces a little and settles`() {
+        val unknown = hubRiseSpring(heightPx = 0f, overshootPx = 30f)
+        val huge = hubRiseSpring(heightPx = 100f, overshootPx = 90f)
+
+        assertTrue(unknown.dampingRatio > 0.8f && unknown.dampingRatio < 1f)
+        assertTrue(huge.dampingRatio > 0.4f)
+        assertTrue(unknown.stiffness > 0f && huge.stiffness > 0f)
+    }
+
+    @Test
+    fun `labels come in one after the other`() {
+        assertEquals(110, hubLabelDelayMs(groupIndex = 0))
+        assertEquals(250, hubLabelDelayMs(groupIndex = 1))
+        assertEquals(110, hubLabelDelayMs(groupIndex = -1))
+    }
+
+    @Test
+    fun `cards come in row by row, the second column a little after the first`() {
+        assertEquals(140, hubCardDelayMs(row = 0, column = 0))
+        assertEquals(170, hubCardDelayMs(row = 0, column = 1))
+        assertEquals(210, hubCardDelayMs(row = 1, column = 0))
+        assertEquals(310, hubCardDelayMs(row = 2, column = 1))
+        assertEquals(140, hubCardDelayMs(row = -1, column = -1))
+        assertTrue(CustomizeMotionSpec.HUB_TITLE_DELAY_MS < hubLabelDelayMs(0))
+    }
+
+    /** How far past the target a spring goes, as a share of the way: the first peak of an underdamped spring. */
+    private fun overshootShareOf(rise: HubRiseSpring): Float {
+        val damping = rise.dampingRatio.toDouble()
+        return exp(-PI * damping / sqrt(1 - damping * damping)).toFloat()
+    }
+
+    /** When that first peak is, in milliseconds. */
+    private fun peakMsOf(rise: HubRiseSpring): Float {
+        val damping = rise.dampingRatio.toDouble()
+        val damped = sqrt(rise.stiffness.toDouble()) * sqrt(1 - damping * damping)
+        return (PI / damped * 1000).toFloat()
     }
 }

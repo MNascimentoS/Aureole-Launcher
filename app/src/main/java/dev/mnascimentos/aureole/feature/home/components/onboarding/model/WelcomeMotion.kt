@@ -11,7 +11,6 @@ class WelcomeMotion(isSettled: Boolean) {
     val logo: Animatable<Float, AnimationVector1D> = Animatable(start(0f))
     val glow: Animatable<Float, AnimationVector1D> = Animatable(start(OnboardingMotionSpec.GLOW_START_SCALE))
     val texts: List<Animatable<Float, AnimationVector1D>> = List(TEXT_LINES) { Animatable(start(0f)) }
-    val twinkle: Animatable<Float, AnimationVector1D> = Animatable(0f)
     val exit: Animatable<Float, AnimationVector1D> = Animatable(0f)
 
     val logoScale: Float

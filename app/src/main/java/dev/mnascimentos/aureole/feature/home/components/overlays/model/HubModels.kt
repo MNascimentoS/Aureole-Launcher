@@ -2,6 +2,9 @@ package dev.mnascimentos.aureole.feature.home.components.overlays.model
 
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import kotlin.math.PI
+import kotlin.math.ln
+import kotlin.math.sqrt
 
 /** Default "Header offset" of Settings › Behavior, in percent. */
 private const val DEFAULT_HEADER_OFFSET_PERCENT = 10
@@ -32,6 +35,42 @@ data class AddWidgetsOptions(
  */
 fun initialHubProgress(isVisible: Boolean, animationsEnabled: Boolean): Float =
     if (isVisible && !animationsEnabled) 1f else 0f
+
+/** The spring the hub rises on, as the animation takes it. */
+data class HubRiseSpring(val dampingRatio: Float, val stiffness: Float)
+
+/** Shares of the height the overshoot is kept between, so the spring is always one that bounces a little. */
+private const val MIN_OVERSHOOT_SHARE = 0.001f
+private const val MAX_OVERSHOOT_SHARE = 0.2f
+private const val MILLIS_PER_SECOND = 1000f
+
+/**
+ * The spring that takes the hub from below a screen [heightPx] tall to its place, going [overshootPx] past it at
+ * [peakMs] and coming back. The damping comes from how big the overshoot is next to the way, the stiffness from when
+ * the peak is, so the bounce is the same on any screen.
+ */
+fun hubRiseSpring(
+    heightPx: Float,
+    overshootPx: Float,
+    peakMs: Int = CustomizeMotionSpec.HUB_RISE_PEAK_MS
+): HubRiseSpring {
+    val share = if (heightPx > 0f) overshootPx / heightPx else MIN_OVERSHOOT_SHARE
+    val decay = -ln(share.coerceIn(MIN_OVERSHOOT_SHARE, MAX_OVERSHOOT_SHARE)) / PI.toFloat()
+    val damping = decay / sqrt(1f + decay * decay)
+    val dampedFrequency = PI.toFloat() * MILLIS_PER_SECOND / peakMs
+    val frequency = dampedFrequency / sqrt(1f - damping * damping)
+    return HubRiseSpring(dampingRatio = damping, stiffness = frequency * frequency)
+}
+
+/** When the label of group [groupIndex] starts coming in, after the hub opens. */
+fun hubLabelDelayMs(groupIndex: Int): Int =
+    CustomizeMotionSpec.HUB_LABEL_DELAY_MS + groupIndex.coerceAtLeast(0) * CustomizeMotionSpec.HUB_LABEL_STEP_MS
+
+/** When the card at [row] (counted through all the groups) and [column] starts coming in, after the hub opens. */
+fun hubCardDelayMs(row: Int, column: Int): Int =
+    CustomizeMotionSpec.HUB_CARD_DELAY_MS +
+        row.coerceAtLeast(0) * CustomizeMotionSpec.HUB_ROW_STEP_MS +
+        column.coerceAtLeast(0) * CustomizeMotionSpec.HUB_COLUMN_STEP_MS
 
 /**
  * The title bar of the hub for a scroll position.
