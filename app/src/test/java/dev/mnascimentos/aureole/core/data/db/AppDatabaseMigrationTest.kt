@@ -152,6 +152,43 @@ class AppDatabaseMigrationTest {
         assertEquals("NORMAL", on.itemSpacing)
     }
 
+    @Test
+    fun `when upgrading from version 5, should keep every group following the glass of the launcher`() {
+        val database = AppDatabase.buildDatabase(context, TEST_DATABASE)
+        runBlocking {
+            database.containerDao().insertOrUpdateContainer(
+                ContainerEntity(id = PANEL_ID, backgroundFill = "SOLID")
+            )
+        }
+        database.close()
+        rollBackToVersion5()
+
+        val upgraded = AppDatabase.buildDatabase(context, TEST_DATABASE)
+        val container = runBlocking { upgraded.containerDao().getContainer(PANEL_ID) }
+        upgraded.close()
+
+        assertEquals("LAUNCHER", container?.backgroundFill)
+    }
+
+    @Test
+    fun `when upgrading from version 6, should keep the items of every group following the glass of the launcher`() {
+        val database = AppDatabase.buildDatabase(context, TEST_DATABASE)
+        runBlocking {
+            database.containerDao().insertOrUpdateContainer(
+                ContainerEntity(id = PANEL_ID, backgroundFill = "SOLID", itemFill = "GLASS")
+            )
+        }
+        database.close()
+        rollBackToVersion6()
+
+        val upgraded = AppDatabase.buildDatabase(context, TEST_DATABASE)
+        val container = runBlocking { upgraded.containerDao().getContainer(PANEL_ID) }
+        upgraded.close()
+
+        assertEquals("LAUNCHER", container?.itemFill)
+        assertEquals("SOLID", container?.backgroundFill)
+    }
+
     /** A 0.9.x install: the current schema rolled back to version 3, with one folder in it. */
     private fun seedVersion3Database() {
         val database = AppDatabase.buildDatabase(context, TEST_DATABASE)
@@ -207,11 +244,33 @@ class AppDatabaseMigrationTest {
         }
     }
 
-    /** Drops the columns version 5 added to `containers` and stamps the file as version 4. */
+    /** Drops the columns versions 6 and 7 added to `containers` and stamps the file as version 5. */
+    private fun rollBackToVersion5() {
+        val path = context.getDatabasePath(TEST_DATABASE).path
+        SQLiteDatabase.openDatabase(path, null, SQLiteDatabase.OPEN_READWRITE).use { raw ->
+            raw.rebuildWithoutColumns("containers", VERSION_6_COLUMNS + VERSION_7_COLUMNS, VERSION_5_CONTAINER_COLUMNS)
+            raw.version = 5
+        }
+    }
+
+    /** Drops the column version 7 added to `containers` and stamps the file as version 6. */
+    private fun rollBackToVersion6() {
+        val path = context.getDatabasePath(TEST_DATABASE).path
+        SQLiteDatabase.openDatabase(path, null, SQLiteDatabase.OPEN_READWRITE).use { raw ->
+            raw.rebuildWithoutColumns("containers", VERSION_7_COLUMNS, VERSION_6_CONTAINER_COLUMNS)
+            raw.version = 6
+        }
+    }
+
+    /** Drops the columns versions 5 to 7 added to `containers` and stamps the file as version 4. */
     private fun rollBackToVersion4() {
         val path = context.getDatabasePath(TEST_DATABASE).path
         SQLiteDatabase.openDatabase(path, null, SQLiteDatabase.OPEN_READWRITE).use { raw ->
-            raw.rebuildWithoutColumns("containers", VERSION_5_COLUMNS, VERSION_4_CONTAINER_COLUMNS)
+            raw.rebuildWithoutColumns(
+                table = "containers",
+                removed = VERSION_5_COLUMNS + VERSION_6_COLUMNS + VERSION_7_COLUMNS,
+                kept = VERSION_4_CONTAINER_COLUMNS
+            )
             raw.version = 4
         }
     }
@@ -280,6 +339,11 @@ class AppDatabaseMigrationTest {
             "is_expand_cell, show_add_folder_button, show_folder_labels, is_grid_folder_enabled, hide_text, " +
             "text_color, background_color, stroke_enabled, stroke_color, folder_color, folder_stroke_enabled, " +
             "scroll_up_shortcut, scroll_down_shortcut, created_at"
+        val VERSION_6_COLUMNS = listOf("`background_fill` TEXT NOT NULL DEFAULT 'LAUNCHER', ")
+        val VERSION_7_COLUMNS = listOf("`item_fill` TEXT NOT NULL DEFAULT 'LAUNCHER', ")
+        const val VERSION_5_CONTAINER_COLUMNS = "$VERSION_4_CONTAINER_COLUMNS, background_color_ref, item_color_ref, " +
+            "item_spacing"
+        const val VERSION_6_CONTAINER_COLUMNS = "$VERSION_5_CONTAINER_COLUMNS, background_fill"
         const val LEGACY_BACKGROUND = 0xFF336699L
     }
 }

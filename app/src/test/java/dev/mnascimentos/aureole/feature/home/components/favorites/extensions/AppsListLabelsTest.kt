@@ -10,7 +10,7 @@ import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** The "Favorites" and "All apps" labels of one apps list (RF-47). */
+/** The "Favorites" and "All apps" labels of one apps list. */
 class AppsListLabelsTest {
 
     private val list = LauncherItemState(id = "list", type = LauncherItemType.APPS_LIST, showAllApps = true)

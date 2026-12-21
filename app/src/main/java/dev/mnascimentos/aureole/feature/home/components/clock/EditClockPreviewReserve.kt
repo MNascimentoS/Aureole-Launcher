@@ -23,7 +23,7 @@ private const val RESERVE_DELAY_MS = 700L
 /**
  * The reserve of the clock editor's preview (`AureoleEditOverlayParams.previewReserveContent`): the clock being
  * edited in every font of the "Clock font" page. Never shown: the overlay keeps the room of the tallest above the
- * expanded sheet on every page, so picking a font does not move the sheet (clock-round-15 RF-01, D-01 A, D-03 B).
+ * expanded sheet on every page, so picking a font does not move the sheet.
  */
 internal fun clockPreviewReserve(
     clockState: MainUiState,
@@ -35,7 +35,7 @@ internal fun clockPreviewReserve(
 /**
  * Height of the tallest of the clock's looks in every font, measured once per size of the room it gets and kept: the
  * clocks are composed only to measure, then let go. Size, weight and layout are the current ones, so changing them
- * measures again (RF-03); picking another font gives the same looks, so it keeps the height.
+ * measures again; picking another font gives the same looks, so it keeps the height.
  *
  * Only an expanded sheet needs it, and these clocks are heavy: they wait for the sheet to open and come one per frame,
  * so they hold neither its opening nor a change of size back. Meanwhile the last height known stays.

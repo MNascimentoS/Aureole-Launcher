@@ -18,7 +18,7 @@ data class SecretCodeCell(
     val isHead: Boolean,
 )
 
-/** As 6 colunas desalinhadas do RF-05 (D-07 = A). */
+/** As 6 colunas desalinhadas do rastro de código. */
 val SecretCodeColumns = listOf(
     SecretCodeColumn(x = -0.34f, height = 0.58f, size = 0.10f, speed = 6.4f),
     SecretCodeColumn(x = -0.21f, height = 1.02f, size = 0.15f, speed = 4.1f),
@@ -31,7 +31,7 @@ val SecretCodeColumns = listOf(
 /**
  * Velocidade média de subida das pontas do código, em larguras do rosto por segundo (~0,79): linhas/s × passo
  * médio da linha, sobre as colunas e as [SecretGameDrawing.CODE_DROPS] gotas de cada. As nuvens do Aislan sobem
- * nela (`jogo-secreto-play-nuvens` RF-03, D-03 = A).
+ * nela.
  */
 fun secretCodeRiseSpeed(): Float = CODE_RISE_SPEED
 
@@ -44,7 +44,7 @@ private val CODE_RISE_SPEED: Float = run {
 }
 
 /**
- * Chuva de código do Mateus (RF-05): cada coluna nasce no arco do topo da cabeça ([secretCrownY]) e sobe com duas
+ * Chuva de código do Mateus: cada coluna nasce no arco do topo da cabeça ([secretCrownY]) e sobe com duas
  * gotas; a ponta (em cima) é a mais forte, a cauda fica embaixo e as células paradas ficam fracas. [seed] = id do
  * rosto, [timeS] = relógio do jogo em segundos, [length] = rastro em larguras do rosto.
  */

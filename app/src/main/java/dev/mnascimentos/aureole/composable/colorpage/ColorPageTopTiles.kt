@@ -29,7 +29,7 @@ import dev.mnascimentos.aureole.core.designsystem.theme.AureoleLauncherTheme
 import dev.mnascimentos.aureole.core.designsystem.utils.AureolePreview
 
 /**
- * The "None" tile of a color page (clock-round-10-2 RF-13): the dashed dot over the background of the current theme,
+ * The "None" tile of a color page: the dashed dot over the background of the current theme,
  * as the "Theme" tile, with no outline; the selected one has the light border.
  */
 @Composable
@@ -44,7 +44,7 @@ fun NoneColorTile(
     }
 }
 
-/** A fill of the card (D-52), the size of the color tiles: its strip and its name, next to "None". */
+/** A fill of the card, the size of the color tiles: its strip and its name, next to "None". */
 @Composable
 internal fun ColorPageFillTile(fill: ColorPageFill, modifier: Modifier = Modifier) {
     ThemeTile(name = fill.name, isSelected = fill.isSelected, onSelect = fill.onSelect, modifier = modifier) {

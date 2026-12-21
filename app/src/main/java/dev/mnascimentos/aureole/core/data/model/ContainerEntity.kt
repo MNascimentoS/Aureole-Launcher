@@ -41,15 +41,21 @@ data class ContainerEntity(
     val scrollUpShortcut: String? = null,
     @ColumnInfo(name = "scroll_down_shortcut")
     val scrollDownShortcut: String? = null,
-    /** Group background as a `ThemeColorRef` JSON; null is "None" (version 5, RF-E3). */
+    /** Group background as a `ThemeColorRef` JSON; null is "None" (version 5). */
     @ColumnInfo(name = "background_color_ref")
     val backgroundColorRef: String? = null,
-    /** Background of each item as a `ThemeColorRef` JSON; null is "None" (version 5, RF-E3). */
+    /** Background of each item as a `ThemeColorRef` JSON; null is "None" (version 5). */
     @ColumnInfo(name = "item_color_ref")
     val itemColorRef: String? = null,
-    /** [ContainerItemSpacing] name (version 5, RF-D3). */
+    /** [ContainerItemSpacing] name (version 5). */
     @ColumnInfo(name = "item_spacing", defaultValue = "NORMAL")
     val itemSpacing: String = ContainerItemSpacing.NORMAL.name,
+    /** [ClockCardFill] key: what the group background is made of; "LAUNCHER" follows the launcher (version 6). */
+    @ColumnInfo(name = "background_fill", defaultValue = "LAUNCHER")
+    val backgroundFill: String = ClockCardFill.LAUNCHER.key,
+    /** [ClockCardFill] key: what the background of each item is made of, as [backgroundFill] (version 7). */
+    @ColumnInfo(name = "item_fill", defaultValue = "LAUNCHER")
+    val itemFill: String = ClockCardFill.LAUNCHER.key,
 
     @ColumnInfo(name = "created_at")
     val createdAt: Long = System.currentTimeMillis()

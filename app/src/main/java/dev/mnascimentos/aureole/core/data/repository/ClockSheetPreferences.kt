@@ -21,21 +21,21 @@ private const val KEY_CLOCK_BACKGROUND_COLOR_REF = "clock_background_color_ref"
 
 /**
  * Whether the user tapped "Got it" on the onboarding notice of the clock editor ("Drag down to close · everything
- * you change here is already saved", relogio-home-sheet RF-D2). Once true the notice never shows again.
+ * you change here is already saved"). Once true the notice never shows again.
  */
 var SettingsRepository.isClockSaveHintDismissed: Boolean
     get() = prefs.getBoolean(KEY_CLOCK_SAVE_HINT_DISMISSED, false)
     set(value) = prefs.edit { putBoolean(KEY_CLOCK_SAVE_HINT_DISMISSED, value) }
 
 /**
- * Text size of the settings clock look, the size a new clock starts with (clock-round-10-2 RF-08): a `ClockTextSize`
+ * Text size of the settings clock look, the size a new clock starts with: a `ClockTextSize`
  * key, Medium until one is picked.
  */
 var SettingsRepository.clockTextSize: String
     get() = prefs.getString(KEY_CLOCK_TEXT_SIZE, ClockConfig.DEFAULT_TEXT_SIZE) ?: ClockConfig.DEFAULT_TEXT_SIZE
     set(value) = prefs.edit { putString(KEY_CLOCK_TEXT_SIZE, value) }
 
-/** Card fill of the settings clock look, the one a new clock starts with (D-44): a `ClockCardFill` key. */
+/** Card fill of the settings clock look, the one a new clock starts with: a `ClockCardFill` key. */
 var SettingsRepository.clockCardFill: String
     get() = prefs.getString(KEY_CLOCK_CARD_FILL, ClockConfig.DEFAULT_CARD_FILL) ?: ClockConfig.DEFAULT_CARD_FILL
     set(value) = prefs.edit { putString(KEY_CLOCK_CARD_FILL, value) }
@@ -56,7 +56,7 @@ internal fun SettingsRepository.clockCardPrefs(): SharedPreferences {
 }
 
 /**
- * One-time migration of the removed "Show background card" switch of the settings clock look (RF-E3): off becomes
+ * One-time migration of the removed "Show background card" switch of the settings clock look: off becomes
  * no card color ("None"), on keeps its color or takes the theme card ([migratedClockCardRef]). The switch key is
  * deleted, so this runs once and the key is never written again.
  */

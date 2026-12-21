@@ -28,7 +28,7 @@ import dev.mnascimentos.aureole.core.designsystem.theme.AureoleLauncherTheme
 import dev.mnascimentos.aureole.core.designsystem.utils.AureolePreview
 
 /**
- * The single way to choose a color (telas-ajustesfundo RF-06): a row with the color dot, its name and a chevron
+ * The single way to choose a color: a row with the color dot, its name and a chevron
  * that opens the card-grid picker ([ComponentColorSheet], the "Card color" reference) over the current sheet.
  */
 @Composable

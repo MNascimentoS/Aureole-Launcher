@@ -87,7 +87,7 @@ internal fun OnboardingChecklistPill(
     }
 }
 
-/** Halo, "First steps · N/8" over "Next: <step>", and "Continue" at the end (RF-B1, D-08). */
+/** Halo, "First steps · N/8" over "Next: <step>", and "Continue" at the end. */
 @Composable
 private fun PillContent(onboarding: OnboardingUiState, shared: ChecklistSharedModifiers) {
     val resolved = onboarding.resolvedTasks.size

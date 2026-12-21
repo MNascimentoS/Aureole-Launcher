@@ -7,7 +7,7 @@ import dev.mnascimentos.aureole.core.designsystem.theme.AureoleColors
 
 /**
  * The color the clock has: the saved [ThemeColorRef] ([refJson]), or, for a clock saved before the standard picker,
- * its ARGB ([legacyArgb], a preset by name) as the same fixed color, so it looks the same (RF-D5). Zero, unknown or
+ * its ARGB ([legacyArgb], a preset by name) as the same fixed color, so it looks the same. Zero, unknown or
  * malformed data is the theme default, which is null.
  */
 fun clockColorRefOf(legacyArgb: Int, refJson: String?): ThemeColorRef? =

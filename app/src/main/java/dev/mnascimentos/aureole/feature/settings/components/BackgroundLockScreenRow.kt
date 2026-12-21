@@ -14,9 +14,9 @@ import dev.mnascimentos.aureole.feature.settings.model.LockScreenDialog
 import dev.mnascimentos.aureole.feature.settings.model.LockScreenOption
 
 /**
- * "Also use on lock screen" (RF-13), under the type cards. [onToggle] receives the state the user asked for; the
+ * "Also use on lock screen", under the type cards. [onToggle] receives the state the user asked for; the
  * sheet turns it into a question or a change. Without permission to change the wallpaper the switch is off,
- * disabled, and says why (RF-17).
+ * disabled, and says why.
  */
 @Composable
 internal fun BackgroundLockScreenRow(

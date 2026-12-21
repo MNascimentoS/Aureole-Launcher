@@ -34,7 +34,7 @@ import dev.mnascimentos.aureole.util.DefaultHomeRoleUtils
 
 /**
  * Maps onboarding callbacks to the view model. The clock, container, favorites and widget tasks place their item
- * on the home and open its own screen, with no grid edit mode (the clock after showing how to hold it, D-33); the
+ * on the home and open its own screen, with no grid edit mode (the clock after showing how to hold it); the
  * layout step opens the grid edit mode.
  */
 class OnboardingActionsFactory(
@@ -84,7 +84,7 @@ class OnboardingActionsFactory(
     }
 
     /**
-     * The clock step first shows how to hold the clock and let go, which then opens its editor (D-33). With
+     * The clock step first shows how to hold the clock and let go, which then opens its editor. With
      * TalkBack, which has that action of its own, the editor opens right away.
      */
     private fun openClockTask(itemId: String) {

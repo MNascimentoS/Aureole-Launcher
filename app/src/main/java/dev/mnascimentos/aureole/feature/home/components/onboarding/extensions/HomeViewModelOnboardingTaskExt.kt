@@ -37,7 +37,7 @@ fun HomeViewModel.startGridTask(task: OnboardingTask): String? {
 }
 
 /**
- * The clock step, before its editor (D-33): shows how to hold [itemId] and let go, which is how a component's own
+ * The clock step, before its editor: shows how to hold [itemId] and let go, which is how a component's own
  * options open, as opposed to the longer hold of the Customize. The editor opening ends it (see the reducer).
  */
 fun HomeViewModel.startHoldDemo(itemId: String) {
@@ -76,7 +76,7 @@ private fun HomeViewModel.scheduleEndOfHomePeek() {
 
 /**
  * The container editor saved (it saves on every close): the container task counts only with at least one item in
- * the group (RF-C6), and is judged when the editor closes. The layout is saved in the same action in case it was
+ * the group, and is judged when the editor closes. The layout is saved in the same action in case it was
  * being edited.
  */
 fun HomeViewModel.confirmContainerTaskOnSave(hasItems: Boolean) {
@@ -92,7 +92,7 @@ fun HomeViewModel.onHomeHidden() {
 
 /**
  * Back on the home: completes a Settings visit at once, and plays a celebration that waited for the home only once
- * the window transition back is over, so "All set" never shows over the closing Settings (RF-D5).
+ * the window transition back is over, so "All set" never shows over the closing Settings.
  */
 fun HomeViewModel.onReturnedToHome() {
     updateUiState { it.copy(onboarding = it.onboarding.returningToHome()) }

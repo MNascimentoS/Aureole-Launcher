@@ -9,7 +9,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** One hold step by step, and who holds a touch (customize-screen-refactor RF-15). */
+/** One hold step by step, and who holds a touch. */
 class HomeHoldTrackerTest {
 
     private val tracker = HomeHoldTracker({ homeHoldStage(it, LONG_PRESS) }, Offset.Zero)

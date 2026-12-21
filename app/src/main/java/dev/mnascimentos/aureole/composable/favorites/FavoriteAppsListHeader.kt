@@ -21,7 +21,7 @@ import dev.mnascimentos.aureole.core.designsystem.theme.AureoleLauncherTheme
 import dev.mnascimentos.aureole.core.designsystem.utils.AureolePreview
 
 /**
- * Options of a home apps list on one line (RF-A1): the "Show all apps" and "Labels" chips, which apply at once.
+ * Options of a home apps list on one line: the "Show all apps" and "Labels" chips, which apply at once.
  * "Labels" only matters with all apps shown, so it is disabled with "Show all apps" off. Without
  * [FavoriteAppsDialogConfig.showAllApps] (Settings, drawer favorites) there is no line.
  */

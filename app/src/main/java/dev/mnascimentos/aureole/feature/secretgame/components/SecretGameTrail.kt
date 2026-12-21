@@ -54,7 +54,7 @@ private fun DrawScope.anchorOf(face: SecretFaceSprite, faceAspect: Float): Trail
     )
 }
 
-/** Nuvens de desenho do Aislan (RF-04, D-11 = B), desenhadas antes do rosto. Só é chamado com trail > 0. */
+/** Nuvens de desenho do Aislan, desenhadas antes do rosto. Só é chamado com trail > 0. */
 internal fun DrawScope.drawDreamerTrail(face: SecretFaceSprite, faceAspect: Float, color: Color) {
     val a = anchorOf(face, faceAspect)
     val clouds = secretCloudTrail(face.id, face.timeMs / MS_PER_SECOND, a.length)
@@ -63,7 +63,7 @@ internal fun DrawScope.drawDreamerTrail(face: SecretFaceSprite, faceAspect: Floa
     }
 }
 
-/** Chuva de código do Mateus (RF-05), desenhada antes do rosto. Só é chamado com trail > 0. */
+/** Chuva de código do Mateus, desenhada antes do rosto. Só é chamado com trail > 0. */
 internal fun DrawScope.drawCreatorTrail(
     face: SecretFaceSprite,
     faceAspect: Float,
@@ -79,7 +79,7 @@ internal fun DrawScope.drawCreatorTrail(
 
 /**
  * Desenha [content] numa layer e recorta pela máscara macia (base sobre o cabelo + coluna que afina): as manchas
- * se somam numa segunda layer, que entra com DstIn. Sem retângulo nem borda reta (RF-08).
+ * se somam numa segunda layer, que entra com DstIn. Sem retângulo nem borda reta.
  */
 private inline fun DrawScope.withTrailMask(a: TrailAnchor, wide: Float, content: DrawScope.() -> Unit) {
     val reach = wide * a.w

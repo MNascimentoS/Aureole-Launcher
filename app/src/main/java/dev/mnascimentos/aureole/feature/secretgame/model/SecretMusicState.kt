@@ -4,7 +4,7 @@ package dev.mnascimentos.aureole.feature.secretgame.model
 enum class SecretMusicState { PLAYING, PAUSED, STOPPED }
 
 /**
- * Música da partida (`jogo-secreto-musica` RF-08): toca do VAI da contagem até a batida, pausa na pausa (e com o
+ * Música da partida: toca do VAI da contagem até a batida, pausa na pausa (e com o
  * som desligado) e fica parada no resto (entrada, 3/2/1, explosão, resultado, saída).
  */
 fun secretMusicFor(state: SecretGameState, isSoundOn: Boolean): SecretMusicState {

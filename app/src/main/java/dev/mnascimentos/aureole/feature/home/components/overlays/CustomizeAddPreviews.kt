@@ -16,15 +16,18 @@ import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.Dp
 import dev.mnascimentos.aureole.R
 import dev.mnascimentos.aureole.composable.LocalHomeUiState
 import dev.mnascimentos.aureole.composable.appitem.AureoleAppIcon
+import dev.mnascimentos.aureole.composable.appitem.model.AureoleAppIconParams
 import dev.mnascimentos.aureole.composable.clock.model.ClockHeaderConfig
 import dev.mnascimentos.aureole.composable.preview.aureoleDashedBorder
 import dev.mnascimentos.aureole.core.data.model.AppInfo
@@ -32,24 +35,34 @@ import dev.mnascimentos.aureole.core.data.model.QuickButtonModel
 import dev.mnascimentos.aureole.core.data.repository.SettingsRepository
 import dev.mnascimentos.aureole.core.designsystem.components.AureoleText
 import dev.mnascimentos.aureole.core.designsystem.components.AureoleTextFormatParams
+import dev.mnascimentos.aureole.core.designsystem.icons.AureoleFolderIcons
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleDS
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleLauncherTheme
 import dev.mnascimentos.aureole.core.designsystem.utils.AureolePreview
 import dev.mnascimentos.aureole.feature.home.components.clock.HomeClockHeader
 import dev.mnascimentos.aureole.feature.home.components.overlays.model.CustomizeAddItem
 import dev.mnascimentos.aureole.feature.home.components.overlays.model.CustomizeMetrics
+import dev.mnascimentos.aureole.feature.home.components.overlays.model.HubPreviewSample
+import dev.mnascimentos.aureole.feature.home.components.overlays.model.hubPreviewSample
 import dev.mnascimentos.aureole.feature.home.components.quickbutton.ShortcutSelectionPreview
-
-/** How many apps the group and list previews show. */
-private const val PREVIEW_APPS = 3
+import kotlin.random.Random
 
 /**
- * The preview of [item] in its action sheet (RF-18, D-18 A): the component itself, with the current theme, font and
+ * The preview of [item] in its action sheet: the component itself, with the current theme, font and
  * glass, at its real size and with no touch, over the home's dark background, cut at [CustomizeMetrics.PREVIEW_HEIGHT].
- * The group and the calendar, shorter than that, take their own height, so no empty band is left around them (D-48).
+ * The group and the calendar, shorter than that, take their own height, so no empty band is left around them.
+ * The apps and the folder icon it shows are drawn again every time it opens, from the installed apps and the folder
+ * icons; [seed] fixes the draw (screenshot tests). The app icons follow the user's
+ * "Themed icons".
  */
 @Composable
-internal fun CustomizeAddPreview(item: CustomizeAddItem, modifier: Modifier = Modifier) {
+internal fun CustomizeAddPreview(item: CustomizeAddItem, modifier: Modifier = Modifier, seed: Int? = null) {
+    val uiState = LocalHomeUiState.current
+    val drawSeed = remember(item, seed) { seed ?: Random.nextInt() }
+    val sample = remember(uiState.apps, drawSeed) {
+        hubPreviewSample(uiState.apps, AureoleFolderIcons.all.map { it.key }, drawSeed)
+    }
+    val isThemed = uiState.isThemedAppIconsEnabled
     Box(
         modifier = modifier
             .fillMaxWidth()
@@ -58,7 +71,6 @@ internal fun CustomizeAddPreview(item: CustomizeAddItem, modifier: Modifier = Mo
             .background(AureoleDS.colors.background),
         contentAlignment = Alignment.Center
     ) {
-        val apps = LocalHomeUiState.current.apps.take(PREVIEW_APPS)
         when (item) {
             CustomizeAddItem.CLOCK -> HomeClockHeader(
                 config = ClockHeaderConfig(style = SettingsRepository.DEFAULT_CLOCK_STYLE),
@@ -71,9 +83,9 @@ internal fun CustomizeAddPreview(item: CustomizeAddItem, modifier: Modifier = Mo
                     stringResource(R.string.home_shortcut_name_all_apps)
                 )
             )
-            CustomizeAddItem.CONTAINER -> GroupPreview(apps)
-            CustomizeAddItem.APPS_LIST -> CutPreview { AppsListPreview(apps) }
-            CustomizeAddItem.SCROLL_GROUP -> CutPreview(hasScrollbar = true) { ScrollGroupPreview(apps) }
+            CustomizeAddItem.CONTAINER -> GroupPreview(sample, isThemed)
+            CustomizeAddItem.APPS_LIST -> CutPreview { AppsListPreview(sample.apps, isThemed) }
+            CustomizeAddItem.SCROLL_GROUP -> CutPreview(hasScrollbar = true) { ScrollGroupPreview(sample, isThemed) }
             CustomizeAddItem.WIDGETS -> CalendarWidgetPreview()
         }
     }
@@ -83,9 +95,15 @@ internal fun CustomizeAddPreview(item: CustomizeAddItem, modifier: Modifier = Mo
 private val CustomizeAddItem.hugsPreview: Boolean
     get() = this == CustomizeAddItem.CONTAINER || this == CustomizeAddItem.WIDGETS
 
+/** An app of a preview, monochrome on its tile with the user's "Themed icons" on. */
+@Composable
+private fun PreviewAppIcon(app: AppInfo, size: Dp, isThemed: Boolean) {
+    AureoleAppIcon(app = app, size = size, params = AureoleAppIconParams(isThemed = isThemed))
+}
+
 /** The group's items in a row, all the same size: the apps and a folder, spread inside the dashed outline. */
 @Composable
-private fun GroupPreview(apps: List<AppInfo>) {
+private fun GroupPreview(sample: HubPreviewSample<AppInfo>, isThemed: Boolean) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -95,17 +113,17 @@ private fun GroupPreview(apps: List<AppInfo>) {
         horizontalArrangement = Arrangement.SpaceEvenly
     ) {
         val tile = Modifier.weight(1f, fill = false)
-        apps.forEach { app -> GroupTile(tile) { AureoleAppIcon(app = app, size = AureoleDS.dimens.iconHuge) } }
-        GroupTile(tile) { FolderGlyph() }
+        sample.apps.forEach { app -> GroupTile(tile) { PreviewAppIcon(app, AureoleDS.dimens.iconHuge, isThemed) } }
+        GroupTile(tile) { FolderGlyph(sample.folderIcon) }
     }
 }
 
-/** The glass card of the apps list: "FAVORITES" and the first apps. */
+/** The glass card of the apps list: "FAVORITES" and the apps drawn. */
 @Composable
-private fun AppsListPreview(apps: List<AppInfo>) {
+private fun AppsListPreview(apps: List<AppInfo>, isThemed: Boolean) {
     GlassCard {
         PreviewSectionLabel()
-        apps.forEach { app -> AppLine(app) }
+        apps.forEach { app -> AppLine(app, isThemed) }
     }
 }
 
@@ -114,7 +132,8 @@ private fun AppsListPreview(apps: List<AppInfo>) {
  * folder, "FAVORITES" with two apps), so it shows it takes more than one.
  */
 @Composable
-private fun ScrollGroupPreview(apps: List<AppInfo>) {
+private fun ScrollGroupPreview(sample: HubPreviewSample<AppInfo>, isThemed: Boolean) {
+    val apps = sample.apps
     GlassCard {
         Column(verticalArrangement = Arrangement.spacedBy(AureoleDS.dimens.xSmall)) {
             ScrollBlock {
@@ -126,15 +145,15 @@ private fun ScrollGroupPreview(apps: List<AppInfo>) {
             }
             ScrollBlock {
                 Row(horizontalArrangement = Arrangement.spacedBy(AureoleDS.dimens.xSmall)) {
-                    apps.forEach { app -> AureoleAppIcon(app = app, size = AureoleDS.dimens.iconHuge) }
+                    apps.forEach { app -> PreviewAppIcon(app, AureoleDS.dimens.iconHuge, isThemed) }
                     // As big as the apps next to it.
-                    GroupTile(Modifier.size(AureoleDS.dimens.iconHuge)) { FolderGlyph() }
+                    GroupTile(Modifier.size(AureoleDS.dimens.iconHuge)) { FolderGlyph(sample.folderIcon) }
                 }
             }
             ScrollBlock {
                 Column(modifier = Modifier.fillMaxWidth()) {
                     PreviewSectionLabel()
-                    apps.take(2).forEach { app -> AppLine(app) }
+                    apps.take(2).forEach { app -> AppLine(app, isThemed) }
                 }
             }
         }
@@ -165,12 +184,12 @@ private fun PreviewSectionLabel() {
 }
 
 @Composable
-private fun AppLine(app: AppInfo) {
+private fun AppLine(app: AppInfo, isThemed: Boolean) {
     Row(
         modifier = Modifier.padding(vertical = AureoleDS.dimens.xxSmall),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        AureoleAppIcon(app = app, size = AureoleDS.dimens.iconXLarge)
+        PreviewAppIcon(app, AureoleDS.dimens.iconXLarge, isThemed)
         AureoleText(
             text = app.label,
             color = AureoleDS.colors.onSurfaceHigh,

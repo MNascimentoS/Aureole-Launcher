@@ -7,7 +7,7 @@ import dev.mnascimentos.aureole.composable.sheets.model.findBasePalette
 import dev.mnascimentos.aureole.core.designsystem.palette.toLight
 
 /**
- * Palette and font tried in the pickers inside the Appearance sheet (D-09), not saved yet. A null field means
+ * Palette and font tried in the pickers inside the Appearance sheet, not saved yet. A null field means
  * nothing was tapped in that picker.
  *
  * @property paletteName Name of the base palette (never the " Light" variant).

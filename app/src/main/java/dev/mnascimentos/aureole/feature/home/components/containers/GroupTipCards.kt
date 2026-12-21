@@ -11,7 +11,7 @@ import dev.mnascimentos.aureole.feature.home.components.containers.model.GroupTi
 import dev.mnascimentos.aureole.feature.home.components.containers.model.GroupTipFlow
 
 /**
- * The card of the tip [GroupTipFlow.tip] at the top of [tab]'s content (RF-F2), when that tip belongs there:
+ * The card of the tip [GroupTipFlow.tip] at the top of [tab]'s content, when that tip belongs there:
  * tip 1 opens "Add apps" ([onAddApp]), tip 2 goes to the Layout tab ([onChoosePosition]), tip 3 has no button.
  */
 @Composable

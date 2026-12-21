@@ -4,6 +4,8 @@ import android.content.ComponentName
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -14,13 +16,13 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.stringResource
 import androidx.core.graphics.drawable.toDrawable
 import dev.mnascimentos.aureole.R
@@ -39,6 +41,7 @@ import dev.mnascimentos.aureole.core.designsystem.theme.AureoleLauncherTheme
 import dev.mnascimentos.aureole.core.designsystem.utils.AureolePreview
 import dev.mnascimentos.aureole.feature.home.components.appsdrawer.appitem.HomeAppItemRow
 import dev.mnascimentos.aureole.feature.home.components.appsdrawer.model.AppsListMetrics
+import dev.mnascimentos.aureole.feature.home.components.appsdrawer.model.isShownWhileScrubbing
 import dev.mnascimentos.aureole.feature.home.model.HomeScreenActions
 import dev.mnascimentos.aureole.feature.home.model.LocalHomeActions
 import dev.mnascimentos.aureole.feature.home.model.MainUiState
@@ -46,6 +49,7 @@ import dev.mnascimentos.aureole.feature.home.model.MainUiState
 fun LazyListScope.appsListItems(
     uiState: MainUiState,
     actions: HomeScreenActions,
+    scrubLetter: () -> Char? = { null },
 ) {
     val filteredApps = uiState.filteredApps
     val isSearchQueryBlank = uiState.appliedSearchQuery.isBlank()
@@ -58,36 +62,60 @@ fun LazyListScope.appsListItems(
         val currentLetter = app.firstLetter
         val isFirstOfLetter = (index == 0) || (filteredApps[index - 1].firstLetter != currentLetter)
 
-        if (isFirstOfLetter && isSearchQueryBlank) {
-            AureoleSectionHeader(
-                title = currentLetter.toString(),
-                color = AureoleDS.colors.onSurfaceHigh,
-                modifier = Modifier.padding(
-                    top = AureoleDS.dimens.medium,
-                    bottom = AureoleDS.dimens.xSmall
+        ScrubEntry(firstLetter = currentLetter, scrubLetter = scrubLetter) {
+            if (isFirstOfLetter && isSearchQueryBlank) {
+                AureoleSectionHeader(
+                    title = currentLetter.toString(),
+                    color = AureoleDS.colors.onSurfaceHigh,
+                    modifier = Modifier.padding(
+                        top = AureoleDS.dimens.medium,
+                        bottom = AureoleDS.dimens.xSmall
+                    )
+                )
+            }
+
+            val isFav = uiState.favoriteAppPackages.contains(app.packageName)
+            HomeAppItemRow(
+                app = app,
+                onClick = { actions.onAppClick(app) },
+                config = AppItemRowConfig(isFavorite = isFav),
+                actions = AppItemRowActions(
+                    onToggleFavorite = { actions.onToggleFavorite(it) },
+                    onEditFavoritesClick = { actions.onOpenFavoritePicker(null) },
+                    onAppInfoClick = { actions.onAppInfoClick(it) },
+                    onUninstallClick = { actions.onUninstallAppClick(it) }
                 )
             )
         }
-
-        val isFav = uiState.favoriteAppPackages.contains(app.packageName)
-        HomeAppItemRow(
-            app = app,
-            onClick = { actions.onAppClick(app) },
-            config = AppItemRowConfig(isFavorite = isFav),
-            actions = AppItemRowActions(
-                onToggleFavorite = { actions.onToggleFavorite(it) },
-                onEditFavoritesClick = { actions.onOpenFavoritePicker(null) },
-                onAppInfoClick = { actions.onAppInfoClick(it) },
-                onUninstallClick = { actions.onUninstallAppClick(it) }
-            )
-        )
     }
 
-    settingsListItem(actions)
+    settingsListItem(actions, scrubLetter)
 }
 
-private fun LazyListScope.settingsListItem(actions: HomeScreenActions) {
+/**
+ * An entry of the apps list that is not drawn while the finger is on another letter of the alphabet. It keeps its
+ * room, so the section of the selected letter stays where the list put it. The letter is read in the draw phase:
+ * a new one only redraws the entries on screen, with no composition or layout, so the scrub stays smooth.
+ */
+@Composable
+private fun ScrubEntry(firstLetter: Char?, scrubLetter: () -> Char?, content: @Composable ColumnScope.() -> Unit) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .graphicsLayer { alpha = if (isShownWhileScrubbing(firstLetter, scrubLetter())) 1f else 0f },
+        content = content
+    )
+}
+
+private fun LazyListScope.settingsListItem(actions: HomeScreenActions, scrubLetter: () -> Char?) {
     item(key = "aureole_settings_item", contentType = "settings_item") {
+        ScrubEntry(firstLetter = null, scrubLetter = scrubLetter) { SettingsEntry(actions) }
+    }
+}
+
+@Composable
+private fun SettingsEntry(actions: HomeScreenActions) {
+    Column {
         AureoleDivider(
             modifier = Modifier.padding(
                 start = AureoleDS.dimens.medium,
@@ -112,11 +140,11 @@ private fun LazyListScope.settingsListItem(actions: HomeScreenActions) {
             Box(
                 modifier = Modifier
                     .size(AppsListMetrics.SettingsIconSize)
-                    .clip(CircleShape)
+                    .clip(RoundedCornerShape(AureoleDS.dimens.radiusAppIcon))
                     .background(AureoleDS.colors.surfaceVariant),
                 contentAlignment = Alignment.Center
             ) {
-                // The Aureole logo instead of the gear, in the same circle (RF-08).
+                // The Aureole logo instead of the gear, on a tile shaped like the app icons.
                 AureoleDS.icons.Logo(
                     tint = AureoleDS.colors.onSurfaceHigh,
                     modifier = Modifier.size(AppsListMetrics.SettingsGlyphSize)

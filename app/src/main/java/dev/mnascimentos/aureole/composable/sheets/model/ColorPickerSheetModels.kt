@@ -9,7 +9,7 @@ import dev.mnascimentos.aureole.core.designsystem.palette.ThemePalette
 import dev.mnascimentos.aureole.core.designsystem.palette.allPalettes
 import dev.mnascimentos.aureole.core.designsystem.palette.toLight
 
-/** What a color picked in the palette picker paints, so each tile shows the tone of that role (D-09). */
+/** What a color picked in the palette picker paints, so each tile shows the tone of that role. */
 enum class ComponentColorRole {
     /** Text drawn by the component: the accent of each palette (`onSurfaceMedium`). */
     TEXT,
@@ -103,7 +103,7 @@ fun selectedColorEntry(
 }
 
 /**
- * Tiles of the picker in color mode, in order: "Theme", "Current" when [selected] is in no palette (RF-F4), then
+ * Tiles of the picker in color mode, in order: "Theme", "Current" when [selected] is in no palette, then
  * every palette once, displayed as the variant of [isDarkTheme].
  */
 fun componentColorEntries(

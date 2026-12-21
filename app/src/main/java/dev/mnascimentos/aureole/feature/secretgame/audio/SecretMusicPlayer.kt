@@ -10,7 +10,7 @@ import android.os.Looper
 import dev.mnascimentos.aureole.R
 import dev.mnascimentos.aureole.feature.secretgame.model.SecretMusicState
 
-/** Saída da música na batida (`jogo-secreto-musica` D-03). */
+/** Saída da música na batida. */
 internal const val MUSIC_FADE_OUT_MS = 300L
 internal const val MUSIC_FADE_STEPS = 10
 private const val SILENT = 0f
@@ -23,7 +23,7 @@ internal fun secretMusicUri(context: Context): Uri = Uri.Builder()
     .build()
 
 /**
- * Música da partida num [MediaPlayer] em loop (`jogo-secreto-musica` RF-09). [apply] recebe o alvo de
+ * Música da partida num [MediaPlayer] em loop. [apply] recebe o alvo de
  * `secretMusicFor` e só age quando ele muda: PLAYING começa (do início, depois de uma parada) ou continua; PAUSED
  * pausa na posição; STOPPED sai em fade de [MUSIC_FADE_OUT_MS] e volta para o início. Volume cheio: o equilíbrio
  * com os efeitos está no arquivo. Com [isEnabled] falso (previews) ou se o arquivo falhar, fica mudo sem erro.

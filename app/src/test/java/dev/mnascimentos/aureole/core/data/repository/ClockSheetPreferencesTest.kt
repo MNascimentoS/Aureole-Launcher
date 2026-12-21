@@ -17,8 +17,8 @@ private const val KEY_ENABLED = "clock_background_enabled"
 private const val KEY_REF = "clock_background_color_ref"
 
 /**
- * The clock editor's settings: the "Got it" of its onboarding notice (RF-D2) and the card switch of the settings clock
- * look folded into the card color (RF-E3).
+ * The clock editor's settings: the "Got it" of its onboarding notice and the card switch of the settings clock
+ * look folded into the card color.
  */
 @RunWith(RobolectricTestRunner::class)
 class ClockSheetPreferencesTest {

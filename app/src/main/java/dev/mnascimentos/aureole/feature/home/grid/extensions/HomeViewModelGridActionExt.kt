@@ -11,6 +11,7 @@ import dev.mnascimentos.aureole.feature.home.components.clock.extensions.hasItem
 import dev.mnascimentos.aureole.feature.home.components.containers.extensions.dropContainers
 import dev.mnascimentos.aureole.feature.home.components.containers.extensions.openNewContainerEditor
 import dev.mnascimentos.aureole.feature.home.components.favorites.extensions.dropFavoritesList
+import dev.mnascimentos.aureole.feature.home.extensions.showNotice
 import dev.mnascimentos.aureole.feature.home.extensions.showUndo
 import dev.mnascimentos.aureole.feature.home.grid.GridDefaults
 import dev.mnascimentos.aureole.feature.home.grid.GridEngineUtils
@@ -42,7 +43,7 @@ fun HomeViewModel.addGridItem(spec: GridItemSpec): String? {
     placeGridItem(spec, newId)
     val isPlaced = uiState.value.hasItemOnAnyLayout(newId)
     if (spec.type == LauncherItemType.CLOCK && isPlaced) giveNewClockItsConfig(newId)
-    // A new group opens its editor at once (grupo-apps-pastas RF-A4).
+    // A new group opens its editor at once.
     if (spec.type == LauncherItemType.SHORTCUTS_CONTAINER && isPlaced) openNewContainerEditor(newId)
     return newId.takeIf { isPlaced }
 }
@@ -54,6 +55,7 @@ private fun HomeViewModel.placeGridItem(spec: GridItemSpec, newId: String) {
         return
     }
 
+    var hasNoRoom = false
     updateUiState { state ->
         val currentItems = state.gridItems
         val (defaultSpans, defaultMinSpans) = GridDefaults.getDefaultSpanForType(spec.type)
@@ -74,8 +76,9 @@ private fun HomeViewModel.placeGridItem(spec: GridItemSpec, newId: String) {
             items = currentItems
         )
 
+        hasNoRoom = largestSlotResult == null
         if (largestSlotResult == null) {
-            state.copy(gridErrorMessage = TextResource.fromResId(R.string.home_grid_no_space_error))
+            state
         } else {
             val (actualColSpan, actualRowSpan, slot) = largestSlotResult
             val newItem = LauncherItemState(
@@ -93,6 +96,8 @@ private fun HomeViewModel.placeGridItem(spec: GridItemSpec, newId: String) {
             withNewGridItemInEditMode(state, newItem)
         }
     }
+    // No room in the grid: a snackbar says so, over whatever is open (the widget hub stays).
+    if (hasNoRoom) showNotice(TextResource.fromResId(R.string.home_grid_no_space_error))
 }
 
 /** Adds [newItem] to the active grid and enters edit mode, keeping the layout to restore on cancel. */

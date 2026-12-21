@@ -13,7 +13,7 @@ internal fun OnboardingUiState.onAlphabetScrubbed(): OnboardingUiState {
     )
 }
 
-/** The Visual sheet (Palette | Font) closed: the step is done and the list comes back (RF-C1). */
+/** The Visual sheet (Palette | Font) closed: the step is done and the list comes back. */
 internal fun OnboardingUiState.onPickerConfirmed(): OnboardingUiState {
     if (stage != OnboardingStage.CHECKLIST || activePicker == null) return this
     val task = OnboardingTask.CHOOSE_VISUAL
@@ -37,7 +37,7 @@ internal fun OnboardingUiState.onDefaultHomeResult(): OnboardingUiState {
 }
 
 /**
- * Back on the home from another screen: a Settings visit counts as done (RF-A1 extra), and the list comes back. The
+ * Back on the home from another screen: a Settings visit counts as done, and the list comes back. The
  * home is not taken as shown yet ([showingHome]), so a celebration this completes waits for it.
  */
 internal fun OnboardingUiState.returningToHome(): OnboardingUiState {
@@ -49,13 +49,13 @@ internal fun OnboardingUiState.returningToHome(): OnboardingUiState {
     )
 }
 
-/** The home is on screen again, the transition over: a celebration that waited for it plays now (RF-D5). */
+/** The home is on screen again, the transition over: a celebration that waited for it plays now. */
 internal fun OnboardingUiState.showingHome(): OnboardingUiState {
     val shown = copy(isHomeInForeground = true)
     return if (shown.isCelebrationPending) shown.copy(isCelebrating = true, isCelebrationPending = false) else shown
 }
 
-/** The container editor saved: the container task counts only when the group has [hasItems] (RF-C6). */
+/** The container editor saved: the container task counts only when the group has [hasItems]. */
 internal fun OnboardingUiState.savingContainerTask(hasItems: Boolean): OnboardingUiState =
     if (pendingTask == OnboardingTask.FILL_CONTAINER && hasItems) copy(isPendingTaskSaved = true) else this
 

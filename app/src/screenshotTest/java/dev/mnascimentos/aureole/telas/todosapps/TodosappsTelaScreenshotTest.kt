@@ -18,6 +18,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import com.android.tools.screenshot.PreviewTest
 import dev.chrisbanes.haze.HazeState
+import dev.mnascimentos.aureole.core.designsystem.theme.AureoleDimens
 import dev.mnascimentos.aureole.core.designsystem.utils.AureoleLandscapePreview
 import dev.mnascimentos.aureole.core.designsystem.utils.AureolePreview
 import dev.mnascimentos.aureole.feature.home.components.appsdrawer.AppsListDrawer
@@ -46,7 +47,7 @@ private val DRAWER_APPS = listOf(
 )
 
 @Composable
-private fun DrawerCase(uiState: MainUiState) = HomeCase(uiState) {
+private fun DrawerCase(uiState: MainUiState, dimens: AureoleDimens? = null) = HomeCase(uiState, dimens) {
     AppsListDrawer(listState = rememberLazyListState())
 }
 
@@ -77,7 +78,7 @@ private fun DrawerHeldOnLetter(letter: Char) {
                     actions = createDefaultHomeScreenActions(),
                     listState = rememberLazyListState(initialFirstVisibleItemIndex = letterIndex),
                     hazeState = remember { HazeState() },
-                    externalTouchY = letterCenterY(letterIndex, bounds.heightPx, alphabet.size),
+                    externalTouchY = { letterCenterY(letterIndex, bounds.heightPx, alphabet.size) },
                     coroutineScope = rememberCoroutineScope(),
                     screenHeightPx = heightPx,
                     onExternalTouchYReset = {}
@@ -104,6 +105,27 @@ private fun PadraoScreenshotTest() = DrawerCase(
         isLoading = false,
         isHazeEnabled = false
     )
+)
+
+/**
+ * Cantos retos.
+ *
+ * Com o raio 0 do "Cartões e vidro", o "Aureole settings" no fim fica quadrado como os ícones de app.
+ *
+ * @en Straight corners
+ */
+@PreviewTest
+@AureolePreview
+@Composable
+private fun CantosRetosScreenshotTest() = DrawerCase(
+    MainUiState(
+        apps = DRAWER_APPS,
+        filteredApps = DRAWER_APPS,
+        alphabet = listOf('C', 'G', 'S'),
+        isLoading = false,
+        isHazeEnabled = false
+    ),
+    AureoleDimens.forCornerRadius(STRAIGHT_RADIUS_DP)
 )
 
 /**
@@ -139,7 +161,7 @@ private fun AlfabetoScreenshotTest() = DrawerHeldOnLetter(letter = 'P')
 /**
  * Gaveta puxada.
  *
- * A home com a gaveta a meio caminho de um swipe up: a gaveta sobe, a home escurece e encolhe (gestos-swipe RF-04).
+ * A home com a gaveta a meio caminho de um swipe up: a gaveta sobe, a home escurece e encolhe.
  *
  * @en Pulled drawer
  */
@@ -159,3 +181,4 @@ private fun GavetaPuxadaScreenshotTest() = HomeScreenCase(
 )
 
 private const val PULLED_PROGRESS = 0.5f
+private const val STRAIGHT_RADIUS_DP = 0

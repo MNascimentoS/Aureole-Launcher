@@ -30,8 +30,8 @@ fun backgroundColorOnLeaving(
 }
 
 /**
- * Drag down and tap outside on the background picker bring the Appearance list back instead of closing the sheet
- * (RF-01 of polimento-ui); on the list and on the other pickers they close it.
+ * Drag down and tap outside on the background picker bring the Appearance list back instead of closing the sheet;
+ * on the list and on the other pickers they close it.
  */
 fun areaDismissReturnsToList(inner: SettingsInnerKind?): Boolean = inner == SettingsInnerKind.BACKGROUND
 

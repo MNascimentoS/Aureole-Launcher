@@ -5,7 +5,7 @@ import dev.mnascimentos.aureole.R
 import dev.mnascimentos.aureole.core.data.model.LauncherItemType
 
 /**
- * The chip of the item a step just added ("New · Clock", onboarding-redesenho RF-D1), by the type of the item; null
+ * The chip of the item a step just added ("New · Clock"), by the type of the item; null
  * for a type no step adds, which gets no highlight.
  */
 @StringRes

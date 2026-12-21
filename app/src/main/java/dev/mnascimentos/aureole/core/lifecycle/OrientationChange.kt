@@ -12,7 +12,7 @@ fun landscapeChange(currentIsLandscape: Boolean, newOrientation: Int): Boolean? 
 }
 
 /**
- * The one source of the home orientation (RF-12): the current `Configuration`, checked when it changes and again when
+ * The one source of the home orientation: the current `Configuration`, checked when it changes and again when
  * the home comes back ([onStart], [onResume]), since a rotation done while the home was stopped (inside a video in
  * landscape, say) may never reach it as a change. It compares with the orientation it last asked the grid to
  * load, not with the UI state, which lags behind a load still in flight: comparing with the state is what let a

@@ -17,7 +17,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 
-/** Settings › Appearance over another screen, as the home's Customize opens it (customize-screen-refactor D-25). */
+/** Settings › Appearance over another screen, as the home's Customize opens it. */
 @RunWith(RobolectricTestRunner::class)
 class SettingsAppearanceOverlayTest {
 
@@ -40,7 +40,7 @@ class SettingsAppearanceOverlayTest {
     }
 
     @Test
-    fun `opens straight on the whole Appearance list, with nothing above (D-49)`() {
+    fun `opens straight on the whole Appearance list, with nothing above`() {
         show()
 
         composeTestRule.onNodeWithText("09:41").assertDoesNotExist()

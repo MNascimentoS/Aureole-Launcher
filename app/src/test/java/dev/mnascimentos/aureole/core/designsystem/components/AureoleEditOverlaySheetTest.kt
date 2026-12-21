@@ -100,7 +100,7 @@ class AureoleEditOverlaySheetTest {
 
         val logo = composeTestRule.onNodeWithContentDescription("Aureole settings").getUnclippedBoundsInRoot()
         val title = composeTestRule.onNodeWithText("Customize").getUnclippedBoundsInRoot()
-        // Centered on the text line (RF-05): same vertical center as the title, within half a dp.
+        // Centered on the text line: same vertical center as the title, within half a dp.
         val logoCenter = (logo.top + logo.bottom) / 2
         val titleCenter = (title.top + title.bottom) / 2
         assertTrue(abs(logoCenter.value - titleCenter.value) <= 0.5f)
@@ -147,13 +147,13 @@ class AureoleEditOverlaySheetTest {
 
         val title = composeTestRule.onNodeWithText("Text color").getUnclippedBoundsInRoot()
         val subtitle = composeTestRule.onNodeWithText("Subtitle").getUnclippedBoundsInRoot()
-        // RF-C3: the shorter title centers on the subtitle instead of leaning to its start.
+        // The shorter title centers on the subtitle instead of leaning to its start.
         assertEquals(((title.left + title.right) / 2).value, ((subtitle.left + subtitle.right) / 2).value, 0.5f)
         assertTrue(abs(((title.left + title.right) / 2).value - SHEET_WIDTH.value / 2) <= 0.5f)
         assertTrue(subtitle.top >= title.bottom)
     }
 
-    /** A sheet like the font picker: a row above a lazy grid with more tiles than fit (RF-F1). */
+    /** A sheet like the font picker: a row above a lazy grid with more tiles than fit. */
     private fun renderLazySheet(state: AureoleEditOverlayState) {
         composeTestRule.setContent {
             AureoleLauncherTheme {
@@ -187,7 +187,7 @@ class AureoleEditOverlaySheetTest {
     fun `when a sheet with a lazy grid starts expanded, should reach the expanded ceiling`() {
         renderLazySheet(AureoleEditOverlayState(initialExpanded = true))
 
-        // RF-F2 (D-03): 0.9 of the screen, not ~75%.
+        // 0.9 of the screen, not ~75%.
         assertEquals(EXPANDED_FRACTION, sheetHeightFraction(), FRACTION_TOLERANCE)
     }
 
@@ -204,7 +204,7 @@ class AureoleEditOverlaySheetTest {
     }
 
     @Test
-    fun `the preview shows with no Preview label under it (clock-round-10 RF-08)`() {
+    fun `the preview shows with no Preview label under it`() {
         renderLazySheet(AureoleEditOverlayState())
 
         composeTestRule.onNodeWithText("Lazy Preview").assertIsDisplayed()

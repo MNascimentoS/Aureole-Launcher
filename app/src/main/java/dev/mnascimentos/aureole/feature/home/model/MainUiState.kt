@@ -77,6 +77,8 @@ data class MainUiState(
     val isThemedAppIconsEnabled: Boolean = false,
     val isSheetHandleHidden: Boolean = false,
     val isAlphabetScrubberDisabled: Boolean = false,
+    /** With a finger on the alphabet the apps list keeps every app; off shows only the letter under it. */
+    val isAllAppsShownWhileScrubbing: Boolean = false,
     val isSwipeDownNotificationsEnabled: Boolean = false,
     val isSwipeUpAllAppsEnabled: Boolean = false,
     val showSettingsButtonInAllApps: Boolean = true,
@@ -128,20 +130,26 @@ data class MainUiState(
     val gridLimits: GridLimits = GridLimits(),
     val isLandscape: Boolean = false,
     val isGridEditMode: Boolean = false,
+    /** This state is drawn by the miniature of the home: widgets are a still picture there. */
+    val isMiniature: Boolean = false,
     val editingGridItem: LauncherItemState? = null,
+    /** The scrolling group just added from the Widget hub: closing its sheet empty removes it. */
+    val newScrollGroupId: String? = null,
     val showAddContainerDialog: Boolean = false,
     val showCustomizeBottomSheet: Boolean = false,
+    /** The Customize is sliding out, or only its Undo is left: nothing of it covers the home any more. */
+    val isCustomizeLeaving: Boolean = false,
     val showEditClockBottomSheet: Boolean = false,
     /** The grid item id of the clock the clock editor changes; null edits the clock fields above (the default). */
     val editingClockId: String? = null,
     /**
      * Size each clock has on the home, by `clockSizeKey` (grid item id, or the list header), measured and kept in
-     * memory only: the editor preview draws the clock at that size (relogio-home-sheet RF-B5).
+     * memory only: the editor preview draws the clock at that size.
      */
     val clockSizes: Map<String, DpSize> = emptyMap(),
-    /** The look the edited clock had when the editor opened: closing with another look offers an undo (RF-D7). */
+    /** The look the edited clock had when the editor opened: closing with another look offers an undo. */
     val editingClockSnapshot: ClockConfig? = null,
-    /** The user tapped "Got it" on the editor's onboarding notice; it never shows again (RF-D2). */
+    /** The user tapped "Got it" on the editor's onboarding notice; it never shows again. */
     val isClockSaveHintDismissed: Boolean = false,
     val showQuickButtonSettingsBottomSheet: Boolean = false,
     val showQuickButtonAppearanceBottomSheet: Boolean = false,
@@ -152,7 +160,7 @@ data class MainUiState(
     val targetParentContainerId: String? = null,
     val gridErrorMessage: TextResource? = null,
     /**
-     * The widget picker is open to start a new "Widgets" group (widgets-refactor RF-02): the widget picked becomes a
+     * The widget picker is open to start a new "Widgets" group: the widget picked becomes a
      * new group, in the scroll group of [targetParentContainerId] when set, and its editor opens.
      */
     val isAddingWidgetGroup: Boolean = false,
@@ -162,11 +170,11 @@ data class MainUiState(
     val editingContainerId: String? = null,
     val isEditContainerDialogVisible: Boolean = false,
     val editContainerOpenCount: Int = 0,
-    /** The group being edited was just added from "Add component": closing it empty removes it (RF-B8, D-11). */
+    /** The group being edited was just added from "Add component": closing it empty removes it. */
     val editingContainerIsNew: Boolean = false,
-    /** The tips of the first group were seen (RF-F1): no tips and no "Start here" any more. */
+    /** The tips of the first group were seen: no tips and no "Start here" any more. */
     val isContainerTipsSeen: Boolean = false,
-    /** Size each group has on the home, by grid item id, in memory only: the editor preview draws it so (RF-B3). */
+    /** Size each group has on the home, by grid item id, in memory only: the editor preview draws it so. */
     val containerSizes: Map<String, DpSize> = emptyMap(),
 
     // Contextual Bottom Sheets
@@ -237,7 +245,7 @@ private val MainUiState.hasOverlayBesidesDrawer: Boolean
             isAddAppToFolderDialogVisible ||
             isRenameFolderDialogVisible
         val isFolderOrSheetActive = showReleaseNotesBottomSheet ||
-            showCustomizeBottomSheet ||
+            (showCustomizeBottomSheet && !isCustomizeLeaving) ||
             showEditClockBottomSheet ||
             showQuickButtonSettingsBottomSheet ||
             showQuickButtonAppearanceBottomSheet ||

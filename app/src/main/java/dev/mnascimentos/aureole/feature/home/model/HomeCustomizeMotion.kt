@@ -7,7 +7,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.unit.dp
 
-/** Times and sizes of the home's side of the Customize motion (customize-screen-refactor D-32). */
+/** Times and sizes of the home's side of the Customize motion. */
 object HomeMotionMetrics {
     /** The home steps back to this scale while the Customize is up. */
     const val RECEDE_SCALE = 0.94f
@@ -36,10 +36,10 @@ object HomeMotionMetrics {
 data class HomeLandingStart(val offset: Offset, val scale: Float)
 
 /**
- * The motion the Customize shares with the home (D-32): the home steps back while it is up ([isReceded]), and a
+ * The motion the Customize shares with the home: the home steps back while it is up ([isReceded]), and a
  * component added from its preview flies from there ([takeOff]) to the cell that is born for it ([claimLanding]).
  *
- * @property ring The hold of the home, whose waves become the sheet (D-36); null with no home behind.
+ * @property ring The hold of the home, whose waves become the sheet; null with no home behind.
  */
 class HomeCustomizeMotion(val ring: HomeHoldRing? = null) {
     var isReceded by mutableStateOf(false)

@@ -1,5 +1,6 @@
 package dev.mnascimentos.aureole.feature.settings.extensions
 
+import dev.mnascimentos.aureole.core.data.repository.isAllAppsShownWhileScrubbing
 import dev.mnascimentos.aureole.core.data.repository.isAnimationsDisabled
 import dev.mnascimentos.aureole.core.designsystem.utils.AppMotion
 import dev.mnascimentos.aureole.feature.settings.SettingsViewModel
@@ -27,6 +28,7 @@ internal object SettingsToggleManager {
             SettingToggle.HIDE_SHEET_HANDLE,
             SettingToggle.SWIPE_DOWN_NOTIFICATIONS,
             SettingToggle.SWIPE_UP_ALL_APPS -> toggleGroupThree(vm, toggle)
+            SettingToggle.ALL_APPS_WHILE_SCRUBBING -> toggleAllAppsWhileScrubbing(vm)
             SettingToggle.DISABLE_ANIMATIONS -> toggleAnimations(vm)
         }
     }
@@ -115,6 +117,12 @@ internal object SettingsToggleManager {
         vm.settingsRepository.isAnimationsDisabled = newValue
         AppMotion.isDisabled = newValue
         vm.updateUiState { it.copy(isAnimationsDisabled = newValue) }
+    }
+
+    private fun toggleAllAppsWhileScrubbing(vm: SettingsViewModel) {
+        val newValue = !vm.uiState.value.isAllAppsShownWhileScrubbing
+        vm.settingsRepository.isAllAppsShownWhileScrubbing = newValue
+        vm.updateUiState { it.copy(isAllAppsShownWhileScrubbing = newValue) }
     }
 
     private fun toggleGroupThree(vm: SettingsViewModel, toggle: SettingToggle) {

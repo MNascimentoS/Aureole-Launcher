@@ -24,7 +24,7 @@ import java.io.File
 
 /**
  * The themed glyph of an app is drawn once, from its system icon, and stored: the same app gives the same glyph
- * whether its icon is in memory or came back from the disk (themed-icons RF-01).
+ * whether its icon is in memory or came back from the disk.
  */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)

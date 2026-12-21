@@ -24,7 +24,7 @@ import org.robolectric.annotation.Config
 
 /**
  * The clock editor bounces instead of expanding when the tab in front fits at rest, measured on the device and
- * never by the tab's name (clock-round-10 RF-21, D-21).
+ * never by the tab's name.
  */
 @OptIn(ExperimentalTestApi::class)
 @RunWith(RobolectricTestRunner::class)
@@ -80,7 +80,7 @@ class EditClockBounceTest {
 
     @Test
     @Config(qualifiers = PHONE_SCREEN)
-    fun `expanded on Style, going to Format brings the sheet back to rest by itself (D-21 A)`() {
+    fun `expanded on Style, going to Format brings the sheet back to rest by itself`() {
         val state = AureoleEditOverlayState()
         // With a message the Style tab is taller than the rest height of this screen; Format fits.
         setSheet(ClockTab.STYLE, state, MainUiState(clockStyle = "MSG_TIME_DATE"))

@@ -26,12 +26,12 @@ data class ThemePickerSheetOptions(
  * @property footer Content below the grid.
  * @property fadesEdges The grid fades where it meets a fixed tab bar instead of being cut (sheets with tabs).
  * @property showsLabel Whether [label] stays fixed above the grid; off when the grid draws it among its own items, so
- * it scrolls with them (a color page with "None", clock-round-10-2 RF-14).
+ * it scrolls with them (a color page with "None").
  */
 /**
  * What a picker grid draws around its tiles: a [footer] below them, the fading edge over a bottom tab bar, and an
- * optional [header] that scrolls with the tiles, above the section label (the component font page, clock-round-13
- * RF-03); with a header the label scrolls too.
+ * optional [header] that scrolls with the tiles, above the section label (the component font page); with a header the
+ * label scrolls too.
  */
 data class PickerGridExtras(
     val footer: (@Composable () -> Unit)? = null,

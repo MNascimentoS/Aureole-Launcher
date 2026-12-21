@@ -24,9 +24,9 @@ import dev.mnascimentos.aureole.feature.home.model.HomeHoldRing
 import kotlinx.coroutines.delay
 
 /**
- * Draws the hold's effect (RF-15, D-29, D-37), in `onSurfaceHigh`: the outline of the marked component (D-33), the
+ * Draws the hold's effect, in `onSurfaceHigh`: the outline of the marked component, the
  * circle that fills around the finger and, once it closes, the waves that flood the home with the color of the
- * Customize sheet (D-36). Let go before, the circle draws back and hides [ring]; closed, [onWavesArrive] runs when the
+ * Customize sheet. Let go before, the circle draws back and hides [ring]; closed, [onWavesArrive] runs when the
  * waves have covered what they cover, and the Customize takes them ([HomeHoldFloodLayer]): the heavy first frames of
  * its sheet fall on a picture that is still. No touch gets to the home under the waves.
  */
@@ -73,7 +73,7 @@ private fun HoldRingClock(ring: HomeHoldRing, onWavesArrive: () -> Unit) {
                 ring.run(value)
             }
             currentOnWavesArrive()
-            // They wait, whole, for the Customize to take them (D-36).
+            // They wait, whole, for the Customize to take them.
             delay(HomeFloodMetrics.HANDOFF_TIMEOUT_MS)
         }
         animate(initialValue = 0f, targetValue = 1f, animationSpec = tween(end.durationMs)) { value, _ ->

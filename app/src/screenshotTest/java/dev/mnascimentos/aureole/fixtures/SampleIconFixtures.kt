@@ -17,7 +17,7 @@ private const val LETTER_SIZE_RATIO = 0.46f
 private const val HALF = 2f
 
 /**
- * Ícone de exemplo dos screenshots (home-preview D-03): squircle com gradiente da cor do app, mais claro no topo à
+ * Ícone de exemplo dos screenshots: squircle com gradiente da cor do app, mais claro no topo à
  * esquerda, e a inicial do nome em branco. Sem tamanho intrínseco, como o `ColorDrawable` de antes: quem desenha
  * escolhe o tamanho.
  */

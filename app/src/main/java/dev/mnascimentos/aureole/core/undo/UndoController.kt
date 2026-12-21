@@ -17,10 +17,18 @@ class UndoController {
     private var pendingUndo: (() -> Unit)? = null
     private var lastId = 0L
 
-    fun show(message: TextResource, undo: () -> Unit) {
+    /** Offers [undo] with [message]; [actionLabel] names the button when it is not "Undo". */
+    fun show(message: TextResource, actionLabel: TextResource? = null, undo: () -> Unit) {
         lastId += 1
         pendingUndo = undo
-        _state.value = UndoSnackbarState(id = lastId, message = message)
+        _state.value = UndoSnackbarState(id = lastId, message = message, actionLabel = actionLabel)
+    }
+
+    /** Shows [message] as a notice with no button; it replaces a pending offer, which stays applied. */
+    fun showNotice(message: TextResource) {
+        lastId += 1
+        pendingUndo = null
+        _state.value = UndoSnackbarState(id = lastId, message = message, hasAction = false)
     }
 
     /** Runs the pending undo, if any, and clears the offer. */

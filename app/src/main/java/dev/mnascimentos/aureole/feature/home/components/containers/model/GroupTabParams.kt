@@ -24,7 +24,7 @@ internal class GroupAppListParams(
     val onToggle: (String) -> Unit
 )
 
-/** The "removed" snackbar of the sheet: the item just removed ([removed]), its Undo and its time out (RF-C6). */
+/** The "removed" snackbar of the sheet: the item just removed ([removed]), its Undo and its time out. */
 internal class GroupRemovalBar(
     val removed: RemovedGroupItem?,
     val isLeftHanded: Boolean,
@@ -47,7 +47,7 @@ internal class GroupSheetBodyParams(
 
 /**
  * What sits under the content of the group sheet: where the sheet is ([nav]), the group, the removal snackbar, the tips
- * and the visibility of the tab bar, which shrinks away while a color page slides in ([tabBar], clock-round-11 RF-08).
+ * and the visibility of the tab bar, which shrinks away while a color page slides in ([tabBar]).
  */
 internal class GroupBottomBarParams(
     val nav: GroupSheetNav,

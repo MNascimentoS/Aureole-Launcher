@@ -5,7 +5,6 @@ import androidx.compose.animation.core.AnimationVector2D
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.input.pointer.PointerInputChange
 import androidx.compose.ui.unit.Dp
 import dev.mnascimentos.aureole.core.data.model.LauncherItemState
 import dev.mnascimentos.aureole.core.data.model.LauncherItemType
@@ -150,7 +149,7 @@ data class GridEditModifierParams(
     val onDragStart: () -> Unit,
     val onDragEnd: () -> Unit,
     val onDragCancel: () -> Unit,
-    val onDrag: (PointerInputChange, Offset) -> Unit
+    val onDrag: (Offset) -> Unit
 )
 
 data class CellBoxCallbacks(
@@ -193,3 +192,51 @@ data class GridCellParams(
     val cellHeightDp: Dp,
     val limits: GridLimits = GridLimits()
 )
+
+/**
+ * The drag of a component that starts from a hold, outside edit mode: [isMarked] says whether the hold going on has
+ * marked a component, [onStart] takes the home into edit mode and lifts the cell, [onDrag] moves it by a delta,
+ * [onEnd] drops it and [onCancel] puts it back.
+ */
+class GridHoldDrag(
+    val isMarked: () -> Boolean,
+    val onStart: () -> Unit,
+    val onDrag: (Offset) -> Unit,
+    val onEnd: () -> Unit,
+    val onCancel: () -> Unit
+)
+
+/** How far past the mark the finger goes, in touch slops, before the component is picked up and dragged. */
+const val HOLD_DRAG_START_SLOPS = 3f
+
+/** What one move of a held finger means for the drag of the component under it. */
+enum class HoldDragStep {
+    /** Not moved enough to tell. */
+    WAIT,
+
+    /** Moved with no mark: a scroll or a swipe, not a drag. */
+    GIVE_UP,
+
+    /** Moved off a marked component: the touch is the drag's from here, though it has not started yet. */
+    ARM,
+
+    /** Moved far enough: the home goes into edit mode and the component follows the finger. */
+    START
+}
+
+/**
+ * The step of a finger that moved [movedPx] from where it went down. Past the touch slop ([slopPx]) the hold itself
+ * ends, so whether there was a mark is told there ([isMarked]) and kept ([isArmed]); the drag starts further on, at
+ * [HOLD_DRAG_START_SLOPS] slops, so a finger that only slips does not open the edit mode.
+ */
+fun holdDragStep(isArmed: Boolean, isMarked: Boolean, movedPx: Float, slopPx: Float): HoldDragStep = when {
+    movedPx <= slopPx -> HoldDragStep.WAIT
+    !isArmed && !isMarked -> HoldDragStep.GIVE_UP
+    movedPx > slopPx * HOLD_DRAG_START_SLOPS -> HoldDragStep.START
+    else -> HoldDragStep.ARM
+}
+
+/** How far a dragged cell is from its place, kept apart from the screen's state: no move waits for a redraw. */
+class GridDragTravel {
+    var offset: Offset = Offset.Zero
+}

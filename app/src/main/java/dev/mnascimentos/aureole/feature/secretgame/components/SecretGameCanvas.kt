@@ -142,7 +142,7 @@ private fun DrawScope.drawWorld(
     frame.buttons?.let { drawButtons(it, layout, colors.ship) }
 }
 
-/** A falling face with its trail behind it: code for the creator, clouds for the dreamer (RF-04, RF-05). */
+/** A falling face with its trail behind it: code for the creator, clouds for the dreamer. */
 private fun DrawScope.drawFace(face: SecretFaceSprite, colors: SecretGameColors, painters: SecretPainters) {
     if (face.kind == SecretFaceKind.CREATOR) {
         if (face.trail > 0f) drawCreatorTrail(face, D.FACE_ASPECT_CREATOR, colors.face, painters.glyphs)
@@ -153,7 +153,7 @@ private fun DrawScope.drawFace(face: SecretFaceSprite, colors: SecretGameColors,
     }
 }
 
-/** Two faint lines on the sides of the arena, drawn and collapsed together with the button frames (D-02). */
+/** Two faint lines on the sides of the arena, drawn and collapsed together with the button frames. */
 private fun DrawScope.drawArenaEdges(buttons: SecretButtonsFrame, color: Color) {
     val alpha = D.ARENA_EDGE_ALPHA * buttons.draw.coerceAtMost(1f) * (1f - buttons.collapse)
     if (alpha <= 0f) return

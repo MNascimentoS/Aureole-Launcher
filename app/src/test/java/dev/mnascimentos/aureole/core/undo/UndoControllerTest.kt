@@ -22,6 +22,19 @@ class UndoControllerTest {
     }
 
     @Test
+    fun `the button says Undo unless the offer names it, as Try again does`() {
+        controller.show(TextResource.fromString("A")) {}
+        assertNull(controller.state.value?.actionLabel)
+
+        var retried = false
+        controller.show(TextResource.fromString("B"), TextResource.fromString("Try again")) { retried = true }
+        assertEquals(TextResource.fromString("Try again"), controller.state.value?.actionLabel)
+
+        controller.undo()
+        assertEquals(true, retried)
+    }
+
+    @Test
     fun `show replaces the previous offer and drops its undo`() {
         var firstUndone = false
         var secondUndone = false
@@ -85,5 +98,19 @@ class UndoControllerTest {
         controller.expire(staleId)
 
         assertEquals(TextResource.fromString("B"), controller.state.value?.message)
+    }
+
+    @Test
+    fun `a notice has no button and drops the pending undo`() {
+        var count = 0
+        controller.show(TextResource.fromString("A")) { count++ }
+
+        controller.showNotice(TextResource.fromString("No room"))
+        val notice = controller.state.value
+        controller.undo()
+
+        assertEquals(TextResource.fromString("No room"), notice?.message)
+        assertEquals(false, notice?.hasAction)
+        assertEquals(0, count)
     }
 }

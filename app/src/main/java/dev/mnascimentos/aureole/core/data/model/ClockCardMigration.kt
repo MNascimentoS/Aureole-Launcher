@@ -5,13 +5,13 @@ import dev.mnascimentos.aureole.core.designsystem.palette.ThemeColorRole
 import dev.mnascimentos.aureole.core.designsystem.palette.parseThemeColorRef
 
 /**
- * The card color "Theme" of the clock picks: the variant tone of the current theme, the card the clock always had
- * (seletores-relogio D-13). A null card color is "None": no card at all (relogio-home-sheet D-09).
+ * The card color "Theme" of the clock picks: the variant tone of the current theme, the card the clock always had.
+ * A null card color is "None": no card at all.
  */
 val CLOCK_CARD_THEME_REF: ThemeColorRef = ThemeColorRef.Role(ThemeColorRole.VARIANT)
 
 /**
- * The card color, as [ThemeColorRef] JSON, of a clock saved with the removed card switch (RF-E3): switched off is
+ * The card color, as [ThemeColorRef] JSON, of a clock saved with the removed card switch: switched off is
  * no card (null); on with a saved color keeps it ([refJson], else the old ARGB [legacyArgb]); on with no color is
  * the theme card ([CLOCK_CARD_THEME_REF]). The clock keeps the look it had.
  */

@@ -37,7 +37,7 @@ class PreviewFadeTest {
     }
 
     @Test
-    fun `next to the sheet the preview never fades, above it it does (clock-round-13 RF-11)`() {
+    fun `next to the sheet the preview never fades, above it it does`() {
         assertEquals(1f, previewAlphaFor(OverlayLayout.SIDE_BY_SIDE, 1f), 0f)
         assertEquals(1f, previewAlphaFor(OverlayLayout.SIDE_BY_SIDE, 0.5f), 0f)
         assertEquals(0f, previewAlphaFor(OverlayLayout.STACKED, 1f), 0f)
@@ -45,7 +45,7 @@ class PreviewFadeTest {
     }
 
     @Test
-    fun `a preview that still fits with the sheet expanded does not fade (clock-round-13 D-19)`() {
+    fun `a preview that still fits with the sheet expanded does not fade`() {
         assertEquals(1f, previewAlphaFor(OverlayLayout.STACKED, 1f, fitsExpanded = true), 0f)
         assertEquals(0f, previewAlphaFor(OverlayLayout.STACKED, 1f, fitsExpanded = false), 0f)
     }
@@ -61,7 +61,7 @@ class PreviewFadeTest {
     }
 
     @Test
-    fun `a pinned preview stays opaque above an expanded stacked sheet (clock-round-14 RF-01)`() {
+    fun `a pinned preview stays opaque above an expanded stacked sheet`() {
         assertEquals(1f, previewAlphaFor(OverlayLayout.STACKED, expandFraction = 1f, pinsPreview = true), 0f)
         assertEquals(1f, previewAlphaFor(OverlayLayout.STACKED, expandFraction = 0.5f, pinsPreview = true), 0f)
     }

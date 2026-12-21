@@ -7,7 +7,7 @@ import dev.mnascimentos.aureole.composable.appitem.model.AppItemRowMetrics
 object AppsListMetrics {
     val SettingsBottomSpacerHeight: Dp = 80.dp
 
-    /** How much bigger the "Aureole settings" circle is than an app icon (RF-B1). */
+    /** How much bigger the "Aureole settings" circle is than an app icon. */
     private val SettingsIconGrowth: Dp = 8.dp
 
     /** Diameter of the "Aureole settings" circle: the app icon size plus [SettingsIconGrowth]. */
@@ -23,6 +23,6 @@ object AppsListMetrics {
     /** Extra space above the divider, on top of the divider's own padding: 64 dp from the last app. */
     val DividerExtraTop: Dp = 56.dp
 
-    /** Extra space below the divider, on top of the divider's own padding: 16 dp to the item (RF-B2). */
+    /** Extra space below the divider, on top of the divider's own padding: 16 dp to the item. */
     val DividerExtraBottom: Dp = 8.dp
 }

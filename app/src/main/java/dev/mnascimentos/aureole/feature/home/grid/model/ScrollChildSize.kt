@@ -5,7 +5,7 @@ import dev.mnascimentos.aureole.core.data.model.LauncherItemType
 
 /**
  * Whether the size of an item inside a scroll group can be adjusted. The apps list cannot: it shows the whole
- * list (RF-C6), so its saved span is ignored, never migrated nor erased (RF-C8). Every other item keeps its span.
+ * list, so its saved span is ignored, never migrated nor erased. Every other item keeps its span.
  */
 internal fun LauncherItemState.isResizable(): Boolean = safeType != LauncherItemType.APPS_LIST
 

@@ -31,7 +31,7 @@ class AureoleEditOverlayState(
 
     /**
      * Takes an expanded sheet back to its rest height, animated while it is on screen; nothing at rest. For content
-     * that opens with the preview in sight (the "Clock font" page, clock-round-13 D-18).
+     * that opens with the preview in sight (the "Clock font" page).
      */
     fun collapse() {
         if (!isExpanded) return
@@ -90,15 +90,14 @@ fun rememberAureoleEditOverlayState(
  * @property contentKey Changes whenever the content of the sheet swaps for another of a different height (a tab, a
  * page, an item added) without the sheet itself changing size: the sheet then measures again how far it can expand.
  * @property followsContentHeight Expanded, a swap of [contentKey] to content that fits at rest takes the sheet back
- * to rest by itself, and one of another height resizes it, both animated (the clock editor, clock-round-10 D-21,
- * D-25).
+ * to rest by itself, and one of another height resizes it, both animated (the clock editor).
  * @property contentEndMargin Empty margin the scrollable content ends with (the clock pages keep 16 dp before the tab
  * bar). Content that passes the rest height by no more than it does not make the sheet expand: the sheet bounces and
- * the content scrolls inside (clock-round-13 D-19).
+ * the content scrolls inside.
  * @property pinsPreview The preview above the sheet stays in sight: fully opaque while the sheet scrolls, expands or
  * is dragged, rising with the sheet up to the top of the safe area and pinned there, and the expanded sheet stops
- * 16 dp below it (clock-round-14 RF-01 to RF-03). On by default for every sheet with a preview (D-01 C); false keeps
- * the fade of the preview as the sheet expands (confirmations, D-09). No effect on a sheet with no preview.
+ * 16 dp below it. On by default for every sheet with a preview; false keeps
+ * the fade of the preview as the sheet expands (confirmations). No effect on a sheet with no preview.
  */
 data class AureoleEditOverlayConfig(
     val title: String? = null,
@@ -125,7 +124,7 @@ data class AureoleEditOverlayConfig(
     val isLocked: Boolean = false,
     /**
      * While a drag holds the sheet low enough that letting go closes it, the handle lights up and a tick plays once
-     * on the way down (relogio-home-sheet RF-D8). For sheets with no close or save button.
+     * on the way down. For sheets with no close or save button.
      */
     val showsDismissFeedback: Boolean = false,
     val headerAccessory: (@Composable () -> Unit)? = null,
@@ -147,7 +146,7 @@ data class AureoleEditOverlayConfig(
  * @param previewContent Optional preview slot displayed in the main screen area above the bottom sheet.
  * @param previewReserveContent Optional: the tallest looks the preview can take (e.g. the clock in every font), stacked
  * in a box. Measured above the sheet but never shown; a pinned preview keeps at least its height above the expanded
- * sheet, so the sheet does not move as the preview changes between them (clock-round-15 RF-01). Not used next to the
+ * sheet, so the sheet does not move as the preview changes between them. Not used next to the
  * sheet (landscape).
  * @param bottomBarContent Optional action bottom bar slot anchored below the sheet.
  * @param sheetContent Main sheet content slot.

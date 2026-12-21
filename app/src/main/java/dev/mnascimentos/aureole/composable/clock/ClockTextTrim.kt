@@ -15,7 +15,7 @@ import kotlin.math.roundToInt
  * Trims the empty band the font reserves above and below the glyphs: the layout gets shorter by the given
  * ratios of the text height, and the content is drawn where it was, so no glyph is clipped.
  * The text is measured at its own height, free of the height left in the card: a squeezed text would trim its
- * ratios from the wrong height and the next line would land on its glyphs (relogio-home-sheet RF-B4).
+ * ratios from the wrong height and the next line would land on its glyphs.
  */
 fun Modifier.trimVerticalBands(topRatio: Float, bottomRatio: Float): Modifier = layout { measurable, constraints ->
     val placeable = measurable.measure(constraints.copy(minHeight = 0, maxHeight = Constraints.Infinity))
@@ -57,7 +57,7 @@ fun Modifier.scaledLayout(scale: Float): Modifier = layout { measurable, constra
  * Draws the content at its own size, grown or shrunk so its part from [focusStart], [focusWidth] wide (the whole
  * content when unspecified), fills the incoming width, never taller than the incoming height ([previewFillScale]);
  * the layout is that part, scaled. The clock preview next to its sheet uses it: the card, or the text of a clock
- * without a card, fills the preview column (clock-round-13 RF-12).
+ * without a card, fills the preview column.
  */
 fun Modifier.fillLayout(focusStart: Dp, focusWidth: Dp): Modifier = layout { measurable, constraints ->
     val placeable = measurable.measure(Constraints())

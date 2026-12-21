@@ -12,10 +12,9 @@ import kotlinx.coroutines.launch
  * Customize › Add clock: places a new clock (a fresh UUID, even if the home has clocks) at the layout's clock spot
  * when it is free, else in the largest free slot, and leaves the grid in edit mode, as before. Placing it gives it
  * its own copy of the default look ([giveNewClockItsConfig]), so it does not follow later changes of that default.
+ * Returns the id of the new clock, or null when the grid had no room for it.
  */
-fun HomeViewModel.addClock() {
-    placeNewGridItem(LauncherItemType.CLOCK, alwaysNewId = true)
-}
+fun HomeViewModel.addClock(): String? = placeNewGridItem(LauncherItemType.CLOCK, alwaysNewId = true)
 
 /**
  * Saves the default look as the own config of the clock [clockId] that was just placed. A clock that already has

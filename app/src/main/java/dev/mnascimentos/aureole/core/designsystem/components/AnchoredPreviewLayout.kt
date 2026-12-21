@@ -32,16 +32,16 @@ import kotlin.math.roundToInt
  * layout pass. The preview follows the sheet while it is dragged, settles, expands or slides in and out with the
  * overlay (the hidden fraction of the sheet height below its place), so the room it takes shrinks
  * with the rising sheet. It keeps the size it gets above the sheet at rest: no scale, so it is never cut at the
- * sides (a scaled layer also threw off the clock's Haze glass, RF-G1). Fully faded (preview alpha 0) it is not
+ * sides (a scaled layer also threw off the clock's Haze glass). Fully faded (preview alpha 0) it is not
  * placed, so it takes no touch. The sheet is centered in the safe area, at most [maxSheetWidth] wide (null: the whole
- * safe area), and never taller than the screen below the status bar (general-changes RF-03, RF-04).
+ * safe area), and never taller than the screen below the status bar.
  *
- * A pinned preview ([StackedSheetMotion.pinsPreview], clock-round-14) rises with the sheet only up to the top of the
+ * A pinned preview ([StackedSheetMotion.pinsPreview]) rises with the sheet only up to the top of the
  * safe area and stays there, and sets how tall the sheet may get ([OverlaySheetMotion.previewCeilingPx]): the sheet
  * stops 16 dp below it and its content scrolls in the room left, so the preview is never covered. With a
  * [AnchoredPreview.reserve] the sheet stops below the reserved height instead, when it is taller than the preview
- * (`reservedPreviewHeight`, clock-round-15 RF-01): the preview stays 16 dp above the sheet, the spare room above it
- * (D-02 A), and the sheet does not move as the preview changes between the looks the reserve holds.
+ * (`reservedPreviewHeight`): the preview stays 16 dp above the sheet, the spare room above it,
+ * and the sheet does not move as the preview changes between the looks the reserve holds.
  */
 @Composable
 internal fun AnchoredPreviewLayout(
@@ -66,7 +66,7 @@ internal fun AnchoredPreviewLayout(
         val isBounded = constraints.hasBoundedHeight
         val topLimit = safe.getTop(density)
         // The preview is measured first, from the rest height the sheet had: a pinned preview sets how tall the sheet
-        // may get, so the sheet never shows a frame above it (clock-round-14 RF-03). An unbounded parent (e.g. inside
+        // may get, so the sheet never shows a frame above it. An unbounded parent (e.g. inside
         // a scroll) has no height to subtract from: keep it unbounded, since Infinity minus anything is not a height
         // Constraints can represent.
         val previewMaxHeight = constraints.boundedOrInfinity {
@@ -102,7 +102,7 @@ internal fun AnchoredPreviewLayout(
         } else {
             previewTopPaddingPx + previewHeight + previewGapPx + sheetHeight
         }
-        // A sheet that grows little leaves room for the preview: it then stays in sight (clock-round-13 D-19).
+        // A sheet that grows little leaves room for the preview: it then stays in sight.
         sheetMotion.previewFitsExpanded = isBounded &&
             sheetMotion.fitsExpanded(bounds, layoutHeight - restSheetHeight - previewGapPx - previewHeight, topLimit)
 

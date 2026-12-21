@@ -9,7 +9,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** The hold's circle, waves and outline (customize-screen-refactor RF-15, D-29, D-37). */
+/** The hold's circle, waves and outline. */
 class HomeHoldWaveTest {
 
     private val home = Rect(0f, 0f, 300f, 400f)

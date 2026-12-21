@@ -10,7 +10,7 @@ import dev.mnascimentos.aureole.feature.secretgame.model.SecretLogoPlacement
 
 /**
  * The popup of the best score and, while a game is open, the game on top of everything. Play closes the popup and
- * calls [onPlay], which opens the game like the 5 taps (`jogo-secreto-play-nuvens` RF-01).
+ * calls [onPlay], which opens the game like the 5 taps.
  */
 @Composable
 fun SecretGameLayer(

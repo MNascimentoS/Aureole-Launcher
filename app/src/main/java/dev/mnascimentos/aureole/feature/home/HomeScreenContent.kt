@@ -37,6 +37,7 @@ import dev.mnascimentos.aureole.feature.home.grid.model.GridLimits
 import dev.mnascimentos.aureole.feature.home.model.GridItemContentParams
 import dev.mnascimentos.aureole.feature.home.model.LocalHomeActions
 import dev.mnascimentos.aureole.feature.home.model.MainUiState
+import dev.mnascimentos.aureole.feature.home.model.forMiniature
 
 internal fun getGridLimits(orientation: Int): GridLimits {
     val maxCols = if (orientation == Configuration.ORIENTATION_LANDSCAPE) {
@@ -96,7 +97,8 @@ internal fun MainHomeLayout(
     val isLandscape = configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
     val currentLimits = getGridLimits(configuration.orientation)
     val currentItems = getGridItemsForOrientation(isLandscape, uiState)
-    val homeEdges = homeEdges(isLandscape) // Landscape: the top space goes to the camera side (clock-round-13 RF-01).
+    // Landscape: the top space goes to the camera side; the miniature has no camera.
+    val homeEdges = homeEdges(isLandscape).let { if (uiState.isMiniature) it.forMiniature() else it }
 
     Box(modifier = Modifier.fillMaxSize()) {
         DynamicGridContainer(
@@ -110,7 +112,7 @@ internal fun MainHomeLayout(
                 .homeGridPadding(homeEdges.padding, bottom = AureoleDS.dimens.xSmall)
         ) { item ->
             // Only the item a step just added gets the dashed highlight and its chip, until the next step or the
-            // list opens (onboarding-redesenho RF-D1, RF-D3).
+            // list opens.
             val isNewItem = item.id == uiState.onboarding.highlightedItemId
             Box(modifier = Modifier.fillMaxSize().onboardingNewItemOutline(isNewItem)) {
                 GridItemContent(
@@ -135,7 +137,7 @@ internal fun MainHomeLayout(
 /**
  * Inert until the tour is over: the overlay takes the touch away from the item (its list, widget or button) and
  * leaves it unconsumed, so the home's own gestures and the coach still see it. The item of the "hold the clock" demo
- * (D-33) is the exception: it takes the hold, under the ghost finger.
+ * is the exception: it takes the hold, under the ghost finger.
  */
 @Composable
 private fun BoxScope.OnboardingItemGuard(itemId: String) {

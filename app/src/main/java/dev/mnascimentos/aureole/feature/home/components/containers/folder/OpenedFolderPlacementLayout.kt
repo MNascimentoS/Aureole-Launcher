@@ -16,7 +16,7 @@ import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.
 import kotlin.math.roundToInt
 
 /**
- * Places the opened folder over the whole home (RF-15, RF-16): measured with at most the room between the status bar
+ * Places the opened folder over the whole home: measured with at most the room between the status bar
  * and the margin above the navigation bar, then opened below [anchorTopPx] when it fits there, or moved up until it
  * does. A grid folder is centered in that room. The list folder sits at the end side, or the start side
  * when [isLeftHanded]; its own padding keeps it off the edge.

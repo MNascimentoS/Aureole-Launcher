@@ -9,7 +9,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
 
-/** Cancelling the favorites task's grid edit keeps the apps list it created, same id, all apps on (RF-13). */
+/** Cancelling the favorites task's grid edit keeps the apps list it created, same id, all apps on. */
 class OnboardingFavoritesCancelTest {
 
     private val clock = LauncherItemState(id = "clock", type = LauncherItemType.CLOCK, col = 0, row = 0, colSpan = 4)

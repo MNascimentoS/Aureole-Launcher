@@ -32,8 +32,8 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 /**
- * In landscape every tall sheet starts 12 dp below the status bar, at rest and expanded (clock-round-14 RF-10, D-07 B,
- * D-08 B), and the preview next to it stays where it is while the sheet scrolls (RF-06, D-04 A).
+ * In landscape every tall sheet starts 12 dp below the status bar, at rest and expanded,
+ * and the preview next to it stays where it is while the sheet scrolls.
  */
 @OptIn(ExperimentalTestApi::class)
 @RunWith(RobolectricTestRunner::class)

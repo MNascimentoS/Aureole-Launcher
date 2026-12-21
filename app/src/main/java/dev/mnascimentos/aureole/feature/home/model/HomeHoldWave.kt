@@ -23,7 +23,7 @@ enum class HomeHoldEnd(val durationMs: Int) {
 }
 
 /**
- * The hold's effect (RF-15, D-29, D-37): the circle that fills around the finger and, once it closes, the waves that
+ * The hold's effect: the circle that fills around the finger and, once it closes, the waves that
  * leave it and take the home. In window coordinates; hidden while [center] is null.
  *
  * @property isStill With the animations off (in the app or in the system): no waves, only the circle and the
@@ -52,12 +52,12 @@ class HomeHoldRing(val isStill: Boolean = false, val isLight: Boolean = false) {
     /** The home, in window coordinates: how far the waves go. Empty where nothing draws them, so there are none. */
     var bounds by mutableStateOf(Rect.Zero)
 
-    /** Where the Customize sheet rests (D-36), and the home it was measured in: another home (rotated) is a guess. */
+    /** Where the Customize sheet rests, and the home it was measured in: another home (rotated) is a guess. */
     private var measuredSheet by mutableStateOf<Pair<Rect, Rect>?>(null)
     val sheet: Rect
         get() = measuredSheet?.takeIf { (_, home) -> home == bounds }?.first ?: estimatedSheet(bounds)
 
-    /** The hold is under the sheet's edge: the waves stop there, and fill just the sheet (D-36). */
+    /** The hold is under the sheet's edge: the waves stop there, and fill just the sheet. */
     val isUnderSheet: Boolean
         get() = center?.let { sheet.contains(it) } == true
 
@@ -65,7 +65,7 @@ class HomeHoldRing(val isStill: Boolean = false, val isLight: Boolean = false) {
     val limit: Rect
         get() = if (isUnderSheet) sheet else bounds
 
-    /** The waves became the Customize sheet (D-36), which now draws them; null until it takes them. */
+    /** The waves became the Customize sheet, which now draws them; null until it takes them. */
     var flood by mutableStateOf<HomeFlood?>(null)
         private set
 
@@ -73,7 +73,7 @@ class HomeHoldRing(val isStill: Boolean = false, val isLight: Boolean = false) {
     val hasWaves: Boolean
         get() = !isStill && !bounds.isEmpty && center != null && end == HomeHoldEnd.CLOSED
 
-    /** The waves are on their way to the Customize: the home steps back under them (D-32), before any blur. */
+    /** The waves are on their way to the Customize: the home steps back under them, before any blur. */
     val isTakingHome: Boolean
         get() = hasWaves && endFraction == 0f
 
@@ -89,7 +89,7 @@ class HomeHoldRing(val isStill: Boolean = false, val isLight: Boolean = false) {
     val crests: List<HomeHoldCrest>
         get() = if (isLight) HomeHoldMetrics.LIGHT_CRESTS else HomeHoldMetrics.CRESTS
 
-    /** The component the hold marked (D-33), outlined until the circle takes over; null with none. */
+    /** The component the hold marked, outlined until the circle takes over; null with none. */
     var mark by mutableStateOf<HomeHoldMark?>(null)
 
     /** How visible the outline of the marked component is: whole until the circle starts, gone by half of it. */
@@ -211,12 +211,12 @@ class HomeHoldFront(
 /** One crest behind the front: how far, how visible and how thick. */
 class HomeHoldCrest(val offset: Dp, val alpha: Float, val stroke: Dp)
 
-/** Sizes of the hold with no design-system token (RF-15, D-29). */
+/** Sizes of the hold with no design-system token. */
 object HomeHoldMetrics {
     /** A marked component shrinks a little under the finger. */
     const val MARKED_SCALE = 0.97f
 
-    /** The outline of the marked component (D-33): how far outside it and how thick; as round as it is (D-41). */
+    /** The outline of the marked component: how far outside it and how thick; as round as it is. */
     val MARK_OUTSET = 6.dp
     val MARK_STROKE = 2.dp
     const val MARK_FADE_MS = 140

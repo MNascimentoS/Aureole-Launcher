@@ -30,7 +30,7 @@ fun selectedClockColorTile(
 
 /**
  * Tiles of the grid of the clock's color page, in order: "Theme", "Current" when the saved color is in no palette,
- * and every palette, the same on both pages (clock-round-10-2 RF-14); the card's "None" is drawn above the grid.
+ * and every palette, the same on both pages; the card's "None" is drawn above the grid.
  */
 fun clockColorTiles(
     saved: ThemeColorRef?,

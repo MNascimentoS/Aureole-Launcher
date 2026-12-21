@@ -31,7 +31,7 @@ fun ClockContainer(
 ) {
     val clockConfig = uiState.clockConfigOf(clockId)
     val density = LocalDensity.current
-    // The editor preview draws this clock at the size it has here (RF-B5).
+    // The editor preview draws this clock at the size it has here.
     Box(
         modifier = modifier.onSizeChanged { size ->
             actions.onClockMeasured(clockId, with(density) { size.toSize().toDpSize() })

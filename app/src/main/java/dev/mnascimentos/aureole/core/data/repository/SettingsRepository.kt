@@ -54,7 +54,7 @@ class SettingsRepository(
         get() = prefs.getBoolean(KEY_CONTAINER_EXPAND_CELL, false)
         set(value) = prefs.edit { putBoolean(KEY_CONTAINER_EXPAND_CELL, value) }
 
-    /** Whether the settings clock look has a card: a card color is saved (null is "None", RF-E2). */
+    /** Whether the settings clock look has a card: a card color is saved (null is "None"). */
     var isClockBackgroundEnabled: Boolean
         get() = clockBackgroundColorRef != null || clockBackgroundColor != 0
         set(value) = setClockCard(value)
@@ -181,7 +181,7 @@ class SettingsRepository(
         get() = prefs.getBoolean(KEY_DISABLE_ALPHABET_SCRUBBER, false)
         set(value) = prefs.edit { putBoolean(KEY_DISABLE_ALPHABET_SCRUBBER, value) }
 
-    /** Swiping down on the home opens the notification shade; on by default, also for updates (D-02). */
+    /** Swiping down on the home opens the notification shade; on by default, also for updates. */
     var isSwipeDownNotificationsEnabled: Boolean
         get() = prefs.getBoolean(KEY_SWIPE_DOWN_NOTIFICATIONS, DEFAULT_SWIPE_DOWN_NOTIFICATIONS)
         set(value) = prefs.edit { putBoolean(KEY_SWIPE_DOWN_NOTIFICATIONS, value) }
@@ -254,12 +254,12 @@ class SettingsRepository(
         get() = prefs.getString(KEY_CUSTOM_WALLPAPER_PATH, null)
         set(value) = prefs.edit { putString(KEY_CUSTOM_WALLPAPER_PATH, value) }
 
-    /** "Also use on lock screen" (RF-13); off until the user turns it on. */
+    /** "Also use on lock screen"; off until the user turns it on. */
     var applyToLockScreen: Boolean
         get() = prefs.getBoolean(KEY_APPLY_TO_LOCK_SCREEN, false)
         set(value) = prefs.edit { putBoolean(KEY_APPLY_TO_LOCK_SCREEN, value) }
 
-    /** Whether the one-time warning about the lock screen image (RF-15) was already shown. */
+    /** Whether the one-time warning about the lock screen image was already shown. */
     var isLockScreenNoticeSeen: Boolean
         get() = prefs.getBoolean(KEY_LOCK_SCREEN_NOTICE_SEEN, false)
         set(value) = prefs.edit { putBoolean(KEY_LOCK_SCREEN_NOTICE_SEEN, value) }
@@ -268,7 +268,7 @@ class SettingsRepository(
         get() = prefs.getString(KEY_WALLPAPER_SCALE_TYPE, "Crop") ?: "Crop"
         set(value) = prefs.edit { putString(KEY_WALLPAPER_SCALE_TYPE, value) }
 
-    /** How the custom photo is framed, dimmed and blurred; absent means the classic look (RF-11). */
+    /** How the custom photo is framed, dimmed and blurred; absent means the classic look. */
     var wallpaperAdjustments: WallpaperAdjustments
         get() = WallpaperAdjustments.fromJson(prefs.getString(KEY_WALLPAPER_ADJUSTMENTS, null))
         set(value) = prefs.edit {
@@ -281,7 +281,7 @@ class SettingsRepository(
         }
 
     /**
-     * Makes the blurred copy of the photo on Android 9-11 right after the editor saves (RF-09), so the home finds it
+     * Makes the blurred copy of the photo on Android 9-11 right after the editor saves, so the home finds it
      * ready. Same radius as the home draws it with: the saved blur in px of this screen. Nothing to do on Android 12+,
      * which blurs live, or without a photo or a blur. Runs on the caller's thread: call it off the main one.
      */

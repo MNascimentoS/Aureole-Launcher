@@ -20,7 +20,7 @@ internal fun HomeViewModel.editClock(change: (ClockConfig) -> ClockConfig) {
 
 /**
  * Saves [config] as the look of the clock [clockId] (null: the clock look of the settings). Also used by the undo of
- * the editor, which runs after the editor closed (RF-D7).
+ * the editor, which runs after the editor closed.
  */
 internal fun HomeViewModel.saveClockConfig(clockId: String?, config: ClockConfig) {
     if (clockId == null) {

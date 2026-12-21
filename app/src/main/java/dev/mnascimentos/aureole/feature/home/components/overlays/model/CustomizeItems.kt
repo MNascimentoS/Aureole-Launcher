@@ -10,25 +10,25 @@ import dev.mnascimentos.aureole.feature.settings.model.AreaSheetFrame
 import dev.mnascimentos.aureole.feature.settings.model.SettingsArea
 import dev.mnascimentos.aureole.feature.settings.model.SettingsAreaRequest
 
-/** Columns of the grid on the "Add widgets" screen (RF-03). */
+/** Columns of the grid on the "Add widgets" screen. */
 const val CUSTOMIZE_ADD_COLUMNS = 2
 
-/** The groups of the "Add widgets" screen, in order, each with its sublabel (RF-03, D-16 B). */
+/** The groups of the "Add widgets" screen, in order, each with its sublabel. */
 enum class CustomizeAddGroup(@StringRes val labelRes: Int) {
     CLOCKS_AND_SYSTEM(R.string.home_customize_group_clocks_system),
     APPS_AND_FOLDERS(R.string.home_customize_group_apps_folders)
 }
 
 /**
- * What the "Add widgets" screen can put on the home, in the order of the grid (RF-03, D-16 B: today's items and
+ * What the "Add widgets" screen can put on the home, in the order of the grid (today's items and
  * names, no new type).
  *
  * @property labelRes Name on the card.
  * @property descriptionRes Short description under the name.
  * @property type Grid item type this entry adds. "App widgets" opens the widget picker first and adds its group with
- * the widget picked (widgets-refactor RF-01, RF-02).
+ * the widget picked.
  * @property group The group of the screen the card is in.
- * @property sheetTextRes The sentence of its action sheet: what it does and what can change later (RF-18).
+ * @property sheetTextRes The sentence of its action sheet: what it does and what can change later.
  */
 enum class CustomizeAddItem(
     @StringRes val labelRes: Int,
@@ -80,6 +80,12 @@ enum class CustomizeAddItem(
         R.string.home_customize_item_widgets_sheet
     );
 
+    /**
+     * Whether the item flies from the Widget hub to its cell on the home: only the one that opens no editor of its own
+     * over the home as it enters; the others arrive under the editor that opens.
+     */
+    val takesOff: Boolean get() = this == APPS_LIST
+
     companion object {
         /** The items of [group], split into grid rows of [CUSTOMIZE_ADD_COLUMNS]. */
         fun rowsOf(group: CustomizeAddGroup): List<List<CustomizeAddItem>> =
@@ -88,7 +94,7 @@ enum class CustomizeAddItem(
 }
 
 /**
- * The rows of the Customize sheet, in order (RF-01, print 32).
+ * The rows of the Customize sheet, in order (print 32).
  *
  * @property labelRes Name of the row.
  * @property descriptionRes One-line description under the name.
@@ -108,7 +114,7 @@ enum class CustomizePage {
     BEHAVIOR,
     ADD_WIDGETS;
 
-    /** The area of the settings this page shows (D-25, D-43); null for the pages of the Customize itself. */
+    /** The area of the settings this page shows; null for the pages of the Customize itself. */
     val settingsArea: SettingsArea?
         get() = when (this) {
             APPEARANCE -> SettingsArea.APPEARANCE
@@ -120,11 +126,11 @@ enum class CustomizePage {
 /**
  * What the Customize sheet needs from its host: visibility, how to hide it and the pages it can open.
  *
- * @property showcaseProgress The showcase countdown (0 to 1) when the sheet is only shown (RF-01); null otherwise.
- * @property ring The home's hold, whose waves become the sheet (D-36); null with no home behind.
+ * @property showcaseProgress The showcase countdown (0 to 1) when the sheet is only shown; null otherwise.
+ * @property ring The home's hold, whose waves become the sheet; null with no home behind.
  * @property isFlooding The sheet is opening from those waves.
- * @property frame Where an area of the settings puts its page, which slides in inside this sheet (D-50).
- * @property onOpenSettings Opens the Aureole settings, which grow out of this sheet (D-54).
+ * @property frame Where an area of the settings puts its page, which slides in inside this sheet.
+ * @property onOpenSettings Opens the Aureole settings, which grow out of this sheet.
  */
 data class CustomizeOverlayParams(
     val isVisible: Boolean,
@@ -138,11 +144,11 @@ data class CustomizeOverlayParams(
 )
 
 /**
- * What an area of the settings in the Customize gets from the sheet (RF-02, D-25, D-43).
+ * What an area of the settings in the Customize gets from the sheet.
  *
  * @property area The area to show.
  * @property isOpen It is in front (the row was tapped and it was not closed yet).
- * @property frame The Customize sheet, which shows the area as one of its pages (D-50).
+ * @property frame The Customize sheet, which shows the area as one of its pages.
  * @property onClosed The area was left: back to the rows of the Customize.
  * @property onKeepAlive True while an Undo is offered, so the area stays composed after it closes.
  */
@@ -158,17 +164,19 @@ data class CustomizeSettingsRequest(
 }
 
 /**
- * How the Customize opens (RF-09, RF-11).
+ * How the Customize opens.
  *
  * @property isShowcase The onboarding's showcase: shown only, nothing responds, and it closes itself.
  * @property initialPage The page in front when it opens (screenshot tests).
  * @property initialAddItem The action sheet open on the "Add widgets" screen when it opens (screenshot tests).
+ * @property addWidgets The widget hub as given, in place of the one made from the home's state (screenshot tests).
  * @property settings Draws the area of the settings in their place (tests and screenshot tests); null for the real
- * one, on the settings view model (D-25).
+ * one, on the settings view model.
  */
 data class CustomizeSheetOptions(
     val isShowcase: Boolean = false,
     val initialPage: CustomizePage = CustomizePage.MAIN,
     val initialAddItem: CustomizeAddItem? = null,
+    val addWidgets: AddWidgetsOptions? = null,
     val settings: (@Composable (CustomizeSettingsRequest) -> Unit)? = null
 )

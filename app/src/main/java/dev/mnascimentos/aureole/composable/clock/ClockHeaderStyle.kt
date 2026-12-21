@@ -37,7 +37,7 @@ internal fun hourOfDay(timeMillis: Long = System.currentTimeMillis()): Int =
 
 /**
  * The greeting the clock shows for the hour of [nowMillis], now by default (the message of a layout with one when no
- * custom text is set); the clock editor shows it as the hint of the message field (clock-round-11 RF-03, D-08 C),
+ * custom text is set); the clock editor shows it as the hint of the message field,
  * with the instant the editor was given, so tests and screenshots do not depend on the hour they run.
  */
 @Composable
@@ -60,7 +60,7 @@ internal fun resolveClockBgColor(
 
 /**
  * The clock has glass only with the glass on and a card: "None" (no card) draws no blur nor tint, on the home and
- * in the editor preview alike (clock-round-10-2 RF-01, RF-02, D-08 A).
+ * in the editor preview alike.
  */
 internal fun hasClockGlass(isHazeEnabled: Boolean, isBackgroundEnabled: Boolean): Boolean =
     isHazeEnabled && isBackgroundEnabled

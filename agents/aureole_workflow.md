@@ -5,17 +5,24 @@ no `AGENTS.md`.
 
 ## 1. Specs (`specs/`, local, fora do git)
 - `specs/` está no `.gitignore`: nunca entra em commit.
-- **Trabalho novo = spec nova com pasta própria** em `specs/<nome-em-kebab-case>/`. Nunca reabrir ou estender uma
-  spec já concluída; um ajuste em algo entregue vira outra spec (ex.: `ajustes-botao-relogio`).
+- **Trabalho novo = spec nova com pasta própria** em `specs/<Nome da Spec>/`. Nunca reabrir ou estender uma
+  spec já concluída; um ajuste em algo entregue vira outra spec.
+- **Nome da pasta:** em palavras, com inicial maiúscula e sem acento, área + o que faz
+  (`Relogio Previa Presa no Topo`). Sem kebab-case, sem "round N" nem número de rodada.
+- **Arquivos com o nome da spec** levam o mesmo nome em kebab-case: `EXECUTAR-RELOGIO-PREVIA-PRESA-NO-TOPO.md`,
+  `prototipo-relogio-previa-presa-no-topo.html`.
+- **Código e guias não citam specs pelo nome:** comentário, KDoc, nome de teste e os guias de `agents/`
+  explicam o porquê por si sós. Única exceção: a tag `@excecao <spec> D-xx` do contrato de screenshots
+  ([`aureole_screenshots.md`](aureole_screenshots.md) §3).
 - Arquivos de uma spec, nesta ordem:
   - `IDEIA.md`: o pedido bruto do Mateus, com prints em `prints/` quando houver.
   - `SPEC.md`: requisitos numerados (`RF-xx` ou `RF-A1`, `RF-B2`...).
   - `PLANO.md`: fases, arquivos por fase e mensagem de commit de cada fase.
   - `DECISOES.md`: perguntas abertas (formato abaixo).
   - `PROGRESSO.md`: tabela de fases e "Ficou faltando".
-  - `EXECUTAR-<NOME>.md`: prompt pronto para colar no Claude Code.
-  - Opcionais: protótipo `prototipo-<spec>.html` (só dados, no kit: [`aureole_prototipo.md`](aureole_prototipo.md))
-    e `codigo/` com código escrito e testado fora do repo.
+  - `EXECUTAR-<NOME-DA-SPEC>.md`: prompt pronto para colar no Claude Code.
+  - Opcionais: protótipo `prototipo-<nome-da-spec>.html` (só dados, no kit:
+    [`aureole_prototipo.md`](aureole_prototipo.md)) e `codigo/` com código escrito e testado fora do repo.
 - O estado de todas as specs fica em [`specs/index.md`](../specs/index.md).
 - Spec nova entra no `specs/index.md`; se o agente da spec não puder escrever no arquivo, avisa o dono.
 - Formato que o painel do TeuSpecs lê no `PLANO.md`: cada fase é `## Fase N: título (Modelo)`, logo abaixo
@@ -34,8 +41,8 @@ resposta: A (dono) | A (padrão proposto) | A (padrão conservador, registrado p
 ```
 - "(dono)" = decidido pelo Mateus. "Padrão proposto" pode ser trocado por ele antes da fase que trava.
 - Dúvida nova durante a execução: registrar como D-nova, seguir a opção mais conservadora e continuar.
-- **Exceção a uma regra de `agents/` só vale registrada numa decisão**, citando a regra (ex.: `jogo-secreto` D-06,
-  popup central em vez de bottom sheet).
+- **Exceção a uma regra de `agents/` só vale registrada numa decisão**, citando a regra (ex.: o popup central do
+  recorde do jogo secreto, em vez de bottom sheet).
 - Decisão que vira regra para o projeto todo sobe para o guia certo em `agents/`.
 
 ## 3. Execução por fases

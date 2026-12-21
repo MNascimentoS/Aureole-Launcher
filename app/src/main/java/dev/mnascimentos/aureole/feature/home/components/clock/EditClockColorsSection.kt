@@ -24,9 +24,9 @@ import dev.mnascimentos.aureole.feature.home.components.clock.model.selectedCloc
 import dev.mnascimentos.aureole.feature.home.model.MainUiState
 
 /**
- * Colors tab of the clock (RF-E1, RF-E2): the "Text color" and "Card color" rows, always both, each with a dot of
+ * Colors tab of the clock: the "Text color" and "Card color" rows, always both, each with a dot of
  * the current color and its name. A clock without card shows "None" with a dashed, crossed out dot. A row opens the
- * color page inside the same sheet ([onOpenColorPicker], RF-E4).
+ * color page inside the same sheet ([onOpenColorPicker]).
  */
 @Composable
 internal fun EditClockColorsSection(

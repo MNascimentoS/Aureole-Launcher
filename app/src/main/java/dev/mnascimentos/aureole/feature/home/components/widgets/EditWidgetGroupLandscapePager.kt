@@ -30,7 +30,7 @@ import dev.mnascimentos.aureole.feature.home.components.widgets.model.widgetCard
 import dev.mnascimentos.aureole.feature.home.components.widgets.model.widgetPagerPages
 
 /**
- * The widget stack preview in landscape (RF-11): one widget per page, whole and centered, with no neighbor cut at
+ * The widget stack preview in landscape: one widget per page, whole and centered, with no neighbor cut at
  * the side; it changes only sideways (swipe or the "Move" arrows, which select the widget and turn the page to
  * it), with the position dots below. The add card is the last page. Settling on a widget selects it.
  */
@@ -82,7 +82,7 @@ internal fun EditWidgetGroupLandscapePager(
     }
 }
 
-/** A widget page: the card, current like on the home, with its ‹ › and place (RF-05), and its ✕ at the top corner. */
+/** A widget page: the card, current like on the home, with its ‹ › and place, and its ✕ at the top corner. */
 @Composable
 private fun WidgetPagerCard(widgetId: Int, size: DpSize, params: EditWidgetCarouselParams) {
     Box {

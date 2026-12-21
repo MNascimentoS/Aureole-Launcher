@@ -45,7 +45,7 @@ fun QuickButtonSettingsBottomSheet(
         params = MenuSheetParams(
             titleIcon = { m -> AureoleDS.icons.Click(modifier = m, tint = AureoleDS.colors.onSurfaceMedium) },
             onSettingsClick = { actions.onSettingsClick() },
-            // Item editors have no logo on the title line (RF-05b); the handle still opens the settings.
+            // Item editors have no logo on the title line; the handle still opens the settings.
             showHeaderAction = false
         )
     ) { dismiss ->

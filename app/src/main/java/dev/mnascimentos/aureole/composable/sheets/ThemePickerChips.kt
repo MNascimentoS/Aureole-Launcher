@@ -181,7 +181,7 @@ private fun FontChipSample(family: FontFamily?, look: FontChipLook) {
 }
 
 /**
- * Font name in the font itself, bold with the sample when [look] asks (clock-round-10 RF-04); right-aligned in the
+ * Font name in the font itself, bold with the sample when [look] asks; right-aligned in the
  * left-handed mode, where the chip is mirrored.
  */
 @Composable

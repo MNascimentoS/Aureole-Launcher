@@ -137,8 +137,13 @@ jacoco {
 // A hung test (e.g. runBlocking deadlock on the Robolectric main thread) fails the task instead of stalling the build.
 val testTaskTimeoutMinutes = 10L
 
+// The screenshot tasks render every reference in one worker, which holds on to the images: about 180 of them no
+// longer fit the default 512 MB heap.
+val screenshotTestHeap = "1g"
+
 tasks.withType<Test>().configureEach {
     timeout.set(Duration.ofMinutes(testTaskTimeoutMinutes))
+    if (name.contains("ScreenshotTest")) maxHeapSize = screenshotTestHeap
     configure<JacocoTaskExtension> {
         isIncludeNoLocationClasses = true
         excludes = listOf("jdk.internal.*")

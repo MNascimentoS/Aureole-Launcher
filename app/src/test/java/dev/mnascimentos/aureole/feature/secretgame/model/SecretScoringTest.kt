@@ -7,7 +7,7 @@ import org.junit.Test
 import kotlin.random.Random
 import dev.mnascimentos.aureole.feature.secretgame.model.SecretGameTuning as T
 
-/** RF-01: o rosto pontua no passo em que o centro dele cruza o centro da nave, uma vez só. */
+/** O rosto pontua no passo em que o centro dele cruza o centro da nave, uma vez só. */
 class SecretScoringTest {
     private val layout = SecretGameLayout(aspect = 2.144f, logoX = 0.5f, logoY = 0.425f, logoWidth = 0.33f)
     private val playing = SecretGameState(layout, phase = SecretGamePhase.PLAY, spawnCooldownMs = BIG)

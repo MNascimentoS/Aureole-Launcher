@@ -4,7 +4,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
 
-/** The three tips of the first group (grupo-apps-pastas RF-F1, RF-F2, D-07). */
+/** The three tips of the first group. */
 class GroupTipFlowTest {
 
     private var finished = 0

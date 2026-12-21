@@ -4,7 +4,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
 /**
- * What a tip card shows (grupo-apps-pastas RF-F2): its [step] of [stepCount], [title], [text] and, when there is one,
+ * What a tip card shows: its [step] of [stepCount], [title], [text] and, when there is one,
  * the [actionLabel] of its button ([onAction]). [onSkip] ends every tip ("Skip tips").
  */
 data class TipCardContent(
@@ -24,7 +24,7 @@ object TipCardMetrics {
     val StepWidth: Dp = 8.dp
     val StepHeight: Dp = 4.dp
 
-    /** One beat of the ring around the target (RF-F3). */
+    /** One beat of the ring around the target. */
     const val PULSE_MS = 1600
 
     /** Ring opacity at the start of each beat; it fades to 0. */

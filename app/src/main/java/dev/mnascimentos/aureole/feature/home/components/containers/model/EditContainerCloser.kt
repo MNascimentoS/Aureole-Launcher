@@ -30,7 +30,7 @@ class EditContainerCloser(
 
 /**
  * Opens the editor for [panelId]; the counter changes on every open so a stale editor is always recreated. [isNew]
- * for a group just added from "Add component" (RF-A4).
+ * for a group just added from "Add component".
  */
 fun MainUiState.withEditContainerOpened(panelId: String, isNew: Boolean = false): MainUiState = copy(
     editingContainerId = panelId,
@@ -47,6 +47,6 @@ fun MainUiState.withEditContainerClosed(panelId: String?): MainUiState =
         copy(isEditContainerDialogVisible = false, editingContainerId = null, editingContainerIsNew = false)
     }
 
-/** [this] state with the group [panelId] measured on the home at [size] (RF-B3). */
+/** [this] state with the group [panelId] measured on the home at [size]. */
 fun MainUiState.withContainerSize(panelId: String, size: DpSize): MainUiState =
     copy(containerSizes = containerSizes + (panelId to size))

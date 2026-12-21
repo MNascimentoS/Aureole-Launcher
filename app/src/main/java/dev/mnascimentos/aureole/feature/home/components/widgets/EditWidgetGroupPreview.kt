@@ -78,7 +78,7 @@ fun EditWidgetGroupCarousel(
     params: EditWidgetCarouselParams,
     modifier: Modifier = Modifier
 ) {
-    // In landscape the preview is a column beside the sheet: one whole widget at a time (RF-11).
+    // In landscape the preview is a column beside the sheet: one whole widget at a time.
     if (LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE) {
         EditWidgetGroupLandscapePager(params = params, modifier = modifier)
         return
@@ -132,7 +132,7 @@ fun EditWidgetGroupCarousel(
 }
 
 /**
- * A card of the stack; the current one also shows the ‹ › and its place (widgets-refactor RF-05, D-04 F) when the
+ * A card of the stack; the current one also shows the ‹ › and its place when the
  * stack has more than one widget. TalkBack moves any card with the "Move left/right" actions of its slot.
  */
 @Composable
@@ -211,7 +211,7 @@ internal fun WidgetPreviewCard(
         contentAlignment = Alignment.Center
     ) {
         if (appWidgetHost != null) {
-            // As on the home: the card's size goes to the provider (widgets-refactor RF-07).
+            // As on the home: the card's size goes to the provider.
             SizedWidgetView(widgetId = widgetId, appWidgetHost = appWidgetHost)
             TouchShield()
         } else {

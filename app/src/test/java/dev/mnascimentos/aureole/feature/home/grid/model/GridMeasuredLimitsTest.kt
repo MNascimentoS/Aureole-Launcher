@@ -10,7 +10,7 @@ import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** RF-12: the measure of the grid only fits the items to the limits, it never decides the orientation. */
+/** The measure of the grid only fits the items to the limits, it never decides the orientation. */
 class GridMeasuredLimitsTest {
 
     private val portrait = listOf(LauncherItemState(id = "p", type = LauncherItemType.CLOCK, colSpan = 4, rowSpan = 2))

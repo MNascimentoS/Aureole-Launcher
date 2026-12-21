@@ -33,9 +33,9 @@ import dev.mnascimentos.aureole.core.designsystem.theme.AureoleLauncherTheme
 import dev.mnascimentos.aureole.core.designsystem.utils.AureolePreview
 
 /**
- * A guided tip at the top of a sheet's content (grupo-apps-pastas RF-F2): the step marks (the current one wider),
+ * A guided tip at the top of a sheet's content: the step marks (the current one wider),
  * "Skip tips" at the end, the title, the text and, when there is one, a white pill button. TalkBack announces it as
- * a region ("Tip 1 of 3") when it shows (RF-F5).
+ * a region ("Tip 1 of 3") when it shows.
  */
 @Composable
 fun AureoleTipCard(content: TipCardContent, modifier: Modifier = Modifier) {

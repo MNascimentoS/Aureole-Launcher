@@ -33,7 +33,7 @@ import java.util.Locale
 /**
  * Every font of the catalog and the launcher font, with and without bold, in Small, Medium and Large, in 12 h and
  * 24 h: the time and the date the card draws fit its width, measured with the paint that draws them, and are laid
- * out at the view's width (no horizontal scroll offset), so nothing is cut (clock-round-13 RF-05, RF-06). Native
+ * out at the view's width (no horizontal scroll offset), so nothing is cut. Native
  * graphics, so the real font files are measured.
  */
 @RunWith(RobolectricTestRunner::class)

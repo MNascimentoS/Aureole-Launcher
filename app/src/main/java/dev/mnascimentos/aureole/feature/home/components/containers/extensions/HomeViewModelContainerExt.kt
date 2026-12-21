@@ -16,6 +16,7 @@ import dev.mnascimentos.aureole.feature.home.extensions.showUndo
 import dev.mnascimentos.aureole.feature.home.grid.extensions.containerIds
 import dev.mnascimentos.aureole.feature.home.grid.extensions.deleteGridItem
 import dev.mnascimentos.aureole.feature.home.grid.extensions.missingContainerIds
+import dev.mnascimentos.aureole.feature.home.grid.extensions.showContainerNotAdded
 import kotlinx.coroutines.launch
 
 fun HomeViewModel.loadContainers() {
@@ -34,7 +35,7 @@ fun HomeViewModel.loadContainers() {
 
 /**
  * Makes sure the container [id] exists, with the initial values: position and expand cell come from the settings
- * (they only seed a new container), and every new container starts without a background (D-19).
+ * (they only seed a new container), and every new container starts without a background.
  */
 internal suspend fun HomeViewModel.ensureContainer(id: String): ContainerModel =
     containerRepository.ensureContainerExists(
@@ -98,16 +99,19 @@ fun HomeViewModel.closeEditContainerDialog(panelId: String? = null) {
 }
 
 /**
- * Saves the group closed in the editor, or any change to it, and offers what fits (RF-B7, RF-B8): "Group updated"
+ * Saves the group closed in the editor, or any change to it, and offers what fits: "Group updated"
  * with an Undo that puts back how it was, "Group added to the home" with an Undo that removes a group just added, or,
- * for a group just added and closed empty, takes it off the grid with no snackbar (D-11).
+ * for a group just added and closed empty, takes it off the grid and says it was not added, with "Try again".
+ * A new group inside a scrolling group has no cell of its own: it leaves with no notice.
  */
 fun HomeViewModel.saveContainerModel(panel: ContainerModel) {
     val state = uiState.value
     val isNew = state.editingContainerIsNew && state.editingContainerId == panel.id
     val outcome = groupCloseOutcome(previous = state.containers[panel.id], saved = panel, isNew = isNew)
     if (outcome == GroupCloseOutcome.DiscardedEmpty) {
+        val item = state.gridItems.find { it.id == panel.id }
         discardContainer(panel.id)
+        item?.let { showContainerNotAdded(it) }
         return
     }
     confirmContainerTaskOnSave(hasItems = panel.items.isNotEmpty())

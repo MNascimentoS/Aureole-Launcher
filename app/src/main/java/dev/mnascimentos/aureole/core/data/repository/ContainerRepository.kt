@@ -43,7 +43,7 @@ class ContainerRepository(
 
     /**
      * The group [panelId], created with the initial values when it does not exist yet: it starts with no background
-     * and its items with the theme item background (D-12, D-19).
+     * and its items with the theme item background.
      */
     suspend fun ensureContainerExists(
         panelId: String,
@@ -76,7 +76,8 @@ class ContainerRepository(
         val itemEntities = itemMapper.buildItemEntities(panel)
 
         panel.folders.forEach { folder ->
-            val folderWithPanelId = folder.copy(panelId = panel.id, displayAsGrid = panel.isGridFolderEnabled)
+            // Each folder keeps how it shows closed: it is the folder's own choice now, not the group's.
+            val folderWithPanelId = folder.copy(panelId = panel.id)
             folderDao.insertFolder(folderWithPanelId)
         }
 

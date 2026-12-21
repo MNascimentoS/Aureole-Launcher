@@ -25,7 +25,7 @@ fun HomeScreenFolderOverlays(
     CreateFolderOverlay(
         isVisible = uiState.isCreateFolderDialogVisible,
         onCloseFolder = { actions.onFolderIntent(FolderViewIntent.CloseFolder) },
-        // "Create and pick apps" (pasta-form RF-11): the new folder opens with its app picker.
+        // "Create and pick apps": the new folder opens with its app picker.
         onSubmit = { details -> actions.onFolderIntent(FolderViewIntent.SubmitFolderName(details, pickApps = true)) }
     )
 

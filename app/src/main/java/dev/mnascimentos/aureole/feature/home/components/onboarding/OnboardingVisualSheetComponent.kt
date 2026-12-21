@@ -45,11 +45,11 @@ import dev.mnascimentos.aureole.feature.home.components.onboarding.model.VisualC
 import dev.mnascimentos.aureole.feature.home.components.onboarding.model.tabLabelRes
 
 /**
- * The Visual step (onboarding-redesenho RF-C1, D-05): one sheet with the tabs Palette | Font fixed at the bottom
- * and no button. The mini-home above shows the real time and date, written as the user's clock writes them (D-06).
+ * The Visual step: one sheet with the tabs Palette | Font fixed at the bottom
+ * and no button. The mini-home above shows the real time and date, written as the user's clock writes them.
  * A tap repaints the mini-home and the sheet at once; closing the sheet, whichever way, saves what was tapped and
- * completes the step ([OnboardingActions.onCloseVisual]). Under the palettes sits the "Themed icons" switch
- * (themed-icons RF-06). [picker] is the tab it opens on; null shows nothing.
+ * completes the step ([OnboardingActions.onCloseVisual]). Under the palettes sits the "Themed icons" switch.
+ * [picker] is the tab it opens on; null shows nothing.
  */
 @Composable
 fun OnboardingVisualSheetComponent(
@@ -98,8 +98,7 @@ fun OnboardingVisualSheetComponent(
                 AppearancePicker.PALETTE -> PalettePickerGrid(
                     shownName = pending.palette?.name?.basePaletteName() ?: selection.paletteName.basePaletteName(),
                     onSelect = { pending = pending.copy(palette = it) },
-                    // Under the palettes, always in sight: the themed icons follow the palette picked here
-                    // (themed-icons RF-06, D-02).
+                    // Under the palettes, always in sight: the themed icons follow the palette picked here.
                     footer = { ThemedIconsSwitch(checked = showsThemedIcons, onCheckedChange = { themedIcons = it }) },
                     fadesEdges = true
                 )

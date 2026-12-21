@@ -63,7 +63,7 @@ private fun PadraoScreenshotTest() {
  * Grupo de widgets.
  *
  * Editor "Widgets" com três widgets: o card atual com ‹ › e "1 of 3", o "+" no fim, a linha de
- * mover e o encaixe do widget selecionado (widgets-refactor RF-05, RF-07, RF-08).
+ * mover e o encaixe do widget selecionado.
  *
  * @en Widget group
  */
@@ -98,8 +98,7 @@ private fun GrupoScreenshotTest() = HomeBehindCase(createSampleHomeData().uiStat
 /**
  * Grupo com um widget.
  *
- * Grupo recém-criado pelo "Widgets": um widget, sem setas no card e com os dots desligados (widgets-refactor RF-02,
- * RF-04).
+ * Grupo recém-criado pelo "Widgets": um widget, sem setas no card e com os dots desligados.
  *
  * @en Group with one widget
  */

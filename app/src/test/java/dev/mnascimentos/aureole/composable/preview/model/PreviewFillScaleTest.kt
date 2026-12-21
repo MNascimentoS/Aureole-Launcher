@@ -3,7 +3,7 @@ package dev.mnascimentos.aureole.composable.preview.model
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
-/** The editor preview grows to its column next to the sheet, and keeps the real size above it (clock-round-13). */
+/** The editor preview grows to its column next to the sheet, and keeps the real size above it. */
 class PreviewFillScaleTest {
 
     @Test
@@ -18,7 +18,7 @@ class PreviewFillScaleTest {
     }
 
     @Test
-    fun `the preview never grows past one and a half times its size on the home (D-15)`() {
+    fun `the preview never grows past one and a half times its size on the home`() {
         // The text of a clock without a card (print 21) would take the whole column and look oversized.
         assertEquals(PREVIEW_MAX_GROWTH, previewFillScale(166f, 60f, 402f, 380f), DELTA)
         assertEquals(PREVIEW_MAX_GROWTH, previewFillScale(100f, 100f, 300f, Float.POSITIVE_INFINITY), DELTA)

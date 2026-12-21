@@ -6,8 +6,8 @@ import dev.mnascimentos.aureole.feature.settings.model.lockScreenErrorOf
 import kotlinx.coroutines.launch
 
 /**
- * Puts the background just saved on the lock screen (RF-14), when the option is on. With [undo] it brings back the
- * image applied before instead (RF-17). Runs in the background; a failure shows "Couldn't change the lock screen"
+ * Puts the background just saved on the lock screen, when the option is on. With [undo] it brings back the
+ * image applied before instead. Runs in the background; a failure shows "Couldn't change the lock screen"
  * and the home carries on as it is.
  */
 internal fun SettingsViewModel.applyLockScreen(undo: Boolean = false) {
@@ -19,7 +19,7 @@ internal fun SettingsViewModel.applyLockScreen(undo: Boolean = false) {
     }
 }
 
-/** "Also use on lock screen" turned on (RF-13): remembers the warning was seen and applies the background now. */
+/** "Also use on lock screen" turned on: remembers the warning was seen and applies the background now. */
 fun SettingsViewModel.turnLockScreenOn() {
     if (!settingsRepository.lockScreen.canSet()) return
     settingsRepository.applyToLockScreen = true
@@ -29,7 +29,7 @@ fun SettingsViewModel.turnLockScreenOn() {
 }
 
 /**
- * Turned off (RF-16): the lock screen stays as it is, or goes back to the system wallpaper when [restoreSystem].
+ * Turned off: the lock screen stays as it is, or goes back to the system wallpaper when [restoreSystem].
  */
 fun SettingsViewModel.turnLockScreenOff(restoreSystem: Boolean) {
     settingsRepository.applyToLockScreen = false

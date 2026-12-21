@@ -9,7 +9,7 @@ import timber.log.Timber
 import kotlin.math.roundToInt
 
 /**
- * The options that tell a provider the size its widget is shown at (widgets-refactor RF-07): the same width and
+ * The options that tell a provider the size its widget is shown at: the same width and
  * height as min and max, and on Android 12+ the exact size in [AppWidgetManager.OPTION_APPWIDGET_SIZES], so it
  * lays itself out for the card it is in.
  */

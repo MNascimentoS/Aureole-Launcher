@@ -18,7 +18,7 @@ fun HomeViewModel.updateClockFontFamily(fontFamily: String) =
 /** Turns the bold of the time on or off; an old saved font is read first, so it keeps its look. */
 fun HomeViewModel.updateClockFontBold(isBold: Boolean) = editClock { it.withMigratedFont().copy(isFontBold = isBold) }
 
-/** Picks the text size of the clock (a `ClockTextSize` key, clock-round-10-2 RF-06). */
+/** Picks the text size of the clock (a `ClockTextSize` key). */
 fun HomeViewModel.updateClockTextSize(textSize: String) = editClock { it.copy(textSize = textSize) }
 
 fun HomeViewModel.updateClockTimeFormat(format: String) = editClock { it.copy(timeFormat = format) }

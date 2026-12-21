@@ -123,7 +123,7 @@ class OnboardingLandscapeLayoutTest {
     }
 
     @Test
-    fun `a portrait widget stack should come empty, with its own id (D-17)`() {
+    fun `a portrait widget stack should come empty, with its own id`() {
         val child = LauncherItemState(id = "calendar", type = LauncherItemType.WIDGET_LIST, widgetId = 7)
         val stack = portraitItem(LauncherItemType.WIDGET_LIST, children = listOf(child))
 

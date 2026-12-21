@@ -67,7 +67,7 @@ internal object OnboardingReducer {
         val wasOnChecklist = previous.onboarding.stage == OnboardingStage.CHECKLIST
         val hasNewTask = wasOnChecklist && !previous.onboarding.completedTasks.containsAll(tasks)
         val withTasks = onboarding.copy(completedTasks = tasks)
-        // The last home step resolved, done or skipped: the list opens on the unlocked extras (D-10).
+        // The last home step resolved, done or skipped: the list opens on the unlocked extras.
         val unlocksExtras = wasOnChecklist && !previous.onboarding.isHomeBuilt && withTasks.isHomeBuilt
         val opens = (hasNewTask || unlocksExtras) && !onboarding.isHomePeeking
         val updated = withTasks.copy(isChecklistExpanded = onboarding.isChecklistExpanded || opens)
@@ -93,7 +93,7 @@ internal object OnboardingReducer {
     }
 
     /**
-     * The "hold the clock" demo (D-33) is over once the editor it leads to is open, or the step it belongs to is
+     * The "hold the clock" demo is over once the editor it leads to is open, or the step it belongs to is
      * gone or covered by the list.
      */
     private fun MainUiState.endingHoldDemo(): MainUiState {

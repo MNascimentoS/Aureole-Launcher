@@ -47,7 +47,7 @@ private val SheetPageEasing = CubicBezierEasing(
 fun <T> sheetPageTween(): TweenSpec<T> = tween(SHEET_PAGE_SLIDE_MS, easing = SheetPageEasing)
 
 /**
- * The slide of a page inside a sheet (the Settings pickers, the clock and group pages; clock-round-11 D-06 A, D-07 B),
+ * The slide of a page inside a sheet (the Settings pickers, the clock and group pages),
  * as the Material shared axis: [isForward] (into a page) the content shifts a little to the left and the new one comes
  * from a little to the right; back, the other way. The old page fades out in the first [SHEET_PAGE_FADE_OUT_MS] and
  * the new one fades in over the rest of [SHEET_PAGE_SLIDE_MS], so the two never sit on each other.
@@ -68,7 +68,7 @@ fun <S> AnimatedContentTransitionScope<S>.sheetPageSlide(isForward: Boolean): Co
     // The content changes size on the same curve and in the same time as the tab bar that shrinks or grows with it
     // (SheetTabBarVisibility), so a sheet that hugs both goes from one height to the other in one curve. With the
     // default size spring, the bar went first and the sheet dipped (or rose) before heading to its new height: the
-    // "jump" when opening and closing a page (clock-round-13 RF-13).
+    // "jump" when opening and closing a page.
     val resize = SizeTransform { _, _ -> sheetPageTween() }
     return (enter togetherWith exit) using resize
 }
@@ -110,7 +110,7 @@ fun <P> SheetPageSwitch(
 
 /**
  * Whether the tab bar of a sheet with pages is shown: it goes with the tabs ([isOnTabs]) and, as they slide, shrinks
- * and fades out (or grows back) in the same [SHEET_PAGE_SLIDE_MS] (clock-round-11 RF-07), so the sheet never jumps.
+ * and fades out (or grows back) in the same [SHEET_PAGE_SLIDE_MS], so the sheet never jumps.
  */
 @Composable
 fun rememberSheetTabBarState(isOnTabs: Boolean): MutableTransitionState<Boolean> =

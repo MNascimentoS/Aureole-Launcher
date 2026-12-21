@@ -48,8 +48,8 @@ import dev.mnascimentos.aureole.feature.home.components.containers.model.GroupTi
 import dev.mnascimentos.aureole.feature.home.components.containers.model.groupItemCount
 
 /**
- * The Items tab (RF-C1, RF-C2): ADD with the three tiles, then IN THE GROUP with the one count of the group and
- * its rows (hold the handle and drag to reorder; TalkBack moves them up or down, RF-C7), or a dashed box when empty.
+ * The Items tab: ADD with the three tiles, then IN THE GROUP with the one count of the group and
+ * its rows (hold the handle and drag to reorder; TalkBack moves them up or down), or a dashed box when empty.
  */
 @Composable
 internal fun ColumnScope.GroupItemsTab(params: GroupItemsTabParams) {
@@ -201,7 +201,7 @@ private fun GroupEmptyBox() {
     }
 }
 
-/** What tapping the row does: opens the folder or quick button editor in place; null for an app (RF-C2). */
+/** What tapping the row does: opens the folder or quick button editor in place; null for an app. */
 private fun groupItemOpener(item: ContainerItemEntity, state: EditContainerState, nav: GroupSheetNav): (() -> Unit)? {
     val folder = state.folders.find { it.id == item.folderId }
     val quickButtonId = item.quickButtonId ?: item.id

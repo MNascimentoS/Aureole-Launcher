@@ -8,6 +8,7 @@ import androidx.compose.animation.SharedTransitionLayout
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.navigationBars
@@ -68,6 +69,7 @@ import dev.mnascimentos.aureole.feature.home.components.overlays.model.Customize
 import dev.mnascimentos.aureole.feature.home.components.overlays.model.isCustomizeShowcase
 import dev.mnascimentos.aureole.feature.home.components.overlays.rememberSwipeDownNested
 import dev.mnascimentos.aureole.feature.home.components.overlays.rememberSwipeUpNested
+import dev.mnascimentos.aureole.feature.home.components.scrubber.model.homeScrubberBottomPadding
 import dev.mnascimentos.aureole.feature.home.components.scrubber.model.isHomeDragAttached
 import dev.mnascimentos.aureole.feature.home.components.widgets.EditWidgetGroupScreen
 import dev.mnascimentos.aureole.feature.home.components.widgets.model.EditWidgetGroupActions
@@ -102,7 +104,7 @@ private fun rememberDrawerDrag(): DrawerDragState {
 fun HomeScreen(
     appWidgetHost: AppWidgetHost?,
     modifier: Modifier = Modifier,
-    // With the animations off the drawer ends a drag at its final state, with no animation (RF-08).
+    // With the animations off the drawer ends a drag at its final state, with no animation.
     drawerDrag: DrawerDragState = rememberDrawerDrag()
 ) {
     val uiState = LocalHomeUiState.current
@@ -114,7 +116,10 @@ fun HomeScreen(
 
     val currentHeightPx = rememberWidgetRowHeightPx(uiState.widgetRowHeight, density)
 
-    var externalTouchY by remember { mutableFloatStateOf(-1f) }
+    // Read by the alphabet alone: a finger moving along the edge must not compose the home or the apps list again.
+    val externalTouchY = remember { mutableFloatStateOf(-1f) }
+    val readExternalTouchY = remember(externalTouchY) { { externalTouchY.floatValue } }
+    val resetExternalTouchY = remember(externalTouchY) { { externalTouchY.floatValue = -1f } }
     var isEdgeScrubbing by remember { mutableStateOf(false) }
     var screenHeightPx by remember { mutableFloatStateOf(0f) }
     var screenWidthPx by remember { mutableFloatStateOf(0f) }
@@ -122,12 +127,13 @@ fun HomeScreen(
     val dragModifier = Modifier.homeDragModifier(
         screenWidthPx = screenWidthPx,
         screenHeightPx = screenHeightPx,
-        onExternalTouchYChange = { externalTouchY = it },
+        onExternalTouchYChange = { externalTouchY.floatValue = it },
         onEdgeScrubChange = { isEdgeScrubbing = it },
         drawerDrag = drawerDrag
     )
 
     val hazeState = LocalHazeState.current ?: rememberHazeState()
+    val isGestureOn = isEdgeScrubbing || actions.gridGestureTracker.isHoldDragging
 
     @OptIn(ExperimentalSharedTransitionApi::class)
     SharedTransitionLayout {
@@ -140,8 +146,9 @@ fun HomeScreen(
                         screenWidthPx = it.size.width.toFloat()
                     }
                     .rememberHomeScreenExclusion(uiState)
-                    // The edge scrub opens the drawer under the finger: keep the gesture alive until it lifts.
-                    .then(if (isHomeDragAttached(uiState.isOverlayActive, isEdgeScrubbing)) dragModifier else Modifier)
+                    // The edge scrub opens the drawer under the finger, and a component dragged out of a hold takes
+                    // the home into edit mode under it: keep the gesture alive until the finger lifts.
+                    .then(if (isHomeDragAttached(uiState.isOverlayActive, isGestureOn)) dragModifier else Modifier)
             ) {
                 HomeScreenBody(
                     HomeScreenBodyConfig(
@@ -152,10 +159,10 @@ fun HomeScreen(
                         favListState = favListState,
                         listState = listState,
                         hazeState = hazeState,
-                        externalTouchY = externalTouchY,
+                        externalTouchY = readExternalTouchY,
                         coroutineScope = coroutineScope,
                         screenHeightPx = screenHeightPx,
-                        onExternalTouchYReset = { externalTouchY = -1f },
+                        onExternalTouchYReset = resetExternalTouchY,
                         drawerDrag = drawerDrag
                     )
                 )
@@ -165,7 +172,7 @@ fun HomeScreen(
     }
 }
 
-/** Home vertical swipes and the alphabet edge scrub (RF-20), for the current hand and screen size. */
+/** Home vertical swipes and the alphabet edge scrub, for the current hand and screen size. */
 @Composable
 private fun Modifier.homeDragModifier(
     screenWidthPx: Float,
@@ -182,7 +189,7 @@ private fun Modifier.homeDragModifier(
     val haptics = LocalHapticFeedback.current
     val down = rememberSwipeDownNested(uiState, actions)
     val up = rememberSwipeUpNested(uiState, actions)
-    // A swipe that is off installs nothing: the home and what is on it keep every touch (RF-02).
+    // A swipe that is off installs nothing: the home and what is on it keep every touch.
     val nested = this.then(down.modifier).then(up.modifier)
     return nested.homeDragGestures(
         HomeDragParams(
@@ -193,6 +200,9 @@ private fun Modifier.homeDragModifier(
             screenWidthPx = screenWidthPx,
             isAllAppsDrawerOpen = uiState.isAllAppsDrawerOpen,
             density = density,
+            scrubberBottomPadding = homeScrubberBottomPadding(
+                WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+            ),
             isSwipeDownEnabled = down.canOpen,
             isSwipeUpEnabled = up.canOpen,
             onAllAppsDrawerOpen = actions.onAllAppsDrawerOpen,
@@ -223,7 +233,7 @@ private fun rememberWidgetRowHeightPx(height: Dp, density: Density): Float {
 @Composable
 private fun BoxScope.HomeUndoSnackbar(uiState: MainUiState, actions: HomeScreenActions) {
     AureoleUndoSnackbar(
-        // During the onboarding its layer draws the offer above itself (the preset's undo, RF-F5).
+        // During the onboarding its layer draws the offer above itself (the preset's undo).
         state = uiState.undoSnackbar.takeIf { uiState.onboarding.stage == OnboardingStage.COMPLETED },
         isLeftHanded = uiState.isLeftHandedMode,
         onUndo = actions.onUndo,
@@ -244,7 +254,7 @@ private fun BoxScope.HomeScreenBody(
     // home get the blur by hand there. On a device `previewBlurSource` is a no-op.
     val isHomeBlurredByOnboarding = onboarding.isChoosingPreset || onboarding.activePicker != null ||
         (onboarding.stage == OnboardingStage.CHECKLIST && onboarding.isChecklistExpanded)
-    // One hold for the whole home: components and empty spots open the Customize when the ring closes (RF-15).
+    // One hold for the whole home: components and empty spots open the Customize when the ring closes.
     val isLandscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
     val holdController = rememberHomeHoldController(
         onCustomize = config.actions.onOpenCustomizeBottomSheet,
@@ -285,7 +295,7 @@ private fun BoxScope.HomeScreenBody(
             }
         }
     }
-    // Over the home and outside it, so it is never in what the backdrops blur (D-36).
+    // Over the home and outside it, so it is never in what the backdrops blur.
     HomeHoldRingLayer(ring = holdController.ring, onWavesArrive = holdController.onCustomize)
 
     val overlaysConfig = HomeOverlaysConfig(
@@ -339,7 +349,7 @@ private fun HomeOverlaysDialogsAndErrors(config: HomeOverlaysConfig) {
         AddContainerDialog(
             onDismissRequest = config.actions.onCloseAddContainerDialog,
             onSelectType = { type ->
-                // "Widgets" opens the widget picker; the group comes with the widget picked (widgets-refactor RF-02).
+                // "Widgets" opens the widget picker; the group comes with the widget picked.
                 if (type == LauncherItemType.WIDGET_LIST) {
                     config.actions.onAddWidgetGroup()
                     config.actions.onCloseAddContainerDialog()

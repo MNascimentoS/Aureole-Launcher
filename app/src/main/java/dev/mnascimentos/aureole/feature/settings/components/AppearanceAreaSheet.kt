@@ -1,5 +1,6 @@
 package dev.mnascimentos.aureole.feature.settings.components
 
+import android.content.res.Configuration
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.MutableTransitionState
 import androidx.compose.animation.core.tween
@@ -7,6 +8,8 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -16,6 +19,9 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import dev.mnascimentos.aureole.core.designsystem.model.AureoleEditOverlayState
 import dev.mnascimentos.aureole.core.designsystem.model.SHEET_PAGE_FADE_OUT_MS
 import dev.mnascimentos.aureole.core.designsystem.model.SHEET_PAGE_SLIDE_MS
@@ -23,6 +29,7 @@ import dev.mnascimentos.aureole.core.designsystem.theme.AureoleLauncherTheme
 import dev.mnascimentos.aureole.core.designsystem.utils.AureolePreview
 import dev.mnascimentos.aureole.feature.settings.model.AppearanceDraft
 import dev.mnascimentos.aureole.feature.settings.model.AppearanceDraftSaver
+import dev.mnascimentos.aureole.feature.settings.model.AppearancePreviewKind
 import dev.mnascimentos.aureole.feature.settings.model.AreaSheetEvents
 import dev.mnascimentos.aureole.feature.settings.model.AreaSheetSpec
 import dev.mnascimentos.aureole.feature.settings.model.BackgroundDraft
@@ -35,14 +42,21 @@ import dev.mnascimentos.aureole.feature.settings.model.SettingsScreenActions
 import dev.mnascimentos.aureole.feature.settings.model.SettingsSheetEvent
 import dev.mnascimentos.aureole.feature.settings.model.SettingsSheetHostParams
 import dev.mnascimentos.aureole.feature.settings.model.SettingsUiState
+import dev.mnascimentos.aureole.feature.settings.model.ThemedIconsPreviewMetrics
+import dev.mnascimentos.aureole.feature.settings.model.ThemedIconsPreviewState
+import dev.mnascimentos.aureole.feature.settings.model.appearancePreviewKind
 import dev.mnascimentos.aureole.feature.settings.model.backgroundColorOnLeaving
+import dev.mnascimentos.aureole.feature.settings.model.keepsThemedIconsRoom
 import dev.mnascimentos.aureole.feature.settings.model.leavingSavesBackground
 import dev.mnascimentos.aureole.feature.settings.model.saveOnLeaving
 import dev.mnascimentos.aureole.feature.settings.model.shownBackgroundDraft
+import dev.mnascimentos.aureole.feature.settings.model.stayOver
+import dev.mnascimentos.aureole.feature.settings.model.tapped
 import dev.mnascimentos.aureole.feature.settings.model.toBackgroundParams
+import kotlinx.coroutines.delay
 
 /**
- * The Appearance sheet. Its list has nothing above it (D-49). The palette, font and background tapped in its pickers
+ * The Appearance sheet. Its list has nothing above it. The palette, font and background tapped in its pickers
  * stay a draft, drawn live in the sheet and in the preview above the picker (the background picker shows its color or
  * photo there): going back from a picker saves that choice and keeps the sheet; closing the sheet saves what is left,
  * with the usual Undo. The photo editor opens full screen from the background picker and gives it back when it closes.
@@ -79,21 +93,19 @@ internal fun AppearanceAreaSheet(
             dispatch(SettingsSheetEvent.Back)
         }
     )
-    // An expanded list goes back to rest as a picker opens, so its preview has room above the sheet.
-    LaunchedEffect(spec.inner) { if (spec.inner != null) state.collapse() }
+    // The sheet goes back to rest as a picker opens, so its preview has room above, and as the list comes back.
+    LaunchedEffect(spec.inner) { state.collapse() }
+    val preview = rememberAppearanceAreaPreview(spec.inner, host) { inner ->
+        val shown = shownBackground.takeIf { inner == SettingsInnerKind.BACKGROUND }
+        BackgroundMiniHome(draft = shown, params = backgroundParams, themedIcons = uiState.isThemedAppIconsEnabled)
+    }
     AppearanceDraftTheme(draft = draft) {
         Box {
             AreaSheet(
                 spec = spec.copy(draft = draft),
                 state = state,
                 events = events,
-                preview = rememberPickerPreview(inner = spec.inner) { inner ->
-                    BackgroundMiniHome(
-                        draft = shownBackground.takeIf { inner == SettingsInnerKind.BACKGROUND },
-                        params = backgroundParams,
-                        themedIcons = uiState.isThemedAppIconsEnabled
-                    )
-                }
+                preview = preview
             ) { inner ->
                 AreaSheetContentSwitch(inner = inner, list = list) { kind ->
                     AppearancePicker(kind = kind, uiState = uiState, draft = draft, onDraftChange = { draft = it }) {
@@ -116,18 +128,80 @@ internal fun AppearanceAreaSheet(
 }
 
 /**
- * The preview above the picker [inner], fading in as it slides in and out as the list comes back; null on the list,
- * which has none (D-49).
+ * What goes above the Appearance sheet: [pickerPreview] while a picker ([inner]) is open; on the list, the icons of
+ * "Themed icons" for a moment after its switch changes; else nothing.
  */
 @Composable
-private fun rememberPickerPreview(
+private fun rememberAppearanceAreaPreview(
     inner: SettingsInnerKind?,
-    content: @Composable (SettingsInnerKind?) -> Unit
+    host: SettingsSheetHostParams,
+    pickerPreview: @Composable (SettingsInnerKind?) -> Unit
 ): (@Composable BoxScope.() -> Unit)? {
-    val visible = remember { MutableTransitionState(inner != null) }.apply { targetState = inner != null }
-    // Fading out, it still shows what the picker that left did.
-    val last = remember { arrayOf(inner) }
-    if (inner != null) last[0] = inner
+    // Fading out, the preview of a picker still shows what the picker that left did.
+    val lastInner = remember { arrayOf(inner) }
+    if (inner != null) lastInner[0] = inner
+    val isThemed = host.uiState.isThemedAppIconsEnabled
+    val themedIcons = rememberThemedIconsPreview(isThemed, host.initialThemedIconsPreview)
+    val previewApps = rememberThemedIconsPreviewApps(host.uiState.allApps)
+    val isLandscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
+    val shown = rememberAppearancePreview(kind = appearancePreviewKind(inner, themedIcons, isLandscape)) { kind ->
+        when (kind) {
+            AppearancePreviewKind.THEMED_ICONS -> ThemedIconsMorphPreview(
+                apps = previewApps,
+                isThemed = isThemed,
+                // Shown from the first frame, there was no tap to animate from.
+                startsSettled = themedIcons.taps == 0
+            )
+            AppearancePreviewKind.PICKER -> pickerPreview(lastInner[0])
+        }
+    }
+    val windowHeightPx = LocalWindowInfo.current.containerSize.height
+    val screenHeightDp = with(LocalDensity.current) { windowHeightPx.toDp() }.value.toInt()
+    return shown ?: ThemedIconsRoom.takeIf { keepsThemedIconsRoom(inner, isLandscape, screenHeightDp) }
+}
+
+/** The room of the icons of "Themed icons" with nothing in it: the sheet stays where it is as they come and go. */
+private val ThemedIconsRoom: @Composable BoxScope.() -> Unit = {
+    Spacer(modifier = Modifier.height(ThemedIconsPreviewMetrics.IconSize))
+}
+
+/**
+ * Whether the preview of "Themed icons" is up: it shows each time the switch ([isThemed]) changes and leaves on its
+ * own a moment later; a new change starts that moment over. [initiallyShown]
+ * has it up, and staying, from the first frame.
+ */
+@Composable
+private fun rememberThemedIconsPreview(isThemed: Boolean, initiallyShown: Boolean): ThemedIconsPreviewState {
+    var preview by remember { mutableStateOf(ThemedIconsPreviewState(isShown = initiallyShown)) }
+    val seen = remember { booleanArrayOf(isThemed) }
+    LaunchedEffect(isThemed) {
+        if (seen[0] != isThemed) {
+            seen[0] = isThemed
+            preview = preview.tapped()
+        }
+    }
+    LaunchedEffect(preview.taps) {
+        val tap = preview.taps
+        if (tap > 0) {
+            delay(ThemedIconsPreviewMetrics.STAY_MS)
+            preview = preview.stayOver(tap)
+        }
+    }
+    return preview
+}
+
+/**
+ * The preview [kind] above the sheet, fading in and out. Null for no [kind]: the list has nothing above it.
+ */
+@Composable
+private fun rememberAppearancePreview(
+    kind: AppearancePreviewKind?,
+    content: @Composable (AppearancePreviewKind) -> Unit
+): (@Composable BoxScope.() -> Unit)? {
+    val visible = remember { MutableTransitionState(kind != null) }.apply { targetState = kind != null }
+    // Fading out, it still shows the preview that left.
+    val last = remember { arrayOf(kind) }
+    if (kind != null) last[0] = kind
     if (visible.isIdle && !visible.currentState) return null
     return {
         AnimatedVisibility(
@@ -136,7 +210,7 @@ private fun rememberPickerPreview(
             enter = fadeIn(tween(SHEET_PAGE_SLIDE_MS)),
             exit = fadeOut(tween(SHEET_PAGE_FADE_OUT_MS))
         ) {
-            content(last[0])
+            last[0]?.let { content(it) }
         }
     }
 }

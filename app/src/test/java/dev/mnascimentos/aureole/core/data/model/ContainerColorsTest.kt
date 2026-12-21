@@ -3,11 +3,12 @@ package dev.mnascimentos.aureole.core.data.model
 import dev.mnascimentos.aureole.core.data.repository.toContainerEntity
 import dev.mnascimentos.aureole.core.data.repository.toContainerModel
 import dev.mnascimentos.aureole.core.designsystem.palette.ThemeColorRef
+import dev.mnascimentos.aureole.core.designsystem.palette.ThemeColorRole
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
 
-/** The group colors as references (grupo-apps-pastas RF-E3, D-12) and the item spacing (RF-D3). */
+/** The group colors as references and the item spacing. */
 class ContainerColorsTest {
 
     @Test
@@ -41,6 +42,30 @@ class ContainerColorsTest {
         assertEquals(ContainerItemSpacing.WIDE, containerItemSpacingOf("WIDE"))
         assertEquals(ContainerItemSpacing.NORMAL, containerItemSpacingOf("BIG"))
         assertEquals(ContainerItemSpacing.NORMAL, containerItemSpacingOf(null))
+    }
+
+    @Test
+    fun `the Theme of a group background is the Theme of the card of the clock, old groups included`() {
+        val legacy = ThemeColorRef.Role(ThemeColorRole.SURFACE)
+        val fixed = ThemeColorRef.Fixed(LEGACY_ARGB.toInt())
+
+        assertEquals(CLOCK_CARD_THEME_REF, CONTAINER_BACKGROUND_THEME_REF)
+        assertEquals(CONTAINER_BACKGROUND_THEME_REF, containerBackgroundRefOf(legacy))
+        assertEquals(fixed, containerBackgroundRefOf(fixed))
+        assertNull(containerBackgroundRefOf(null))
+        val read = ContainerModel(id = "p", backgroundColorRef = legacy).toContainerEntity()
+            .toContainerModel(items = emptyList(), folders = emptyList())
+        assertEquals(CONTAINER_BACKGROUND_THEME_REF, read.backgroundColorRef)
+    }
+
+    @Test
+    fun `the background fill should survive a save and a read`() {
+        val model = ContainerModel(id = "p", backgroundFill = ClockCardFill.SOLID)
+
+        val read = model.toContainerEntity().toContainerModel(items = emptyList(), folders = emptyList())
+
+        assertEquals(ClockCardFill.SOLID, read.backgroundFill)
+        assertEquals(ClockCardFill.LAUNCHER, ContainerModel(id = "q").backgroundFill)
     }
 
     @Test

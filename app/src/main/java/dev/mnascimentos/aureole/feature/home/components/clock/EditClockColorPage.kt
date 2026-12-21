@@ -29,12 +29,12 @@ import dev.mnascimentos.aureole.feature.home.components.clock.model.toClockColor
 import dev.mnascimentos.aureole.feature.home.model.MainUiState
 
 /**
- * The color page of the clock editor, shown in the sheet itself in place of the tabs (RF-E4, D-02). Every tile is the
- * tile of the loose color picker (clock-round-10-2 RF-13, D-17 A): the background and the name of its palette, the
- * strip in the color it saves. The card page has "None" on a line above the grid (RF-14, D-18 B); the grid starts
+ * The color page of the clock editor, shown in the sheet itself in place of the tabs. Every tile is the
+ * tile of the loose color picker: the background and the name of its palette, the
+ * strip in the color it saves. The card page has "None" on a line above the grid; the grid starts
  * with "Theme", "Current" when the saved color is in no palette, then the palettes, as on the text page. A tap keeps
  * the page open and reports the color through [onPick] (null: "None" or the text "Theme"). On the card page the line
- * of "None" is "Card background": None, Glass and Solid ([onFillChange], D-52); "None" is alone there where the device
+ * of "None" is "Card background": None, Glass and Solid ([onFillChange]); "None" is alone there where the device
  * cannot blur.
  */
 @Composable

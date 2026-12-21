@@ -21,12 +21,9 @@ import dev.mnascimentos.aureole.core.designsystem.theme.AureoleLauncherTheme
 import dev.mnascimentos.aureole.core.designsystem.utils.AureolePreview
 import dev.mnascimentos.aureole.core.designsystem.utils.glassBlurRadius
 import dev.mnascimentos.aureole.core.designsystem.utils.glassSurface
-import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.FolderPopupMetrics
 import dev.mnascimentos.aureole.feature.home.components.containers.model.ContainerColumnConfig
 import dev.mnascimentos.aureole.feature.home.components.containers.model.ContainerConfig
 import dev.mnascimentos.aureole.feature.home.components.containers.model.ContainerRowConfig
-
-private const val CONTAINER_DEFAULT_ALPHA = 0.95f
 
 /** Glass for the container, under [tint]; none without a [hazeState]. */
 private fun Modifier.containerGlass(
@@ -36,9 +33,9 @@ private fun Modifier.containerGlass(
     shape: RoundedCornerShape
 ): Modifier = if (hazeState != null) glassSurface(hazeState, blurRadius, tint, shape) else this
 
-/** The group's own color; the glass, when on, already has it as its tint. */
+/** The group's own color, solid; the glass, when on, already has it as its tint. */
 private fun getBackgroundColor(isBgEnabled: Boolean, hasHaze: Boolean, surfaceColor: Color): Color =
-    if (isBgEnabled && !hasHaze) surfaceColor.copy(alpha = CONTAINER_DEFAULT_ALPHA) else Color.Transparent
+    if (isBgEnabled && !hasHaze) surfaceColor else Color.Transparent
 
 private fun getVerticalArrangement(position: String): Arrangement.Vertical {
     return when (position) {
@@ -67,12 +64,15 @@ fun Container(
     modifier: Modifier = Modifier,
 ) {
     val uiState = LocalHomeUiState.current
-    // The group background (RF-E3): "Theme" is the theme surface of before; null draws no background and no glass.
+    // The group background: "Theme" is the theme surface of before; null draws no background and no glass.
     val hasBackground = config.backgroundColorRef != null
     val surfaceColor = config.backgroundColorRef?.resolve(AureoleDS.colors) ?: AureoleDS.colors.surface
-    val hasHaze = hasBackground && uiState.isHazeEnabled && (config.hazeState != null)
+    // Glass or solid is the group's pick, over the glass of the launcher; never glass where the device cannot blur.
+    val isGlass = uiState.isHazeSupported && config.backgroundFill.isGlass(uiState.isHazeEnabled)
+    val hasHaze = hasBackground && isGlass && (config.hazeState != null)
 
-    val blurRadius = glassBlurRadius(FolderPopupMetrics.HazeBlurRadius)
+    // The same blur as the card of the clock, so two glasses side by side on the home look alike.
+    val blurRadius = glassBlurRadius(AureoleDS.dimens.large)
 
     val hazeModifier = Modifier.containerGlass(
         hazeState = config.hazeState.takeIf { hasHaze },
@@ -116,7 +116,7 @@ fun Container(
     }
 }
 
-/** Room around each item for the group's [ContainerItemSpacing] (RF-D3): NORMAL is the old one. */
+/** Room around each item for the group's [ContainerItemSpacing]: NORMAL is the old one. */
 @Composable
 @ReadOnlyComposable
 internal fun ContainerItemSpacing.itemPadding(): Dp = when (this) {
@@ -125,13 +125,11 @@ internal fun ContainerItemSpacing.itemPadding(): Dp = when (this) {
     ContainerItemSpacing.WIDE -> AureoleDS.dimens.xSmall
 }
 
-/** The background of each item of the group: its color with the old translucency; transparent for "None". */
+/** The background of each item of the group: its color, solid; transparent for "None". */
 @Composable
 @ReadOnlyComposable
 internal fun containerItemColor(ref: ThemeColorRef?): Color =
-    ref?.resolve(AureoleDS.colors)?.copy(alpha = CONTAINER_ITEM_ALPHA) ?: Color.Transparent
-
-private const val CONTAINER_ITEM_ALPHA = 0.85f
+    ref?.resolve(AureoleDS.colors) ?: Color.Transparent
 
 @AureolePreview
 @Composable

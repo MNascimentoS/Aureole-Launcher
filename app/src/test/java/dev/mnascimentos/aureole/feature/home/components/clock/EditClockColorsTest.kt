@@ -38,7 +38,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 
-/** Colors tab without the card switch and the color page inside the clock sheet (RF-E1, E2, E4, E5). */
+/** Colors tab without the card switch and the color page inside the clock sheet. */
 @RunWith(RobolectricTestRunner::class)
 class EditClockColorsTest {
 
@@ -104,7 +104,7 @@ class EditClockColorsTest {
     }
 
     @Test
-    fun `Card background marks what the card is, on the card color page only (D-44, D-52)`() {
+    fun `Card background marks what the card is, on the card color page only`() {
         val picked = mutableListOf<String>()
         var uiState by mutableStateOf(MainUiState(isHazeEnabled = true))
         var role by mutableStateOf(ComponentColorRole.CARD)
@@ -119,7 +119,7 @@ class EditClockColorsTest {
         glass.assertIsNotSelected()
         solid.assertIsNotSelected()
         none.assertIsSelected()
-        // The three on one line, the same size (D-52).
+        // The three on one line, the same size.
         val tiles = listOf(none, glass, solid).map { it.fetchSemanticsNode().boundsInRoot }
         assertEquals(1, tiles.map { it.top }.distinct().size)
         assertEquals(1, tiles.map { it.height }.distinct().size)
@@ -192,7 +192,7 @@ class EditClockColorsTest {
     }
 
     @Test
-    fun `the text page has no back arrow, and the system back keeps the color and returns to the tabs (RF-14)`() {
+    fun `the text page has no back arrow, and the system back keeps the color and returns to the tabs`() {
         var calls = 0
         val actions = createDefaultHomeScreenActions().copy(onUpdateClockTextColor = { calls++ })
         setSheet(MainUiState(clockTextColor = OLD_ARGB), actions)

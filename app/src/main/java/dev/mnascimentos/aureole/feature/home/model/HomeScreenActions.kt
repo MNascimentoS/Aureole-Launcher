@@ -48,11 +48,11 @@ data class HomeScreenActions(
     val onAddClock: () -> Unit = {},
     val onSelectPalette: (String) -> Unit = {},
     val onSelectFont: (String) -> Unit = {},
-    /** Reads the settings again, after the Appearance opened by the Customize changed them (D-25). */
+    /** Reads the settings again, after the Appearance opened by the Customize changed them. */
     val onReloadSettings: () -> Unit = {},
-    /** The hold every component of the home shares (customize-screen-refactor RF-15); null outside the home. */
+    /** The hold every component of the home shares; null outside the home. */
     val holdController: HomeHoldController? = null,
-    /** The motion the Customize shares with the home (customize-screen-refactor D-32); null outside the home. */
+    /** The motion the Customize shares with the home; null outside the home. */
     val customizeMotion: HomeCustomizeMotion? = null,
     val onDismissWidgetPicker: () -> Unit = {},
     val onDismissReleaseNotes: () -> Unit = {},
@@ -67,7 +67,7 @@ data class HomeScreenActions(
 
     // Grid Actions
     val onEnterGridEditMode: () -> Unit = {},
-    /** Opens the configuration screen of a widget again (widgets-refactor RF-08). */
+    /** Opens the configuration screen of a widget again. */
     val onReconfigureWidget: (Int) -> Unit = {},
     val onCancelGridEditMode: () -> Unit = {},
     val onSaveGridEditMode: () -> Unit = {},
@@ -78,12 +78,14 @@ data class HomeScreenActions(
     val onOpenAddContainerDialog: () -> Unit = {},
     val onCloseAddContainerDialog: () -> Unit = {},
     val onAddGridItem: (LauncherItemType, Int?, ScrollOrientation?) -> Unit = { _, _, _ -> },
+    /** Adds the item and opens its editor at once: the Widget hub's scrolling group and quick button. */
+    val onAddGridItemAndEdit: (LauncherItemType, ScrollOrientation?) -> Unit = { _, _ -> },
     val onOpenEditGridItemDialog: (LauncherItemState) -> Unit = {},
     val onCloseEditGridItemDialog: () -> Unit = {},
     val onDeleteGridItem: (String) -> Unit = {},
     val onRemoveGridItem: (String) -> Unit = {},
     val onDismissGridError: () -> Unit = {},
-    /** Opens the widget picker to start a new "Widgets" group with the widget picked (widgets-refactor RF-02). */
+    /** Opens the widget picker to start a new "Widgets" group with the widget picked. */
     val onAddWidgetGroup: () -> Unit = {},
     val onUpdateScrollViewOrientation: (String, ScrollOrientation) -> Unit = { _, _ -> },
     val onRemoveChildFromScrollView: (String, String) -> Unit = { _, _ -> },
@@ -96,19 +98,21 @@ data class HomeScreenActions(
     val onCloseEditContainerDialog: (String?) -> Unit = {},
     val onSaveContainerModel: (ContainerModel) -> Unit = {},
     val onDeleteContainerInstance: (String) -> Unit = {},
-    /** The first group's tips were skipped or finished (grupo-apps-pastas RF-F1). */
+    /** The first group's tips were skipped or finished. */
     val onContainerTipsSeen: () -> Unit = {},
-    /** Reports the size a group has on the home (grid item id), for the editor preview (RF-B3). */
+    /** Reports the size a group has on the home (grid item id), for the editor preview. */
     val onContainerMeasured: (String, DpSize) -> Unit = { _, _ -> },
 
     val onOpenCustomizeBottomSheet: () -> Unit = {},
     val onCloseCustomizeBottomSheet: () -> Unit = {},
+    /** Whether the Customize is sliding out; [onCloseCustomizeBottomSheet] comes once it, and its Undo, are gone. */
+    val onCustomizeLeaving: (Boolean) -> Unit = {},
 
     // Clock Customization Actions
     /** Opens the clock editor for the clock with this grid item id; null edits the default clock look. */
     val onOpenEditClockBottomSheet: (String?) -> Unit = {},
     val onCloseEditClockBottomSheet: () -> Unit = {},
-    /** "Got it" on the clock editor's onboarding notice: hides it for good (relogio-home-sheet RF-D2). */
+    /** "Got it" on the clock editor's onboarding notice: hides it for good. */
     val onDismissClockSaveHint: () -> Unit = {},
     /** Reports the size a clock has on the home (grid item id; null for the list header), for the editor preview. */
     val onClockMeasured: (String?, DpSize) -> Unit = { _, _ -> },

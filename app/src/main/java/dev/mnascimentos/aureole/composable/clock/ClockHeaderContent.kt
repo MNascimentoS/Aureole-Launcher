@@ -54,7 +54,7 @@ private const val GREETING_CROSSFADE_DURATION_MS = 500
 
 @Composable
 internal fun ClockHeaderContent(params: ClockHeaderContentParams) {
-    // Every size is a share of the time (D-08), so the card looks the same at any size on the grid.
+    // Every size is a share of the time, so the card looks the same at any size on the grid.
     val sizing = params.sizing
     val font = resolveClockFont(params.fontFamily, params.isFontBold)
     val (format12, format24) = ClockHeaderUtils.resolveClockTimeFormats(params.timeFormat)
@@ -69,7 +69,7 @@ internal fun ClockHeaderContent(params: ClockHeaderContentParams) {
     val datePattern = ClockHeaderUtils.resolveClockDatePattern(params.dateFormat, LocalConfiguration.current.locales[0])
 
     // Each line keeps its own height, even when the card is shorter than the estimate: a line is never squeezed
-    // into the next one (RF-B4); what does not fit is clipped by the card, centered.
+    // into the next one; what does not fit is clipped by the card, centered.
     BoxWithConstraints(modifier = Modifier.fillMaxWidth().wrapContentHeight(unbounded = true)) {
         // One line each, never wider than the card: the widest time and date the clock can show set their sizes.
         val sizes = ClockLineSizes(
@@ -81,7 +81,7 @@ internal fun ClockHeaderContent(params: ClockHeaderContentParams) {
     }
 }
 
-/** The lines of the clock, top to bottom, at the same visible distance from each other (clock-round-13 D-16). */
+/** The lines of the clock, top to bottom, at the same visible distance from each other. */
 @Composable
 private fun ClockLines(
     params: ClockHeaderContentParams,
@@ -146,7 +146,7 @@ private fun Density.centerShiftPx(
     ).roundToInt()
 }
 
-/** The message line, in the clock's family and in [ClockFontChoice.messageWeight] (bold with the switch, RF-04). */
+/** The message line, in the clock's family and in [ClockFontChoice.messageWeight] (bold with the switch). */
 @Composable
 private fun ClockGreetingDisplay(
     greeting: String,
@@ -255,7 +255,7 @@ private fun ClockTimeTextClock(params: ClockTimeDisplayParams, sizeSp: Float) {
  * One line, laid out at the view's own width. A plain single-line TextView scrolls horizontally: it lays the text out
  * about a million pixels wide and centers or ends it through a huge `scrollX`, set at its last pre-draw. When the
  * width changes (another font, size or weight) or the view is drawn in a scaled layer (the editor preview), that
- * offset lands off and the end of the time is cut ("00:5", clock-round-13 RF-05). Without horizontal scrolling the
+ * offset lands off and the end of the time is cut ("00:5"). Without horizontal scrolling the
  * alignment comes from the layout itself and `scrollX` stays 0; the text always fits, sized by [rememberFittedLineSp].
  */
 private fun TextClock.keepOnOneLine() {

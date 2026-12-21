@@ -92,7 +92,7 @@ fun OnboardingHostComponent(
             selection = params.selection,
             actions = actions
         )
-        // The preset's "Undo" (RF-F5) sits above the welcome, the home app step and the coach, which cover the home.
+        // The preset's "Undo" sits above the welcome, the home app step and the coach, which cover the home.
         AureoleUndoSnackbar(
             state = params.undoSnackbar,
             isLeftHanded = params.isLeftHanded,

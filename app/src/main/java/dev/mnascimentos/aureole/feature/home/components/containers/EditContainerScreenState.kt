@@ -58,7 +58,7 @@ internal fun groupBaseConfig(
         hasTabBottomBar = true,
         showsDismissFeedback = true,
         contentKey = frame.contentKey,
-        // Next to the preview the sheet stays narrow, so the group grows in its column (clock-round-13 D-11 B).
+        // Next to the preview the sheet stays narrow, so the group grows in its column.
         host = OverlayHostSpec(sideBySideMaxSheetWidth = AureoleDS.dimens.sideSheetMaxWidth)
     )
 }

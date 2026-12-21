@@ -15,7 +15,7 @@ enum class GestureCoachStep {
 }
 
 /**
- * The 8 checklist steps, in list order (onboarding-redesenho RF-A1): the "Your home" section, then the [isExtra]
+ * The 8 checklist steps, in list order: the "Your home" section, then the [isExtra]
  * ones, which stay locked until the home section is done or skipped. Every step can be skipped while it is the
  * current one. The names are persisted: never rename (the old `CHOOSE_PALETTE`/`CHOOSE_FONT` migrate to
  * [CHOOSE_VISUAL], see [migrateOnboardingTasks]).

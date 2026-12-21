@@ -18,7 +18,7 @@ import dev.mnascimentos.aureole.core.designsystem.theme.AureoleDS
 fun sheetContentInset(): Dp = AureoleDS.dimens.xxSmall + AureoleDS.dimens.small
 
 /**
- * A row that scrolls sideways inside a sheet (RF-13) runs the whole width of the sheet: it grows by [inset] on each
+ * A row that scrolls sideways inside a sheet runs the whole width of the sheet: it grows by [inset] on each
  * side past the content padding, so what scrolls reaches the sheet's edge instead of being cut on a straight line
  * before it. Pair it with [edgeToEdgeRowPadding] of the same [inset], so the first and last items still line up with
  * the rest of the sheet at rest.

@@ -52,7 +52,7 @@ private fun SettingsViewModel.handleSelectedFont(fontName: String) {
 
 private fun SettingsViewModel.handleWallpaperScaleType(scaleType: String) {
     settingsRepository.wallpaperScaleType = scaleType
-    // The saved framing wins over "Image scale" (D-01); tapping the row drops it and keeps dim and blur.
+    // The saved framing wins over "Image scale"; tapping the row drops it and keeps dim and blur.
     val adjustments = settingsRepository.wallpaperAdjustments.withoutFraming()
     settingsRepository.wallpaperAdjustments = adjustments
     updateUiState { it.copy(wallpaperScaleType = scaleType, wallpaperAdjustments = adjustments) }

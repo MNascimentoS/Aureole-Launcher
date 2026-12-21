@@ -2,7 +2,7 @@ package dev.mnascimentos.aureole.feature.home.components.onboarding.model
 
 import androidx.compose.ui.unit.dp
 
-/** Sizes of the presets screen (RF-F1) that no layout token covers. */
+/** Sizes of the presets screen that no layout token covers. */
 object OnboardingPresetMetrics {
     /** Width of the mini home on each card; the height follows the portrait grid (20 x 30). */
     val THUMBNAIL_WIDTH = 64.dp

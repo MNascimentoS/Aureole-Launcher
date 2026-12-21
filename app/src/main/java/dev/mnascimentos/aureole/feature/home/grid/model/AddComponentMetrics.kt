@@ -5,6 +5,6 @@ object AddComponentMetrics {
     /** Opacity of the icon tile of each row. */
     const val TILE_ALPHA = 0.6f
 
-    /** Opacity of the lighter tile behind the group row while it shows "Start here" (RF-A3). */
+    /** Opacity of the lighter tile behind the group row while it shows "Start here". */
     const val HIGHLIGHT_ALPHA = 0.35f
 }

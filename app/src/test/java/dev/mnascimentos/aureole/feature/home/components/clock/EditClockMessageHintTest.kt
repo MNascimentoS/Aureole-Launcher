@@ -23,7 +23,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 
-/** The greeting of the hour as the hint of the empty message field, and typing over it (clock-round-11 RF-03, D-10). */
+/** The greeting of the hour as the hint of the empty message field, and typing over it. */
 @RunWith(RobolectricTestRunner::class)
 class EditClockMessageHintTest {
 
@@ -90,7 +90,7 @@ class EditClockMessageHintTest {
     }
 
     @Test
-    fun `with the greeting picked, the field is there and its hint is the greeting (D-10)`() {
+    fun `with the greeting picked, the field is there and its hint is the greeting`() {
         setEditor(saved = "Old text", message = "GREETING")
 
         composeTestRule.onNode(hasSetTextAction()).performScrollTo()

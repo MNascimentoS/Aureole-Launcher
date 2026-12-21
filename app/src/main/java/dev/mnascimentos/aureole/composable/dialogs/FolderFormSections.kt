@@ -61,7 +61,7 @@ import dev.mnascimentos.aureole.core.designsystem.theme.AureoleLauncherTheme
 import dev.mnascimentos.aureole.core.designsystem.utils.AureolePreview
 
 /**
- * Body of the folder form, in a single scroll (pasta-form RF-01, RF-09, RF-10, RF-06): what the folder shows
+ * Body of the folder form, in a single scroll: what the folder shows
  * (Icon | Letter | Emoji) with its choices, the folder color and, when editing, "Delete folder" at the end.
  */
 @Composable
@@ -88,6 +88,10 @@ internal fun FolderFormBody(state: FolderFormBodyState, actions: FolderFormBodyA
                 onPick = { update(draft.copy(emoji = it)) }
             )
         }
+        FolderDisplayControl(
+            isGrid = draft.displayAsGrid ?: true,
+            onSelect = { update(draft.copy(displayAsGrid = it)) }
+        )
         AureoleColorField(
             params = ColorFieldParams(
                 title = stringResource(R.string.home_folder_color),
@@ -128,6 +132,29 @@ private fun FolderIconTypeControl(type: FolderIconType, onSelect: (FolderIconTyp
         onSelect = { onSelect(folderIconTypeAt(it)) },
         modifier = Modifier.semantics { contentDescription = description }
     )
+}
+
+/** How the folder shows closed: a preview of its apps (it then opens as a grid) or its icon (a list). */
+@Composable
+private fun FolderDisplayControl(isGrid: Boolean, onSelect: (Boolean) -> Unit) {
+    val description = stringResource(R.string.home_folder_display_label)
+    Column(verticalArrangement = Arrangement.spacedBy(AureoleDS.dimens.xSmall)) {
+        AureoleText(
+            text = description,
+            color = AureoleDS.colors.onSurfaceMedium,
+            modifier = Modifier.padding(horizontal = AureoleDS.dimens.xxSmall),
+            format = AureoleTextFormatParams(style = AureoleDS.typography.bodyMedium)
+        )
+        AureoleSegmentedControl(
+            options = listOf(
+                stringResource(R.string.home_folder_display_preview),
+                stringResource(R.string.home_folder_display_icon)
+            ),
+            selectedIndex = if (isGrid) 0 else 1,
+            onSelect = { onSelect(it == 0) },
+            modifier = Modifier.semantics { contentDescription = description }
+        )
+    }
 }
 
 @Composable
@@ -244,7 +271,7 @@ internal fun RowScope.FolderEmojiTile(emoji: String, isSelected: Boolean, onClic
 }
 
 /**
- * The grid of every icon, in place of the form ("All icons", pasta-form RF-01/RF-02): a row back to the form and
+ * The grid of every icon, in place of the form ("All icons"): a row back to the form and
  * the shared [AureoleIconCatalogGrid], which opens on the category of [selectedKey].
  */
 @Composable

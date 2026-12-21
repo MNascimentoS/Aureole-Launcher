@@ -5,7 +5,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** The glyph of an icon without a monochrome layer: what stands out from its background (themed-icons RF-02). */
+/** The glyph of an icon without a monochrome layer: what stands out from its background. */
 class ThemedGlyphTest {
 
     private fun image(fill: Int, draw: (IntArray) -> Unit = {}) = IntArray(SIZE * SIZE) { fill }.also(draw)
@@ -52,6 +52,35 @@ class ThemedGlyphTest {
 
         assertEquals(0, alpha.at(4, 4))
         assertEquals(FULL, alpha.at(12, 12))
+    }
+
+    @Test
+    fun `a darker disc behind the drawing leaves no veil around it`() {
+        // A white person on a dark red disc, over red: the disc is close to the background, the person is not.
+        val subject = image(CLEAR) {
+            it.rect(3, 21, DARK_RED)
+            it.rect(9, 15, WHITE)
+        }
+
+        val alpha = ThemedGlyph.alphaOf(subject, SIZE, SIZE, image(RED))
+
+        assertEquals(0, alpha.at(4, 4))
+        assertEquals(0, alpha.at(12, 4))
+        assertEquals(FULL, alpha.at(12, 12))
+    }
+
+    @Test
+    fun `a drawing that reaches the edge of an icon that is all plate stays filled, not just its outline`() {
+        // A white band from side to side on a blue icon: its color is on the rim too, and is still the drawing.
+        val subject = image(BLUE) { pixels ->
+            for (y in 9 until 15) for (x in 0 until SIZE) pixels[y * SIZE + x] = WHITE
+        }
+
+        val alpha = ThemedGlyph.alphaOf(subject, SIZE, SIZE)
+
+        assertEquals(FULL, alpha.at(12, 12))
+        assertEquals(FULL, alpha.at(1, 12))
+        assertEquals(0, alpha.at(12, 3))
     }
 
     @Test
@@ -157,6 +186,8 @@ class ThemedGlyphTest {
         const val BLACK = 0xFF000000.toInt()
         const val GREEN = 0xFF25D366.toInt()
         const val BLUE = 0xFF2255CC.toInt()
+        const val RED = 0xFFF0403C.toInt()
+        const val DARK_RED = 0xFFC62828.toInt()
         const val MID = 0xFF808080.toInt()
         const val LIGHT = 0xFFF0F0F0.toInt()
         const val DARK_BLUE = 0xFF1A56C4.toInt()

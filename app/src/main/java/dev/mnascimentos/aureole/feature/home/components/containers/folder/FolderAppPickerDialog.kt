@@ -129,7 +129,7 @@ internal fun FolderAppPickerDialogBody(
             isChanged = { selectedPackages.toList() != params.initialPackages },
             onCommit = { callbacks.onSave(selectedPackages.toList()) },
             onDismissRequest = callbacks.onDismiss,
-            // Part of the folder editor: no logo on the title line (RF-05b).
+            // Part of the folder editor: no logo on the title line.
             isLeftHanded = params.isLeftHandedMode
         ),
         modifier = modifier,

@@ -80,9 +80,15 @@ class FolderRepositoryTest {
         )
 
         repository.updateFolderDetails("f2", details)
-        assertEquals(details, repository.getFolders().first().details())
+        // Details that do not say how the folder shows closed leave it as it was.
+        assertEquals(details.copy(displayAsGrid = false), repository.getFolders().first().details())
 
-        val back = FolderDetails(name = "Fun", icon = "star", color = ThemeColorRef.Fixed(0xFF336699.toInt()))
+        val back = FolderDetails(
+            name = "Fun",
+            icon = "star",
+            color = ThemeColorRef.Fixed(0xFF336699.toInt()),
+            displayAsGrid = true
+        )
         repository.updateFolderDetails("f2", back)
         assertEquals(back, repository.getFolders().first().details())
     }

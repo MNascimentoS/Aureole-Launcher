@@ -14,8 +14,7 @@ pelas pastas e o título de cada um vem do KDoc do teste (§3).
 - **Não tem screenshot próprio:** componente isolado, seção de sheet, linha, card, item de lista. Ele aparece na
   tela onde é usado; comportamento vai para Compose UI test ou teste JVM.
 - **Paisagem:** toda tela tem o `Padrao` também em paisagem (`@AureoleLandscapePreview`, `@paisagem` no KDoc do
-  arquivo), mesmo quando o layout deitado é igual (dialog central). Os outros estados ficam só em retrato
-  (`screenshots-telas-fluxos` D-19). O caso monta a paisagem por `fixtures/OrientedCase` (já dentro de `HomeCase`,
+  arquivo), mesmo quando o layout deitado é igual (dialog central). Os outros estados ficam só em retrato. O caso monta a paisagem por `fixtures/OrientedCase` (já dentro de `HomeCase`,
   `SettingsRootCase` e `SettingsSheetCase`); fluxo e catálogo só têm paisagem marcada com `@paisagem`.
 - Estado novo só quando muda o layout (vazio, erro, canhoto espelhado, conteúdo longo). Texto ou cor diferente no
   mesmo layout não é estado.
@@ -41,6 +40,11 @@ Referência gerada pelo `updateDebugScreenshotTest`:
 ```text
 app/src/screenshotTestDebug/reference/dev/mnascimentos/aureole/<tipo>/<id>/<Classe>Kt/<Função>_<preview>_<hash>_<n>.png
 ```
+Gerar sempre com a suíte inteira (`./gradlew updateDebugScreenshotTest`, sem `--tests`): a ordem das telas muda alguns
+pixels da home de fundo, e uma referência gerada com filtro falha no `validateDebugScreenshotTest`. As tarefas de
+screenshot rodam com 1 GB de heap (`screenshotTestHeap` em `app/build.gradle.kts`); se voltarem a
+cair com `OutOfMemoryError`, é esse valor que sobe.
+
 **Chave estável** de uma imagem: `<tipo>/<id>/<estado|passo>/<preview>` (ex.: `telas/home/Padrao/Dark Mode`).
 A classe `Kt`, o `ScreenshotTest` do fim, o hash e o índice não entram na chave. Leitores pareiam antes/depois
 entre releases por essa chave.

@@ -31,7 +31,7 @@ import org.robolectric.annotation.Config
 private const val SIDE_BAR_DP = 48
 private const val BODY_TAG = "body"
 
-/** With a navigation bar on the side (landscape, 3 buttons), nothing of the sheet sits under it (RF-03, RF-06). */
+/** With a navigation bar on the side (landscape, 3 buttons), nothing of the sheet sits under it. */
 @RunWith(RobolectricTestRunner::class)
 @Config(qualifiers = "w800dp-h360dp-land")
 class AureoleEditOverlayInsetsTest {

@@ -14,32 +14,39 @@ class CustomizeActionsTest {
     private data class Call(val type: LauncherItemType, val orientation: ScrollOrientation?)
 
     @Test
-    fun `when adding a typed item, should call onAddGridItem with its type and no orientation`() {
+    fun `when adding an app group, should add the grid item, which opens its own editor`() {
         val calls = mutableListOf<Call>()
-        val actions = createDefaultHomeScreenActions().copy(onAddGridItem = { type, _, o -> calls += Call(type, o) })
-
-        listOf(
-            CustomizeAddItem.CONTAINER,
-            CustomizeAddItem.QUICK_BUTTON
-        ).forEach(actions::addCustomizeItem)
-
-        assertEquals(
-            listOf(
-                Call(LauncherItemType.SHORTCUTS_CONTAINER, null),
-                Call(LauncherItemType.QUICK_BUTTON, null)
-            ),
-            calls
+        val edited = mutableListOf<Call>()
+        val actions = createDefaultHomeScreenActions().copy(
+            onAddGridItem = { type, _, o -> calls += Call(type, o) },
+            onAddGridItemAndEdit = { type, o -> edited += Call(type, o) }
         )
+
+        actions.addCustomizeItem(CustomizeAddItem.CONTAINER)
+
+        assertEquals(listOf(Call(LauncherItemType.SHORTCUTS_CONTAINER, null)), calls)
+        assertTrue(edited.isEmpty())
     }
 
     @Test
-    fun `when adding a scrolling group, should be vertical`() {
+    fun `when adding a scrolling group or a quick button, should add it with its editor open`() {
         val calls = mutableListOf<Call>()
-        val actions = createDefaultHomeScreenActions().copy(onAddGridItem = { type, _, o -> calls += Call(type, o) })
+        val edited = mutableListOf<Call>()
+        val actions = createDefaultHomeScreenActions().copy(
+            onAddGridItem = { type, _, o -> calls += Call(type, o) },
+            onAddGridItemAndEdit = { type, o -> edited += Call(type, o) }
+        )
 
-        actions.addCustomizeItem(CustomizeAddItem.SCROLL_GROUP)
+        listOf(CustomizeAddItem.SCROLL_GROUP, CustomizeAddItem.QUICK_BUTTON).forEach(actions::addCustomizeItem)
 
-        assertEquals(listOf(Call(LauncherItemType.SCROLL_VIEW, ScrollOrientation.VERTICAL)), calls)
+        assertEquals(
+            listOf(
+                Call(LauncherItemType.SCROLL_VIEW, ScrollOrientation.VERTICAL),
+                Call(LauncherItemType.QUICK_BUTTON, null)
+            ),
+            edited
+        )
+        assertTrue(calls.isEmpty())
     }
 
     @Test

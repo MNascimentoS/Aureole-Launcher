@@ -7,7 +7,7 @@ import kotlin.math.sqrt
 import dev.mnascimentos.aureole.feature.secretgame.model.SecretGameDrawing as D
 
 /**
- * Máscara macia dos rastros (RF-04/RF-05): base circular de raio [wide] sobre o cabelo + coluna de manchas que afina
+ * Máscara macia dos rastros: base circular de raio [wide] sobre o cabelo + coluna de manchas que afina
  * 40 % e some até o topo do rastro, [length] larguras do rosto acima da base. Sem corte reto.
  */
 fun secretTrailMask(wide: Float, length: Float): List<SecretMaskBlob> =

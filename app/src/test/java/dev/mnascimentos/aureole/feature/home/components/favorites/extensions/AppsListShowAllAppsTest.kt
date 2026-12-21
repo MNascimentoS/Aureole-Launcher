@@ -8,7 +8,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
 import org.junit.Test
 
-/** "Show all apps" of one apps list, set in place on the home and inside scroll groups (RF-10). */
+/** "Show all apps" of one apps list, set in place on the home and inside scroll groups. */
 class AppsListShowAllAppsTest {
 
     private val list = LauncherItemState(id = "list", type = LauncherItemType.APPS_LIST, showAllApps = true)

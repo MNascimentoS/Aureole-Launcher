@@ -214,7 +214,7 @@ private fun Modifier.sheetHeight(
         val placeable = measurable.measure(childConstraints)
         // Asking for the intrinsic height invalidates the layout again, so it is asked only when the size changed
         // at rest, or when the content swapped ([contentKey]); with [followsContentHeight] also while expanded, so a
-        // tab that fits at rest brings the sheet back to rest (clock-round-10 RF-21, D-21 A, D-25).
+        // tab that fits at rest brings the sheet back to rest.
         val measuredSize = (placeable.width.toLong() shl Int.SIZE_BITS) or placeable.height.toLong()
         val sizeChanged = fixed == null && motion.contentMeasuredSize != measuredSize
         // Expanded, only a sheet that follows its content measures again; the others keep the rest measure.

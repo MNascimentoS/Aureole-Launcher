@@ -28,7 +28,7 @@ import dev.mnascimentos.aureole.feature.home.model.MainUiState
 import dev.mnascimentos.aureole.fixtures.HomeBehindCase
 import dev.mnascimentos.aureole.fixtures.createSampleHomeData
 
-/** O relógio sendo editado, nítido acima da sheet (RF-03). */
+/** O relógio sendo editado, nítido acima da sheet. */
 @Composable
 private fun ClockPreview(uiState: MainUiState): @Composable BoxScope.() -> Unit = {
     EditClockPreviewCard(uiState = uiState, tempCustomGreeting = "")
@@ -42,10 +42,10 @@ private const val HOME_CLOCK_HEIGHT = 150
 private const val FIXED_NOW_MILLIS = 1_794_418_140_000L
 
 /**
- * Página "Fonte do relógio" dentro da sheet "Personalizar relógio", sobre a home borrada (clock-round-11 RF-05): título
- * sem seta e sem barra de abas; "Peso do relógio", "Tamanho do texto" e a grade rolam juntos (clock-round-13 RF-03).
+ * Página "Fonte do relógio" dentro da sheet "Personalizar relógio", sobre a home borrada: título
+ * sem seta e sem barra de abas; "Peso do relógio", "Tamanho do texto" e a grade rolam juntos.
  * Com [isLarge], uma fonte larga (Michroma, negrito) em "Grande": a prévia encolhe a hora até caber e o aviso "Sem
- * espaço para crescer" aparece, com o ícone na primeira linha (clock-round-13 RF-05, RF-08, D-05 B).
+ * espaço para crescer" aparece, com o ícone na primeira linha.
  */
 @Composable
 private fun FontCase(isExpanded: Boolean, isLarge: Boolean = false) {
@@ -85,9 +85,8 @@ private fun PadraoScreenshotTest() = FontCase(isExpanded = false)
 /**
  * Fonte expandida.
  *
- * RF-F2: a página de fonte com a sheet expandida para 16 dp abaixo do relógio, preso no topo (teto ≤ 0,9,
- * clock-round-14 RF-03); aqui com uma fonte larga em "Grande" e o aviso "Sem espaço para crescer" (clock-round-10-2
- * RF-10, clock-round-13 D-05 B).
+ * A página de fonte com a sheet expandida para 16 dp abaixo do relógio, preso no topo (teto ≤ 0,9); aqui com uma
+ * fonte larga em "Grande" e o aviso "Sem espaço para crescer".
  *
  * @en Font expanded
  */
@@ -99,7 +98,7 @@ private fun ExpandidoScreenshotTest() = FontCase(isExpanded = true, isLarge = tr
 /**
  * Cor.
  *
- * Seletor de cor do cartão solto, com o cartão "Nenhuma" escolhido; o de cor do texto tem o mesmo layout (D-18).
+ * Seletor de cor do cartão solto, com o cartão "Nenhuma" escolhido; o de cor do texto tem o mesmo layout.
  *
  * @en Color
  */

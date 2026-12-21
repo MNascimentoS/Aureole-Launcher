@@ -30,7 +30,7 @@ private const val FIXED_NOW_MILLIS = 1_794_418_140_000L
  * Aviso de salvar no onboarding.
  *
  * A sheet "Personalizar relógio" aberta durante o onboarding: mostra o aviso "arraste para fechar, já está salvo"
- * até o "Entendi" (relogio-home-sheet RF-D2). Fora do onboarding é `telas/relogio/Padrao`.
+ * até o "Entendi". Fora do onboarding é `telas/relogio/Padrao`.
  *
  * @en Save notice during onboarding
  */
@@ -78,7 +78,7 @@ private fun TimeOnlyLayoutCase(tab: ClockTab) {
  * Layout sem mensagem.
  *
  * Com um layout que não mostra a mensagem, a seção "Mensagem" fica apagada: o aviso no topo e o campo desabilitado
- * embaixo (clock-round-13 D-14, D-17).
+ * embaixo.
  *
  * @en Layout without message
  */
@@ -91,7 +91,7 @@ private fun P06LayoutSemMensagemScreenshotTest() = TimeOnlyLayoutCase(ClockTab.S
  * Layout sem data.
  *
  * Com um layout que não mostra a data, Formato › Data fica apagado: o aviso no topo e as opções desabilitadas
- * embaixo (clock-round-13 D-14).
+ * embaixo.
  *
  * @en Layout without date
  */

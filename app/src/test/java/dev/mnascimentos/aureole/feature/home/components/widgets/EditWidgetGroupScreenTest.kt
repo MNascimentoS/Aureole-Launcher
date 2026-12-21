@@ -141,7 +141,7 @@ class EditWidgetGroupScreenTest {
         advanceAnimation()
     }
 
-    /** The button of the "Move" row in the sheet, not the ‹ › over the card (widgets-refactor RF-05). */
+    /** The button of the "Move" row in the sheet, not the ‹ › over the card. */
     private fun rowButton(description: String) = composeTestRule.onNode(
         hasContentDescription(description) and
             !hasTestTag(WIDGET_CARD_ARROW_PREVIOUS_TAG) and

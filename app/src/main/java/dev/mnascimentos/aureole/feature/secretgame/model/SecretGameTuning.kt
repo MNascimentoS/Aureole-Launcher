@@ -2,7 +2,7 @@ package dev.mnascimentos.aureole.feature.secretgame.model
 
 /**
  * Timeline e regras do jogo secreto. Distâncias em larguras de tela (largura = 1f), tempos em ms.
- * Os valores vêm do protótipo `specs/jogo-secreto/prototipo-jogo-secreto.html` (tela de referência 360 x 772).
+ * Os valores foram medidos numa tela de referência de 360 x 772.
  */
 object SecretGameTuning {
     const val LANE_COUNT = 3

@@ -51,7 +51,7 @@ import dev.mnascimentos.aureole.feature.home.components.containers.model.appsMis
 import dev.mnascimentos.aureole.feature.home.components.containers.model.canCreateFolder
 
 /**
- * "Add apps" (RF-C3, D-10): the search and every app with its mark, "+" (out of the group) or a check on a white
+ * "Add apps": the search and every app with its mark, "+" (out of the group) or a check on a white
  * circle (in it). A tap puts the app at the end of the group or takes it out, and the preview follows at once.
  */
 @Composable
@@ -60,7 +60,7 @@ internal fun ColumnScope.GroupAddAppsPage(params: GroupAppListParams) {
 }
 
 /**
- * "New folder" (RF-C4): FOLDER NAME, then the folder's own app picker (grid with drag-to-mark and A-Z, tray of the
+ * "New folder": FOLDER NAME, then the folder's own app picker (grid with drag-to-mark and A-Z, tray of the
  * chosen apps in order, search). The button that creates it sits at the foot of the sheet ([GroupNewFolderFooter]);
  * [onAppsChange] gets the chosen packages as they change.
  */
@@ -85,7 +85,7 @@ internal fun ColumnScope.GroupNewFolderPage(
 
 /**
  * "Create folder with N apps"; while fewer than 2 are picked it is off and says how many are missing ("Choose 2 apps
- * to create", D-09, onboarding-redesenho RF-C7), never "with 0 app".
+ * to create"), never "with 0 app".
  */
 @Composable
 internal fun ColumnScope.GroupNewFolderFooter(selectedCount: Int, onCreate: () -> Unit) {

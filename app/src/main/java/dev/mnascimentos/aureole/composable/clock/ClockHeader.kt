@@ -46,9 +46,9 @@ import dev.mnascimentos.aureole.core.designsystem.utils.glassBlurRadius
 
 /**
  * The clock card. Its sizes come from the room it gets (`resolveClockSizing`): the time takes the biggest size that
- * fits the width and the height, and every other size is a share of it (relogio-home-sheet D-08), so the card is
+ * fits the width and the height, and every other size is a share of it, so the card is
  * the same at any size on the grid and in the editor preview. [onLongClick] opens the editor,
- * with no ripple (RF-A1); the tap of the home clock comes in [modifier]. With [isCentered], a card taller than its
+ * with no ripple; the tap of the home clock comes in [modifier]. With [isCentered], a card taller than its
  * lines (a tall cell on the grid) centers them.
  */
 @Composable
@@ -105,7 +105,7 @@ fun ClockHeader(
                 .background(if (glass != null) Color.Transparent else containerBgColor)
                 .clockLongPressOf(onLongClick)
                 // Inner room: 24 dp on the sides; above and below the trimmed lines, the edge share of the time, plus
-                // the room that makes the visible top margin match the bottom one (clock-round-10 RF-07).
+                // the room that makes the visible top margin match the bottom one.
                 .padding(start = sidePadding, end = sidePadding, top = top, bottom = sizing.metrics.edgeDp.dp)
         ) {
             ClockHeaderContent(
@@ -154,8 +154,8 @@ private fun Modifier.clockLongPressOf(onLongClick: (() -> Unit)?): Modifier {
 }
 
 /**
- * Long press only, with no press indication (RF-A1, RF-A2): holding runs [onHold]. No button role; TalkBack reads
- * the merged clock and offers "double tap and hold to [label]" (RF-A3). Not [isEnabled]: no gesture at all.
+ * Long press only, with no press indication: holding runs [onHold]. No button role; TalkBack reads
+ * the merged clock and offers "double tap and hold to [label]". Not [isEnabled]: no gesture at all.
  */
 private fun Modifier.clockLongPress(isEnabled: Boolean, label: String, onHold: () -> Unit): Modifier {
     if (!isEnabled) return this

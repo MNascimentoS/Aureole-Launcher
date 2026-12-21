@@ -48,8 +48,8 @@ private suspend fun awaitSteadyFrames() {
 val LocalSheetRevealing = compositionLocalOf { false }
 
 /**
- * A full screen that grows out of the sheet under it and shrinks back into it as [isVisible] changes (D-32): "Add
- * widgets" and the settings (D-54). With [startsHidden] it also grows in when it starts visible, as a screen of its
+ * A full screen that grows out of the sheet under it and shrinks back into it as [isVisible] changes: the
+ * settings. With [startsHidden] it also grows in when it starts visible, as a screen of its
  * own does. [onShown] is called each time it covers the whole screen.
  */
 @Composable

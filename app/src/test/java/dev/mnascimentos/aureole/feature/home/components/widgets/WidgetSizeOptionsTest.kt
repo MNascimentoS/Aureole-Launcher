@@ -11,7 +11,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 
-/** The provider gets the size its widget is shown at (widgets-refactor RF-07). */
+/** The provider gets the size its widget is shown at. */
 @RunWith(RobolectricTestRunner::class)
 class WidgetSizeOptionsTest {
 

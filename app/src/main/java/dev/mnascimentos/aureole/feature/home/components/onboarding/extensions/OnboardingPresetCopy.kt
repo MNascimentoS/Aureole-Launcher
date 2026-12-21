@@ -26,7 +26,7 @@ val LayoutPreset.lineRes: Int
         LayoutPreset.WIDGETS -> R.string.home_onboarding_preset_line_widgets
     }
 
-/** "LAYOUT <NAME> APPLIED", below the title of a step the preset did (RF-F4). */
+/** "LAYOUT <NAME> APPLIED", below the title of a step the preset did. */
 @get:StringRes
 val LayoutPreset.appliedLabelRes: Int
     get() = when (this) {
@@ -35,7 +35,7 @@ val LayoutPreset.appliedLabelRes: Int
         LayoutPreset.WIDGETS -> R.string.home_onboarding_preset_applied_label_widgets
     }
 
-/** What the preset's card lists (RF-F1): clock, favorites, widget and group, in that order. */
+/** What the preset's card lists: clock, favorites, widget and group, in that order. */
 val LayoutPreset.contentLines: List<PresetContentLine>
     get() {
         val presetSpec = spec

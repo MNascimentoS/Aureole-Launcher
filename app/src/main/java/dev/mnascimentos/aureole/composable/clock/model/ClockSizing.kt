@@ -14,7 +14,7 @@ const val GREETING_TRIM_BOTTOM = 0.10f
 /**
  * Height of each line before the trim, in ems of its own text size. The time is a `TextClock` with the font
  * padding: 1.41 em, measured on the screenshot of a 4×2 clock (a 68 sp time drew a 137 dp card, 0.95 em gave
- * 113 dp and let a low cell squeeze the date onto the digits, relogio-home-sheet RF-B4).
+ * 113 dp and let a low cell squeeze the date onto the digits).
  */
 private const val TIME_LINE_EM = 1.41f * (1f - TIME_TRIM_TOP - TIME_TRIM_BOTTOM)
 private const val DATE_LINE_EM = 1.5f * (1f - DATE_TRIM_TOP - DATE_TRIM_BOTTOM)
@@ -24,19 +24,19 @@ private const val GREETING_LINE_EM = 23f / 15f * (1f - GREETING_TRIM_TOP - GREET
 private const val TIME_WIDTH_EM = 2.8f
 
 /**
- * Width of a 12 h time with AM/PM ("12:59 PM"), same room for the wider fonts (onboarding-redesenho RF-C3). The
- * AM/PM follows a thin space (clock-round-10 RF-06), about 0.2 em narrower than the full space it replaced.
+ * Width of a 12 h time with AM/PM ("12:59 PM"), same room for the wider fonts. The
+ * AM/PM follows a thin space, about 0.2 em narrower than the full space it replaced.
  */
 private const val TIME_WIDTH_12H_EM = 4.1f
 
-/** Ceiling (the large size of `seletores-relogio`) and floor of the time size, in sp. */
+/** Ceiling (the large size) and floor of the time size, in sp. */
 const val CLOCK_MAX_TIME_SP = 68f
 const val CLOCK_MIN_TIME_SP = 12f
 
-/** The time [ClockTextSize.LARGE] aims at: 120% of the ceiling (about 82 sp, clock-round-10-2 RF-07). */
+/** The time [ClockTextSize.LARGE] aims at: 120% of the ceiling (about 82 sp). */
 val CLOCK_LARGE_TARGET_TIME_SP = CLOCK_MAX_TIME_SP * ClockTextSize.LARGE.scale
 
-/** How far under its target Large may fall before the editor says there is no room to grow (RF-10). */
+/** How far under its target Large may fall before the editor says there is no room to grow. */
 private const val LARGE_ROOM_TOLERANCE_SP = 0.5f
 
 /** Rounding room of a measured height (px to dp), so a card given its own height keeps its size. */
@@ -45,7 +45,7 @@ private const val SEARCH_STEPS = 24
 
 /**
  * How the text of a clock fills its room: the system [fontScale], [isTwelveHour] (room for the AM/PM) and the
- * [textSize] the user picked (clock-round-10-2 RF-07).
+ * [textSize] the user picked.
  */
 data class ClockFit(
     val fontScale: Float = 1f,
@@ -68,9 +68,9 @@ data class ClockSizing(
 /**
  * Sizes a clock card drawing [lines] (top to bottom) in a room [maxTextWidthDp] wide for the text and
  * [maxHeightDp] tall for the whole card (edges included): the time takes the biggest size, from
- * [CLOCK_MIN_TIME_SP] to [CLOCK_MAX_TIME_SP], whose card fits both (RF-B2), and every other size follows it
- * (D-08). Every line of the layout counts: a short card makes the time smaller so the message still shows
- * (clock-round-10 RF-01, D-01). The message is dropped only when the card does not fit it even with the time at
+ * [CLOCK_MIN_TIME_SP] to [CLOCK_MAX_TIME_SP], whose card fits both, and every other size follows it.
+ * Every line of the layout counts: a short card makes the time smaller so the message still shows.
+ * The message is dropped only when the card does not fit it even with the time at
  * [CLOCK_MIN_TIME_SP]. [isTwelveHour] leaves room for the AM/PM of the 12 h time. The text size is Medium; see the
  * overload with a [ClockFit] for the others.
  */
@@ -83,8 +83,8 @@ fun resolveClockSizing(
 ): ClockSizing = resolveClockSizing(lines, maxTextWidthDp, maxHeightDp, ClockFit(fontScale, isTwelveHour))
 
 /**
- * [resolveClockSizing] with the whole [fit]. Its text size adjusts on top of that size (clock-round-10-2 RF-07,
- * D-09 A, D-10 B): Medium is it; Small is 80% of it
+ * [resolveClockSizing] with the whole [fit]. Its text size adjusts on top of that size: Medium is it; Small is 80% of
+ * it
  * (never under [CLOCK_MIN_TIME_SP]); Large is the biggest size up to [CLOCK_LARGE_TARGET_TIME_SP] that fits the
  * width and the height, never smaller than Medium. The date, the message, the margins and the corner follow the
  * time, as always; whether the message shows does not change with the size.
@@ -114,7 +114,7 @@ fun resolveClockSizing(
 
 /**
  * Whether a clock with Large cannot reach its target ([CLOCK_LARGE_TARGET_TIME_SP]) in its room, so the editor asks
- * to make it bigger on the home (clock-round-10-2 RF-10, D-10 B). Same room as [resolveClockSizing]; a clock with a
+ * to make it bigger on the home. Same room as [resolveClockSizing]; a clock with a
  * free height (the list header) passes an infinite [maxHeightDp], so only its width counts.
  */
 fun clockLargeLacksRoom(
@@ -145,15 +145,14 @@ fun ClockSizing.shownLines(lines: List<ClockLine>): List<ClockLine> =
 
 /**
  * Room above the first line of the card, in dp: the edge plus the balance that matches the visible margins
- * (`clockTopBalanceDp`, clock-round-10 RF-07); never negative. [lines] are the layout's lines.
+ * (`clockTopBalanceDp`); never negative. [lines] are the layout's lines.
  */
 fun ClockSizing.topPaddingDp(lines: List<ClockLine>, fontScale: Float = 1f): Float =
     (metrics.edgeDp + clockTopBalanceDp(shownLines(lines), metrics, fontScale)).coerceAtLeast(0f)
 
 /**
  * Height of a clock card drawing [lines] with the time at [timeSp]: edges, trimmed lines, the gaps between them
- * (`clockLineGapDp`) and the room added on top so the visible margins match (`clockTopBalanceDp`, clock-round-10
- * RF-07).
+ * (`clockLineGapDp`) and the room added on top so the visible margins match (`clockTopBalanceDp`).
  */
 fun clockCardHeightDp(lines: List<ClockLine>, timeSp: Float, fontScale: Float = 1f): Float {
     val metrics = clockMetrics(timeSp)

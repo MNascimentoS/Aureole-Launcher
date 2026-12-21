@@ -62,7 +62,7 @@ import kotlinx.coroutines.delay
 
 private const val GESTURE_PILL_ALPHA = 0.25f
 
-/** The hint card folding into the Save pill: fade and resize (RF-03). */
+/** The hint card folding into the Save pill: fade and resize. */
 private const val EDIT_HINT_FOLD_MS = 280
 
 /** Width of the folded save pill with its margin, in touch targets: the part of the edge the pill takes. */

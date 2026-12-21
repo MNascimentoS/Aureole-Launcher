@@ -26,6 +26,7 @@ import androidx.compose.ui.unit.dp
 import dev.mnascimentos.aureole.R
 import dev.mnascimentos.aureole.composable.LocalHomeUiState
 import dev.mnascimentos.aureole.composable.widgets.AddWidgetButton
+import dev.mnascimentos.aureole.composable.widgets.WidgetPlaceholder
 import dev.mnascimentos.aureole.composable.widgets.WidgetPositionIndicatorBar
 import dev.mnascimentos.aureole.core.designsystem.model.LocalLeftHanded
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleDS
@@ -109,12 +110,17 @@ private fun StackedWidgetPagerContent(
             state = params.pagerState,
             modifier = modifier
         ) { page ->
-            WidgetHostItem(
-                widgetId = widgetIds[page],
-                stackId = stackId,
-                appWidgetHost = appWidgetHost,
-                modifier = Modifier.fillMaxSize()
-            )
+            if (uiState.isMiniature) {
+                // The view of a widget can only be in one place: the miniature shows a box in its place.
+                WidgetPlaceholder(modifier = Modifier.fillMaxSize())
+            } else {
+                WidgetHostItem(
+                    widgetId = widgetIds[page],
+                    stackId = stackId,
+                    appWidgetHost = appWidgetHost,
+                    modifier = Modifier.fillMaxSize()
+                )
+            }
         }
     } else {
         AddWidgetButton(
@@ -159,7 +165,7 @@ private fun WidgetHostItem(
         modifier = modifier
             .fillMaxSize()
             // The widget's view takes the touches, so the hold listens first (Initial pass); same hold as every
-            // component, with no early long press (RF-15).
+            // component, with no early long press.
             .homeHold(
                 widgetHold,
                 customizeLabel = stringResource(R.string.home_menu_customize_home),

@@ -36,7 +36,7 @@ import dev.mnascimentos.aureole.core.designsystem.utils.AureolePreview
 import kotlinx.coroutines.delay
 
 /**
- * The footer of the sheet: the search field and, when [options] is given (landscape, RF-05), the options chips on
+ * The footer of the sheet: the search field and, when [options] is given (landscape), the options chips on
  * the same line, so the top of the sheet is only the title and the list shows without scrolling. The sheet has no
  * back button; the system back closes it.
  */
@@ -147,8 +147,8 @@ private fun FavoriteAppsDialogBody(
 }
 
 /**
- * The one scroll of the sheet (RF-01): the options chips and the notice without favorites, then both sections,
- * favorites and the other apps, each under a sticky header (RF-A2). [FavoriteAppsDialogBody] mirrors them together
+ * The one scroll of the sheet: the options chips and the notice without favorites, then both sections,
+ * favorites and the other apps, each under a sticky header. [FavoriteAppsDialogBody] mirrors them together
  * in the left-handed mode, so the − of a favorite and the + of an other app sit on the same side, under the thumb.
  */
 @Composable

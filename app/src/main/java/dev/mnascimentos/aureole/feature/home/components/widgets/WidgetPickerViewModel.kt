@@ -55,7 +55,7 @@ class WidgetPickerViewModel(
         }
     }
 
-    /** Opens on the list read ahead (RF-C4) when there is one, and refreshes it behind; else shows the skeleton. */
+    /** Opens on the list read ahead when there is one, and refreshes it behind; else shows the skeleton. */
     private fun loadWidgets() {
         val cached = widgetRepository.cachedAvailableWidgets
         if (cached != null && allGroups.isEmpty()) {

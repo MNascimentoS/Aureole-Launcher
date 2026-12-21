@@ -4,13 +4,13 @@ import dev.mnascimentos.aureole.core.data.model.GestureCoachStep
 import dev.mnascimentos.aureole.core.data.model.OnboardingStage
 import dev.mnascimentos.aureole.feature.home.components.onboarding.model.currentGestureStep
 
-/** After the mark, how long the component keeps its outline alone before the ring shows (RF-15, D-42). */
+/** After the mark, how long the component keeps its outline alone before the ring shows. */
 const val HOLD_RING_DELAY_MS = 750L
 
-/** How long the ring takes to fill (RF-15, D-09 D, D-11 B). */
+/** How long the ring takes to fill. */
 const val HOLD_RING_FILL_MS = 600L
 
-/** On an empty spot, nothing happens before this; then the ring fills in [HOLD_RING_FILL_MS] (D-11 B). */
+/** On an empty spot, nothing happens before this; then the ring fills in [HOLD_RING_FILL_MS]. */
 const val EMPTY_HOLD_RING_START_MS = 650L
 
 /** Where a hold on the home is, by how long the finger has been down. */
@@ -29,7 +29,7 @@ sealed interface HomeHoldStage {
 }
 
 /**
- * A hold on a component [elapsedMs] after the finger went down (RF-15, D-09 D): idle until the system long press
+ * A hold on a component [elapsedMs] after the finger went down: idle until the system long press
  * ([longPressMs], ≈ 400 ms), marked for [HOLD_RING_DELAY_MS], then the ring fills in [HOLD_RING_FILL_MS] and, full,
  * opens the Customize (≈ 1.75 s).
  */
@@ -43,9 +43,9 @@ fun homeHoldStage(elapsedMs: Long, longPressMs: Long): HomeHoldStage {
 }
 
 /**
- * A hold on an empty spot of the home [elapsedMs] after the finger went down (RF-15, D-11 B): nothing until
+ * A hold on an empty spot of the home [elapsedMs] after the finger went down: nothing until
  * [EMPTY_HOLD_RING_START_MS], then the same ring, full at ≈ 1.25 s. With no outline to show first, it comes sooner
- * than over a component (D-42).
+ * than over a component.
  */
 fun emptyHoldStage(elapsedMs: Long): HomeHoldStage =
     if (elapsedMs < EMPTY_HOLD_RING_START_MS) {
@@ -55,24 +55,24 @@ fun emptyHoldStage(elapsedMs: Long): HomeHoldStage =
     }
 
 /**
- * A hold during the tutorial's "Touch and hold" step (RF-16, D-10 B): anywhere, the Customize opens at the system
+ * A hold during the tutorial's "Touch and hold" step: anywhere, the Customize opens at the system
  * long press, with no mark, menu or ring.
  */
 fun tutorialHoldStage(elapsedMs: Long, longPressMs: Long): HomeHoldStage =
     if (elapsedMs < longPressMs) HomeHoldStage.Idle else HomeHoldStage.Customize
 
 /**
- * A hold on a component while the onboarding shows how to hold one (D-33): the mark at the system long press and
+ * A hold on a component while the onboarding shows how to hold one: the mark at the system long press and
  * nothing after it, so the hold only ever opens the component's own options.
  */
 fun demoHoldStage(elapsedMs: Long, longPressMs: Long): HomeHoldStage =
     if (elapsedMs < longPressMs) HomeHoldStage.Idle else HomeHoldStage.Marked
 
-/** True while the onboarding shows how to hold a component (D-33): no tap, no ring and no Customize on the home. */
+/** True while the onboarding shows how to hold a component: no tap, no ring and no Customize on the home. */
 val MainUiState.isHoldDemo: Boolean
     get() = onboarding.holdDemoItemId != null
 
-/** True while the onboarding teaches "Touch and hold" (RF-16): every hold on the home opens the Customize. */
+/** True while the onboarding teaches "Touch and hold": every hold on the home opens the Customize. */
 fun MainUiState.isHoldTutorial(isLandscape: Boolean): Boolean =
     onboarding.stage == OnboardingStage.GESTURES &&
         onboarding.currentGestureStep(isAlphabetScrubberDisabled, isLandscape) == GestureCoachStep.CUSTOMIZE

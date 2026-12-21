@@ -12,7 +12,7 @@ data class ClockHazeConfig(
     val isHazeEnabled: Boolean = false,
     val hazeOpacity: Float = 0.5f,
     val isBackgroundEnabled: Boolean = true,
-    /** The editor preview: the clock of the home, right behind it, must not show through the glass (D-46). */
+    /** The editor preview: the clock of the home, right behind it, must not show through the glass. */
     val blursWallpaperOnly: Boolean = false
 )
 

@@ -42,7 +42,7 @@ import dev.mnascimentos.aureole.core.designsystem.theme.AureoleLauncherTheme
 import dev.mnascimentos.aureole.core.designsystem.utils.AureolePreview
 
 /**
- * Sticky header of the favorites (RF-A2): "Favorites · N", the reorder hint when [showReorderHint], and "Remove all"
+ * Sticky header of the favorites: "Favorites · N", the reorder hint when [showReorderHint], and "Remove all"
  * while there is any. Opaque, so the rows scroll under it.
  */
 @Composable
@@ -98,7 +98,7 @@ private fun RemoveAllButton(onClick: () -> Unit) {
     }
 }
 
-/** Sticky header of the other apps (RF-A2): "All apps · N", opaque so the rows scroll under it. */
+/** Sticky header of the other apps: "All apps · N", opaque so the rows scroll under it. */
 @Composable
 internal fun RemainingSectionHeader(count: Int) {
     Row(
@@ -142,7 +142,7 @@ internal fun LazyListScope.favoriteSectionItems(
     }
 
     when {
-        // No favorites at all: the one-line notice over the list already says it (RF-03), no second text here.
+        // No favorites at all: the one-line notice over the list already says it, no second text here.
         filteredFavorites.isEmpty() && !isSearching && params.favoritesCount == 0 -> Unit
         filteredFavorites.isEmpty() -> item {
             val emptyMsg = if (searchQuery.isBlank()) {

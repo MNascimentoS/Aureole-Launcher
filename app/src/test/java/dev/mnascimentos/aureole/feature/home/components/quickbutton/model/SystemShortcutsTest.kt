@@ -1,6 +1,8 @@
 package dev.mnascimentos.aureole.feature.home.components.quickbutton.model
 
+import android.content.ComponentName
 import android.content.Intent
+import android.content.IntentFilter
 import android.provider.AlarmClock
 import android.provider.Settings
 import dev.mnascimentos.aureole.core.data.model.ShortcutAction
@@ -12,6 +14,8 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+import org.robolectric.Shadows.shadowOf
 
 @RunWith(RobolectricTestRunner::class)
 class SystemShortcutsTest {
@@ -76,5 +80,23 @@ class SystemShortcutsTest {
         val saved = list.single { it.action == camera }
         assertFalse(saved.isAvailable)
         assertEquals("Camera (n/a)", saved.label)
+    }
+
+    @Test
+    fun `when the target is unknown, should list no package`() {
+        val packageManager = RuntimeEnvironment.getApplication().packageManager
+
+        assertEquals(emptyList<String>(), packageManager.systemShortcutPackages("Nothing"))
+    }
+
+    @Test
+    fun `when apps answer a target, should list their packages once each`() {
+        val packageManager = RuntimeEnvironment.getApplication().packageManager
+        val dialer = ComponentName("com.example.dialer", "com.example.dialer.Main")
+        shadowOf(packageManager).addActivityIfNotPresent(dialer)
+        val filter = IntentFilter(Intent.ACTION_DIAL).apply { addCategory(Intent.CATEGORY_DEFAULT) }
+        shadowOf(packageManager).addIntentFilterForActivity(dialer, filter)
+
+        assertEquals(listOf("com.example.dialer"), packageManager.systemShortcutPackages("Dialer"))
     }
 }

@@ -5,8 +5,8 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * RF-16/RF-17, in px at density 1 (1 px = 1 dp): a 800 dp tall home, 24 dp status bar, 16 dp margin and the
- * 400 dp cap of the list folder; 48 dp for 3-button navigation and 16 dp for the gesture pill.
+ * Where the folder popup is placed, in px at density 1 (1 px = 1 dp): a 800 dp tall home, 24 dp status bar,
+ * 16 dp margin and the 400 dp cap of the list folder; 48 dp for 3-button navigation and 16 dp for the gesture pill.
  */
 class FolderPopupPlacementTest {
 

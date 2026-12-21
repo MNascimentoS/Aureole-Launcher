@@ -2,13 +2,40 @@ package dev.mnascimentos.aureole.feature.home.components.overlays.model
 
 import androidx.compose.ui.unit.dp
 
-/** Sizes of the Customize flow with no design-system token (RF-01, RF-03, RF-18; print 08). */
+/** Sizes of the Customize flow with no design-system token (print 08). */
 object CustomizeMetrics {
     /** Minimum height of a row of the Customize sheet ("Grupos" card of print 08). */
     val ROW_MIN_HEIGHT = 70.dp
 
-    /** Minimum height of a card of the "Add widgets" grid ("Itens" card of print 08). */
-    val CARD_MIN_HEIGHT = 118.dp
+    /** Height of the "See details" link of a hub card. */
+    val CARD_LINK_HEIGHT = 40.dp
+
+    /** Name and sentence of a hub card: one line by design, a second one before cutting. */
+    const val CARD_TEXT_MAX_LINES = 2
+
+    /** Alpha of the divider above the link of a hub card. */
+    const val CARD_DIVIDER_ALPHA = 0.16f
+
+    /** Where the light top edge of the preview sheet's card is gone, as a share of its height. */
+    const val SHINE_END = 0.3f
+
+    /** Light top edge of the preview sheet's card, and outline of the preview block with glass. */
+    const val POPUP_EDGE_ALPHA = 0.22f
+    const val PREVIEW_OUTLINE_ALPHA = 0.14f
+
+    /** Alpha of the fill of the size badge of a hub card, under its `onSurfaceMedium` text. */
+    const val SIZE_BADGE_ALPHA = 0.2f
+
+    /** Alpha of the flat `onSurfaceMedium` outline of a hub card. */
+    const val CARD_BORDER_ALPHA = 0.18f
+
+    /** The glow behind the title of the hub: alpha of its `outline` centre and its radius at rest. */
+    const val HUB_GLOW_ALPHA = 0.28f
+    val HUB_GLOW_RADIUS = 260.dp
+
+    /** How far past its place the hub goes as it springs up, and how far each of its items rises as it comes in. */
+    val HUB_RISE_OVERSHOOT = 10.dp
+    val HUB_ITEM_RISE = 48.dp
 
     /** Border of the card whose action sheet is open (print 21). */
     val SELECTED_BORDER = 1.5.dp
@@ -16,13 +43,13 @@ object CustomizeMetrics {
     /** Alpha of the `surfaceVariant` background of rows and cards. */
     const val CARD_ALPHA = 0.5f
 
-    /** Height of the preview area of the action sheet (RF-18). */
+    /** Height of the preview area of the action sheet. */
     val PREVIEW_HEIGHT = 200.dp
 
     /** Tile of an item in the group preview, the group editor's. */
     val GROUP_TILE = 52.dp
 
-    /** The small clock of the scrolling group preview: low enough for the next components to show under it (D-48). */
+    /** The small clock of the scrolling group preview: low enough for the next components to show under it. */
     val SCROLL_CLOCK_HEIGHT = 56.dp
 
     /** Width of the scrollbar of the scrolling group preview. */

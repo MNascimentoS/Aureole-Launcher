@@ -1,13 +1,9 @@
 package dev.mnascimentos.aureole.core.designsystem.components
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.offset
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.ReadOnlyComposable
@@ -42,7 +38,7 @@ import dev.mnascimentos.aureole.core.designsystem.utils.LongPressViewConfigurati
 private const val GESTURE_ZONE_LONG_PRESS_TIMEOUT_MS = 600L
 
 /**
- * Handle at the top of the overlay sheet (RF-C1, RF-C2, D-05): a short rounded bar, centered in the same thin strip
+ * Handle at the top of the overlay sheet: a short rounded bar, centered in the same thin strip
  * the sheet always had (so no sheet grows), with a touch area as tall as the minimum touch target running from the
  * strip down over the top of the header.
  *
@@ -104,31 +100,8 @@ internal fun OverlaySheetGestureZone(
                 .gestureZoneTaps(onDoubleTap = { currentToggle() }, onLongPress = onHold),
             contentAlignment = Alignment.TopCenter
         ) {
-            HandleBar(isDismissArmed = state.isDismissArmed)
+            AureoleSheetHandle(isDismissArmed = state.isDismissArmed)
         }
-    }
-}
-
-/**
- * The visible bar, in the thin strip and drawn `xxSmall` lower, a light margin from the top edge of the sheet (the
- * offset does not change the layout, so no sheet grows); brighter while a release would close the sheet (RF-D8).
- */
-@Composable
-private fun HandleBar(isDismissArmed: Boolean) {
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(AureoleDS.dimens.smallCompact),
-        contentAlignment = Alignment.Center
-    ) {
-        val colors = AureoleDS.colors
-        val barColor = if (isDismissArmed) colors.onSurfaceHigh else colors.onSurfaceLow
-        Box(
-            modifier = Modifier
-                .offset(y = AureoleDS.dimens.xxSmall)
-                .size(width = AureoleDS.dimens.xxLarge, height = AureoleDS.dimens.sheetHandleBarHeight)
-                .background(barColor, RoundedCornerShape(AureoleDS.dimens.radiusFull))
-        )
     }
 }
 

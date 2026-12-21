@@ -12,13 +12,19 @@ object ScrubberDimensions {
     val Spread = 80.dp
     val PaddingBottom = 112.dp
 
+    /**
+     * Room the search button of the apps list takes above the navigation bar, with a gap over it: the 56 dp
+     * button, its 16 dp margin and 8 dp of air.
+     */
+    val SearchButtonClearance = 80.dp
+
     /** Share of the screen height the scrubber column takes, anchored at the bottom. */
     const val SCRUBBER_HEIGHT_FRACTION = 0.55f
 
     /** Width of the screen edge that starts a scrub; the coach's finger enters by it too. */
     val EdgeGestureStartWidth = 32.dp
 
-    /** Large letter badge of the drawer scrub (RF-21). */
+    /** Large letter badge of the drawer scrub. */
     val ProminentBadgeSize = 76.dp
 
     /** Gap from the alphabet edge of the column to the near side of the large badge, clear of the bulged letters. */
@@ -46,6 +52,13 @@ object ScrubberMotion {
     const val NEIGHBOUR_GROWTH = 0.4f
 }
 
+/**
+ * Space under the letters of the home alphabet: [ScrubberDimensions.PaddingBottom], or more where the navigation
+ * bar is tall ([navigationBarBottom], the three buttons), so the last letter always ends above the search button.
+ */
+fun homeScrubberBottomPadding(navigationBarBottom: Dp): Dp =
+    maxOf(ScrubberDimensions.PaddingBottom, navigationBarBottom + ScrubberDimensions.SearchButtonClearance)
+
 data class ScrubberCallbacks(
     val onLetterSelected: (Char) -> Unit,
     val onInteractionStarted: () -> Unit = {},
@@ -65,7 +78,7 @@ data class ScrubberOptions(
     /** Draws a narrow pill behind the letters (the folder picker); the touch area keeps its full width. */
     val hasPillBackground: Boolean = false,
     /**
-     * The drawer highlight (RF-21): large badge inward of and above the finger, letters growing around it and a
+     * The drawer highlight: large badge inward of and above the finger, letters growing around it and a
      * light tick on each letter. Off keeps the small badge on the letter (pickers, which tick on their own).
      */
     val isProminentSelection: Boolean = false

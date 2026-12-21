@@ -60,7 +60,7 @@ import kotlinx.coroutines.launch
 /**
  * The photo in full screen as the home will draw it (framing, blur and dim), the ghost home over it and the screen
  * frame. Drag moves it, pinch zooms it (1x-5x, a pinch past 5x stretches and springs back), a double tap switches
- * between 1x and 2x at the point (RF-04); TalkBack gets zoom and move actions instead.
+ * between 1x and 2x at the point; TalkBack gets zoom and move actions instead.
  *
  * @param painter The photo to draw: the original, or the small blurred copy on Android 9-11; null draws only the
  *   background color (in a preview or screenshot, not even that: see [stageIsOpaque]).

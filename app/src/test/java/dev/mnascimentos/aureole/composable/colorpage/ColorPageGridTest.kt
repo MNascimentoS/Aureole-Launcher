@@ -26,7 +26,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 
-/** The color page grid: "None" above the label, one mark at a time, Theme read as its name (RF-13, RF-14). */
+/** The color page grid: "None" above the label, one mark at a time, Theme read as its name. */
 @RunWith(RobolectricTestRunner::class)
 class ColorPageGridTest {
 

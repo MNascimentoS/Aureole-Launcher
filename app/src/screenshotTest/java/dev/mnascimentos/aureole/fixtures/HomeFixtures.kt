@@ -39,18 +39,18 @@ internal data class SampleHomeData(
     val actions: HomeScreenActions
 )
 
-/** Tema de um screenshot: paleta de `allPalettes` e fonte de `AvailableFonts`, pelo nome (home-preview RF-01). */
+/** Tema de um screenshot: paleta de `allPalettes` e fonte de `AvailableFonts`, pelo nome. */
 internal data class PreviewTheme(val palette: String, val font: String)
 
-/** O tema padrão do app (home-preview D-01). */
+/** O tema padrão do app. */
 internal val DefaultPreviewTheme = PreviewTheme("Frostbite", "Istok Web")
 
-/** Os temas da tela "Home com temas" (home-preview RF-08, D-06, D-07). */
+/** Os temas da tela "Home com temas". */
 internal val TidepoolOutfitTheme = PreviewTheme("Tidepool", "Outfit")
 internal val NavyMonoTheme = PreviewTheme("Navy", "JetBrains Mono")
 internal val NeonCityOrbitronTheme = PreviewTheme("Neon City", "Orbitron")
 
-/** Os 17 temas novos da tela "Home com temas", cada um com paleta e fonte próprias (themes RF-03). */
+/** Os 17 temas novos da tela "Home com temas", cada um com paleta e fonte próprias. */
 internal val EmberTailBebasNeueTheme = PreviewTheme("Ember Tail", "Bebas Neue")
 internal val ForestLoraTheme = PreviewTheme("Forest", "Lora")
 internal val CherryBlossomQuicksandTheme = PreviewTheme("Cherry Blossom", "Quicksand")
@@ -168,14 +168,14 @@ internal fun HomeScreenContent(drawerDrag: DrawerDragState? = null) {
     HomeScreen(appWidgetHost = AppWidgetHost(context, HOST_ID), drawerDrag = drag)
 }
 
-/** A home de exemplo (home-preview RF-03) inteira, no [theme]; deitada na prévia de paisagem. */
+/** A home de exemplo inteira, no [theme]; deitada na prévia de paisagem. */
 @Composable
 internal fun ExampleHomeCase(isLeftHanded: Boolean = false, theme: PreviewTheme = DefaultPreviewTheme) =
     HomeScreenCase(exampleHomeState(isPreviewLandscape(), isLeftHanded), theme = theme)
 
 /**
- * [content] (sheet ou dialog da home) aberto sobre a home de exemplo borrada, com um só scrim entre as duas
- * (home-preview RF-04), como os ajustes fazem (`BlurredBehindCase`). A home de trás segue a mão de [uiState] e a
+ * [content] (sheet ou dialog da home) aberto sobre a home de exemplo borrada, com um só scrim entre as duas,
+ * como os ajustes fazem (`BlurredBehindCase`). A home de trás segue a mão de [uiState] e a
  * orientação da prévia; [content] lê os locals de [uiState]. O `HazeState` dado às sheets faz o fundo delas virar
  * Haze, que nada desenha no screenshot: o scrim daqui é o único.
  */

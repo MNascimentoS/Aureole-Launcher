@@ -16,7 +16,7 @@ class ClockSpacingTest {
     }
 
     @Test
-    fun `the message, the time and the date sit at the same visible distance in every layout (D-16)`() {
+    fun `the message, the time and the date sit at the same visible distance in every layout`() {
         listOf(20f, 40f, 68f).forEach { time ->
             val metrics = clockMetrics(time)
             ClockLayout.entries.forEach { layout ->
@@ -72,7 +72,7 @@ class ClockSpacingTest {
     }
 
     @Test
-    fun `at the large size, the sizes are the tokens of seletores-relogio D-10`() {
+    fun `at the large size, the sizes are the design tokens`() {
         val metrics = clockMetrics(68f)
 
         assertEquals(16f, metrics.edgeDp, 0.01f)
@@ -116,7 +116,7 @@ class ClockSpacingTest {
     }
 
     @Test
-    fun `the visible top margin matches the visible bottom one in every layout (RF-07)`() {
+    fun `the visible top margin matches the visible bottom one in every layout`() {
         listOf(12f, 30f, 68f).forEach { time ->
             val metrics = clockMetrics(time)
             ClockLayout.entries.forEach { layout ->
@@ -150,7 +150,7 @@ class ClockSpacingTest {
     }
 
     private companion object {
-        /** Room a trimmed line of Istok Web keeps above its capitals and below its baseline (D-23). */
+        /** Room a trimmed line of Istok Web keeps above its capitals and below its baseline. */
         const val TOP_ROOM = 0.09f
         const val BOTTOM_ROOM = 0.29f
 
@@ -159,7 +159,7 @@ class ClockSpacingTest {
     }
 
     @Test
-    fun `the lines move by half of what their visible margins differ (D-46)`() {
+    fun `the lines move by half of what their visible margins differ`() {
         val loose = ClockLineRoom(top = 20f, bottom = 2f)
         // 10 + 20 above the ink, 10 + 2 below it: up by 9, so both margins are 21.
         assertEquals(-9f, clockCenterShift(topPadding = 10f, bottomPadding = 10f, first = loose, last = loose), 0f)

@@ -7,7 +7,7 @@ enum class OnboardingSurface {
     NONE,
     WELCOME,
 
-    /** The ready-made layouts, opened from the welcome (RF-F1). */
+    /** The ready-made layouts, opened from the welcome. */
     PRESETS,
     DEFAULT_HOME,
     GESTURE_COACH,
@@ -27,7 +27,7 @@ data class OnboardingHostParams(
     val showEditHint: Boolean = false,
     /** Rows the grid items cover, to keep the edit hint off the item being adjusted. */
     val editHintGrid: EditHintGrid = EditHintGrid(),
-    /** The home is empty in both orientations: the welcome offers the ready-made layouts (D-22). */
+    /** The home is empty in both orientations: the welcome offers the ready-made layouts. */
     val canUsePreset: Boolean = false,
     /** The undo offer to show above the onboarding ("Layout <name> applied"), which covers the home's own. */
     val undoSnackbar: UndoSnackbarState? = null,

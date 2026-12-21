@@ -27,11 +27,11 @@ private const val NONE_KEY_DIVIDER = "color_page_none_divider"
 private const val NONE_KEY_LABEL = "color_page_none_label"
 
 /**
- * The grid of a color page (clock-round-10-2 RF-13, RF-14): every tile is the tile of the loose color picker
+ * The grid of a color page: every tile is the tile of the loose color picker
  * ([ComponentColorChip]), so a palette has the same background, name and place on every page. With "None"
  * ([ColorPageGridParams.hasNone]) the page reads: "None" alone on its line, a divider, the section label, then the
- * grid, all scrolling together so nothing takes fixed room in landscape (D-18 B); without it the label stays fixed
- * above the grid, as in every picker. With [fills] (what the card is made of, D-52) their label goes first and their
+ * grid, all scrolling together so nothing takes fixed room in landscape; without it the label stays fixed
+ * above the grid, as in every picker. With [fills] (what the card is made of) their label goes first and their
  * tiles sit on the line of "None".
  */
 @Composable

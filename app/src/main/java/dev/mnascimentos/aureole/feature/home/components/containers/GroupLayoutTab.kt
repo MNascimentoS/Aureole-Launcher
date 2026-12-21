@@ -38,8 +38,8 @@ import dev.mnascimentos.aureole.feature.home.components.containers.model.isLying
 import dev.mnascimentos.aureole.feature.home.components.containers.model.orientationOf
 
 /**
- * The Layout tab (RF-D1 to RF-D3): POSITION (standing on the side or lying down, as a dock), ALIGNMENT with labels
- * that follow the position, SPACE BETWEEN ITEMS, and "Fill the whole cell" (D-15). [isPositionPulsing] rings the
+ * The Layout tab: POSITION (standing on the side or lying down, as a dock), ALIGNMENT with labels
+ * that follow the position, SPACE BETWEEN ITEMS, and "Fill the whole cell". [isPositionPulsing] rings the
  * position tiles while tip 3 shows; [onPositionPicked] ends it.
  */
 @Composable
@@ -115,8 +115,7 @@ internal fun GroupHelpText(text: String) {
 }
 
 /**
- * A position tile: three squares standing or lying, the title and what it means, all centered (RF-D1;
- * `clock-round-11` D-02).
+ * A position tile: three squares standing or lying, the title and what it means, all centered.
  */
 @Composable
 private fun GroupPositionTile(

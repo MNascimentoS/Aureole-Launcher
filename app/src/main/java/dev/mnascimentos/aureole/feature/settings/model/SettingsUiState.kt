@@ -52,6 +52,8 @@ data class SettingsUiState(
     val isThemedAppIconsEnabled: Boolean = false,
     val isSheetHandleHidden: Boolean = false,
     val isAlphabetScrubberDisabled: Boolean = false,
+    /** With a finger on the alphabet the apps list keeps every app; off shows only the letter under it. */
+    val isAllAppsShownWhileScrubbing: Boolean = false,
     val isSwipeDownNotificationsEnabled: Boolean = false,
     val isSwipeUpAllAppsEnabled: Boolean = false,
     val isAnimationsDisabled: Boolean = false,

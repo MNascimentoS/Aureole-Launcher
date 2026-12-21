@@ -28,9 +28,9 @@ import dev.mnascimentos.aureole.feature.home.components.overlays.model.Customize
 import dev.mnascimentos.aureole.feature.home.grid.model.AddComponentMetrics
 
 /**
- * "Add component" (grupo-apps-pastas RF-A1, RF-A2): what can go on the home, each row with a line saying what it is.
- * While the first group's tips were not seen, the app & folder group row is highlighted with "Start here" (RF-A3,
- * [showsGroupStartHere]).
+ * "Add component": what can go on the home, each row with a line saying what it is.
+ * While the first group's tips were not seen, the app & folder group row is highlighted with "Start here"
+ * ([showsGroupStartHere]).
  */
 @Composable
 fun AddContainerDialog(
@@ -90,7 +90,7 @@ fun AddContainerDialog(
     }
 }
 
-/** The group row; with [showsStartHere] it sits on a lighter tile with the "Start here" pill at its end (RF-A3). */
+/** The group row; with [showsStartHere] it sits on a lighter tile with the "Start here" pill at its end. */
 @Composable
 private fun AddGroupRow(showsStartHere: Boolean, onClick: () -> Unit) {
     if (!showsStartHere) {

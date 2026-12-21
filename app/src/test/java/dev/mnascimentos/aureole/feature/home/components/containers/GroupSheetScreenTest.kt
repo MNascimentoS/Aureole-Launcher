@@ -4,10 +4,13 @@ import android.content.ComponentName
 import android.graphics.drawable.ColorDrawable
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasScrollToNodeAction
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performSemanticsAction
 import dev.mnascimentos.aureole.composable.ProvideHomeUiState
 import dev.mnascimentos.aureole.core.data.model.AppFolder
@@ -29,7 +32,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 
-/** "Customize group": tabs at the foot, pages in place and the tips of the first group (grupo-apps-pastas). */
+/** "Customize group": tabs at the foot, pages in place and the tips of the first group. */
 @RunWith(RobolectricTestRunner::class)
 class GroupSheetScreenTest {
 
@@ -139,28 +142,44 @@ class GroupSheetScreenTest {
         composeTestRule.onNodeWithText("Group background").assertIsDisplayed()
         composeTestRule.onNodeWithText("Group background").performClick()
         composeTestRule.waitForIdle()
-        composeTestRule.onNodeWithText("Only for this group").assertIsDisplayed()
+        composeTestRule.onNodeWithText(COLOR_PAGE_ONLY_TEXT).assertIsDisplayed()
     }
 
     @Test
-    fun `when a color is picked, the color page stays open and the system back returns to the tab (D-03 B)`() {
+    fun `when a color is picked, the color page stays open and the system back returns to the tab`() {
         setSheet(isNew = false)
         composeTestRule.onNodeWithText("Appearance").performClick()
         composeTestRule.waitForIdle()
         composeTestRule.onNodeWithText("Group background").performClick()
         composeTestRule.waitForIdle()
 
+        // The palettes come after the line of "None", Glass and Solid: below the fold of the test window.
+        composeTestRule.onNode(hasScrollToNodeAction()).performScrollToNode(hasText(frostbitePalette.name))
         composeTestRule.onNodeWithText(frostbitePalette.name).performClick()
         composeTestRule.waitForIdle()
-        composeTestRule.onNodeWithText("Only for this group").assertIsDisplayed()
+        composeTestRule.onNodeWithText(frostbitePalette.name).assertIsDisplayed()
 
         composeTestRule.pressSystemBack()
-        composeTestRule.onNodeWithText("Only for this group").assertDoesNotExist()
+        composeTestRule.onNodeWithText(COLOR_PAGE_ONLY_TEXT).assertDoesNotExist()
         composeTestRule.onNodeWithText("Group background").assertIsDisplayed()
     }
 
     @Test
-    fun `the color page slides in over the Appearance tab and back (clock-round-11 RF-08)`() {
+    fun `the page of the group background has Glass and Solid on the line of None, as the card of the clock`() {
+        setSheet(isNew = false)
+        composeTestRule.onNodeWithText("Appearance").performClick()
+        composeTestRule.waitForIdle()
+        composeTestRule.onNodeWithText("Group background").performClick()
+        composeTestRule.waitForIdle()
+
+        composeTestRule.onNodeWithText("Glass").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Solid").performClick()
+        composeTestRule.waitForIdle()
+        composeTestRule.onNodeWithText("GROUP COLOR", ignoreCase = true).assertExists()
+    }
+
+    @Test
+    fun `the color page slides in over the Appearance tab and back`() {
         setSheet(isNew = false)
         composeTestRule.onNodeWithText("Appearance").performClick()
         composeTestRule.waitForIdle()
@@ -168,14 +187,16 @@ class GroupSheetScreenTest {
 
         composeTestRule.onNodeWithText("Group background").performClick()
         composeTestRule.mainClock.advanceTimeBy(SHEET_PAGE_SLIDE_MS / 2L)
-        composeTestRule.onNodeWithText("Only for this group").assertExists()
+        composeTestRule.onNodeWithText(COLOR_PAGE_ONLY_TEXT).assertExists()
         composeTestRule.onNodeWithText("Items").assertExists()
 
         composeTestRule.mainClock.advanceTimeBy(SHEET_PAGE_SLIDE_MS.toLong() + FRAME_MS)
         composeTestRule.onNodeWithText("Items").assertDoesNotExist()
         composeTestRule.pressSystemBack()
         composeTestRule.mainClock.advanceTimeBy(SHEET_PAGE_SLIDE_MS.toLong() + FRAME_MS)
-        composeTestRule.onNodeWithText("Only for this group").assertDoesNotExist()
+        // The body of the page leaves a few frames after its header.
+        composeTestRule.mainClock.advanceTimeBy(SHEET_PAGE_SLIDE_MS.toLong())
+        composeTestRule.onNodeWithText(COLOR_PAGE_ONLY_TEXT).assertDoesNotExist()
         composeTestRule.onNodeWithText("Items").assertIsDisplayed()
     }
 
@@ -203,5 +224,8 @@ class GroupSheetScreenTest {
         const val APP_LABEL = "Camera"
         const val APP_PACKAGE = "com.example.camera"
         const val APP_COLOR = 0xFF1B65C0.toInt()
+
+        /** A fill tile: only the color page has it. */
+        const val COLOR_PAGE_ONLY_TEXT = "Glass"
     }
 }

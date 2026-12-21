@@ -3,7 +3,7 @@ package dev.mnascimentos.aureole.feature.home.components.clock.model
 import dev.mnascimentos.aureole.composable.sheets.model.ComponentColorRole
 
 /**
- * A page of the clock editor shown in place of its tabs (clock-round-11 RF-05): the color page of a [Color.role]
+ * A page of the clock editor shown in place of its tabs: the color page of a [Color.role]
  * ("Text color", "Card color") or the [Font] page ("Clock font"). The header shows its title and no tab bar, and the
  * system back returns to the tab.
  */

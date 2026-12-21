@@ -12,13 +12,13 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** Tiles of the clock's color page: "None" first for the card, "Theme" for the theme card (RF-E2, RF-E4). */
+/** Tiles of the clock's color page: "None" first for the card, "Theme" for the theme card. */
 class ClockColorTilesTest {
 
     private val theme = ColorPageTile.Entry(ComponentColorEntry.Theme)
 
     @Test
-    fun `when the card has no color, should mark None, which sits above the grid (clock-round-10-2 RF-14)`() {
+    fun `when the card has no color, should mark None, which sits above the grid`() {
         val tiles = clockColorTiles(saved = null, role = ComponentColorRole.CARD, isDarkTheme = true)
 
         assertEquals(theme, tiles.first())
@@ -61,7 +61,7 @@ class ClockColorTilesTest {
     }
 
     @Test
-    fun `a palette sits on the same place on the text and the card grids (clock-round-10-2 RF-14)`() {
+    fun `a palette sits on the same place on the text and the card grids`() {
         val text = clockColorTiles(saved = null, role = ComponentColorRole.TEXT, isDarkTheme = true)
         val card = clockColorTiles(saved = null, role = ComponentColorRole.CARD, isDarkTheme = true)
 

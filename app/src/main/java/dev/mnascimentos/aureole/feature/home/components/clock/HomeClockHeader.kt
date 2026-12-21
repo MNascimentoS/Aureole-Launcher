@@ -26,7 +26,7 @@ import dev.mnascimentos.aureole.feature.home.model.MainUiState
 
 /**
  * The clock on the home. With [onLongClick] it holds like every component and a tap opens the clock app of the
- * device, with no ripple (customize-screen-refactor D-31); without it, no gesture at all.
+ * device, with no ripple; without it, no gesture at all.
  */
 @Composable
 fun HomeClockHeader(
@@ -38,7 +38,7 @@ fun HomeClockHeader(
 ) {
     val uiState = LocalHomeUiState.current
     val context = LocalContext.current
-    // On the home the clock holds like every component (RF-15): marked, its editor when let go, or the Customize.
+    // On the home the clock holds like every component: marked, its editor when let go, or the Customize.
     val holdModifier = if (onLongClick != null) {
         val hold = rememberHomeHold(onMenu = onLongClick, onClick = { launchClockApp(context) })
         Modifier
@@ -94,7 +94,7 @@ internal fun resolveClockConfig(
 
 /**
  * The card and its fill in [config] win over the ones of the state, as the other fields of [resolveClockConfig]. Glass
- * or solid is the clock's pick, over the glass of the launcher (D-44); never glass where the device cannot blur.
+ * or solid is the clock's pick, over the glass of the launcher; never glass where the device cannot blur.
  */
 internal fun resolveClockHazeConfig(
     hazeConfig: ClockHazeConfig,

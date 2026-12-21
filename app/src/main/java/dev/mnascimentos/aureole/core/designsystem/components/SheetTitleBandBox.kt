@@ -28,7 +28,7 @@ import kotlinx.coroutines.flow.filterNotNull
 /**
  * Hands a [SheetTitleBand] to the sheet's content and paints it: from the top of the sheet to where the list in
  * front starts (handle, title and what is fixed above the list), edge to edge, in `surfaceVariant` while content is
- * scrolled behind it, with a short fade in and out (clock-round-10 RF-10, RF-11, D-20 A). The handle and the texts
+ * scrolled behind it, with a short fade in and out. The handle and the texts
  * are drawn over it.
  */
 @Composable
@@ -61,8 +61,8 @@ internal fun SheetTitleBandBox(modifier: Modifier = Modifier, content: @Composab
 
 /**
  * While expanded, follows the content when it swaps for one of another height (a tab): one that fits at rest takes
- * the sheet back to rest, and one that still needs room only resizes it, both animated from where the sheet was
- * (clock-round-10 RF-21, D-21 A). Nothing at rest (going back to a taller tab never expands by itself) nor while
+ * the sheet back to rest, and one that still needs room only resizes it, both animated from where the sheet was.
+ * Nothing at rest (going back to a taller tab never expands by itself) nor while
  * a finger holds the sheet.
  */
 @Composable

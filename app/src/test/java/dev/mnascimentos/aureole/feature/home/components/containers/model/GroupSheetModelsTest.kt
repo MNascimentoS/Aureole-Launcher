@@ -11,7 +11,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** Pure rules of the group sheet (grupo-apps-pastas RF-B4, RF-B7, RF-B8, RF-C4, RF-D2). */
+/** Pure rules of the group sheet. */
 class GroupSheetModelsTest {
 
     @Test
@@ -86,7 +86,7 @@ class GroupSheetModelsTest {
     fun `back from a page should return to the tab it came from`() {
         val nav = GroupSheetNav()
         nav.selectTab(GroupTab.APPEARANCE)
-        nav.open(GroupSheetPage.Color(GroupColorTarget.ITEM))
+        nav.open(GroupSheetPage.Color(GroupColorTarget.BACKGROUND))
 
         assertTrue(nav.isOnPage)
         assertTrue(nav.back())

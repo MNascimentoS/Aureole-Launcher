@@ -26,9 +26,9 @@ import dev.mnascimentos.aureole.feature.home.components.clock.model.EditClockMet
 
 /**
  * The "Greeting text" field. Empty, its hint is the greeting the clock shows now, and nothing is saved until the user
- * types (clock-round-11 D-08 C); the label stays on the border, so the hint shows before the field is focused (D-09).
+ * types; the label stays on the border, so the hint shows before the field is focused.
  * The hint follows the hour of [nowMillis]. Every edit goes to [onTextChange], as before. Not [enabled] (a layout
- * without message, clock-round-13 D-17 B) it takes no focus and no text, and keeps its colors: the caller dims it
+ * without message) it takes no focus and no text, and keeps its colors: the caller dims it
  * through [modifier], as the rest of the section.
  */
 @Composable

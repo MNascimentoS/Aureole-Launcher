@@ -56,7 +56,7 @@ private const val NAME_PILL_BACKGROUND_ALPHA = 0.5f
 
 /**
  * The folder as it will look on the Home, above the sheet: its tile (own color, icon / letter / emoji with an
- * automatic contrast) and, under it, the name pill where the name is typed (pasta-form RF-08). [label] is the name
+ * automatic contrast) and, under it, the name pill where the name is typed. [label] is the name
  * that will be saved (the placeholder when the typed one is blank).
  */
 @Composable

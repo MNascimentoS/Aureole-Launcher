@@ -49,7 +49,7 @@ class OverlayLayoutTest {
     }
 
     @Test
-    fun `a 914 dp phone gives the clock sheet 400 dp and the preview the rest (clock-round-13 D-11 B)`() {
+    fun `a 914 dp phone gives the clock sheet 400 dp and the preview the rest`() {
         val columns = sideBySideColumns(width = 914, insets = 0 to 0, gap = 16, maxSheetWidth = 400)
         assertEquals(400, columns.sheetWidth)
         assertEquals(914 - 3 * 16 - 400, columns.previewWidth)
@@ -85,7 +85,7 @@ class OverlayLayoutTest {
     }
 
     @Test
-    fun `a tall landscape sheet leaves only 12 dp above it (clock-round-14 RF-10)`() {
+    fun `a tall landscape sheet leaves only 12 dp above it`() {
         // 411 dp of height with a 24 dp status bar: 387 dp of safe height, the sheet top 12 dp below it, at 36 dp.
         val fraction = landscapeSheetFraction(safeHeightPx = 387f, topMarginPx = 12f)
 

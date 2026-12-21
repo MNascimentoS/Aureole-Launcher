@@ -38,10 +38,10 @@ import dev.mnascimentos.aureole.feature.home.components.quickbutton.model.quickB
 import dev.mnascimentos.aureole.feature.home.components.quickbutton.model.withColor
 
 /**
- * Body of the quick button sheet (botao-rapido RF-03): one tab with its own single scroll and, fixed under it, the
- * DS tab bar Icon | Colors (RF-E1). Icon is the shared catalog grid (RF-04); Colors holds
- * "Icon color | Background color" with the shared theme color picker (RF-05), the stroke and "Show name on the
- * home" (RF-02). Every choice updates the draft through [onUpdateAppearance]. Give it a bounded height (the sheet
+ * Body of the quick button sheet: one tab with its own single scroll and, fixed under it, the
+ * DS tab bar Icon | Colors. Icon is the shared catalog grid; Colors holds
+ * "Icon color | Background color" with the shared theme color picker, the stroke and "Show name on the
+ * home". Every choice updates the draft through [onUpdateAppearance]. Give it a bounded height (the sheet
  * does), since the grid scrolls by itself.
  */
 @Composable

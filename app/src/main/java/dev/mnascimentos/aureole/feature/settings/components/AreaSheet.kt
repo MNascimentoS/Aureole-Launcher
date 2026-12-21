@@ -31,7 +31,7 @@ import dev.mnascimentos.aureole.feature.settings.model.settingsSheetTitle
  * The area sheet in its overlay. With a picker inside, back brings the list back; tap outside and drag close the
  * sheet, except on the background picker, where they also bring the list back ([areaDismissReturnsToList]): the
  * sheet slides out and comes back up on the list. With a frame ([AreaSheetSpec.frame]) the area is a page of that
- * sheet: back leaves the page, and closing the sheet closes its owner too (D-50).
+ * sheet: back leaves the page, and closing the sheet closes its owner too.
  */
 @Composable
 internal fun AreaSheet(

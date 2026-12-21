@@ -4,7 +4,7 @@ package dev.mnascimentos.aureole.core.designsystem.palette
 private const val CUSTOM_THEME_NAME = "Custom"
 
 /**
- * The theme a background saved from the removed "Vivid" swatches gives way to (RF-03 of polimento-ui, D-04/D-11),
+ * The theme a background saved from the removed "Vivid" swatches gives way to,
  * or null when there is nothing to migrate. A solid color is saved as the "Custom" theme seeded by that color, whose
  * Background is the color itself, so the theme goes back to the default palette, whose Background the home then
  * shows. A named palette, a photo or any other color stay as they are.

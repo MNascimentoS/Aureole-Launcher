@@ -5,10 +5,10 @@ import dev.mnascimentos.aureole.core.designsystem.model.TextResource
 
 /** The question asked before the lock screen switch changes. */
 enum class LockScreenDialog {
-    /** First time it is turned on: the system keeps no copy of the current lock screen (RF-15). */
+    /** First time it is turned on: the system keeps no copy of the current lock screen. */
     FIRST_TIME,
 
-    /** Turned off: keep the lock screen as it is or go back to the system wallpaper (RF-16). */
+    /** Turned off: keep the lock screen as it is or go back to the system wallpaper. */
     TURN_OFF
 }
 

@@ -25,7 +25,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
-/** "Change font" opens the "Clock font" page inside the clock editor (clock-round-11 RF-05, RF-06). */
+/** "Change font" opens the "Clock font" page inside the clock editor. */
 @OptIn(ExperimentalTestApi::class)
 @RunWith(RobolectricTestRunner::class)
 class EditClockFontPageTest {
@@ -58,7 +58,7 @@ class EditClockFontPageTest {
         composeTestRule.waitForIdle()
     }
 
-    /** Opens the font page from the expanded sheet: it stays expanded (clock-round-14 RF-04, D-05 A). */
+    /** Opens the font page from the expanded sheet: it stays expanded. */
     private fun openFontPageExpanded() {
         composeTestRule.onNodeWithText("Change font").performScrollTo().performClick()
         advance()
@@ -82,7 +82,7 @@ class EditClockFontPageTest {
     }
 
     @Test
-    // A phone-sized screen: the sheet now stops below the pinned clock (clock-round-14 RF-03).
+    // A phone-sized screen: the sheet now stops below the pinned clock.
     @Config(qualifiers = "w411dp-h891dp")
     fun `picking a font and a size applies at once and stays on the page, and back returns to Style`() {
         val fonts = mutableListOf<String>()

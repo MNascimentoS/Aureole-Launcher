@@ -106,7 +106,7 @@ class ClockSettingsRepositoryTest {
     }
 
     @Test
-    fun `the text size is Medium until picked, persists and goes back to Medium on reset (clock-round-10-2 RF-08)`() {
+    fun `the text size is Medium until picked, persists and goes back to Medium on reset`() {
         assertEquals("MEDIUM", repository.clockTextSize)
 
         repository.clockTextSize = "LARGE"
@@ -118,7 +118,7 @@ class ClockSettingsRepositoryTest {
     }
 
     @Test
-    fun `the card fill follows the launcher until picked, persists and goes back on reset (D-44)`() {
+    fun `the card fill follows the launcher until picked, persists and goes back on reset`() {
         assertEquals("LAUNCHER", repository.clockCardFill)
 
         repository.clockCardFill = "GLASS"

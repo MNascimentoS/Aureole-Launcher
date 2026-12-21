@@ -10,8 +10,8 @@ import dev.mnascimentos.aureole.core.data.model.OnboardingTask
 enum class PresetGroupKind { NONE, SIDE, DOCK }
 
 /**
- * What a preset promises (RF-F1): the clock look, how many favorites, the group and its content, and whether it has
- * a widget. The widget is never bound by the preset (D-34): the widget step stays to do.
+ * What a preset promises: the clock look, how many favorites, the group and its content, and whether it has
+ * a widget. The widget is never bound by the preset: the widget step stays to do.
  */
 data class LayoutPresetSpec(
     val clockLayout: ClockLayout,
@@ -49,7 +49,7 @@ val LayoutPreset.spec: LayoutPresetSpec
         )
     }
 
-/** One folder a preset creates: the apps of one category, named after it (RF-F3, D-15). */
+/** One folder a preset creates: the apps of one category, named after it. */
 data class PresetFolder(val category: Int, val name: String, val packageNames: List<String>)
 
 /** A preset worked out for this device: the apps and folders it will place. */
@@ -66,7 +66,7 @@ data class LayoutPresetPlan(
         get() = if (folders.isEmpty() && groupApps.isEmpty()) PresetGroupKind.NONE else spec.groupKind
 }
 
-/** The checklist steps that are already counted as done ("Layout <name> applied", RF-F4). */
+/** The checklist steps that are already counted as done ("Layout <name> applied"). */
 val presetLayoutTasks: Set<OnboardingTask> = setOf(
     OnboardingTask.ADD_CLOCK,
     OnboardingTask.ADD_WIDGET,
@@ -75,8 +75,8 @@ val presetLayoutTasks: Set<OnboardingTask> = setOf(
 )
 
 /**
- * The steps the plan completes (RF-F4): the clock always; favorites and group when the plan placed them, or when
- * the preset has none by design; the widget only when the preset has none, since it never binds one (D-34).
+ * The steps the plan completes: the clock always; favorites and group when the plan placed them, or when
+ * the preset has none by design; the widget only when the preset has none, since it never binds one.
  */
 fun LayoutPresetPlan.completedTasks(): Set<OnboardingTask> = buildSet {
     add(OnboardingTask.ADD_CLOCK)
@@ -85,7 +85,7 @@ fun LayoutPresetPlan.completedTasks(): Set<OnboardingTask> = buildSet {
     if (!spec.hasWidget) add(OnboardingTask.ADD_WIDGET)
 }
 
-/** The ids a preset saved its content under, to take it all back on "Undo" (RF-F5). */
+/** The ids a preset saved its content under, to take it all back on "Undo". */
 data class PresetPlacement(val clockId: String?, val appsListId: String?, val containerId: String?)
 
 /** One line of what the preset brings: a plain string, or a plural with its count. */

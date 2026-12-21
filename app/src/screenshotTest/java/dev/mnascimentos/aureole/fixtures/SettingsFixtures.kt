@@ -28,20 +28,25 @@ internal fun SettingsRootCase(uiState: SettingsUiState = SettingsUiState()) = Or
     }
 }
 
-/** A raiz dos ajustes com [sheet] aberta por cima, como o usuário vê (sem `@PreviewTest`). */
+/**
+ * A raiz dos ajustes com [sheet] aberta por cima, como o usuário vê (sem `@PreviewTest`). Com [themedIconsPreview] a
+ * prévia de "Ícones temáticos" já está acima da lista da Aparência.
+ */
 @Composable
 internal fun SettingsSheetCase(
     sheet: SettingsSheet,
     uiState: SettingsUiState = SettingsUiState(),
-    scroll: Int = 0
-) = OrientedCase { SettingsSheetContent(sheet, uiState, scroll) }
+    scroll: Int = 0,
+    themedIconsPreview: Boolean = false
+) = OrientedCase { SettingsSheetContent(sheet, uiState, scroll, themedIconsPreview) }
 
 /** O mesmo que [SettingsSheetCase], sem o [OrientedCase], para quem já está dentro de um. */
 @Composable
 internal fun SettingsSheetContent(
     sheet: SettingsSheet,
     uiState: SettingsUiState = SettingsUiState(),
-    scroll: Int = 0
+    scroll: Int = 0,
+    themedIconsPreview: Boolean = false
 ) {
     AureoleLauncherTheme {
         SettingsSheetHost(
@@ -50,7 +55,8 @@ internal fun SettingsSheetContent(
                 actions = SettingsScreenActions(),
                 onNavigateToLicenses = {},
                 initialSheet = sheet,
-                initialScroll = scroll
+                initialScroll = scroll,
+                initialThemedIconsPreview = themedIconsPreview
             )
         ) { onOpenArea ->
             SettingsRootScreen(
@@ -64,7 +70,7 @@ internal fun SettingsSheetContent(
 }
 
 /**
- * [content] por cima de [behind] borrado, com um só scrim entre os dois, como o `Sobre` (settings-preview RF-02):
+ * [content] por cima de [behind] borrado, com um só scrim entre os dois, como o `Sobre`:
  * a tela de onde [content] é aberto aparece atrás dele. [content] não desenha scrim próprio.
  */
 @Composable

@@ -12,7 +12,7 @@ enum class ThemeColorRole { BACKGROUND, SURFACE, VARIANT, OUTLINE, ACCENT }
 
 /**
  * A color picked for something that can follow the theme: either a [Role] of the current theme, which changes
- * when the theme changes (pasta-form D-03), or a [Fixed] ARGB color taken from another palette, which does not.
+ * when the theme changes, or a [Fixed] ARGB color taken from another palette, which does not.
  * Saved as a small JSON text ([toJson] / [parseThemeColorRef]).
  */
 sealed interface ThemeColorRef {

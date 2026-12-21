@@ -25,13 +25,13 @@ internal fun ClockFontChoice.fontFamilyFor(themeFamily: FontFamily): FontFamily 
     if (followsLauncher) themeFamily else AvailableFonts[fontKey] ?: themeFamily
 
 /**
- * Weight of the clock's time and date: bold when the bold switch is on (clock-round-10 RF-04). A font without a
+ * Weight of the clock's time and date: bold when the bold switch is on. A font without a
  * Bold file gets a synthetic one.
  */
 internal val ClockFontChoice.timeWeight: FontWeight
     get() = if (isBold) FontWeight.Bold else FontWeight.Normal
 
-/** Weight of the clock's message: bold when the bold switch is on, medium (as before) when it is off (RF-04). */
+/** Weight of the clock's message: bold when the bold switch is on, medium (as before) when it is off. */
 internal val ClockFontChoice.messageWeight: FontWeight
     get() = if (isBold) FontWeight.Bold else FontWeight.Medium
 

@@ -55,7 +55,7 @@ object SecretGameDrawing {
     const val BACK_HINT_GAP = 0.16f
     const val SOUND_BUTTON_GAP = 0.22f
 
-    // Rastro dos rostos (secret-game-audio-and-effects): em larguras do rosto; base = meio do cabelo
+    // Rastro dos rostos: em larguras do rosto; base = meio do cabelo
     const val TRAIL_BASE_RISE = 0.30f
     const val TRAIL_MASK_CLOUD = 0.78f
     const val TRAIL_MASK_CODE = 0.72f
@@ -66,7 +66,7 @@ object SecretGameDrawing {
     const val TRAIL_MASK_SOLID = 0.5f
     const val CROWN_DROP = 0.22f
 
-    // Nuvem do Aislan (RF-04, D-11 = B): nuvens de desenho em contorno, em larguras do rosto
+    // Nuvem do Aislan: nuvens de desenho em contorno, em larguras do rosto
     const val CLOUD_WAVES = 4
     const val CLOUD_MAX_PER_WAVE = 3
     const val CLOUD_TWO_BELOW = 0.6f
@@ -103,7 +103,7 @@ object SecretGameDrawing {
     const val CLOUD_SHINE_STROKE = 0.9f
     const val CLOUD_SHINE_ALPHA = 0.7f
 
-    // Código do Mateus (RF-05); glifos são símbolos, não texto traduzível
+    // Código do Mateus; glifos são símbolos, não texto traduzível
     const val CODE_GLYPHS = "01{}<>/;=λ"
     const val CODE_GLYPH_REF_SP = 32f
     const val CODE_CROWN_RX = 0.40f

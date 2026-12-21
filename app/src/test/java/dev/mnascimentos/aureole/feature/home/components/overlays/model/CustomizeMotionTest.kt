@@ -1,6 +1,5 @@
 package dev.mnascimentos.aureole.feature.home.components.overlays.model
 
-import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Outline
@@ -19,8 +18,6 @@ import org.robolectric.RobolectricTestRunner
 class CustomizeMotionTest {
 
     private val screen = Size(1000f, 2000f)
-    private val card = Rect(40f, 300f, 240f, 420f)
-    private val sheet = Rect(20f, 1200f, 420f, 1800f)
 
     private fun revealAt(fraction: Float): RoundRect {
         val outline = SheetRevealShape(fraction, radiusPx = 80f).createOutline(screen, LayoutDirection.Ltr, Density(1f))
@@ -49,43 +46,13 @@ class CustomizeMotionTest {
     }
 
     @Test
-    fun `when the action sheet starts from a card, should sit on the card with no content`() {
-        val frame = sheetMorphAt(progress = 0f, origin = card, rest = sheet, height = 600f)
-
-        assertEquals(0.5f, frame.scaleX, 0.001f)
-        assertEquals(0.2f, frame.scaleY, 0.001f)
-        assertEquals(20f, frame.translationX, 0.001f)
-        assertEquals(-900f, frame.translationY, 0.001f)
-        assertEquals(0f, frame.alpha, 0.001f)
-        assertEquals(0f, frame.contentAlpha, 0.001f)
-    }
-
-    @Test
-    fun `when the action sheet arrives, should be in place and fully shown`() {
-        val arrived = sheetMorphAt(progress = 1f, origin = card, rest = sheet, height = 600f)
-        assertEquals(1f, arrived.scaleX, 0.001f)
-        assertEquals(1f, arrived.scaleY, 0.001f)
-        assertEquals(0f, arrived.translationX, 0.001f)
-        assertEquals(0f, arrived.translationY, 0.001f)
-        assertEquals(1f, arrived.contentAlpha, 0.001f)
-        // The surface is opaque before the content starts to show.
-        val early = sheetMorphAt(CustomizeMotionSpec.MORPH_CONTENT_FROM, card, sheet, 600f)
-        assertEquals(1f, early.alpha, 0.001f)
-        assertEquals(0f, early.contentAlpha, 0.001f)
-    }
-
-    @Test
-    fun `when there is no card, should slide the sheet up from below`() {
-        assertEquals(600f, sheetMorphAt(0f, origin = null, rest = sheet, height = 600f).translationY, 0.001f)
-        assertEquals(0f, sheetMorphAt(1f, origin = null, rest = null, height = 600f).translationY, 0.001f)
-    }
-
-    @Test
-    fun `when the sheet is not measured yet, should not draw it`() {
-        val frame = sheetMorphAt(0.5f, origin = card, rest = null, height = 600f)
-
-        assertEquals(0f, frame.alpha, 0.001f)
-        assertEquals(0f, sheetMorphAt(0.5f, card, Rect.Zero, 600f).alpha, 0.001f)
+    fun `when the preview sheet comes in, should rise from below the screen to its place`() {
+        assertEquals(600f, previewEnterOffset(progress = 0f, height = 600f), 0.001f)
+        assertEquals(300f, previewEnterOffset(progress = 0.5f, height = 600f), 0.001f)
+        assertEquals(0f, previewEnterOffset(progress = 1f, height = 600f), 0.001f)
+        // Past the ends it stays at them.
+        assertEquals(600f, previewEnterOffset(progress = -1f, height = 600f), 0.001f)
+        assertEquals(0f, previewEnterOffset(progress = 1.4f, height = 600f), 0.001f)
     }
 
     @Test

@@ -23,7 +23,7 @@ const val MENU_HOLD_MS = 1000L
  * @property subtitleMaxLines Lines the subtitle may take before it is cut with an ellipsis. One line fits a count
  *   ("4 components"); a warning the user must read in full (Reset) needs more.
  * @property iconAlignment Where the icon column sits against the texts: centered on them (every menu row), or with
- *   its top on the title's top ([Alignment.Top], the color rows, clock-round-13 RF-10). The chevron stays centered.
+ *   its top on the title's top ([Alignment.Top], the color rows). The chevron stays centered.
  */
 data class MenuRowParams(
     val title: String,
@@ -65,7 +65,7 @@ fun holdProgress(elapsedMs: Long, holdMs: Long = MENU_HOLD_MS): Float =
  * @property enabled False dims the row and ignores taps (the description then says why).
  * @property titleStyle How the title is written; the row style everywhere but the clock font sheet.
  * @property hasSideInset Whether the row keeps its 4 dp inset on the sides; off only in the clock font sheet, where
- * "Clock weight" and the switch line up with the divider (clock-round-10-2 RF-12, D-15 A).
+ * "Clock weight" and the switch line up with the divider.
  */
 data class SwitchRowParams(
     val title: String,
@@ -85,7 +85,7 @@ enum class SwitchTitleStyle {
 
     /**
      * The look of a section label ("ALIGNMENT": `labelSmall`, bold, `onSurfaceLow`) without forcing capitals: the
-     * "Clock weight" switch on top of the clock font sheet (clock-round-10 RF-05, D-05 C).
+     * "Clock weight" switch on top of the clock font sheet.
      */
     SECTION_LABEL
 }

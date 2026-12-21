@@ -48,7 +48,7 @@ private val LANDSCAPE_BUTTON_MIN_WIDTH = 140.dp
  * "What's new": the notes of one version as cards, with the version chips and the "Understood" button in the
  * bottom bar, within reach of the thumb. Opens on the current version; tapping a chip swaps the cards and scrolls
  * them back to the top. In landscape the sheet rests tall (90% of the safe height) whoever opens it, home or settings,
- * so the cards are not squeezed into a short sheet (general-changes RF-08, RF-09, D-05 B).
+ * so the cards are not squeezed into a short sheet.
  */
 @Composable
 fun ReleaseNotesBottomSheet(

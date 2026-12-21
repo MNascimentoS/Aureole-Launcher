@@ -38,7 +38,7 @@ class AreaSheetEvents(
  *
  * @property area The area in front; null once it closed, while its Undo may still show.
  * @property onClosed The area was left.
- * @property frame The sheet of that screen, which shows the area as one of its pages (D-50); null for a sheet over it.
+ * @property frame The sheet of that screen, which shows the area as one of its pages; null for a sheet over it.
  */
 data class SettingsAreaRequest(
     val area: SettingsArea?,
@@ -54,10 +54,11 @@ data class SettingsAreaRequest(
  * @property onNavigateToLicenses Opens the licenses screen, which is not a sheet.
  * @property initialSheet Sheet open on the first frame (previews and screenshot tests).
  * @property initialScroll Scroll of that area on the first frame, clamped to its end.
- * @property hazeState Blur source of a host drawn over another screen (the Appearance opened by the home's Customize,
- * customize-screen-refactor RF-02): the backdrop blurs it and the host makes none of its own. Null in the settings.
+ * @property initialThemedIconsPreview The preview of "Themed icons" already up and settled on the first frame.
+ * @property hazeState Blur source of a host drawn over another screen (the Appearance opened by the home's Customize):
+ * the backdrop blurs it and the host makes none of its own. Null in the settings.
  * @property onAllClosed Called when the last sheet closes, for a host with no root of its own to go back to.
- * @property frame The sheet of that other screen, which shows the area as one of its pages (D-50); null when the area
+ * @property frame The sheet of that other screen, which shows the area as one of its pages; null when the area
  * opens in a sheet of its own.
  */
 data class SettingsSheetHostParams(
@@ -66,6 +67,7 @@ data class SettingsSheetHostParams(
     val onNavigateToLicenses: () -> Unit,
     val initialSheet: SettingsSheet? = null,
     val initialScroll: Int = 0,
+    val initialThemedIconsPreview: Boolean = false,
     val hazeState: HazeState? = null,
     val onAllClosed: (() -> Unit)? = null,
     val frame: AreaSheetFrame? = null

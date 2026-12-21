@@ -16,9 +16,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.text.style.TextAlign
+import dev.mnascimentos.aureole.composable.dialogs.FolderIconRegistry
 import dev.mnascimentos.aureole.core.designsystem.components.AureoleText
 import dev.mnascimentos.aureole.core.designsystem.components.AureoleTextFormatParams
-import dev.mnascimentos.aureole.core.designsystem.icons.Folder
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleDS
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleLauncherTheme
 import dev.mnascimentos.aureole.core.designsystem.utils.AureolePreview
@@ -26,7 +26,7 @@ import dev.mnascimentos.aureole.feature.home.components.overlays.model.Customize
 import dev.mnascimentos.aureole.feature.home.components.overlays.model.calendarWeeks
 import java.text.DateFormatSymbols
 
-/** A month of the sample calendar (D-18 A): a fixed drawing, not a system widget; today in the primary color. */
+/** A month of the sample calendar: a fixed drawing, not a system widget; today in the primary color. */
 @Composable
 internal fun CalendarWidgetPreview() {
     val locale = LocalConfiguration.current.locales[0]
@@ -104,10 +104,11 @@ internal fun GroupTile(modifier: Modifier = Modifier, content: @Composable BoxSc
     )
 }
 
-/** The folder of a group preview. */
+/** The folder of a group preview, with the folder icon saved under [iconKey]. */
 @Composable
-internal fun FolderGlyph() {
-    AureoleDS.icons.Folder(
+internal fun FolderGlyph(iconKey: String) {
+    FolderIconRegistry.RenderIcon(
+        name = iconKey,
         modifier = Modifier.size(AureoleDS.dimens.iconLarge),
         tint = AureoleDS.colors.onSurfaceHigh
     )

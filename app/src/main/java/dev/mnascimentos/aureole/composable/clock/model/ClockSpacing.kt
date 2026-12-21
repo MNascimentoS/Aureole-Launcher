@@ -4,8 +4,8 @@ import dev.mnascimentos.aureole.core.data.model.ClockLine
 import kotlin.math.max
 
 /*
- * Everything in the clock card is a share of the time size (relogio-home-sheet D-08), so the card keeps the same
- * organization at any size the user gives it on the grid. The shares are the tokens of `seletores-relogio` D-10 at
+ * Everything in the clock card is a share of the time size, so the card keeps the same
+ * organization at any size the user gives it on the grid. The shares are the design tokens at
  * the large time size (68): `medium` 16 dp of edge, `radiusLarge` 24 dp of corner, message 15 sp and date 14 sp.
  */
 private const val REFERENCE_TIME_SP = 68f
@@ -21,10 +21,10 @@ const val CLOCK_MIN_RADIUS_DP = 12f
 
 /**
  * The gap the eye sees between two lines of the clock, from the foot of one to the capitals of the next, as a share
- * of the time size: the same between the message and the time as between the time and the date (clock-round-13
- * D-16). It is the middle of what the two used to be in the launcher font (about 13 dp above the time and 16 dp
+ * of the time size: the same between the message and the time as between the time and the date. It is the middle of
+ * what the two used to be in the launcher font (about 13 dp above the time and 16 dp
  * below it at the large size; other fonts were further apart), so a clock with the three lines keeps its height.
- * Never under [CLOCK_MIN_VISIBLE_GAP_DP], so a small clock keeps its lines apart (RF-B4).
+ * Never under [CLOCK_MIN_VISIBLE_GAP_DP], so a small clock keeps its lines apart.
  */
 private const val VISIBLE_GAP_SHARE = 0.22f
 const val CLOCK_MIN_VISIBLE_GAP_DP = 2f
@@ -32,7 +32,7 @@ const val CLOCK_MIN_VISIBLE_GAP_DP = 2f
 /**
  * Empty room a trimmed line keeps above its capitals and below its baseline, as a share of its own text size.
  * Measured on Istok Web, the launcher font (ascent 1.006 em, descent 0.433 em, capitals 0.70 em), which every line
- * type shares once trimmed: about 0.09 em above and 0.29 em below (clock-round-10 RF-07, D-23).
+ * type shares once trimmed: about 0.09 em above and 0.29 em below.
  */
 private const val LINE_TOP_ROOM_SHARE = 0.09f
 private const val LINE_BOTTOM_ROOM_SHARE = 0.29f
@@ -77,8 +77,8 @@ fun clockLineGapDp(upper: ClockLine, lower: ClockLine, metrics: ClockMetrics, fo
 
 /**
  * Room added above the first line so the visible top margin (card edge to the capitals of the first line) matches
- * the visible bottom one (baseline of the last line to the card edge), the bottom being the measure
- * (clock-round-10 RF-07): the font leaves more room below a line than above it. Negative when the first line is
+ * the visible bottom one (baseline of the last line to the card edge), the bottom being the measure:
+ * the font leaves more room below a line than above it. Negative when the first line is
  * much bigger than the last (time on top of the date): the top edge then shrinks. In dp, with the [fontScale].
  */
 fun clockTopBalanceDp(lines: List<ClockLine>, metrics: ClockMetrics, fontScale: Float = 1f): Float {

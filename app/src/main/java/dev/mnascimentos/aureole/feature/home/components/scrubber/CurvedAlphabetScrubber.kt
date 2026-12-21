@@ -88,7 +88,7 @@ private fun ScrubberContainer(
     var isInternalDragging by remember { mutableStateOf(false) }
     var lettersHeightPx by remember { mutableFloatStateOf(0f) }
     // The home hands the finger over through externalTouchY; it is read in the layout below, so the very first
-    // layout of the scrubber already selects the letter, without waiting for another move (RF-20).
+    // layout of the scrubber already selects the letter, without waiting for another move.
     val isExternalDragging = options.externalTouchY >= 0f
     val isDragging = isInternalDragging || isExternalDragging
     val reportLetter = rememberLetterReporter(options.isProminentSelection, callbacks)

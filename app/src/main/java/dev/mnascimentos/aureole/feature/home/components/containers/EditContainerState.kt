@@ -45,8 +45,10 @@ internal class EditContainerState(
     var scrollUpShortcut by mutableStateOf(options.scrollUpShortcut)
     var scrollDownShortcut by mutableStateOf(options.scrollDownShortcut)
     var backgroundColorRef by mutableStateOf(options.backgroundColorRef)
-    var itemColorRef by mutableStateOf(options.itemColorRef)
     var itemSpacing by mutableStateOf(options.itemSpacing)
+    var backgroundFill by mutableStateOf(options.backgroundFill)
+    var itemColorRef by mutableStateOf(options.itemColorRef)
+    var itemFill by mutableStateOf(options.itemFill)
     var itemsList by mutableStateOf(itemsList)
     var folders by mutableStateOf(folders)
     var quickButtons by mutableStateOf(quickButtons)
@@ -58,7 +60,7 @@ internal class EditContainerState(
 
         val updatedFolders = folders.filter { f ->
             itemsList.any { it.itemType == ContainerItemType.FOLDER && it.folderId == f.id }
-        }.map { it.copy(displayAsGrid = isGridFolderEnabled) }
+        }
 
         val updatedQuickButtons = quickButtons.filter { qb ->
             itemsList.any { item ->
@@ -70,11 +72,13 @@ internal class EditContainerState(
         return panel.copy(
             position = position,
             orientation = orientation,
-            // The old switch follows the color, for what still reads it (sizes of the items, RF-E3).
+            // The old switch follows the color, for what still reads it (sizes of the items).
             isBackgroundEnabled = backgroundColorRef != null,
             backgroundColorRef = backgroundColorRef,
-            itemColorRef = itemColorRef,
             itemSpacing = itemSpacing,
+            backgroundFill = backgroundFill,
+            itemColorRef = itemColorRef,
+            itemFill = itemFill,
             isExpandCell = isExpandCell,
             showAddFolderButton = showAddFolderButton,
             showFolderLabels = showFolderLabels,
@@ -115,7 +119,7 @@ internal class EditContainerState(
 
     fun addFolder(name: String) = addFolder(FolderDetails(name = name))
 
-    /** Adds a new folder with the name and look chosen in the folder form, holding [apps] (RF-C4). */
+    /** Adds a new folder with the name and look chosen in the folder form, holding [apps]. */
     fun addFolder(details: FolderDetails, apps: List<String> = emptyList()) {
         val newFolder = AppFolder(
             id = UUID.randomUUID().toString(),
@@ -146,17 +150,17 @@ internal class EditContainerState(
         }
     }
 
-    /** Whether the app [pkg] is an item of the group (the mark of "Add apps", RF-C3). */
+    /** Whether the app [pkg] is an item of the group (the mark of "Add apps"). */
     fun hasApp(pkg: String): Boolean = itemsList.any { it.itemType == ContainerItemType.APP && it.packageName == pkg }
 
-    /** "Add apps": a tap puts the app [pkg] at the end of the group, or takes it out when it is there (RF-C3). */
+    /** "Add apps": a tap puts the app [pkg] at the end of the group, or takes it out when it is there. */
     fun toggleApp(pkg: String) {
         val index = itemsList.indexOfFirst { it.itemType == ContainerItemType.APP && it.packageName == pkg }
         if (index >= 0) removeItem(index) else addApp(pkg)
     }
 
     /**
-     * Removes the item at [index] (×, RF-C6) and returns what puts it back ([restore]): the item, where it was, and
+     * Removes the item at [index] (×) and returns what puts it back ([restore]): the item, where it was, and
      * the folder or quick button it took along; null out of range. [name] is what the snackbar calls it.
      */
     fun removeItemAt(index: Int, id: Long, name: String): RemovedGroupItem? {
@@ -175,7 +179,7 @@ internal class EditContainerState(
         return removed
     }
 
-    /** Puts a removed item back where it was (Undo, RF-C6), with its folder or quick button. */
+    /** Puts a removed item back where it was (Undo), with its folder or quick button. */
     fun restore(removed: RemovedGroupItem) {
         if (itemsList.any { it.id == removed.item.id }) return
         val list = itemsList.toMutableList()
@@ -190,7 +194,7 @@ internal class EditContainerState(
 internal fun EditContainerState.toConfig(): ContainerConfig = ContainerConfig(
     panelId = panel.id,
     items = itemsList,
-    folders = folders.map { it.copy(displayAsGrid = isGridFolderEnabled) },
+    folders = folders,
     appPackageNames = itemsList.mapNotNull { it.packageName },
     quickButtons = quickButtons,
     position = position,
@@ -210,8 +214,10 @@ internal fun EditContainerState.toConfig(): ContainerConfig = ContainerConfig(
     scrollUpShortcut = scrollUpShortcut,
     scrollDownShortcut = scrollDownShortcut,
     backgroundColorRef = backgroundColorRef,
+    itemSpacing = itemSpacing,
+    backgroundFill = backgroundFill,
     itemColorRef = itemColorRef,
-    itemSpacing = itemSpacing
+    itemFill = itemFill
 )
 
 private fun buildInitialItemsList(panel: ContainerModel): List<ContainerItemEntity> {
@@ -279,8 +285,10 @@ internal fun rememberEditContainerState(panel: ContainerModel): EditContainerSta
                 scrollUpShortcut = panel.scrollUpShortcut,
                 scrollDownShortcut = panel.scrollDownShortcut,
                 backgroundColorRef = panel.backgroundColorRef,
+                itemSpacing = panel.itemSpacing,
+                backgroundFill = panel.backgroundFill,
                 itemColorRef = panel.itemColorRef,
-                itemSpacing = panel.itemSpacing
+                itemFill = panel.itemFill
             ),
             itemsList = initialItemsList,
             folders = panel.folders

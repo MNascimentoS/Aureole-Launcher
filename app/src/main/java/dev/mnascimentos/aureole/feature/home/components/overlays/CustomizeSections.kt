@@ -1,7 +1,6 @@
 package dev.mnascimentos.aureole.feature.home.components.overlays
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -18,23 +17,15 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.boundsInRoot
-import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import dev.mnascimentos.aureole.composable.menu.AureoleMenuSectionLabel
 import dev.mnascimentos.aureole.composable.mirror.LeftHandMirror
-import dev.mnascimentos.aureole.composable.sheets.model.SheetRevealSpec
 import dev.mnascimentos.aureole.core.designsystem.components.AureoleText
 import dev.mnascimentos.aureole.core.designsystem.components.AureoleTextFormatParams
 import dev.mnascimentos.aureole.core.designsystem.icons.ChevronLeft
@@ -43,17 +34,20 @@ import dev.mnascimentos.aureole.core.designsystem.theme.AureoleDS
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleLauncherTheme
 import dev.mnascimentos.aureole.core.designsystem.utils.AureolePreview
 import dev.mnascimentos.aureole.core.designsystem.utils.cascadeIn
+import dev.mnascimentos.aureole.feature.home.components.overlays.model.AddWidgetsGridCallbacks
 import dev.mnascimentos.aureole.feature.home.components.overlays.model.CUSTOMIZE_ADD_COLUMNS
 import dev.mnascimentos.aureole.feature.home.components.overlays.model.CustomizeAddGroup
 import dev.mnascimentos.aureole.feature.home.components.overlays.model.CustomizeAddItem
 import dev.mnascimentos.aureole.feature.home.components.overlays.model.CustomizeAdjustItem
 import dev.mnascimentos.aureole.feature.home.components.overlays.model.CustomizeMetrics
 import dev.mnascimentos.aureole.feature.home.components.overlays.model.CustomizeMotionSpec
+import dev.mnascimentos.aureole.feature.home.components.overlays.model.hubCardDelayMs
+import dev.mnascimentos.aureole.feature.home.components.overlays.model.hubLabelDelayMs
 
 /**
- * The four rows of the Customize sheet, one per line, with no label above them (RF-01, RF-07, D-38). Mirrored in the
- * left-handed mode: the icon goes to the right and the chevron to the left (RF-08). They come in as a cascade, unless
- * the sheet opens from the waves of the hold (D-36).
+ * The four rows of the Customize sheet, one per line, with no label above them. Mirrored in the
+ * left-handed mode: the icon goes to the right and the chevron to the left. They come in as a cascade, unless
+ * the sheet opens from the waves of the hold.
  */
 @Composable
 internal fun CustomizeRowsSection(
@@ -130,11 +124,17 @@ private fun CustomizeRow(
     }
 }
 
-/** The 40 dp square of a row or card icon; [isSelected] fills it with the primary color (print 21, D-24). */
+/**
+ * The 40 dp square of a row or card icon; [isSelected] fills it with the primary color (print 21).
+ */
 @Composable
-internal fun CustomizeIconBox(isSelected: Boolean, icon: @Composable (tint: Color) -> Unit) {
+internal fun CustomizeIconBox(
+    isSelected: Boolean,
+    modifier: Modifier = Modifier,
+    icon: @Composable (tint: Color) -> Unit
+) {
     Box(
-        modifier = Modifier
+        modifier = modifier
             .size(AureoleDS.dimens.iconHuge)
             .clip(RoundedCornerShape(AureoleDS.dimens.radiusSmall))
             .background(if (isSelected) AureoleDS.colors.onSurfaceHigh else AureoleDS.colors.surfaceVariant),
@@ -145,26 +145,37 @@ internal fun CustomizeIconBox(isSelected: Boolean, icon: @Composable (tint: Colo
 }
 
 /**
- * The grid of the "Add widgets" screen: each group under its sublabel, two columns, `medium` more before the second
- * group (RF-03, print 31). [selected] is the card whose action sheet is open. Mirrored in the left-handed mode.
- * The cards come in as a cascade, and a tapped card tells [onItemBounds] where it is, in the root, before [onItem].
+ * The grid of the widget hub: each group under its sublabel, two columns, `medium` more before the second group
+ * (print 31). [selected] is the card whose preview sheet is open. Mirrored in the left-handed mode. The cards
+ * ([CustomizeAddCard]) and the labels come in line by line as the hub opens ([hubEnter]).
  */
 @Composable
 internal fun CustomizeAddGrid(
-    onItem: (CustomizeAddItem) -> Unit,
+    callbacks: AddWidgetsGridCallbacks,
     isLeftHanded: Boolean,
     modifier: Modifier = Modifier,
-    selected: CustomizeAddItem? = null,
-    onItemBounds: (Rect) -> Unit = {}
+    selected: CustomizeAddItem? = null
 ) {
     Column(modifier = modifier.fillMaxWidth()) {
+        var rowsBefore = 0
         CustomizeAddGroup.entries.forEachIndexed { index, group ->
+            val rows = CustomizeAddItem.rowsOf(group)
+            val firstRow = rowsBefore
+            rowsBefore += rows.size
             if (index > 0) Spacer(modifier = Modifier.height(AureoleDS.dimens.medium))
-            AureoleMenuSectionLabel(text = stringResource(group.labelRes))
+            AureoleMenuSectionLabel(
+                text = stringResource(group.labelRes),
+                modifier = Modifier.hubEnter(hubLabelDelayMs(index))
+            )
             LeftHandMirror(isLeftHanded) {
                 Column(verticalArrangement = Arrangement.spacedBy(AureoleDS.dimens.xSmall)) {
-                    CustomizeAddItem.rowsOf(group).forEach { row ->
-                        AddCardRow(row = row, selected = selected, onItem = onItem, onItemBounds = onItemBounds)
+                    rows.forEachIndexed { rowIndex, row ->
+                        AddCardRow(
+                            row = row,
+                            rowIndex = firstRow + rowIndex,
+                            selected = selected,
+                            callbacks = callbacks
+                        )
                     }
                 }
             }
@@ -175,73 +186,26 @@ internal fun CustomizeAddGrid(
 @Composable
 private fun AddCardRow(
     row: List<CustomizeAddItem>,
+    rowIndex: Int,
     selected: CustomizeAddItem?,
-    onItem: (CustomizeAddItem) -> Unit,
-    onItemBounds: (Rect) -> Unit
+    callbacks: AddWidgetsGridCallbacks
 ) {
     Row(
         modifier = Modifier.height(IntrinsicSize.Max),
         horizontalArrangement = Arrangement.spacedBy(AureoleDS.dimens.xSmall)
     ) {
-        row.forEach { item ->
-            AddCard(
+        row.forEachIndexed { column, item ->
+            CustomizeAddCard(
                 item = item,
                 isSelected = item == selected,
-                onClick = { onItem(item) },
+                callbacks = callbacks,
                 modifier = Modifier
                     .weight(1f)
                     .fillMaxHeight()
-                    .cascadeIn(item.ordinal, SheetRevealSpec.CASCADE_DELAY_MS),
-                onBounds = onItemBounds
+                    .hubEnter(hubCardDelayMs(rowIndex, column))
             )
         }
         repeat(CUSTOMIZE_ADD_COLUMNS - row.size) { Spacer(modifier = Modifier.weight(1f)) }
-    }
-}
-
-@Composable
-private fun AddCard(
-    item: CustomizeAddItem,
-    isSelected: Boolean,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-    onBounds: (Rect) -> Unit = {}
-) {
-    var bounds by remember { mutableStateOf<Rect?>(null) }
-    val shape = RoundedCornerShape(AureoleDS.dimens.radiusMedium)
-    val border = if (isSelected) {
-        Modifier.border(CustomizeMetrics.SELECTED_BORDER, AureoleDS.colors.onSurfaceHigh, shape)
-    } else {
-        Modifier
-    }
-    Column(
-        modifier = modifier
-            .heightIn(min = CustomizeMetrics.CARD_MIN_HEIGHT)
-            .onGloballyPositioned { bounds = it.boundsInRoot() }
-            .clip(shape)
-            .background(AureoleDS.colors.surfaceVariant.copy(alpha = CustomizeMetrics.CARD_ALPHA))
-            .then(border)
-            .clickable(role = Role.Button) {
-                bounds?.let(onBounds)
-                onClick()
-            }
-            .padding(AureoleDS.dimens.small)
-    ) {
-        CustomizeIconBox(isSelected = isSelected) { tint ->
-            CustomizeItemIcon(item = item, modifier = Modifier.size(AureoleDS.dimens.iconLarge), tint = tint)
-        }
-        Spacer(modifier = Modifier.height(AureoleDS.dimens.small))
-        AureoleText(
-            text = stringResource(item.labelRes),
-            color = AureoleDS.colors.onSurfaceHigh,
-            format = AureoleTextFormatParams(style = AureoleDS.typography.titleMedium)
-        )
-        AureoleText(
-            text = stringResource(item.descriptionRes),
-            color = AureoleDS.colors.onSurfaceMedium,
-            modifier = Modifier.padding(top = AureoleDS.dimens.minimal),
-            format = AureoleTextFormatParams(style = AureoleDS.typography.smallText, maxLines = 2)
-        )
     }
 }
 
@@ -251,7 +215,11 @@ private fun CustomizeSectionsPreview() {
     AureoleLauncherTheme {
         Column(modifier = Modifier.background(AureoleDS.colors.surface).padding(AureoleDS.dimens.medium)) {
             CustomizeRowsSection(onRow = {}, isLeftHanded = false)
-            CustomizeAddGrid(onItem = {}, isLeftHanded = false, selected = CustomizeAddItem.CLOCK)
+            CustomizeAddGrid(
+                callbacks = AddWidgetsGridCallbacks(onAdd = { _, _ -> }, onDetails = {}),
+                isLeftHanded = false,
+                selected = CustomizeAddItem.CLOCK
+            )
         }
     }
 }

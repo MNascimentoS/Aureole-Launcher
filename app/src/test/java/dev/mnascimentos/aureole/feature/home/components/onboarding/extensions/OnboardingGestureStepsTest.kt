@@ -20,7 +20,7 @@ class OnboardingGestureStepsTest {
     }
 
     @Test
-    fun `whoever finished the tour should not go back to the coach (D-04)`() {
+    fun `whoever finished the tour should not go back to the coach`() {
         val finished = MainUiState(
             onboarding = OnboardingUiState(
                 stage = OnboardingStage.COMPLETED,

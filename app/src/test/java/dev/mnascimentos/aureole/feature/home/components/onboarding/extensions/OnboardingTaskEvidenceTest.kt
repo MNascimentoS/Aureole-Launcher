@@ -91,7 +91,7 @@ class OnboardingTaskEvidenceTest {
     }
 
     @Test
-    fun `when the apps list shows every app without favorites, should not meet the favorites task (RF-C5)`() {
+    fun `when the apps list shows every app without favorites, should not meet the favorites task`() {
         val showingAll = appsList.copy(showAllApps = true)
         val legacy = appsList.copy(showAllApps = null)
 

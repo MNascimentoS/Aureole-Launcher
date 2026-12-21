@@ -39,6 +39,7 @@ import dev.mnascimentos.aureole.feature.home.components.containers.folder.Contai
 import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.ContainerAppItemParams
 import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.ContainerFolderConfig
 import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.ContainerFolderItemParams
+import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.containerItemGlassOf
 import dev.mnascimentos.aureole.feature.home.components.containers.model.ContainerColumnConfig
 import dev.mnascimentos.aureole.feature.home.components.containers.model.ContainerConfig
 import dev.mnascimentos.aureole.feature.home.components.containers.model.ContainerRenderItem
@@ -96,7 +97,7 @@ internal fun ContainerColumn(
     val scrollState = rememberScrollState()
 
     val renderItems = resolveContainerRenderItems(config, uiState.apps)
-    // Holding the group opens "Customize group" (RF-B9); TalkBack reads it as the long press action.
+    // Holding the group opens "Customize group"; TalkBack reads it as the long press action.
     val customizeLabel = stringResource(R.string.home_container_edit_title)
     val customizeHomeLabel = stringResource(R.string.home_menu_customize_home)
     val groupHold = rememberHomeHold(
@@ -145,11 +146,19 @@ private fun ColumnRenderItem(
     columnConfig: ContainerColumnConfig
 ) {
     val actions = LocalHomeActions.current
+    val uiState = LocalHomeUiState.current
+    val itemGlass = containerItemGlassOf(
+        fill = config.itemFill,
+        hazeState = config.hazeState,
+        isHazeSupported = uiState.isHazeSupported,
+        isLauncherGlass = uiState.isHazeEnabled,
+        tintAlpha = uiState.hazeOpacity
+    )
     when (renderItem) {
         is ContainerRenderItem.Folder -> {
             val updatedFolder = renderItem.folder.copy(
                 panelId = config.panelId,
-                displayAsGrid = config.isGridFolderEnabled || renderItem.folder.displayAsGrid
+                displayAsGrid = renderItem.folder.displayAsGrid
             )
             ContainerFolderItem(
                 params = ContainerFolderItemParams(
@@ -160,7 +169,8 @@ private fun ColumnRenderItem(
                         isGridFolderEnabled = config.isGridFolderEnabled,
                         isBackgroundEnabled = config.isBackgroundEnabled,
                         itemColorRef = config.itemColorRef,
-                        itemSpacing = config.itemSpacing
+                        itemSpacing = config.itemSpacing,
+                        itemGlass = itemGlass
                     ),
                     onFolderClick = { _, y -> columnConfig.onFolderClick(updatedFolder, y) },
                     onLongClick = { actions.onOpenContainerFolderBottomSheet(renderItem.folder, config.panelId) }
@@ -175,8 +185,9 @@ private fun ColumnRenderItem(
                     isBackgroundEnabled = config.isBackgroundEnabled,
                     onAppClick = { appInfo -> actions.onAppClick(appInfo) },
                     onLongClick = { actions.onOpenContainerAppBottomSheet(renderItem.appInfo, config.panelId) },
+                    itemSpacing = config.itemSpacing,
                     itemColorRef = config.itemColorRef,
-                    itemSpacing = config.itemSpacing
+                    itemGlass = itemGlass
                 )
             )
         }
@@ -201,7 +212,7 @@ internal fun ContainerRow(
     val scrollState = rememberScrollState()
 
     val renderItems = resolveContainerRenderItems(config, uiState.apps)
-    // Holding the group opens "Customize group" (RF-B9); TalkBack reads it as the long press action.
+    // Holding the group opens "Customize group"; TalkBack reads it as the long press action.
     val customizeLabel = stringResource(R.string.home_container_edit_title)
     val customizeHomeLabel = stringResource(R.string.home_menu_customize_home)
     val groupHold = rememberHomeHold(
@@ -250,12 +261,17 @@ private fun RowRenderItem(
     rowConfig: ContainerRowConfig
 ) {
     val actions = LocalHomeActions.current
+    val uiState = LocalHomeUiState.current
+    val itemGlass = containerItemGlassOf(
+        fill = config.itemFill,
+        hazeState = config.hazeState,
+        isHazeSupported = uiState.isHazeSupported,
+        isLauncherGlass = uiState.isHazeEnabled,
+        tintAlpha = uiState.hazeOpacity
+    )
     when (renderItem) {
         is ContainerRenderItem.Folder -> {
-            val updatedFolder = renderItem.folder.copy(
-                panelId = config.panelId,
-                displayAsGrid = config.isGridFolderEnabled || renderItem.folder.displayAsGrid
-            )
+            val updatedFolder = renderItem.folder.copy(panelId = config.panelId)
             Box(modifier = Modifier.padding(horizontal = config.itemSpacing.itemPadding())) {
                 ContainerFolderItem(
                     params = ContainerFolderItemParams(
@@ -266,7 +282,8 @@ private fun RowRenderItem(
                             isGridFolderEnabled = config.isGridFolderEnabled,
                             isBackgroundEnabled = config.isBackgroundEnabled,
                             itemColorRef = config.itemColorRef,
-                            itemSpacing = config.itemSpacing
+                            itemSpacing = config.itemSpacing,
+                            itemGlass = itemGlass
                         ),
                         onFolderClick = { _, y -> rowConfig.onFolderClick(updatedFolder, y) },
                         onLongClick = { actions.onOpenContainerFolderBottomSheet(renderItem.folder, config.panelId) }
@@ -283,8 +300,9 @@ private fun RowRenderItem(
                         isBackgroundEnabled = config.isBackgroundEnabled,
                         onAppClick = { appInfo -> actions.onAppClick(appInfo) },
                         onLongClick = { actions.onOpenContainerAppBottomSheet(renderItem.appInfo, config.panelId) },
+                        itemSpacing = config.itemSpacing,
                         itemColorRef = config.itemColorRef,
-                        itemSpacing = config.itemSpacing
+                        itemGlass = itemGlass
                     )
                 )
             }

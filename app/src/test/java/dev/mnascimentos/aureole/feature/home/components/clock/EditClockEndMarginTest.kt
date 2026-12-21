@@ -38,7 +38,7 @@ import org.robolectric.annotation.Config
 /**
  * A tab whose controls fit at rest and only its 16 dp end margin does not (Format with "Time only", where the notice
  * "This layout doesn't show the date." makes the tab taller): the sheet bounces instead of growing those few dp, and
- * the clock above it stays in sight (clock-round-13 D-19). The screen height is taken from the measured tab, so the
+ * the clock above it stays in sight. The screen height is taken from the measured tab, so the
  * case is the same on every font and density.
  */
 @OptIn(ExperimentalTestApi::class)

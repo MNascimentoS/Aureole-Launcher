@@ -19,7 +19,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 
-/** One name for a quick button everywhere (RF-B1): the typed one, else the click shortcut's, else "Quick Button". */
+/** One name for a quick button everywhere: the typed one, else the click shortcut's, else "Quick Button". */
 @RunWith(RobolectricTestRunner::class)
 class QuickButtonNameTest {
 

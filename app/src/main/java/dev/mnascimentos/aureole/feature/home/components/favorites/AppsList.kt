@@ -80,7 +80,7 @@ fun AppsList(
     val favorites = remember(containerId, uiState.containerFavorites, uiState.favoriteAppPackages) {
         uiState.favoritesOf(containerId)
     }
-    // The whole list, also inside a group (RF-C6): the group scrolls, not the list.
+    // The whole list, also inside a group: the group scrolls, not the list.
     val sections = remember(favorites, uiState.apps, options.showAllApps) {
         appsListSections(uiState.apps, favorites, options.showAllApps)
     }
@@ -126,7 +126,7 @@ private fun ScrollableAppsList(params: ScrollableAppsListParams) {
             item(key = "clock_header") {
                 val density = LocalDensity.current
                 HomeClockHeader(
-                    // The editor preview draws the header clock at the size it has here (RF-B5).
+                    // The editor preview draws the header clock at the size it has here.
                     modifier = Modifier.onSizeChanged { size ->
                         actions.onClockMeasured(null, with(density) { size.toSize().toDpSize() })
                     },
@@ -235,7 +235,7 @@ private fun AppsListRow(app: AppInfo, isFavorite: Boolean, list: AppsListParams)
             onEditFavoritesClick = { actions.onOpenFavoritePicker(list.containerId) },
             onAppInfoClick = { actions.onAppInfoClick(it) },
             onUninstallClick = { actions.onUninstallAppClick(it) },
-            // A row of a list on the home holds like every component (RF-15); the drawer keeps its long press.
+            // A row of a list on the home holds like every component; the drawer keeps its long press.
             press = homeHoldPress()
         )
     )

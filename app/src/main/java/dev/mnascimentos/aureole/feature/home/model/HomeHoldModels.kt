@@ -21,11 +21,11 @@ import androidx.compose.ui.unit.toSize
 const val HOLD_FRAME_MS = 16L
 
 /**
- * What every hold on the home shares (RF-15, RF-16): the ring, opening the Customize, the tutorial step and the
+ * What every hold on the home shares: the ring, opening the Customize, the tutorial step and the
  * vibration of the mark.
  *
  * @property isTutorial True during the tutorial's "Touch and hold": a hold opens the Customize at the system time.
- * @property isDemo True while the onboarding shows how to hold a component (D-33): a hold only marks it.
+ * @property isDemo True while the onboarding shows how to hold a component: a hold only marks it.
  */
 class HomeHoldController(
     val ring: HomeHoldRing,
@@ -53,7 +53,7 @@ class HomeHoldController(
 }
 
 /**
- * What a hold does at each step (RF-15): [stageOf] gives the stage by the time the finger has been down, [onStage]
+ * What a hold does at each step: [stageOf] gives the stage by the time the finger has been down, [onStage]
  * runs on each change of stage, [onRelease] when the finger lifts, with the stage it reached, [onEnd] always at the
  * end and [onDown] when the finger goes down.
  */
@@ -88,7 +88,7 @@ class HomeHoldTracker(private val stageOf: (Long) -> HomeHoldStage, start: Offse
     }
 }
 
-/** What the outline of a hold goes around (D-33): [bounds] in window coordinates, and how round the component is. */
+/** What the outline of a hold goes around: [bounds] in window coordinates, and how round the component is. */
 data class HomeHoldMark(val bounds: Rect, val cornerRadius: Dp)
 
 /** This rectangle at [scale] of its size, around the same center. */
@@ -118,7 +118,7 @@ class HomeHoldHandle(
     /** Where the component is, to put the ring under the finger in window coordinates. */
     var coordinates: LayoutCoordinates? = null
 
-    /** The marked component as it shows: shrunk, and only what is on screen (D-41); null when it is not there. */
+    /** The marked component as it shows: shrunk, and only what is on screen; null when it is not there. */
     fun mark(): HomeHoldMark? {
         val place = coordinates?.takeIf { it.isAttached } ?: return null
         val shown = Rect(place.positionInWindow(), place.size.toSize()).scaled(HomeHoldMetrics.MARKED_SCALE)
@@ -128,9 +128,9 @@ class HomeHoldHandle(
         )
     }
 
-    /** How much the hold's wave pushes the component now (D-29), in pixels; zero with no wave on the home. */
+    /** How much the hold's wave pushes the component now, in pixels; zero with no wave on the home. */
     fun wavePush(density: Density): Offset = with(density) {
-        // Still on a weak device, and once the Customize takes the waves: its backdrop blurs a still home (D-37).
+        // Still on a weak device, and once the Customize takes the waves: its backdrop blurs a still home.
         val ring = controller.ring.takeIf { it.hasWaves && !it.isLight && it.flood == null } ?: return Offset.Zero
         val at = ring.center ?: return Offset.Zero
         val place = coordinates?.takeIf { it.isAttached } ?: return Offset.Zero
@@ -139,7 +139,7 @@ class HomeHoldHandle(
             overshootPx = HomeHoldMetrics.WAVE_OVERSHOOT.toPx()
         ) ?: return Offset.Zero
         val item = Rect(place.positionInWindow(), place.size.toSize())
-        // The waves of a hold under the sheet's edge never get to what is above it (D-36).
+        // The waves of a hold under the sheet's edge never get to what is above it.
         if (!ring.limit.overlaps(item)) return Offset.Zero
         holdWavePush(
             item = item,

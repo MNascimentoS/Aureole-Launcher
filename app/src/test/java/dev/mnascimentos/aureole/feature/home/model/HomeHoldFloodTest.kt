@@ -9,7 +9,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** The waves of the hold flooding the home and becoming the Customize sheet (customize-screen-refactor D-36). */
+/** The waves of the hold flooding the home and becoming the Customize sheet. */
 class HomeHoldFloodTest {
 
     private val home = Rect(0f, 0f, 300f, 400f)

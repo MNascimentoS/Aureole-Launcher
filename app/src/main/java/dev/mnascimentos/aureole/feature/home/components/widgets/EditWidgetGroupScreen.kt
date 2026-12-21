@@ -102,7 +102,7 @@ fun EditWidgetGroupScreen(
 
 /**
  * One step of a widget, from the ‹ › of the card, the "Move" row or TalkBack: a short tick, then saved (and
- * undoable) through [onReorder] (widgets-refactor RF-05).
+ * undoable) through [onReorder].
  */
 @Composable
 private fun rememberWidgetStep(draft: WidgetStackDraft, onReorder: (List<Int>) -> Unit): (Int, Boolean) -> Unit {
@@ -153,8 +153,8 @@ private fun EditWidgetGroupSheetContent(
     actions: EditWidgetGroupActions,
     onStep: (id: Int, towardsStart: Boolean) -> Unit
 ) {
-    // At rest it fills the sheet's rest height, so the "Widgets" sheet is as tall as the clock's (widgets-refactor
-    // D-12); it scrolls inside when it is taller than that.
+    // At rest it fills the sheet's rest height, so the "Widgets" sheet is as tall as the clock's; it scrolls inside
+    // when it is taller than that.
     val sheetScroll = rememberScrollState()
     Column(
         modifier = Modifier
@@ -164,9 +164,9 @@ private fun EditWidgetGroupSheetContent(
             .padding(bottom = AureoleDS.dimens.xLarge)
     ) {
         params.selected?.let { id ->
-            // The row follows the ‹ › of the card: both move the selected widget one step (RF-05, D-04 F).
+            // The row follows the ‹ › of the card: both move the selected widget one step.
             WidgetMoveRow(params = widgetMoveParams(params.widgets, id) { start -> onStep(id, start) })
-            // Only for a widget whose provider can be configured again (RF-08, D-07 A).
+            // Only for a widget whose provider can be configured again.
             if (rememberCanReconfigure(id)) {
                 AureoleMenuRow(
                     MenuRowParams(

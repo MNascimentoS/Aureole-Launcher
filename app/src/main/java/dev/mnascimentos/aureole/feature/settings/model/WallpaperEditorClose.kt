@@ -43,7 +43,7 @@ data class WallpaperEditorClose(
 
 /**
  * Closing the editor saves only when something changed. The "Undo" brings back the opening adjustments; when the
- * photo was picked right before the editor (D-06), it brings back the previous photo instead, and it is offered even
+ * photo was picked right before the editor, it brings back the previous photo instead, and it is offered even
  * if the new photo was left as it came ("Background changed"), so the swap can always be undone.
  */
 fun wallpaperEditorCloseOf(

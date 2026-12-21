@@ -129,7 +129,7 @@ class ClockSizingTest {
     }
 
     @Test
-    fun `print 01, a card just tall enough for time and date, shows the message with a smaller time (RF-01)`() {
+    fun `print 01, a card just tall enough for time and date, shows the message with a smaller time`() {
         val timeAndDate = ClockLayout.TIME_ON_TOP.lines
         val printCard = clockCardHeightDp(timeAndDate, CLOCK_MAX_TIME_SP)
 
@@ -141,7 +141,7 @@ class ClockSizingTest {
     }
 
     @Test
-    fun `every layout with a message shows it in a short card, in 12 h and 24 h (RF-01)`() {
+    fun `every layout with a message shows it in a short card, in 12 h and 24 h`() {
         val withMessage = ClockLayout.entries.filter { ClockLine.MESSAGE in it.lines }
         listOf(false, true).forEach { twelve ->
             withMessage.forEach { layout ->

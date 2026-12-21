@@ -20,8 +20,8 @@ import dev.mnascimentos.aureole.feature.home.grid.extensions.loadGridItemsNow
 import kotlinx.coroutines.launch
 
 /**
- * "Use a ready-made layout" on the welcome (RF-F1): shows the presets and works them out from the installed apps,
- * off the main thread. Only an empty home takes a preset (D-22), so the button is not there otherwise.
+ * "Use a ready-made layout" on the welcome: shows the presets and works them out from the installed apps,
+ * off the main thread. Only an empty home takes a preset, so the button is not there otherwise.
  */
 fun HomeViewModel.openPresets() {
     val state = uiState.value
@@ -44,8 +44,8 @@ fun HomeViewModel.selectPreset(preset: LayoutPreset) {
 
 /**
  * "Use <name>": saves the preset's home in both orientations, its clock look, favorites and group, and goes on to
- * the gestures with the steps it did already done (RF-F4). The 4 s "Undo" takes it all back (RF-F5). Nothing
- * happens while the plans are still being read or once the home has items (D-22).
+ * the gestures with the steps it did already done. The 4 s "Undo" takes it all back. Nothing
+ * happens while the plans are still being read or once the home has items.
  */
 fun HomeViewModel.applyPreset(preset: LayoutPreset) {
     val state = uiState.value
@@ -93,7 +93,7 @@ private fun HomeViewModel.savePresetContent(plan: LayoutPresetPlan, placement: P
 }
 
 /**
- * The preset's "Layout <name> applied" with "Undo" (RF-F5). It goes straight to the controller: the usual offers
+ * The preset's "Layout <name> applied" with "Undo". It goes straight to the controller: the usual offers
  * wait for the end of the tour, but this one belongs to it.
  */
 private fun HomeViewModel.offerPresetUndo(preset: LayoutPreset, before: OnboardingUiState, placement: PresetPlacement) {

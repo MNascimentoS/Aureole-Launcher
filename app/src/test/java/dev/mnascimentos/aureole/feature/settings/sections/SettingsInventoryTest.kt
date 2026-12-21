@@ -27,8 +27,8 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 
 /**
- * Nothing leaves the app: every item of the inventory in `specs/ajustes-redesign/IDEIA.md` is still on screen (25
- * since "Custom colors" left, D-08: the base color stays in Set background → Solid color).
+ * Nothing leaves the app: every item of the settings inventory is still on screen (25
+ * since "Custom colors" left: the base color stays in Set background → Solid color).
  */
 @RunWith(RobolectricTestRunner::class)
 class SettingsInventoryTest {

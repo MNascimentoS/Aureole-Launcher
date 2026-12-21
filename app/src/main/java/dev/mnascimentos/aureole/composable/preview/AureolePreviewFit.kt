@@ -12,7 +12,7 @@ private const val NATURAL_SIZE_BOUND_PX = 16_384
 
 /**
  * Draws the content at its own size and shrinks it, never grows it, just enough to fit the room the parent gives
- * (with [grows], next to the sheet, it also grows to fill the room, clock-round-13 RF-12):
+ * (with [grows], next to the sheet, it also grows to fill the room):
  * what the editor preview of a group needs when its content changes while it is open. The content is measured with a
  * large finite bound, since a scrolling group cannot be measured with none.
  */

@@ -85,7 +85,7 @@ fun PickPaletteBottomSheet(
 }
 
 /**
- * The palette picker in color mode (RF-F6), for any component that picks one color of its own (the clock text and
+ * The palette picker in color mode, for any component that picks one color of its own (the clock text and
  * card): title and subtitle of the component, "Theme" first, the saved color as "Current" when no palette has it,
  * and each palette as a tile with only the tone of [ComponentColorOptions.role]. Every tap applies at once through
  * [ComponentColorOptions.onSelect] and closes the sheet; [onDismissRequest] runs once it is gone. The saved value

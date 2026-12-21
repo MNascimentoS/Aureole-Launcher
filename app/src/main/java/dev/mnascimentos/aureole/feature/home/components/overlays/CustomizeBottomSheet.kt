@@ -32,6 +32,7 @@ import dev.mnascimentos.aureole.feature.home.components.common.rememberCustomize
 import dev.mnascimentos.aureole.feature.home.components.overlays.extensions.addCustomizeItem
 import dev.mnascimentos.aureole.feature.home.components.overlays.extensions.rememberOpenSettings
 import dev.mnascimentos.aureole.feature.home.components.overlays.model.AddWidgetsActions
+import dev.mnascimentos.aureole.feature.home.components.overlays.model.AddWidgetsOptions
 import dev.mnascimentos.aureole.feature.home.components.overlays.model.CUSTOMIZE_SHOWCASE_MS
 import dev.mnascimentos.aureole.feature.home.components.overlays.model.CustomizeAddItem
 import dev.mnascimentos.aureole.feature.home.components.overlays.model.CustomizeOverlayParams
@@ -39,7 +40,7 @@ import dev.mnascimentos.aureole.feature.home.components.overlays.model.Customize
 import dev.mnascimentos.aureole.feature.home.components.overlays.model.CustomizeSettingsRequest
 import dev.mnascimentos.aureole.feature.home.components.overlays.model.CustomizeSheetOptions
 import dev.mnascimentos.aureole.feature.home.components.overlays.model.customizeShowcaseProgress
-import dev.mnascimentos.aureole.feature.home.model.HomeCustomizeMotion
+import dev.mnascimentos.aureole.feature.home.components.overlays.model.hubGlassFor
 import dev.mnascimentos.aureole.feature.home.model.HomeHoldRing
 import dev.mnascimentos.aureole.feature.home.model.HomeScreenActions
 import dev.mnascimentos.aureole.feature.home.model.MainUiState
@@ -54,14 +55,14 @@ private const val DISMISS_DELAY_MS = 300L
 private const val BACKDROP_FADE_MS = 300
 
 /**
- * Customize sheet: Layout, Appearance, Behavior, "Add widgets to home" and Settings (RF-01, D-43). Appearance and
- * Behavior slide in from the side as pages of this same sheet, with no back arrow (D-50): the system back brings the
+ * Customize sheet: Layout, Appearance, Behavior, "Add widgets to home" and Settings. Appearance and
+ * Behavior slide in from the side as pages of this same sheet, with no back arrow: the system back brings the
  * rows, dragging down or tapping outside closes the Customize. "Add widgets to home" opens the full-screen
  * "Add widgets" ([CustomizePage]), and closing it comes back to the sheet, at rest.
  *
  * With [CustomizeSheetOptions.isShowcase] (the onboarding's customize step) the same sheet is only shown: no row
  * responds, back, drag-down and tap-outside do nothing, and the ring on the header logo fills in
- * [CUSTOMIZE_SHOWCASE_MS], then the sheet closes itself (RF-01 to RF-03, RF-09). It is read once, when it opens.
+ * [CUSTOMIZE_SHOWCASE_MS], then the sheet closes itself. It is read once, when it opens.
  */
 @Composable
 fun CustomizeBottomSheet(
@@ -85,12 +86,13 @@ fun CustomizeBottomSheet(
         onDismissRequest = onDismissRequest
     )
 
-    RecedeHome(motion = motion, isReceded = isVisible)
+    val isUp = isVisible && page.hasBackdrop(frame)
+    ShareHome(actions = actions, isReceded = isVisible, isCovered = isUp)
     val isFlooding = rememberCustomizeFlood(ring = motion?.ring, isVisible = isVisible)
 
     CompositionLocalProvider(LocalLeftHanded provides uiState.isLeftHandedMode) {
         Box(modifier = modifier.fillMaxSize()) {
-            CustomizeBackdrop(isVisible && page.hasBackdrop(frame), isFlooding, motion?.ring)
+            CustomizeBackdrop(isUp, isFlooding, motion?.ring)
             CustomizeOverlay(
                 uiState = uiState,
                 actions = actions,
@@ -128,29 +130,41 @@ fun CustomizeBottomSheet(
                 actions = actions,
                 onBack = { page = CustomizePage.MAIN },
                 onAdded = { isVisible = false },
-                initialSelected = options.initialAddItem
+                options = options.addWidgets ?: uiState.hubOptions(options.initialAddItem)
             )
         }
     }
 }
 
-/** The home steps back while the Customize is up, and comes forward as it starts to close (D-32). */
+/** How the widget hub opens for this home: its header offset and its "Cards and glass". */
+private fun MainUiState.hubOptions(initialSelected: CustomizeAddItem?) = AddWidgetsOptions(
+    headerOffsetPercent = headerOffsetPercent,
+    glass = hubGlassFor(isHazeEnabled, isHazeSupported, hazeOpacity),
+    initialSelected = initialSelected
+)
+
+/**
+ * The home steps back while the Customize is up, and comes forward as it starts to close. Once nothing covers
+ * it ([isCovered]), back and the swipes are its own again, even if only the Undo is left of the Customize.
+ */
 @Composable
-private fun RecedeHome(motion: HomeCustomizeMotion?, isReceded: Boolean) {
+private fun ShareHome(actions: HomeScreenActions, isReceded: Boolean, isCovered: Boolean) {
+    val motion = actions.customizeMotion
+    LaunchedEffect(isCovered) { actions.onCustomizeLeaving(!isCovered) }
     DisposableEffect(motion, isReceded) {
         motion?.isReceded = isReceded
         onDispose { motion?.isReceded = false }
     }
 }
 
-/** "Add widgets": the item picked goes to the home, flying from where it was, and the Customize closes. */
+/** The widget hub: the item picked goes to the home, flying from where it was, and the Customize closes. */
 @Composable
 private fun CustomizeAddWidgetsPage(
     isVisible: Boolean,
     actions: HomeScreenActions,
     onBack: () -> Unit,
     onAdded: () -> Unit,
-    initialSelected: CustomizeAddItem?
+    options: AddWidgetsOptions
 ) {
     CustomizeAddWidgetsScreen(
         isVisible = isVisible,
@@ -162,11 +176,11 @@ private fun CustomizeAddWidgetsPage(
             },
             onTakeOff = { bounds -> actions.customizeMotion?.takeOff(bounds, SystemClock.uptimeMillis()) }
         ),
-        initialSelected = initialSelected
+        options = options
     )
 }
 
-/** The area of the settings the Customize has open (D-25, D-43); with none, only while an Undo is offered. */
+/** The area of the settings the Customize has open; with none, only while an Undo is offered. */
 @Composable
 private fun CustomizeSettingsPage(
     request: CustomizeSettingsRequest,
@@ -188,7 +202,7 @@ private fun CustomizePage.hasBackdrop(frame: AreaSheetFrame): Boolean =
 
 /**
  * The home blurred and dark behind the Customize, and the waves of [ring] that become its sheet. While [isFlooding] the
- * waves already darkened the home (D-36): the backdrop goes on from there instead of fading in.
+ * waves already darkened the home: the backdrop goes on from there instead of fading in.
  */
 @Composable
 private fun CustomizeBackdrop(isVisible: Boolean, isFlooding: Boolean, ring: HomeHoldRing?) {

@@ -33,7 +33,7 @@ internal fun SecretGameState.stepPlay(dt: Long, random: Random): SecretGameStep 
     )
 }
 
-/** O centro do rosto cruzou o centro da nave (D-01 = B): pontua uma vez só, em qualquer faixa. */
+/** O centro do rosto cruzou o centro da nave: pontua uma vez só, em qualquer faixa. */
 internal fun SecretGameState.passedShip(face: SecretFace): Boolean = !face.scored && face.y >= shipY
 
 internal fun SecretGameState.hits(face: SecretFace): Boolean {

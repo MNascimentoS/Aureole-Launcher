@@ -4,7 +4,7 @@ import dev.mnascimentos.aureole.core.data.model.LauncherItemState
 import dev.mnascimentos.aureole.core.data.model.LauncherItemType
 
 /**
- * A layout with its one-widget items turned into "Widgets" groups (widgets-refactor RF-03, D-01 A).
+ * A layout with its one-widget items turned into "Widgets" groups.
  *
  * @property items The layout, each single widget now a [LauncherItemType.WIDGET_LIST] with the same id, cell and size.
  * @property stacks The widget ids of each new group, by its id: the widget it had, or none when it had no valid one.

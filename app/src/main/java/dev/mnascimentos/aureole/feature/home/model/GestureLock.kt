@@ -3,10 +3,10 @@ package dev.mnascimentos.aureole.feature.home.model
 import kotlin.math.abs
 import kotlin.math.hypot
 
-/** Vertical travel, in dp, after which a swipe down opens the notification shade (D-05). */
+/** Vertical travel, in dp, after which a swipe down opens the notification shade. */
 const val SWIPE_DOWN_OPEN_DP = 48
 
-/** What a finger that came down on the home is doing, decided once it travelled the touch slop (RF-06). */
+/** What a finger that came down on the home is doing, decided once it travelled the touch slop. */
 enum class GestureLock { UNDECIDED, VERTICAL, HORIZONTAL }
 
 /**

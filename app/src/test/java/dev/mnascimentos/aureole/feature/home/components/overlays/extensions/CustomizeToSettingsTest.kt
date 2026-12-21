@@ -58,7 +58,7 @@ class CustomizeToSettingsTest {
     }
 
     @Test
-    fun `Settings opens once over the sheet, which goes only when the home is covered (D-54)`() {
+    fun `Settings opens once over the sheet, which goes only when the home is covered`() {
         show()
 
         composeTestRule.onNodeWithText("Settings").performClick()

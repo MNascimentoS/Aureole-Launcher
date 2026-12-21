@@ -13,5 +13,5 @@ data class OnboardingGlass(
     }
 }
 
-/** The glass while the pill and the card morph: no blur in motion, only at rest (D-19, RF-B3). */
+/** The glass while the pill and the card morph: no blur in motion, only at rest. */
 fun OnboardingGlass.atRest(isMoving: Boolean): OnboardingGlass = if (isMoving) copy(isHazeEnabled = false) else this

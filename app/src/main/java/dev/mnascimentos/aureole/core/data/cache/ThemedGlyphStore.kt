@@ -16,7 +16,7 @@ private const val PNG_QUALITY = 100
 /**
  * The themed glyphs of the apps, in memory and in [cacheDir], next to their icons. A glyph is drawn once, from the
  * system icon of the app, which still has its layers (the monochrome one, when the app has it), and only read
- * afterwards: an app looks the same whether its icon is in memory or came back from the disk (themed-icons RF-01).
+ * afterwards: an app looks the same whether its icon is in memory or came back from the disk.
  */
 class ThemedGlyphStore(private val cacheDir: File) {
 

@@ -33,7 +33,7 @@ data class ClockLineRooms(val message: ClockLineRoom, val time: ClockLineRoom, v
 /**
  * How far down to move the lines of a card, in pixels, so the margins the eye sees are the same: from the top edge to
  * the ink of the [first] line and from the ink of the [last] one to the bottom edge. The card is padded by
- * [topPadding] and [bottomPadding], worked out for the launcher font; other fonts leave other rooms (D-46).
+ * [topPadding] and [bottomPadding], worked out for the launcher font; other fonts leave other rooms.
  */
 fun clockCenterShift(
     topPadding: Float,
@@ -46,7 +46,7 @@ fun clockCenterShift(
  * The space to put between two trimmed lines so the gap the eye sees, from the foot of [upper] to the capitals
  * of [lower], is [visibleGap] (all in pixels). Negative when the font already leaves more room than that: the lower
  * line is pulled up. With it the message, the time and the date sit at the same distance from each other in any
- * font (clock-round-13 D-16).
+ * font.
  */
 fun clockLineGap(visibleGap: Float, upper: ClockLineRoom, lower: ClockLineRoom): Float =
     visibleGap - upper.bottom - lower.top

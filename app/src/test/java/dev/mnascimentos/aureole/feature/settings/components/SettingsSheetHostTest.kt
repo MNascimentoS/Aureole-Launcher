@@ -62,7 +62,7 @@ class SettingsSheetHostTest {
     }
 
     @Test
-    fun `tapping Appearance opens its list with no preview above (D-49)`() {
+    fun `tapping Appearance opens its list with no preview above`() {
         setSettings()
         composeTestRule.onNodeWithText("09:41").assertDoesNotExist()
 

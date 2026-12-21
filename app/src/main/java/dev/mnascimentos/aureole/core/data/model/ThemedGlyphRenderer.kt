@@ -58,7 +58,7 @@ internal object ThemedGlyphRenderer {
         val alpha = IntArray(WORK_SIZE_PX * WORK_SIZE_PX)
         val pixels = layerPixels(layer)
         for (index in pixels.indices) alpha[index] = pixels[index] ushr ALPHA_SHIFT
-        return alpha.takeIf { ThemedGlyph.boundsOf(it, WORK_SIZE_PX) != null }
+        return GlyphVeil.withoutPlate(alpha).takeIf { ThemedGlyph.boundsOf(it, WORK_SIZE_PX) != null }
     }
 
     private fun layeredAlpha(icon: Drawable): IntArray? {

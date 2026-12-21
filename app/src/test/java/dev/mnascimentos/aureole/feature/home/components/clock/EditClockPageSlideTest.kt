@@ -20,7 +20,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 
-/** The pages of the clock editor slide in and out with the tabs and the tab bar (clock-round-11 RF-07). */
+/** The pages of the clock editor slide in and out with the tabs and the tab bar. */
 @RunWith(RobolectricTestRunner::class)
 class EditClockPageSlideTest {
 
@@ -102,7 +102,7 @@ class EditClockPageSlideTest {
     }
 
     @Test
-    fun `expanded, Change font opens the font page with the sheet still expanded (clock-round-14 RF-04)`() {
+    fun `expanded, Change font opens the font page with the sheet still expanded`() {
         setSheet()
         assertTrue(overlayState.isExpanded)
 

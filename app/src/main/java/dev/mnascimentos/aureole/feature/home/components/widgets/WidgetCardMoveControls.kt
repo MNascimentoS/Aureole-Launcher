@@ -44,7 +44,7 @@ private const val DISABLED_ALPHA = 0.38f
 
 /**
  * The ‹ › buttons over the edges of the selected card, each moving its widget one position, and the "1 of 3" tag at
- * its bottom (widgets-refactor RF-05, D-04 F). A null step disables its button, at the first and the last place.
+ * its bottom. A null step disables its button, at the first and the last place.
  */
 @Composable
 internal fun WidgetCardMoveOverlay(params: WidgetMoveParams, modifier: Modifier = Modifier) {

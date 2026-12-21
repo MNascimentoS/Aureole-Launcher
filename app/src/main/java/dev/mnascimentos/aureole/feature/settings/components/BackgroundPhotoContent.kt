@@ -38,7 +38,7 @@ private const val SECONDARY_BUTTON_ALPHA = 0.12f
 
 /**
  * Inside of the "Custom image" card with a photo applied: a thumbnail of the photo with its framing and dim, the
- * label and two icon buttons, "Edit photo" (pencil, filled, the main one) and "Change photo" (RF-02). The names of
+ * label and two icon buttons, "Edit photo" (pencil, filled, the main one) and "Change photo". The names of
  * the buttons are read by TalkBack.
  */
 @Composable

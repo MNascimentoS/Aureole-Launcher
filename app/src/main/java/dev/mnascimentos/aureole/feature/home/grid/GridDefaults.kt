@@ -18,7 +18,7 @@ private const val QUICK_BUTTON_DEFAULT_ROW_SPAN = 3
 private const val DEFAULT_MIN_COL_SPAN = 1
 private const val DEFAULT_MIN_ROW_SPAN = 1
 
-// Default layout v3 (specs/first-user-experience/default-layout-v3.png), right-handed.
+// Default layout v3, right-handed.
 // Left-handed mode mirrors every item horizontally.
 private const val PORTRAIT_FULL_WIDTH = 20
 private const val PORTRAIT_CLOCK_ROW_SPAN = 6
@@ -58,7 +58,7 @@ object GridDefaults {
                 Pair(CONTAINER_DEFAULT_COL_SPAN, CONTAINER_DEFAULT_ROW_SPAN),
                 Pair(DEFAULT_MIN_COL_SPAN, DEFAULT_MIN_ROW_SPAN)
             )
-            // A saved single widget is migrated on load; the branch only keeps the when exhaustive (widgets-refactor).
+            // A saved single widget is migrated on load; the branch only keeps the when exhaustive.
             LauncherItemType.WIDGET_LIST, LauncherItemType.SINGLE_APP_WIDGET -> Pair(
                 Pair(WIDGET_LIST_DEFAULT_COL_SPAN, WIDGET_LIST_DEFAULT_ROW_SPAN),
                 Pair(DEFAULT_MIN_COL_SPAN, DEFAULT_MIN_ROW_SPAN)

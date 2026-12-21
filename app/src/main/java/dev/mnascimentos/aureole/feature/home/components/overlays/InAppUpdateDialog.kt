@@ -10,7 +10,7 @@ import dev.mnascimentos.aureole.core.designsystem.theme.AureoleLauncherTheme
 import dev.mnascimentos.aureole.core.designsystem.utils.AureolePreview
 
 /**
- * Low sheet alerting the user that a new app update is available in Google Play: "Update now" on the thumb
+ * Low sheet alerting the user that a new app update is available in Google Play: "Update" on the thumb
  * side, "Not now" on the other.
  */
 @Composable
@@ -33,7 +33,7 @@ fun UpdateAvailableDialog(
 }
 
 /**
- * Low sheet alerting the user that an app update has been downloaded and is ready to install: "Restart now" on
+ * Low sheet alerting the user that an app update has been downloaded and is ready to install: "Restart" on
  * the thumb side, "Later" on the other.
  */
 @Composable

@@ -55,7 +55,7 @@ import dev.mnascimentos.aureole.feature.settings.model.wallpaperEditorTabLabel
 import dev.mnascimentos.aureole.feature.settings.model.withBlur
 import dev.mnascimentos.aureole.feature.settings.model.withDim
 
-/** Same tone as the cards of the settings root (D-07 of the redesign). */
+/** Same tone as the cards of the settings root. */
 private const val BUTTON_ALPHA = 0.45f
 
 /** Dim moves in whole percents. */
@@ -65,7 +65,7 @@ private const val DIM_UNIT = 0.01f
 private const val BLUR_UNIT = 1f
 
 /**
- * The editor sheet (RF-05): tabs Frame / Dim / Blur, the controls of the open tab and "Reset", which brings
+ * The editor sheet: tabs Frame / Dim / Blur, the controls of the open tab and "Reset", which brings
  * everything back to the classic look. Mirrored for the left thumb, except the sliders, which keep 0 on the left.
  */
 @Composable

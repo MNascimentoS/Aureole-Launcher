@@ -35,9 +35,9 @@ const val HOME_TOP_GRAB_ZONE_TAG = "home_top_grab_zone"
 const val HOME_SIDE_GRAB_ZONE_TAG = "home_side_grab_zone"
 
 /**
- * Empty strips of the home with the same hold as any other empty spot (customize-screen-refactor D-35): the waves,
+ * Empty strips of the home with the same hold as any other empty spot: the waves,
  * then the Customize. Without the home's shared hold it keeps one of its own, with [onCustomize]. Portrait: the strip
- * over the status bar and the empty top margin. Landscape ([sideZone] given, `clock-round-13` RF-02, D-03 A): the top
+ * over the status bar and the empty top margin. Landscape ([sideZone] given): the top
  * strip covers only the status bar and the small gap, and a vertical strip as wide as [sideZone] runs down the camera
  * side, below it. Only holds are handled, so swipes (notifications) and the edge back gesture pass through. Inactive
  * in edit mode.
@@ -78,18 +78,18 @@ fun HomeTopGrabZone(
     }
 }
 
-/** The grid padding of [edges] on each physical edge, plus [bottom] (`clock-round-13` RF-01). */
+/** The grid padding of [edges] on each physical edge, plus [bottom]. */
 fun Modifier.homeGridPadding(edges: HomeEdgePadding, bottom: Dp): Modifier =
     absolutePadding(left = edges.left, right = edges.right).padding(top = edges.top, bottom = bottom)
 
-/** The home edges for the current orientation and camera side (`clock-round-13` RF-01, D-04 B). */
+/** The home edges for the current orientation and camera side. */
 @Composable
 fun homeEdges(isLandscape: Boolean): HomeEdgeLayout {
     val (side, sizes) = homeEdgeSizes()
     return homeEdgeLayout(isLandscape, side, sizes)
 }
 
-/** Camera side and its cutout inset, from the display cutout insets (`clock-round-13` D-04 B). */
+/** Camera side and its cutout inset, from the display cutout insets. */
 @Composable
 private fun homeEdgeSizes(): Pair<HomeSide, HomeEdgeSizes> {
     val density = LocalDensity.current

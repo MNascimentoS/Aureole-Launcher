@@ -66,7 +66,7 @@ import dev.mnascimentos.aureole.feature.settings.model.SettingsLayout
 import dev.mnascimentos.aureole.feature.settings.model.SettingsNavigationActions
 import dev.mnascimentos.aureole.feature.settings.model.SettingsUiState
 import dev.mnascimentos.aureole.feature.settings.model.settingsLayoutFor
-import dev.mnascimentos.aureole.util.percentToFraction
+import dev.mnascimentos.aureole.util.headerOffsetHeight
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -133,8 +133,8 @@ fun SettingsRootScreen(
                 when (settingsLayoutFor(maxWidth.value, maxHeight.value)) {
                     SettingsLayout.SINGLE_COLUMN -> SettingsSingleColumn(
                         header = header,
-                        topSpacerHeight = (maxHeight * uiState.headerOffsetPercent.percentToFraction())
-                            .coerceAtLeast(AureoleDS.dimens.medium),
+                        topSpacerHeight =
+                        headerOffsetHeight(maxHeight, uiState.headerOffsetPercent, AureoleDS.dimens.medium),
                         areaHeight = maxHeight,
                         navigation = navigation
                     )

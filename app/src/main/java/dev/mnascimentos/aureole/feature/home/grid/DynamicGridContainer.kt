@@ -78,7 +78,7 @@ fun DynamicGridContainer(
                 if (isEditMode) {
                     Modifier.pointerInput(Unit) { detectTapGestures(onTap = { actions.onSaveGridEditMode() }) }
                 } else {
-                    // Only when no component took the touch: the ring at 650 ms, the Customize when it closes (RF-15).
+                    // Only when no component took the touch: the ring at 650 ms, the Customize when it closes.
                     Modifier.homeEmptyHold(holdController)
                 }
             )
@@ -257,7 +257,7 @@ private fun GridItemCellBox(config: CellBoxConfig) {
             .offset(x = metrics.leftDp, y = metrics.topDp)
             .size(width = metrics.currentWidthDp, height = metrics.currentHeightDp)
             .zIndex(if (isLifted) LIFTED_Z_INDEX else 1f)
-            // A component just added from the Customize flies in from its preview (D-32).
+            // A component just added from the Customize flies in from its preview.
             .homeLanding(customizeMotion)
             .graphicsLayer {
                 translationX = metrics.totalDragX

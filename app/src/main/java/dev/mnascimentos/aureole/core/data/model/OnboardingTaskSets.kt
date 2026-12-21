@@ -11,7 +11,7 @@ private const val LEGACY_PALETTE = "CHOOSE_PALETTE"
 private const val LEGACY_FONT = "CHOOSE_FONT"
 
 /**
- * Reads the persisted task names, old format included (onboarding-redesenho D-21). The old palette and font steps
+ * Reads the persisted task names, old format included. The old palette and font steps
  * become the Visual step: skipped if either was skipped, done if both were done, pending otherwise. A Visual step
  * already in the new format wins. Unknown names are ignored, so nothing traps the user in the tour.
  */

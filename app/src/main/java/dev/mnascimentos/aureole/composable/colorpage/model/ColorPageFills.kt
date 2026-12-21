@@ -4,7 +4,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
 
 /**
- * What a card may be filled with, as tiles on the line of "None" of its color page (customize-screen-refactor D-52).
+ * What a card may be filled with, as tiles on the line of "None" of its color page.
  *
  * @property label Section label above that line ("CARD BACKGROUND").
  * @property options The fills, after "None".

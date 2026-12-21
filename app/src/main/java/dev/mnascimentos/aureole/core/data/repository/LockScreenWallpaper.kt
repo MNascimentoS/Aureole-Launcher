@@ -24,7 +24,7 @@ private const val PNG_QUALITY = 100
 
 /**
  * Puts the home background (without the apps) on the Android lock screen when the user turned
- * [SettingsRepository.applyToLockScreen] on (RF-13, RF-14). Bitmaps are drawn in `Dispatchers.Default` and handed to
+ * [SettingsRepository.applyToLockScreen] on. Bitmaps are drawn in `Dispatchers.Default` and handed to
  * the system in `Dispatchers.IO`; every call is best effort and reports failure with `false`, never by throwing.
  * The last image applied lives in `lock_wallpaper.png`; the one before it is kept in [WallpaperUndoStash] for Undo.
  */

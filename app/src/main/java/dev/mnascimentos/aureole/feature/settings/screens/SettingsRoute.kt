@@ -61,7 +61,7 @@ fun rememberSettingsPhotoPicker(onPicked: (String) -> Unit): ActivityResultLaunc
 
 /**
  * The actions of the settings screens on [viewModel], with [photoPicker] for the custom background. Also used by the
- * Appearance the home's Customize opens (customize-screen-refactor D-25).
+ * Appearance the home's Customize opens.
  */
 fun settingsScreenActions(
     viewModel: SettingsViewModel,
@@ -141,6 +141,7 @@ private fun applyToggleActions(viewModel: SettingsViewModel, base: SettingsScree
         onToggleThemedAppIcons = { viewModel.toggleSetting(SettingToggle.THEMED_APP_ICONS) },
         onToggleHideSheetHandle = { viewModel.toggleSetting(SettingToggle.HIDE_SHEET_HANDLE) },
         onToggleDisableAlphabetScrubber = { viewModel.toggleSetting(SettingToggle.DISABLE_ALPHABET_SCRUBBER) },
+        onToggleAllAppsWhileScrubbing = { viewModel.toggleSetting(SettingToggle.ALL_APPS_WHILE_SCRUBBING) },
         onToggleSwipeDownNotifications = { viewModel.toggleSetting(SettingToggle.SWIPE_DOWN_NOTIFICATIONS) },
         onToggleSwipeUpAllApps = { viewModel.toggleSetting(SettingToggle.SWIPE_UP_ALL_APPS) },
         onToggleDisableAnimations = { viewModel.toggleSetting(SettingToggle.DISABLE_ANIMATIONS) },

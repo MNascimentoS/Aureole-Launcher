@@ -44,9 +44,9 @@ import dev.mnascimentos.aureole.feature.home.components.containers.model.groupIt
 import dev.mnascimentos.aureole.feature.home.model.LocalHomeActions
 
 /**
- * The header of the page open in [nav] (RF-B10): back arrow, title and subtitle, no tab bar; on the tabs, [this].
+ * The header of the page open in [nav]: back arrow, title and subtitle, no tab bar; on the tabs, [this].
  * Back ([onBack]) returns to the tab; dragging down or tapping outside closes the sheet ([onClose]). While the tab bar
- * still shrinks away under a color page ([isTabBarDrawn], clock-round-11 RF-08) it keeps its margins, so the sheet does
+ * still shrinks away under a color page ([isTabBarDrawn]) it keeps its margins, so the sheet does
  * not jump.
  */
 @Composable
@@ -71,8 +71,7 @@ internal fun AureoleEditOverlayConfig.forGroupPage(
             stringResource(R.string.home_container_group_new_folder_subtitle)
         GroupSheetPage.QuickButton -> stringResource(R.string.home_container_group_add_quick_button) to
             stringResource(R.string.home_container_add_quick_button_subtitle)
-        is GroupSheetPage.Color -> stringResource(page.target.titleRes) to
-            stringResource(R.string.home_container_group_color_subtitle)
+        is GroupSheetPage.Color -> stringResource(page.target.titleRes) to null
         is GroupSheetPage.FolderEditor -> stringResource(folderFormTitleRes(nav.folderMode, isEditing = true)) to null
         is GroupSheetPage.QuickButtonEditor -> stringResource(R.string.home_quickbutton_appearance_title) to null
     }
@@ -86,7 +85,7 @@ internal fun AureoleEditOverlayConfig.forGroupPage(
 }
 
 /**
- * The group drawn above the sheet as on the home (RF-B3, RF-B4): at the size of its cell, shrunk if it does not fit,
+ * The group drawn above the sheet as on the home: at the size of its cell, shrunk if it does not fit,
  * inside the dashed outline of the cell, with the "+" slots that open "Add apps" ([onAddApps]). Never measured yet,
  * it keeps the old bounded preview.
  */
@@ -100,7 +99,7 @@ internal fun GroupSheetPreview(state: EditContainerState, homeSize: DpSize?, onA
         ) {
             // A group that fills its cell is as big as the cell on the home. Any other wraps its items, so it grows as
             // they are added, and in both the whole shrinks to the room above the sheet. Next to the sheet
-            // (landscape) it grows to the width of its column instead (clock-round-13 RF-12, D-10 B).
+            // (landscape) it grows to the width of its column instead.
             val isSideBySide = LocalOverlayLayout.current == OverlayLayout.SIDE_BY_SIDE
             val sizeModifier = homeSize?.takeIf { state.isExpandCell && it.width.value >= 1f && it.height.value >= 1f }
                 ?.let { size ->
@@ -121,8 +120,8 @@ internal fun GroupSheetPreview(state: EditContainerState, homeSize: DpSize?, onA
 }
 
 /**
- * Below the tabs' content (RF-B6, RF-C6): the "removed" snackbar with Undo while one shows, the "saved when you
- * close" line on the Items tab during the onboarding only (D-19), and the tab bar; [isLayoutPulsing] rings the
+ * Below the tabs' content: the "removed" snackbar with Undo while one shows, the "saved when you
+ * close" line on the Items tab during the onboarding only, and the tab bar; [isLayoutPulsing] rings the
  * Layout tab (tip 2).
  */
 @Composable
