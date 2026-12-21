@@ -2,8 +2,11 @@ package dev.mnascimentos.aureole.feature.home.components.containers
 
 import android.content.ComponentName
 import android.graphics.drawable.ColorDrawable
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -12,10 +15,13 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.unit.dp
 import dev.mnascimentos.aureole.composable.ProvideHomeUiState
 import dev.mnascimentos.aureole.core.data.model.AppFolder
 import dev.mnascimentos.aureole.core.data.model.AppInfo
 import dev.mnascimentos.aureole.core.data.model.ContainerItemEntity
+import dev.mnascimentos.aureole.core.data.model.ContainerItemSpacing
 import dev.mnascimentos.aureole.core.data.model.ContainerItemType
 import dev.mnascimentos.aureole.core.data.model.ContainerModel
 import dev.mnascimentos.aureole.core.data.model.OnboardingStage
@@ -162,6 +168,40 @@ class GroupSheetScreenTest {
         composeTestRule.onNodeWithText("Group background").performClick()
         composeTestRule.waitForIdle()
         composeTestRule.onNodeWithText(COLOR_PAGE_ONLY_TEXT).assertIsDisplayed()
+    }
+
+    @Test
+    fun `when the Layout segments are tapped, should save position, alignment and spacing on close`() {
+        setSheet(isNew = false, panel = ContainerModel(id = "group", orientation = "Vertical"))
+        composeTestRule.onNodeWithText("Layout").performClick()
+        composeTestRule.waitForIdle()
+        composeTestRule.onNodeWithText("Upright").assertIsSelected()
+
+        listOf("Lying down", "Right", "Wide").forEach {
+            composeTestRule.onNodeWithText(it).performSemanticsAction(SemanticsActions.OnClick)
+            composeTestRule.waitForIdle()
+            composeTestRule.onNodeWithText(it).assertIsSelected()
+        }
+        composeTestRule.onNodeWithText("Where the items sit inside the group's space").assertDoesNotExist()
+        composeTestRule.pressSystemBack()
+
+        val group = saved.last()
+        assertEquals("Horizontal", group.orientation)
+        assertEquals("Bottom", group.position)
+        assertEquals(ContainerItemSpacing.WIDE, group.itemSpacing)
+    }
+
+    @Test
+    fun `when a Layout segment is touched outside its drawing, should still take the 48 dp touch`() {
+        setSheet(isNew = false, panel = ContainerModel(id = "group", orientation = "Vertical"))
+        composeTestRule.onNodeWithText("Layout").performClick()
+        composeTestRule.waitForIdle()
+
+        // The segment is drawn 36 dp tall: 5 dp above it is still inside the 48 dp around its centre.
+        composeTestRule.onNodeWithText("Lying down").performTouchInput { click(Offset(centerX, -5.dp.toPx())) }
+        composeTestRule.waitForIdle()
+
+        composeTestRule.onNodeWithText("Lying down").assertIsSelected()
     }
 
     @Test

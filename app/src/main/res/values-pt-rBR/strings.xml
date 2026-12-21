@@ -729,11 +729,8 @@
     <string name="home_container_group_type_folder_empty">Pasta · vazia</string>
     <string name="home_container_group_position_label">POSIÇÃO</string>
     <string name="home_container_group_upright">Em pé</string>
-    <string name="home_container_group_upright_line">Na lateral da tela</string>
     <string name="home_container_group_lying">Deitado</string>
-    <string name="home_container_group_lying_line">Uma fileira, como um dock</string>
     <string name="home_container_group_alignment_label">ALINHAMENTO</string>
-    <string name="home_container_group_alignment_help">Onde os itens ficam dentro do espaço do grupo</string>
     <string name="home_container_group_spacing_label">ESPAÇO ENTRE ITENS</string>
     <string name="home_container_group_spacing_tight">Justo</string>
     <string name="home_container_group_spacing_normal">Normal</string>

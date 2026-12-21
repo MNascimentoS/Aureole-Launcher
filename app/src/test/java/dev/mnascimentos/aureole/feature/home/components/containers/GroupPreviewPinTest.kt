@@ -230,7 +230,19 @@ class GroupPreviewPinTest {
         assertEquals(atRest, group())
     }
 
+    @Test
+    fun `when the Layout tab opens, should fit above the tabs without scrolling`() {
+        setSheet(groupOf(FEW_ITEMS))
+        composeTestRule.onNodeWithText("Layout").performClick()
+        settle()
+
+        val last = composeTestRule.onNodeWithText("Fill the whole cell").getUnclippedBoundsInRoot()
+        val tabs = composeTestRule.onNodeWithText("Appearance").getUnclippedBoundsInRoot()
+        assertTrue("the switch ends at ${last.bottom}, the tabs start at ${tabs.top}", last.bottom <= tabs.top)
+    }
+
     private companion object {
+        const val FEW_ITEMS = 4
         const val GROUP_ID = "group"
         const val UPRIGHT = "Vertical"
         const val LYING = "Horizontal"

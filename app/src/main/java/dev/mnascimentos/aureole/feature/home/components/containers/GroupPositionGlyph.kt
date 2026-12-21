@@ -12,6 +12,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -30,9 +31,13 @@ import dev.mnascimentos.aureole.feature.home.components.containers.model.groupGl
  * of the same size either way, so the text next to it does not move when the position changes.
  */
 @Composable
-internal fun GroupPositionGlyph(isUpright: Boolean, square: Dp, modifier: Modifier = Modifier) {
+internal fun GroupPositionGlyph(
+    isUpright: Boolean,
+    square: Dp,
+    modifier: Modifier = Modifier,
+    color: Color = AureoleDS.colors.onSurfaceMedium
+) {
     val gap = square * GroupPreviewMetrics.GLYPH_GAP_SHARE
-    val color = AureoleDS.colors.onSurfaceMedium
     val shape = RoundedCornerShape(GroupPreviewMetrics.GLYPH_CORNER_PERCENT)
     val squares: @Composable () -> Unit = {
         repeat(GroupPreviewMetrics.GLYPH_SQUARES) {
