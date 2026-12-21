@@ -120,8 +120,8 @@ class GroupSheetScreenTest {
         composeTestRule.onNodeWithText(APP_LABEL).performSemanticsAction(SemanticsActions.OnClick)
         composeTestRule.waitForIdle()
         composeTestRule.onNodeWithText("1 item in the group").assertExists()
-        composeTestRule.onNodeWithContentDescription("Back").performSemanticsAction(SemanticsActions.OnClick)
-        composeTestRule.waitForIdle()
+        // No back arrow on the page: the system back returns to the tab.
+        composeTestRule.pressSystemBack()
 
         composeTestRule.onNodeWithText("Done, the group is already on the home").assertExists()
         composeTestRule.onNodeWithContentDescription("Remove $APP_LABEL", useUnmergedTree = true).assertExists()
