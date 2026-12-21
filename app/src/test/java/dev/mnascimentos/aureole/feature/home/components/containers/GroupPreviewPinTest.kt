@@ -181,7 +181,7 @@ class GroupPreviewPinTest {
     fun `the pages have no back arrow and the system back returns to the tab`() {
         setSheet(groupOf(itemCount = 1))
 
-        composeTestRule.onNodeWithText(ADD_APP_LINE).performSemanticsAction(SemanticsActions.OnClick)
+        composeTestRule.onNodeWithContentDescription(ADD_APP).performSemanticsAction(SemanticsActions.OnClick)
         settle()
         composeTestRule.onNodeWithText("Add apps").assertExists()
         composeTestRule.onNodeWithContentDescription("Back").assertDoesNotExist()
@@ -189,7 +189,7 @@ class GroupPreviewPinTest {
         settle()
         composeTestRule.onNodeWithText("Items").assertExists()
 
-        composeTestRule.onNodeWithText(ADD_FOLDER_LINE).performSemanticsAction(SemanticsActions.OnClick)
+        composeTestRule.onNodeWithContentDescription(ADD_FOLDER).performSemanticsAction(SemanticsActions.OnClick)
         settle()
         composeTestRule.onNodeWithText("New folder").assertExists()
         composeTestRule.onNodeWithContentDescription("Back").assertDoesNotExist()
@@ -224,7 +224,7 @@ class GroupPreviewPinTest {
         assertTrue("a column is taller than wide: $atRest", atRest.height > atRest.width)
         composeTestRule.onNodeWithTag(GROUP_POSITION_BADGE_TAG).assertContentDescriptionEquals("Lying down")
 
-        composeTestRule.onNodeWithText(ADD_APP_LINE).performTouchInput { swipeUp() }
+        composeTestRule.onNodeWithContentDescription(ADD_APP).performTouchInput { swipeUp() }
         settle()
 
         assertEquals(atRest, group())
@@ -235,8 +235,8 @@ class GroupPreviewPinTest {
         const val UPRIGHT = "Vertical"
         const val LYING = "Horizontal"
         const val HANDLE = "Close"
-        const val ADD_APP_LINE = "Opens with one tap"
-        const val ADD_FOLDER_LINE = "Several apps in one place"
+        const val ADD_APP = "Opens with one tap"
+        const val ADD_FOLDER = "Several apps in one place"
         const val MANY_ITEMS = 8
         const val SETTLE_MS = 1_500L
         const val APP_COLOR = 0xFF1B65C0.toInt()
