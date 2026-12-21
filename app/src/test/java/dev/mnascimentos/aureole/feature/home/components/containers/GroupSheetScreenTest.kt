@@ -137,17 +137,23 @@ class GroupSheetScreenTest {
     fun `when the Add tiles are tapped, should open Add apps, New folder and Quick button`() {
         setSheet(isNew = false)
 
-        composeTestRule.onNodeWithContentDescription("Opens with one tap").performSemanticsAction(SemanticsActions.OnClick)
+        composeTestRule.onNodeWithContentDescription(
+            "Opens with one tap"
+        ).performSemanticsAction(SemanticsActions.OnClick)
         composeTestRule.waitForIdle()
         composeTestRule.onNodeWithText("Add apps").assertExists()
         composeTestRule.pressSystemBack()
 
-        composeTestRule.onNodeWithContentDescription("Several apps in one place").performSemanticsAction(SemanticsActions.OnClick)
+        composeTestRule.onNodeWithContentDescription(
+            "Several apps in one place"
+        ).performSemanticsAction(SemanticsActions.OnClick)
         composeTestRule.waitForIdle()
         composeTestRule.onNodeWithText("New folder").assertExists()
         composeTestRule.pressSystemBack()
 
-        composeTestRule.onNodeWithContentDescription("Flashlight, Wi-Fi and more").performSemanticsAction(SemanticsActions.OnClick)
+        composeTestRule.onNodeWithContentDescription(
+            "Flashlight, Wi-Fi and more"
+        ).performSemanticsAction(SemanticsActions.OnClick)
         composeTestRule.waitForIdle()
         composeTestRule.onNodeWithText("Quick button").assertExists()
     }
