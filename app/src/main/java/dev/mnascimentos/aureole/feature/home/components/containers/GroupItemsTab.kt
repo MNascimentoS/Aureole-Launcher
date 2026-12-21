@@ -6,12 +6,9 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -23,8 +20,12 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.sp
 import dev.mnascimentos.aureole.R
 import dev.mnascimentos.aureole.composable.menu.AureoleMenuSectionLabel
 import dev.mnascimentos.aureole.composable.mirror.LeftHandMirror
@@ -47,6 +48,8 @@ import dev.mnascimentos.aureole.feature.home.components.containers.model.GroupSh
 import dev.mnascimentos.aureole.feature.home.components.containers.model.GroupTip
 import dev.mnascimentos.aureole.feature.home.components.containers.model.groupItemCount
 
+private val AddTileTextSize = 15.sp
+
 /**
  * The Items tab: ADD with the three tiles, then IN THE GROUP with the one count of the group and
  * its rows (hold the handle and drag to reorder; TalkBack moves them up or down), or a dashed box when empty.
@@ -57,10 +60,10 @@ internal fun ColumnScope.GroupItemsTab(params: GroupItemsTabParams) {
     val nav = params.nav
     GroupSectionLabel(text = stringResource(R.string.home_container_group_add_label))
     Row(
-        modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min),
+        modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(AureoleDS.dimens.xSmall)
     ) {
-        TipPulse(isActive = params.tip == GroupTip.FIRST_APP, modifier = Modifier.weight(1f).fillMaxHeight()) {
+        TipPulse(isActive = params.tip == GroupTip.FIRST_APP, modifier = Modifier.weight(1f)) {
             GroupAddTile(
                 title = stringResource(R.string.home_container_group_add_app),
                 line = stringResource(R.string.home_container_group_add_app_line),
@@ -73,14 +76,14 @@ internal fun ColumnScope.GroupItemsTab(params: GroupItemsTabParams) {
             line = stringResource(R.string.home_container_group_add_folder_line),
             icon = { m, c -> AureoleDS.icons.Folder(modifier = m, tint = c) },
             onClick = { nav.open(GroupSheetPage.NewFolder) },
-            modifier = Modifier.weight(1f).fillMaxHeight()
+            modifier = Modifier.weight(1f)
         )
         GroupAddTile(
             title = stringResource(R.string.home_container_group_add_quick_button),
             line = stringResource(R.string.home_container_group_add_quick_button_line),
             icon = { m, c -> AureoleDS.icons.Click(modifier = m, tint = c) },
             onClick = { nav.open(GroupSheetPage.QuickButton) },
-            modifier = Modifier.weight(1f).fillMaxHeight()
+            modifier = Modifier.weight(1f)
         )
     }
     val count = groupItemCount(state.itemsList)
@@ -151,7 +154,10 @@ internal fun GroupSectionLabel(text: String, modifier: Modifier = Modifier, trai
     }
 }
 
-/** A tile of ADD: icon, title and one line of what it adds. */
+/**
+ * A compact tile of ADD: the icon centred at the top and the name below. What it adds ([line]) is
+ * only the spoken description.
+ */
 @Composable
 private fun GroupAddTile(
     title: String,
@@ -163,23 +169,27 @@ private fun GroupAddTile(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .heightIn(min = AureoleDS.dimens.shortcutTileHeight)
-            .clip(RoundedCornerShape(AureoleDS.dimens.radiusMedium))
+            .height(AureoleDS.dimens.shortcutTileHeight)
+            .clip(RoundedCornerShape(AureoleDS.dimens.radiusMediumLarge))
             .background(AureoleDS.colors.surfaceVariant)
             .clickable(role = Role.Button, onClick = onClick)
+            .semantics { contentDescription = line }
             .padding(AureoleDS.dimens.small),
-        verticalArrangement = Arrangement.spacedBy(AureoleDS.dimens.xxSmall)
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center
     ) {
-        icon(Modifier.size(AureoleDS.dimens.iconMedium), AureoleDS.colors.onSurfaceHigh)
+        icon(Modifier.size(AureoleDS.dimens.iconLarge), AureoleDS.colors.onSurfaceHigh)
         AureoleText(
             text = title,
             color = AureoleDS.colors.onSurfaceHigh,
-            format = AureoleTextFormatParams(style = AureoleDS.typography.labelLarge, fontWeight = FontWeight.Medium)
-        )
-        AureoleText(
-            text = line,
-            color = AureoleDS.colors.onSurfaceMedium,
-            format = AureoleTextFormatParams(style = AureoleDS.typography.labelSmall, maxLines = 2)
+            modifier = Modifier.padding(top = AureoleDS.dimens.xSmall),
+            format = AureoleTextFormatParams(
+                style = AureoleDS.typography.labelLarge,
+                fontSize = AddTileTextSize,
+                fontWeight = FontWeight.Medium,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
         )
     }
 }

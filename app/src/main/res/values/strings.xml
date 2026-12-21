@@ -721,11 +721,8 @@
     <string name="home_container_group_type_folder_empty">Folder · empty</string>
     <string name="home_container_group_position_label">POSITION</string>
     <string name="home_container_group_upright">Upright</string>
-    <string name="home_container_group_upright_line">On the side of the screen</string>
     <string name="home_container_group_lying">Lying down</string>
-    <string name="home_container_group_lying_line">A row, like a dock</string>
     <string name="home_container_group_alignment_label">ALIGNMENT</string>
-    <string name="home_container_group_alignment_help">Where the items sit inside the group\'s space</string>
     <string name="home_container_group_spacing_label">SPACE BETWEEN ITEMS</string>
     <string name="home_container_group_spacing_tight">Tight</string>
     <string name="home_container_group_spacing_normal">Normal</string>

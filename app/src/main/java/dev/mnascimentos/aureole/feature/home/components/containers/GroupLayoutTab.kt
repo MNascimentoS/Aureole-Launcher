@@ -1,37 +1,24 @@
 package dev.mnascimentos.aureole.feature.home.components.containers
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.IntrinsicSize
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import dev.mnascimentos.aureole.R
+import dev.mnascimentos.aureole.composable.controls.AureoleIconSegmentedControl
 import dev.mnascimentos.aureole.composable.controls.AureoleSegmentedControl
+import dev.mnascimentos.aureole.composable.controls.SegmentedOption
 import dev.mnascimentos.aureole.composable.controls.model.SegmentStyle
 import dev.mnascimentos.aureole.composable.menu.AureoleSwitchRow
 import dev.mnascimentos.aureole.composable.menu.model.SwitchRowParams
-import dev.mnascimentos.aureole.composable.optiontile.AureoleCenteredOptionTile
 import dev.mnascimentos.aureole.composable.tips.TipPulse
 import dev.mnascimentos.aureole.core.data.model.ContainerItemSpacing
-import dev.mnascimentos.aureole.core.designsystem.components.AureoleText
-import dev.mnascimentos.aureole.core.designsystem.components.AureoleTextFormatParams
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleDS
 import dev.mnascimentos.aureole.feature.home.components.containers.model.GroupAlignment
+import dev.mnascimentos.aureole.feature.home.components.containers.model.GroupPreviewMetrics
 import dev.mnascimentos.aureole.feature.home.components.containers.model.alignmentIndexOf
 import dev.mnascimentos.aureole.feature.home.components.containers.model.alignmentLabelRes
 import dev.mnascimentos.aureole.feature.home.components.containers.model.isLyingDown
@@ -40,7 +27,7 @@ import dev.mnascimentos.aureole.feature.home.components.containers.model.orienta
 /**
  * The Layout tab: POSITION (standing on the side or lying down, as a dock), ALIGNMENT with labels
  * that follow the position, SPACE BETWEEN ITEMS, and "Fill the whole cell". [isPositionPulsing] rings the
- * position tiles while tip 3 shows; [onPositionPicked] ends it.
+ * position segments while tip 3 shows; [onPositionPicked] ends it.
  */
 @Composable
 internal fun ColumnScope.GroupLayoutTab(
@@ -51,38 +38,24 @@ internal fun ColumnScope.GroupLayoutTab(
     val lyingDown = isLyingDown(state.orientation)
     GroupSectionLabel(text = stringResource(R.string.home_container_group_position_label))
     TipPulse(isActive = isPositionPulsing) {
-        Row(
-            modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min),
-            horizontalArrangement = Arrangement.spacedBy(AureoleDS.dimens.xSmall)
-        ) {
-            listOf(false, true).forEach { option ->
-                GroupPositionTile(
-                    isLyingDown = option,
-                    isSelected = option == lyingDown,
-                    onClick = {
-                        state.orientation = orientationOf(option)
-                        onPositionPicked()
-                    },
-                    modifier = Modifier.weight(1f).fillMaxHeight()
-                )
-            }
-        }
+        AureoleIconSegmentedControl(
+            options = listOf(true, false).map { groupPositionOption(isUpright = it) },
+            selectedIndex = if (lyingDown) 1 else 0,
+            onSelect = {
+                state.orientation = orientationOf(isLyingDown = it == 1)
+                onPositionPicked()
+            },
+            style = layoutSegmentStyle()
+        )
     }
-    GroupSectionLabel(
-        text = stringResource(R.string.home_container_group_alignment_label),
-        modifier = Modifier.padding(top = AureoleDS.dimens.large)
-    )
-    GroupHelpText(text = stringResource(R.string.home_container_group_alignment_help))
+    GroupSectionLabel(text = stringResource(R.string.home_container_group_alignment_label))
     AureoleSegmentedControl(
         options = GroupAlignment.entries.map { stringResource(alignmentLabelRes(it, lyingDown)) },
         selectedIndex = alignmentIndexOf(state.position),
         onSelect = { state.position = GroupAlignment.entries[it].position },
-        style = SegmentStyle(role = Role.RadioButton)
+        style = layoutSegmentStyle()
     )
-    GroupSectionLabel(
-        text = stringResource(R.string.home_container_group_spacing_label),
-        modifier = Modifier.padding(top = AureoleDS.dimens.large)
-    )
+    GroupSectionLabel(text = stringResource(R.string.home_container_group_spacing_label))
     AureoleSegmentedControl(
         options = listOf(
             stringResource(R.string.home_container_group_spacing_tight),
@@ -91,7 +64,7 @@ internal fun ColumnScope.GroupLayoutTab(
         ),
         selectedIndex = ContainerItemSpacing.entries.indexOf(state.itemSpacing),
         onSelect = { state.itemSpacing = ContainerItemSpacing.entries[it] },
-        style = SegmentStyle(role = Role.RadioButton)
+        style = layoutSegmentStyle()
     )
     AureoleSwitchRow(
         SwitchRowParams(
@@ -103,77 +76,27 @@ internal fun ColumnScope.GroupLayoutTab(
     )
 }
 
-/** A line of help under a section label. */
+/** The segments of the Layout tab: a choice of values in a bar as tall as a control. */
 @Composable
-internal fun GroupHelpText(text: String) {
-    AureoleText(
-        text = text,
-        color = AureoleDS.colors.onSurfaceMedium,
-        modifier = Modifier.padding(bottom = AureoleDS.dimens.xSmall),
-        format = AureoleTextFormatParams(style = AureoleDS.typography.bodySmall)
-    )
-}
+@ReadOnlyComposable
+private fun layoutSegmentStyle() = SegmentStyle(
+    itemHeight = AureoleDS.dimens.controlHeight - AureoleDS.dimens.xxSmall * 2,
+    role = Role.RadioButton
+)
 
-/**
- * A position tile: three squares standing or lying, the title and what it means, all centered.
- */
+/** A segment of Position: the figure of the position before its name. */
 @Composable
-private fun GroupPositionTile(
-    isLyingDown: Boolean,
-    isSelected: Boolean,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-    val title = stringResource(
-        if (isLyingDown) R.string.home_container_group_lying else R.string.home_container_group_upright
-    )
-    val line = stringResource(
-        if (isLyingDown) R.string.home_container_group_lying_line else R.string.home_container_group_upright_line
-    )
-    AureoleCenteredOptionTile(
-        sample = {
-            Column(
-                verticalArrangement = Arrangement.spacedBy(AureoleDS.dimens.xxSmall),
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-                GroupPositionMiniature(isLyingDown = isLyingDown)
-                AureoleText(
-                    text = title,
-                    color = AureoleDS.colors.onSurfaceHigh,
-                    format = AureoleTextFormatParams(
-                        style = AureoleDS.typography.labelLarge,
-                        fontWeight = FontWeight.Medium,
-                        textAlign = TextAlign.Center
-                    )
-                )
-            }
-        },
-        label = line,
-        selected = isSelected,
-        onClick = onClick,
-        modifier = modifier
-    )
-}
-
-/** Three small squares in a column (standing up) or in a row (lying down). */
-@Composable
-private fun GroupPositionMiniature(isLyingDown: Boolean) {
-    val square: @Composable () -> Unit = {
-        Box(
-            modifier = Modifier
-                .size(AureoleDS.dimens.iconSmall)
-                .background(AureoleDS.colors.onSurfaceMedium, RoundedCornerShape(AureoleDS.dimens.radiusMinimal))
+private fun groupPositionOption(isUpright: Boolean) = SegmentedOption(
+    label = stringResource(
+        if (isUpright) R.string.home_container_group_upright else R.string.home_container_group_lying
+    ),
+    icon = { color ->
+        // With the gap of the segment, 8 dp between the figure and the name.
+        GroupPositionGlyph(
+            isUpright = isUpright,
+            square = GroupPreviewMetrics.SegmentSquare,
+            modifier = Modifier.padding(end = AureoleDS.dimens.xxSmall),
+            color = color
         )
     }
-    if (isLyingDown) {
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(AureoleDS.dimens.minimal)
-        ) { repeat(MINIATURE_SQUARES) { square() } }
-    } else {
-        Column(
-            verticalArrangement = Arrangement.spacedBy(AureoleDS.dimens.minimal)
-        ) { repeat(MINIATURE_SQUARES) { square() } }
-    }
-}
-
-private const val MINIATURE_SQUARES = 3
+)
