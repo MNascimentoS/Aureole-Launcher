@@ -43,6 +43,8 @@ import dev.mnascimentos.aureole.feature.home.components.containers.folder.Opened
 import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.FolderAppPickerBodyParams
 import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.FolderAppPickerCallbacks
 import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.FolderPopupActions
+import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.FolderWidgetRowParams
+import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.FolderWidgetThumb
 import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.OpenedFolderPopupConfig
 import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.sortedForPickerGrid
 import dev.mnascimentos.aureole.feature.home.components.containers.model.EditContainerScreenParams
@@ -383,9 +385,12 @@ private val GRID_APPS: List<AppInfo> = listOf(
 
 private val MARKED_LABELS = listOf("Câmera", "Fotos", "Galeria")
 
-/** Escolher apps da pasta: grade com três apps marcados e a bandeja dos escolhidos. */
+/**
+ * Escolher apps da pasta: linha "Add widget" com [widgets], grade com três apps marcados e a bandeja dos
+ * escolhidos.
+ */
 @Composable
-private fun PickerGridCase(isLeftHanded: Boolean) {
+private fun PickerGridCase(isLeftHanded: Boolean, widgets: List<FolderWidgetThumb> = emptyList()) {
     val selectedApps = GRID_APPS.filter { it.label in MARKED_LABELS }
     val selected = remember { mutableStateListOf<String>().apply { addAll(selectedApps.map { it.packageName }) } }
     HomeBehindCase(MainUiState(isLeftHandedMode = isLeftHanded)) {
@@ -396,7 +401,8 @@ private fun PickerGridCase(isLeftHanded: Boolean) {
                 gridApps = sortedForPickerGrid(GRID_APPS) { it.label },
                 selectedPackages = selected,
                 trayApps = selectedApps,
-                isLeftHandedMode = isLeftHanded
+                isLeftHandedMode = isLeftHanded,
+                widgetRow = FolderWidgetRowParams(widgets = widgets, onAdd = {}, onRemove = {})
             ),
             onSearchQueryChange = {},
             onSearch = {},
@@ -415,6 +421,24 @@ private fun PickerGridCase(isLeftHanded: Boolean) {
 @AureoleLandscapePreview
 @Composable
 private fun PastaAppsScreenshotTest() = PickerGridCase(isLeftHanded = false)
+
+/**
+ * Apps da pasta, com widget.
+ *
+ * Dois widgets na pasta: miniaturas com ✕ e "2 widgets" na linha acima da grade.
+ *
+ * @en Folder apps, with widget
+ */
+@PreviewTest
+@AureolePreview
+@Composable
+private fun PastaAppsWidgetScreenshotTest() = PickerGridCase(
+    isLeftHanded = false,
+    widgets = listOf(
+        FolderWidgetThumb(widgetId = 1, label = "Weather"),
+        FolderWidgetThumb(widgetId = 2, label = "Calendar")
+    )
+)
 
 /**
  * Apps da pasta, busca.

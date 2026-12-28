@@ -6,6 +6,7 @@ import dev.mnascimentos.aureole.core.designsystem.model.TextResource
 import dev.mnascimentos.aureole.feature.home.HomeViewModel
 import dev.mnascimentos.aureole.feature.home.components.containers.folder.OpenedFolderOverlayUtils
 import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.FolderViewIntent
+import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.pickingWidgetFor
 import dev.mnascimentos.aureole.feature.home.extensions.showUndo
 import kotlinx.coroutines.launch
 
@@ -42,6 +43,8 @@ internal suspend fun HomeViewModel.handleFolderIntent(intent: FolderViewIntent) 
         is FolderViewIntent.SaveFolderApps -> saveFolderApps(intent)
         is FolderViewIntent.RenameFolder -> renameFolder(intent)
         is FolderViewIntent.DeleteFolder -> removeFolderWithUndo(intent.folderId)
+        is FolderViewIntent.AddWidgetToFolder -> updateUiState { it.pickingWidgetFor(intent.folderId) }
+        is FolderViewIntent.RemoveFolderWidget -> removeWidgetFromFolder(intent.folderId, intent.widgetId)
     }
 }
 

@@ -20,7 +20,7 @@ Caminhos relativos a `app/src/main/java/dev/mnascimentos/aureole/` (`M/`). Não 
 - Fluxo de preferência: o ViewModel lê o repositório e põe no UiState (não há Flow direto da pref).
 
 ## Room (`core/data/db/`)
-- `AppDatabase`: version 5, `exportSchema = true`, arquivo `aureole_app_database.db`, `RoomConverters`. Schemas em `app/schemas/` (`3.json`, `4.json`, `5.json`).
+- `AppDatabase`: version 8, `exportSchema = true`, arquivo `aureole_app_database.db`, `RoomConverters`. Schemas em `app/schemas/` (`3.json` a `8.json`).
 - Entities: `AppInfoEntity`, `FavoriteContainerEntity`, `ContainerFavoriteItemEntity` (em db/); `ContainerEntity`, `ContainerItemEntity`, `FolderEntity`, `FolderItemEntity` (em `core/data/model/`).
 - Tabelas: `app_info`, `containers`, `container_items`, `favorite_containers`, `container_favorite_items`, `folders`, `folder_items`.
 - DAOs: `AppInfoDao`, `ContainerDao`, `FavoriteContainerDao`, `FolderDao`.
@@ -29,6 +29,9 @@ Caminhos relativos a `app/src/main/java/dev/mnascimentos/aureole/` (`M/`). Não 
 | 2→3 | `container_items` ganha `quick_button_id` e `quick_button_json` |
 | 3→4 | `folders` ganha `icon_type` (padrão 'ICON') e `emoji` |
 | 4→5 | `containers` ganha `background_color_ref`, `item_color_ref` (`ThemeColorRef` JSON, nulo = "Nenhuma") e `item_spacing` (padrão 'NORMAL', `ContainerItemSpacing`); o switch antigo vira cor por `migratedContainerColors` (`core/data/model/ContainerColors.kt`: `CONTAINER_BACKGROUND_THEME_REF` = SURFACE, `CONTAINER_ITEM_THEME_REF` = VARIANT). `is_background_enabled` segue gravado = fundo não nulo |
+| 5→6 | `containers` ganha `background_fill` (padrão 'LAUNCHER') |
+| 6→7 | `containers` ganha `item_fill` (padrão 'LAUNCHER') |
+| 7→8 | `folders` ganha `widget_ids` (padrão ''): host ids dos widgets da pasta, em ordem, separados por vírgula (`encodeWidgetIds`/`parseWidgetIds` em `core/data/model/FolderWidgetIds.kt`; `AppFolder.widgetIds`). Gravado à parte (`FolderDao.updateFolderWidgets`); `ContainerRepository.saveContainer` mantém os gravados, então uma cópia antiga da pasta não os apaga |
 - Sem 1→2: versões abaixo de 2 caem em `fallbackToDestructiveMigration(dropAllTables = true)`.
 
 ## Preferências (constantes `KEY_*` no `companion object` de cada repositório)

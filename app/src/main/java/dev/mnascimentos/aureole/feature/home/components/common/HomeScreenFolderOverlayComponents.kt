@@ -20,6 +20,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import dev.chrisbanes.haze.HazeState
 import dev.mnascimentos.aureole.composable.ProvideHomeUiState
@@ -39,9 +40,12 @@ import dev.mnascimentos.aureole.feature.home.components.containers.folder.Folder
 import dev.mnascimentos.aureole.feature.home.components.containers.folder.OpenedFolderOverlayUtils
 import dev.mnascimentos.aureole.feature.home.components.containers.folder.OpenedFolderPlacementLayout
 import dev.mnascimentos.aureole.feature.home.components.containers.folder.OpenedFolderPopup
+import dev.mnascimentos.aureole.feature.home.components.containers.folder.extensions.loadFolderWidgetThumbs
 import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.ContainerFolderBottomSheetParams
 import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.FolderPopupActions
 import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.FolderViewIntent
+import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.FolderWidgetRowParams
+import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.canHoldWidgets
 import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.OpenedFolderOverlayParams
 import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.OpenedFolderPopupConfig
 import dev.mnascimentos.aureole.feature.home.components.quickbutton.HomeScreenQuickButtonOverlays
@@ -275,10 +279,23 @@ internal fun AddAppToFolderOverlay(
     actions: HomeScreenActions
 ) {
     if (uiState.isAddAppToFolderDialogVisible && uiState.activeFolder != null) {
+        val folder = uiState.activeFolder
+        val context = LocalContext.current
+        val thumbs = remember(folder.widgetIds, context) { loadFolderWidgetThumbs(context, folder.widgetIds) }
+        val widgetRow = if (folder.canHoldWidgets) {
+            FolderWidgetRowParams(
+                widgets = thumbs,
+                onAdd = { actions.onFolderIntent(FolderViewIntent.AddWidgetToFolder(folder.id)) },
+                onRemove = { id -> actions.onFolderIntent(FolderViewIntent.RemoveFolderWidget(folder.id, id)) }
+            )
+        } else {
+            null
+        }
         ProvideHomeUiState(uiState) {
             FolderAppPickerDialog(
-                folder = uiState.activeFolder,
+                folder = folder,
                 allApps = uiState.apps,
+                widgetRow = widgetRow,
                 onDismiss = { actions.onSetAddAppToFolderDialogVisible(false) },
                 onSave = { selectedPackages ->
                     actions.onFolderIntent(

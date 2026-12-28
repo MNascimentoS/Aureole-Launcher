@@ -25,6 +25,9 @@ data class FolderEntity(
     @ColumnInfo(name = "icon_type", defaultValue = "ICON")
     val iconType: FolderIconType = FolderIconType.ICON,
     val emoji: String? = null,
+    /** Host ids of the folder's widgets, comma separated ([encodeWidgetIds]); empty when it has none. */
+    @ColumnInfo(name = "widget_ids", defaultValue = "''")
+    val widgetIds: String = "",
     @ColumnInfo(name = "created_at")
     val createdAt: Long = System.currentTimeMillis()
 )

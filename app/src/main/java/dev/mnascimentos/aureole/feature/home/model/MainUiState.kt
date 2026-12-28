@@ -33,6 +33,10 @@ data class MainUiState(
     val isWidgetRowEnabled: Boolean = true,
     val showWidgetPicker: Boolean = false,
     val pendingWidgetId: Int = -1,
+    /** Folder the widget picker was opened for: the widget picked goes into it, not into a "Widgets" group. */
+    val targetWidgetFolderId: String? = null,
+    /** Host ids no folder uses anymore, waiting for the widget host to delete them. */
+    val widgetIdsToRelease: List<Int> = emptyList(),
 
     // Settings
     val isLeftHandedMode: Boolean = false,

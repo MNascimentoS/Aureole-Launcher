@@ -38,7 +38,9 @@ data class FolderAppPickerBodyParams(
     val trayApps: List<AppInfo> = emptyList(),
     val isLeftHandedMode: Boolean = false,
     /** Packages the folder had when the picker opened; closing saves only when the selection differs. */
-    val initialPackages: List<String> = emptyList()
+    val initialPackages: List<String> = emptyList(),
+    /** The "Add widget" row above the grid; null hides it (a folder outside a group). */
+    val widgetRow: FolderWidgetRowParams? = null
 )
 
 data class FolderAppPickerFooterParams(

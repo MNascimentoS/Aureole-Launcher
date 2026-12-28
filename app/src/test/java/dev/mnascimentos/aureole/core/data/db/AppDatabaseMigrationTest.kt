@@ -10,6 +10,7 @@ import dev.mnascimentos.aureole.core.data.model.ContainerItemEntity
 import dev.mnascimentos.aureole.core.data.model.ContainerItemType
 import dev.mnascimentos.aureole.core.data.model.FolderEntity
 import dev.mnascimentos.aureole.core.data.model.FolderIconType
+import dev.mnascimentos.aureole.core.data.model.encodeWidgetIds
 import dev.mnascimentos.aureole.core.designsystem.palette.ThemeColorRef
 import dev.mnascimentos.aureole.core.designsystem.palette.ThemeColorRole
 import kotlinx.coroutines.runBlocking
@@ -189,6 +190,29 @@ class AppDatabaseMigrationTest {
         assertEquals("SOLID", container?.backgroundFill)
     }
 
+    @Test
+    fun `when upgrading from version 7, should keep every folder with no widgets and then store its widgets`() {
+        val database = AppDatabase.buildDatabase(context, TEST_DATABASE)
+        runBlocking {
+            database.folderDao().insertFolderEntity(FolderEntity(id = FOLDER_ID, name = "Social", icon = "chat"))
+        }
+        database.close()
+        rollBackToVersion7()
+
+        val upgraded = AppDatabase.buildDatabase(context, TEST_DATABASE)
+        val (before, after) = runBlocking {
+            val dao = upgraded.folderDao()
+            val kept = dao.getAllFoldersWithItems().single().toAppFolder()
+            dao.updateFolderWidgets(FOLDER_ID, encodeWidgetIds(listOf(11, 4)))
+            kept to dao.getAllFoldersWithItems().single().toAppFolder()
+        }
+        upgraded.close()
+
+        assertEquals("Social", before.name)
+        assertEquals(emptyList<Int>(), before.widgetIds)
+        assertEquals(listOf(11, 4), after.widgetIds)
+    }
+
     /** A 0.9.x install: the current schema rolled back to version 3, with one folder in it. */
     private fun seedVersion3Database() {
         val database = AppDatabase.buildDatabase(context, TEST_DATABASE)
@@ -246,6 +270,7 @@ class AppDatabaseMigrationTest {
 
     /** Drops the columns versions 6 and 7 added to `containers` and stamps the file as version 5. */
     private fun rollBackToVersion5() {
+        rollBackToVersion7()
         val path = context.getDatabasePath(TEST_DATABASE).path
         SQLiteDatabase.openDatabase(path, null, SQLiteDatabase.OPEN_READWRITE).use { raw ->
             raw.rebuildWithoutColumns("containers", VERSION_6_COLUMNS + VERSION_7_COLUMNS, VERSION_5_CONTAINER_COLUMNS)
@@ -253,8 +278,18 @@ class AppDatabaseMigrationTest {
         }
     }
 
+    /** Drops the column version 8 added to `folders` and stamps the file as version 7. */
+    private fun rollBackToVersion7() {
+        val path = context.getDatabasePath(TEST_DATABASE).path
+        SQLiteDatabase.openDatabase(path, null, SQLiteDatabase.OPEN_READWRITE).use { raw ->
+            raw.rebuildWithoutColumns("folders", VERSION_8_COLUMNS, VERSION_7_FOLDER_COLUMNS)
+            raw.version = 7
+        }
+    }
+
     /** Drops the column version 7 added to `containers` and stamps the file as version 6. */
     private fun rollBackToVersion6() {
+        rollBackToVersion7()
         val path = context.getDatabasePath(TEST_DATABASE).path
         SQLiteDatabase.openDatabase(path, null, SQLiteDatabase.OPEN_READWRITE).use { raw ->
             raw.rebuildWithoutColumns("containers", VERSION_7_COLUMNS, VERSION_6_CONTAINER_COLUMNS)
@@ -264,6 +299,7 @@ class AppDatabaseMigrationTest {
 
     /** Drops the columns versions 5 to 7 added to `containers` and stamps the file as version 4. */
     private fun rollBackToVersion4() {
+        rollBackToVersion7()
         val path = context.getDatabasePath(TEST_DATABASE).path
         SQLiteDatabase.openDatabase(path, null, SQLiteDatabase.OPEN_READWRITE).use { raw ->
             raw.rebuildWithoutColumns(
@@ -290,7 +326,8 @@ class AppDatabaseMigrationTest {
         val indexSqls = schemaSql(table, type = "index")
         check(removed.all { it in tableSql }) { "Unexpected $table schema: $tableSql" }
         val oldTableSql = removed.fold(tableSql) { sql, column -> sql.replace(column, "") }
-            .replaceFirst("`$table`", "`${table}_old`")
+            // A table rebuilt once is named with double quotes ("folders"), Room's own with backticks.
+            .replaceFirst(Regex("[`\"]$table[`\"]"), "`${table}_old`")
 
         execSQL(oldTableSql)
         execSQL("INSERT INTO ${table}_old ($kept) SELECT $kept FROM $table")
@@ -344,6 +381,8 @@ class AppDatabaseMigrationTest {
         const val VERSION_5_CONTAINER_COLUMNS = "$VERSION_4_CONTAINER_COLUMNS, background_color_ref, item_color_ref, " +
             "item_spacing"
         const val VERSION_6_CONTAINER_COLUMNS = "$VERSION_5_CONTAINER_COLUMNS, background_fill"
+        val VERSION_8_COLUMNS = listOf("`widget_ids` TEXT NOT NULL DEFAULT '', ")
+        const val VERSION_7_FOLDER_COLUMNS = "$VERSION_3_FOLDER_COLUMNS, icon_type, emoji"
         const val LEGACY_BACKGROUND = 0xFF336699L
     }
 }

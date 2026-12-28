@@ -14,4 +14,10 @@ sealed interface FolderViewIntent {
     data class SaveFolderApps(val folderId: String, val selectedPackageNames: List<String>) : FolderViewIntent
     data class RenameFolder(val folderId: String, val details: FolderDetails) : FolderViewIntent
     data class DeleteFolder(val folderId: String) : FolderViewIntent
+
+    /** Opens the widget picker over the folder's app picker; the widget picked goes into the folder. */
+    data class AddWidgetToFolder(val folderId: String) : FolderViewIntent
+
+    /** Takes the widget [widgetId] out of the folder, with "Undo"; its host id goes when the offer ends. */
+    data class RemoveFolderWidget(val folderId: String, val widgetId: Int) : FolderViewIntent
 }

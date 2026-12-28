@@ -1,6 +1,7 @@
 package dev.mnascimentos.aureole.feature.home.components.containers.folder
 
 import android.content.ComponentName
+import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -18,6 +19,7 @@ import dev.mnascimentos.aureole.composable.sheets.model.AutoSaveOverlayParams
 import dev.mnascimentos.aureole.core.data.model.AppFolder
 import dev.mnascimentos.aureole.core.designsystem.model.rememberAureoleEditOverlayState
 import dev.mnascimentos.aureole.core.data.model.AppInfo
+import dev.mnascimentos.aureole.core.designsystem.theme.AureoleDS
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleLauncherTheme
 import dev.mnascimentos.aureole.core.designsystem.utils.AureolePreview
 import dev.mnascimentos.aureole.feature.home.components.containers.folder.extensions.moveTrayApp
@@ -29,6 +31,7 @@ import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.
 import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.FolderAppPickerCallbacks
 import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.FolderAppPickerFooterActions
 import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.FolderAppPickerFooterParams
+import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.FolderWidgetRowParams
 import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.sortedForPickerGrid
 import kotlinx.coroutines.delay
 
@@ -45,11 +48,13 @@ fun FolderAppPickerDialog(
     allApps: List<AppInfo>,
     onDismiss: () -> Unit,
     onSave: (List<String>) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    widgetRow: FolderWidgetRowParams? = null
 ) {
     FolderAppPickerDialogContent(
         folder = folder,
         allApps = allApps,
+        widgetRow = widgetRow,
         callbacks = FolderAppPickerCallbacks(
             onDismiss = onDismiss,
             onSave = onSave
@@ -65,7 +70,8 @@ private fun FolderAppPickerDialogContent(
     allApps: List<AppInfo>,
     callbacks: FolderAppPickerCallbacks,
     isLeftHandedMode: Boolean,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    widgetRow: FolderWidgetRowParams? = null
 ) {
     val selectedPackages = remember {
         mutableStateListOf<String>().apply { addAll(folder.appPackageNames) }
@@ -103,7 +109,8 @@ private fun FolderAppPickerDialogContent(
             searchResults = searchResults,
             trayApps = selectedApps,
             isLeftHandedMode = isLeftHandedMode,
-            initialPackages = folder.appPackageNames
+            initialPackages = folder.appPackageNames,
+            widgetRow = widgetRow
         ),
         onSearchQueryChange = { searchQuery = it },
         // Enter uses the best of what is typed right now, not of the debounced query.
@@ -159,6 +166,9 @@ internal fun FolderAppPickerDialogBody(
                 modifier = Modifier.weight(1f)
             )
         } else {
+            params.widgetRow?.let { row ->
+                FolderAppPickerWidgetRow(params = row, modifier = Modifier.padding(bottom = AureoleDS.dimens.small))
+            }
             FolderAppPickerBrowseGrid(params = params, onToggleSelect = onToggleSelect, modifier = Modifier.weight(1f))
         }
     }

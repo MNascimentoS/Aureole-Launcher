@@ -41,6 +41,13 @@
     </plurals>
     <string name="home_folder_picker_reorder">Reorder</string>
     <string name="home_folder_picker_drag_hint">Hold an app and slide to mark several</string>
+    <string name="home_folder_picker_widget_hint">Shows on top of the apps</string>
+    <plurals name="home_folder_picker_widget_count">
+        <item quantity="one">%1$d widget</item>
+        <item quantity="other">%1$d widgets</item>
+    </plurals>
+    <string name="home_folder_picker_widget_add">Add</string>
+    <string name="home_folder_picker_widget_remove">Remove %1$s from the folder</string>
     <string name="core_common_search_app_placeholder">Search app&#8230;</string>
 
     <!-- Quick Buttons -->

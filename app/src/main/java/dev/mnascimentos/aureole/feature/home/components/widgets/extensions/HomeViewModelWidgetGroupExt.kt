@@ -19,9 +19,12 @@ fun HomeViewModel.startAddingWidgetGroup() {
     updateUiState { it.copy(isAddingWidgetGroup = true, targetWidgetStackId = null, showWidgetPicker = true) }
 }
 
-/** Drops a new group that was waiting for its widget: the picker, bind or configure screen was closed. */
+/**
+ * Drops a new group (or the folder) that was waiting for its widget: the picker, bind or configure screen was
+ * closed.
+ */
 fun HomeViewModel.cancelAddingWidgetGroup() {
-    updateUiState { it.copy(isAddingWidgetGroup = false, targetParentContainerId = null) }
+    updateUiState { it.copy(isAddingWidgetGroup = false, targetParentContainerId = null, targetWidgetFolderId = null) }
 }
 
 /**

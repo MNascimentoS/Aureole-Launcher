@@ -1,0 +1,67 @@
+package dev.mnascimentos.aureole.feature.home.components.containers.folder.model
+
+import dev.mnascimentos.aureole.core.data.model.AppFolder
+import dev.mnascimentos.aureole.feature.home.model.MainUiState
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class FolderWidgetsTest {
+
+    private val folder = AppFolder(id = "f", panelId = "p", name = "Tools", widgetIds = listOf(1, 2))
+
+    @Test
+    fun `a widget added goes last, and only once`() {
+        assertEquals(listOf(1, 2, 3), folder.withWidget(3).widgetIds)
+        assertEquals(listOf(1, 2), folder.withWidget(2).widgetIds)
+    }
+
+    @Test
+    fun `a widget taken out leaves the others in order`() {
+        assertEquals(listOf(2), folder.withoutWidget(1).widgetIds)
+        assertEquals(listOf(1, 2), folder.withoutWidget(9).widgetIds)
+    }
+
+    @Test
+    fun `only folders of a group take widgets`() {
+        assertTrue(folder.canHoldWidgets)
+        assertFalse(folder.copy(panelId = null).canHoldWidgets)
+    }
+
+    @Test
+    fun `opening the widget picker for a folder points the next widget at it, not at a group`() {
+        val state = MainUiState(isAddingWidgetGroup = true, targetWidgetStackId = "stack").pickingWidgetFor("f")
+
+        assertEquals("f", state.targetWidgetFolderId)
+        assertTrue(state.showWidgetPicker)
+        assertFalse(state.isAddingWidgetGroup)
+        assertNull(state.targetWidgetStackId)
+    }
+
+    @Test
+    fun `closing the picker with nothing picked stops the folder from waiting`() {
+        val closed = MainUiState().pickingWidgetFor("f").afterWidgetPickerClosed()
+
+        assertFalse(closed.showWidgetPicker)
+        assertNull(closed.targetWidgetFolderId)
+    }
+
+    @Test
+    fun `closing the picker while a widget is being bound keeps the folder`() {
+        val closed = MainUiState().pickingWidgetFor("f").copy(pendingWidgetId = 42).afterWidgetPickerClosed()
+
+        assertFalse(closed.showWidgetPicker)
+        assertEquals("f", closed.targetWidgetFolderId)
+    }
+
+    @Test
+    fun `widgets to release are queued once and leave the queue when the host deleted them`() {
+        val queued = MainUiState().releasingWidgets(listOf(1, 2)).releasingWidgets(listOf(2, 3))
+        assertEquals(listOf(1, 2, 3), queued.widgetIdsToRelease)
+        assertEquals(queued, queued.releasingWidgets(emptyList()))
+
+        assertEquals(listOf(3), queued.widgetsReleased(listOf(1, 2)).widgetIdsToRelease)
+    }
+}

@@ -10,6 +10,7 @@ private const val VERSION_WITH_FOLDER_STYLE = 4
 private const val VERSION_WITH_GROUP_COLORS = 5
 private const val VERSION_WITH_BACKGROUND_FILL = 6
 private const val VERSION_WITH_ITEM_FILL = 7
+private const val VERSION_WITH_FOLDER_WIDGETS = 8
 
 /** Version 3 lets containers hold quick buttons. */
 val MIGRATION_2_3 = object : Migration(VERSION_WITHOUT_QUICK_BUTTONS, VERSION_WITH_QUICK_BUTTONS) {
@@ -70,5 +71,12 @@ val MIGRATION_5_6 = object : Migration(VERSION_WITH_GROUP_COLORS, VERSION_WITH_B
 val MIGRATION_6_7 = object : Migration(VERSION_WITH_BACKGROUND_FILL, VERSION_WITH_ITEM_FILL) {
     override fun migrate(db: SupportSQLiteDatabase) {
         db.execSQL("ALTER TABLE containers ADD COLUMN item_fill TEXT NOT NULL DEFAULT 'LAUNCHER'")
+    }
+}
+
+/** Version 8 lets a folder hold app widgets (`widget_ids`); every folder starts with none. */
+val MIGRATION_7_8 = object : Migration(VERSION_WITH_ITEM_FILL, VERSION_WITH_FOLDER_WIDGETS) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE folders ADD COLUMN widget_ids TEXT NOT NULL DEFAULT ''")
     }
 }

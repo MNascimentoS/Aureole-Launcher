@@ -9,9 +9,18 @@ import dev.mnascimentos.aureole.feature.home.HomeViewModel
  * is busy teaching the user, so no offer shows until it is over. [actionLabel] names the button when it is not an
  * undo ("Try again").
  */
-fun HomeViewModel.showUndo(message: TextResource, actionLabel: TextResource? = null, undo: () -> Unit) {
-    if (uiState.value.onboarding.stage != OnboardingStage.COMPLETED) return
-    undoController.show(message, actionLabel, undo)
+fun HomeViewModel.showUndo(
+    message: TextResource,
+    actionLabel: TextResource? = null,
+    onDiscard: (() -> Unit)? = null,
+    undo: () -> Unit
+) {
+    if (uiState.value.onboarding.stage != OnboardingStage.COMPLETED) {
+        // No offer during the onboarding: the change is final at once.
+        onDiscard?.invoke()
+        return
+    }
+    undoController.show(message, actionLabel, onDiscard, undo)
     syncUndoState()
 }
 

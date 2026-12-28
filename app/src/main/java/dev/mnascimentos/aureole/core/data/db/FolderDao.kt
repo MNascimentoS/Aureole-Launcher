@@ -11,6 +11,7 @@ import dev.mnascimentos.aureole.core.data.model.FolderDetailsUpdate
 import dev.mnascimentos.aureole.core.data.model.FolderEntity
 import dev.mnascimentos.aureole.core.data.model.FolderItemEntity
 import dev.mnascimentos.aureole.core.data.model.FolderWithItems
+import dev.mnascimentos.aureole.core.data.model.encodeWidgetIds
 
 @Dao
 interface FolderDao {
@@ -39,7 +40,8 @@ interface FolderDao {
             icon = appFolder.icon,
             displayAsGrid = appFolder.displayAsGrid,
             iconType = appFolder.iconType,
-            emoji = appFolder.emoji
+            emoji = appFolder.emoji,
+            widgetIds = encodeWidgetIds(appFolder.widgetIds)
         )
         insertFolderEntity(folderEntity)
         deleteFolderItems(appFolder.id)
@@ -60,6 +62,14 @@ interface FolderDao {
     /** Saves whether a closed folder shows a preview of its apps (and opens as a grid) or its icon (a list). */
     @Query("UPDATE folders SET display_as_grid = :displayAsGrid WHERE id = :folderId")
     suspend fun updateFolderDisplay(folderId: String, displayAsGrid: Boolean)
+
+    /** Saves the widgets of a folder, as [encodeWidgetIds] writes them. */
+    @Query("UPDATE folders SET widget_ids = :widgetIds WHERE id = :folderId")
+    suspend fun updateFolderWidgets(folderId: String, widgetIds: String)
+
+    /** The saved widgets of a folder ([encodeWidgetIds]), or null when the folder is not saved. */
+    @Query("SELECT widget_ids FROM folders WHERE id = :folderId")
+    suspend fun getFolderWidgets(folderId: String): String?
 
     @Query("UPDATE folders SET name = :name WHERE id = :folderId")
     suspend fun renameFolder(folderId: String, name: String)
