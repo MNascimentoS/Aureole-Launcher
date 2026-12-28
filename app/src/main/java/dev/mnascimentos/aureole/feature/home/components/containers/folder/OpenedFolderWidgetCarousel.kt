@@ -43,15 +43,21 @@ fun rememberOpenedFolderWidgets(folder: AppFolder, appWidgetHost: AppWidgetHost?
         if (folder.widgetIds.isEmpty()) {
             null
         } else {
-            val heights = if (appWidgetHost != null) loadFolderWidgetHeightsDp(context, folder.widgetIds) else emptyList()
             OpenedFolderWidgetsParams(
                 widgetIds = folder.widgetIds,
                 appWidgetHost = appWidgetHost,
-                heightDp = folderCarouselHeightDp(heights)
+                heightDp = folderCarouselHeightDp(providerHeightsDp(context, folder.widgetIds, appWidgetHost))
             )
         }
     }
 }
+
+private fun providerHeightsDp(
+    context: android.content.Context,
+    widgetIds: List<Int>,
+    host: AppWidgetHost?
+): List<Float> =
+    if (host != null) loadFolderWidgetHeightsDp(context, widgetIds) else emptyList()
 
 /**
  * The folder's widgets on top of its apps, one at a time at the tallest provider's height. With 2 or more widgets

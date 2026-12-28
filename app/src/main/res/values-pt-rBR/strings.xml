@@ -509,7 +509,6 @@
     <string name="home_quickbutton_search_placeholder">Buscar atalho ou app&#8230;</string>
     <string name="core_common_search_best_hint">melhor resultado embaixo &#183; &#8629; escolhe</string>
     <string name="core_common_search_empty">Nada com &#8220;%1$s&#8221;.</string>
-    <string name="home_folder_picker_tray_label">Escolhidos · segure e arraste para ordenar</string>
     <string name="home_clock_tab_style">Estilo</string>
     <string name="home_clock_tab_format">Formato</string>
     <string name="home_clock_tab_colors">Cores</string>

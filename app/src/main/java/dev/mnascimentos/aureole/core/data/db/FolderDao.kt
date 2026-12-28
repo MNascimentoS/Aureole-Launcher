@@ -59,17 +59,15 @@ interface FolderDao {
     @Update(entity = FolderEntity::class)
     suspend fun updateFolderDetails(details: FolderDetailsUpdate)
 
-    /** Saves whether a closed folder shows a preview of its apps (and opens as a grid) or its icon (a list). */
-    @Query("UPDATE folders SET display_as_grid = :displayAsGrid WHERE id = :folderId")
-    suspend fun updateFolderDisplay(folderId: String, displayAsGrid: Boolean)
-
-    /** Saves the widgets of a folder, as [encodeWidgetIds] writes them. */
-    @Query("UPDATE folders SET widget_ids = :widgetIds WHERE id = :folderId")
-    suspend fun updateFolderWidgets(folderId: String, widgetIds: String)
-
-    /** The saved widgets of a folder ([encodeWidgetIds]), or null when the folder is not saved. */
-    @Query("SELECT widget_ids FROM folders WHERE id = :folderId")
-    suspend fun getFolderWidgets(folderId: String): String?
+    /**
+     * Saves what a folder shows apart from its details: whether a closed folder previews its apps and opens as a grid
+     * ([displayAsGrid]) and its widgets, as [encodeWidgetIds] writes them ([widgetIds]). A null leaves it as it is.
+     */
+    @Query(
+        "UPDATE folders SET display_as_grid = COALESCE(:displayAsGrid, display_as_grid), " +
+            "widget_ids = COALESCE(:widgetIds, widget_ids) WHERE id = :folderId"
+    )
+    suspend fun updateFolderLayout(folderId: String, displayAsGrid: Boolean?, widgetIds: String?)
 
     @Query("UPDATE folders SET name = :name WHERE id = :folderId")
     suspend fun renameFolder(folderId: String, name: String)

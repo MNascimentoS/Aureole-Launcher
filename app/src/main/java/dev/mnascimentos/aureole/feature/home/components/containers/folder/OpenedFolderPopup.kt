@@ -13,7 +13,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.core.graphics.drawable.toDrawable
-import dev.mnascimentos.aureole.composable.LocalHomeUiState
 import dev.mnascimentos.aureole.composable.ProvideHomeUiState
 import dev.mnascimentos.aureole.core.data.model.AppFolder
 import dev.mnascimentos.aureole.core.data.model.AppInfo
@@ -75,7 +74,6 @@ private fun ListFolderPopupBox(
     widgets: OpenedFolderWidgetsParams?,
     modifier: Modifier = Modifier
 ) {
-    val uiState = LocalHomeUiState.current
     val homeActions = LocalHomeActions.current
     // With widgets the list takes the screen's width (less its margins) so the widget fits; without, it stays
     // narrow next to the folder.
@@ -111,7 +109,6 @@ private fun ListFolderPopupBox(
         ) {
             OpenedFolderAppList(
                 appsInFolder = appsInFolder,
-                isLeftHandedMode = uiState.isLeftHandedMode,
                 onAppClick = config.actions.onAppClick,
                 onAppLongClick = { app -> homeActions.onOpenFolderAppBottomSheet(app, config.folder) },
                 header = widgets?.let { params ->

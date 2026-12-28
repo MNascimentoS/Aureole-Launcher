@@ -133,7 +133,7 @@ class FolderAppPickerSearchTest {
         setPicker(listOf("com.gallery"), onSave = { saved = it })
         search("cam")
 
-        composeTestRule.onNodeWithText("Gallery").assertIsDisplayed()
+        composeTestRule.onNodeWithText("1 in the folder", substring = true).performClick()
         composeTestRule.onNodeWithContentDescription("Remove").assertIsDisplayed().performClick()
         composeTestRule.closeOverlayWithBack()
 

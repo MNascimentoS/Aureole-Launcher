@@ -203,7 +203,7 @@ class AppDatabaseMigrationTest {
         val (before, after) = runBlocking {
             val dao = upgraded.folderDao()
             val kept = dao.getAllFoldersWithItems().single().toAppFolder()
-            dao.updateFolderWidgets(FOLDER_ID, encodeWidgetIds(listOf(11, 4)))
+            dao.updateFolderLayout(FOLDER_ID, displayAsGrid = null, widgetIds = encodeWidgetIds(listOf(11, 4)))
             kept to dao.getAllFoldersWithItems().single().toAppFolder()
         }
         upgraded.close()

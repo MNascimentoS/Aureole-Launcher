@@ -41,12 +41,15 @@ data class FolderAppPickerBodyParams(
     /** Packages the folder had when the picker opened; closing saves only when the selection differs. */
     val initialPackages: List<String> = emptyList(),
     /** The "Add widget" row above the grid; null hides it (a folder outside a group). */
-    val widgetRow: FolderWidgetRowParams? = null
+    val widgetRow: FolderWidgetRowParams? = null,
+    /** The tray of the chosen apps starts open (it is closed when the picker opens). */
+    val isTrayInitiallyOpen: Boolean = false
 )
 
 data class FolderAppPickerFooterParams(
     val trayApps: List<AppInfo>,
-    val searchQuery: String
+    val searchQuery: String,
+    val isTrayInitiallyOpen: Boolean = false
 )
 
 data class OpenedFolderOverlayParams(

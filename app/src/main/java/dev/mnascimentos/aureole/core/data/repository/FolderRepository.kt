@@ -66,7 +66,7 @@ class FolderRepository(
 
     private suspend fun writeDetails(folderId: String, details: FolderDetails) {
         folderDao.updateFolderDetails(FolderDetailsUpdate.of(folderId, details))
-        details.displayAsGrid?.let { folderDao.updateFolderDisplay(folderId, it) }
+        details.displayAsGrid?.let { folderDao.updateFolderLayout(folderId, displayAsGrid = it, widgetIds = null) }
     }
 
     suspend fun updateFolderApps(folderId: String, packageNames: List<String>) = withContext(Dispatchers.IO) {
@@ -75,7 +75,7 @@ class FolderRepository(
 
     /** Saves the widgets of the folder, in carousel order. */
     suspend fun updateFolderWidgets(folderId: String, widgetIds: List<Int>) = withContext(Dispatchers.IO) {
-        folderDao.updateFolderWidgets(folderId, encodeWidgetIds(widgetIds))
+        folderDao.updateFolderLayout(folderId, displayAsGrid = null, widgetIds = encodeWidgetIds(widgetIds))
     }
 
     suspend fun deleteFolder(folderId: String) = withContext(Dispatchers.IO) {

@@ -39,7 +39,6 @@ private const val HEADER_KEY = "opened_folder_header"
 @Composable
 fun OpenedFolderAppList(
     appsInFolder: List<AppInfo>,
-    isLeftHandedMode: Boolean,
     onAppClick: (AppInfo) -> Unit,
     modifier: Modifier = Modifier,
     onAppLongClick: ((AppInfo) -> Unit)? = null,
@@ -72,7 +71,7 @@ fun OpenedFolderAppList(
             ) { app ->
                 OpenedFolderAppItemRow(
                     app = app,
-                    isLeftHandedMode = isLeftHandedMode,
+                    isLeftHandedMode = LocalHomeUiState.current.isLeftHandedMode,
                     onClick = { onAppClick(app) },
                     onLongClick = { onAppLongClick?.invoke(app) }
                 )
@@ -150,7 +149,6 @@ private fun OpenedFolderAppListPreview() {
     AureoleLauncherTheme {
         OpenedFolderAppList(
             appsInFolder = sampleApps,
-            isLeftHandedMode = false,
             onAppClick = {}
         )
     }

@@ -48,7 +48,8 @@ class FolderAppPickerTrayTest {
                 FolderAppPickerFooter(
                     params = FolderAppPickerFooterParams(
                         trayApps = listOf(app1, app2),
-                        searchQuery = ""
+                        searchQuery = "",
+                        isTrayInitiallyOpen = true
                     ),
                     actions = FolderAppPickerFooterActions(
                         onQueryChange = {},
@@ -84,6 +85,6 @@ class FolderAppPickerTrayTest {
             }
         }
 
-        composeTestRule.onNodeWithText("No apps in the folder.").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Hold an app and slide to mark several").assertIsDisplayed()
     }
 }

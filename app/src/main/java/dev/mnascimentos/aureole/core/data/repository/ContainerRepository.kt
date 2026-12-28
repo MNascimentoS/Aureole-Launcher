@@ -10,7 +10,6 @@ import dev.mnascimentos.aureole.core.data.model.ContainerItemEntity
 import dev.mnascimentos.aureole.core.data.model.ContainerItemType
 import dev.mnascimentos.aureole.core.data.model.ContainerModel
 import dev.mnascimentos.aureole.core.data.model.newContainerColors
-import dev.mnascimentos.aureole.core.data.model.parseWidgetIds
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.util.UUID
@@ -76,11 +75,15 @@ class ContainerRepository(
 
         val itemEntities = itemMapper.buildItemEntities(panel)
 
+        // Its widgets are saved on their own, so a group saved from an older copy never drops them.
+        val stored = folderDao.getAllFoldersWithItems().map { it.toAppFolder() }
+        val storedWidgets = stored.associate { it.id to it.widgetIds }
         panel.folders.forEach { folder ->
             // Each folder keeps how it shows closed: it is the folder's own choice now, not the group's.
-            // Its widgets are saved on their own, so a group saved from an older copy never drops them.
-            val storedWidgets = folderDao.getFolderWidgets(folder.id)?.let(::parseWidgetIds)
-            val folderWithPanelId = folder.copy(panelId = panel.id, widgetIds = storedWidgets ?: folder.widgetIds)
+            val folderWithPanelId = folder.copy(
+                panelId = panel.id,
+                widgetIds = storedWidgets[folder.id] ?: folder.widgetIds
+            )
             folderDao.insertFolder(folderWithPanelId)
         }
 

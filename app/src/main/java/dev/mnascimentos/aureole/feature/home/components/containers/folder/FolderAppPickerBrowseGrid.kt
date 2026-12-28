@@ -47,8 +47,8 @@ import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.
 import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.RemainingFolderAppGridParams
 import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.edgeAutoScrollDelta
 import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.hitTestCell
-import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.pickerScrubberFraction
 import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.letterIndex
+import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.pickerScrubberFraction
 import dev.mnascimentos.aureole.feature.home.components.scrubber.CurvedAlphabetScrubber
 import dev.mnascimentos.aureole.feature.home.components.scrubber.model.ScrubberCallbacks
 import dev.mnascimentos.aureole.feature.home.components.scrubber.model.ScrubberOptions

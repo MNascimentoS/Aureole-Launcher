@@ -17,8 +17,8 @@ import dev.mnascimentos.aureole.composable.LocalHomeUiState
 import dev.mnascimentos.aureole.composable.sheets.AureoleAutoSaveOverlay
 import dev.mnascimentos.aureole.composable.sheets.model.AutoSaveOverlayParams
 import dev.mnascimentos.aureole.core.data.model.AppFolder
-import dev.mnascimentos.aureole.core.designsystem.model.rememberAureoleEditOverlayState
 import dev.mnascimentos.aureole.core.data.model.AppInfo
+import dev.mnascimentos.aureole.core.designsystem.model.rememberAureoleEditOverlayState
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleDS
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleLauncherTheme
 import dev.mnascimentos.aureole.core.designsystem.utils.AureolePreview
@@ -48,7 +48,6 @@ fun FolderAppPickerDialog(
     allApps: List<AppInfo>,
     onDismiss: () -> Unit,
     onSave: (List<String>) -> Unit,
-    modifier: Modifier = Modifier,
     widgetRow: FolderWidgetRowParams? = null
 ) {
     FolderAppPickerDialogContent(
@@ -59,8 +58,7 @@ fun FolderAppPickerDialog(
             onDismiss = onDismiss,
             onSave = onSave
         ),
-        isLeftHandedMode = LocalHomeUiState.current.isLeftHandedMode,
-        modifier = modifier
+        isLeftHandedMode = LocalHomeUiState.current.isLeftHandedMode
     )
 }
 
@@ -70,7 +68,6 @@ private fun FolderAppPickerDialogContent(
     allApps: List<AppInfo>,
     callbacks: FolderAppPickerCallbacks,
     isLeftHandedMode: Boolean,
-    modifier: Modifier = Modifier,
     widgetRow: FolderWidgetRowParams? = null
 ) {
     val selectedPackages = remember {
@@ -115,8 +112,7 @@ private fun FolderAppPickerDialogContent(
         onSearchQueryChange = { searchQuery = it },
         // Enter uses the best of what is typed right now, not of the debounced query.
         onSearch = { toggleBestSearchResult(selectedPackages, searchFolderApps(sortedApps, searchQuery)) },
-        callbacks = callbacks,
-        modifier = modifier
+        callbacks = callbacks
     )
 }
 
@@ -145,7 +141,11 @@ internal fun FolderAppPickerDialogBody(
         modifier = modifier,
         bottomExtra = {
             FolderAppPickerFooter(
-                params = FolderAppPickerFooterParams(trayApps = params.trayApps, searchQuery = params.searchQuery),
+                params = FolderAppPickerFooterParams(
+                    trayApps = params.trayApps,
+                    searchQuery = params.searchQuery,
+                    isTrayInitiallyOpen = params.isTrayInitiallyOpen
+                ),
                 actions = FolderAppPickerFooterActions(
                     onQueryChange = onSearchQueryChange,
                     onSearch = onSearch,

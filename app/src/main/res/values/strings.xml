@@ -501,7 +501,6 @@
     <string name="home_quickbutton_search_placeholder">Search shortcut or app&#8230;</string>
     <string name="core_common_search_best_hint">best result below &#183; &#8629; picks</string>
     <string name="core_common_search_empty">Nothing with &#8220;%1$s&#8221;.</string>
-    <string name="home_folder_picker_tray_label">Selected · hold and drag to reorder</string>
     <string name="home_clock_tab_style">Style</string>
     <string name="home_clock_tab_format">Format</string>
     <string name="home_clock_tab_colors">Colors</string>

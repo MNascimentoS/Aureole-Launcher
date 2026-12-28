@@ -67,6 +67,7 @@ internal fun FolderAppPickerFooter(
         if (showTray) {
             FolderAppPickerTray(
                 apps = params.trayApps,
+                isInitiallyOpen = params.isTrayInitiallyOpen,
                 actions = actions
             )
         }
@@ -87,10 +88,11 @@ internal fun FolderAppPickerFooter(
 @Composable
 private fun FolderAppPickerTray(
     apps: List<AppInfo>,
+    isInitiallyOpen: Boolean,
     actions: FolderAppPickerFooterActions,
     modifier: Modifier = Modifier
 ) {
-    var isOpen by rememberSaveable { mutableStateOf(false) }
+    var isOpen by rememberSaveable { mutableStateOf(isInitiallyOpen) }
     Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(AureoleDS.dimens.xSmall)) {
         if (apps.isEmpty()) {
             AureoleText(
