@@ -16,6 +16,7 @@ import dev.mnascimentos.aureole.composable.LocalHomeUiState
 import dev.mnascimentos.aureole.composable.sheets.AureoleAutoSaveOverlay
 import dev.mnascimentos.aureole.composable.sheets.model.AutoSaveOverlayParams
 import dev.mnascimentos.aureole.core.data.model.AppFolder
+import dev.mnascimentos.aureole.core.designsystem.model.rememberAureoleEditOverlayState
 import dev.mnascimentos.aureole.core.data.model.AppInfo
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleLauncherTheme
 import dev.mnascimentos.aureole.core.designsystem.utils.AureolePreview
@@ -130,7 +131,9 @@ internal fun FolderAppPickerDialogBody(
             onCommit = { callbacks.onSave(selectedPackages.toList()) },
             onDismissRequest = callbacks.onDismiss,
             // Part of the folder editor: no logo on the title line.
-            isLeftHanded = params.isLeftHandedMode
+            isLeftHanded = params.isLeftHandedMode,
+            // Opens already expanded: the grid needs the room.
+            overlayState = rememberAureoleEditOverlayState(initialExpanded = true)
         ),
         modifier = modifier,
         bottomExtra = {

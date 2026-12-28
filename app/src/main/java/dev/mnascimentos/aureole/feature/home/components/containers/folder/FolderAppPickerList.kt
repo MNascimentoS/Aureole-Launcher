@@ -35,7 +35,7 @@ import dev.mnascimentos.aureole.core.designsystem.utils.AureolePreview
 import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.RemainingFolderAppGridParams
 import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.remainingCellKey
 
-/** The drag hint and the four column grid of every app; the ones in the folder carry a check. */
+/** The four column grid of every app; the ones in the folder carry a check. */
 internal fun LazyGridScope.remainingFolderAppSection(params: RemainingFolderAppGridParams) {
     val fullSpan: LazyGridItemSpanScope.() -> GridItemSpan = { GridItemSpan(maxLineSpan) }
 
@@ -44,14 +44,6 @@ internal fun LazyGridScope.remainingFolderAppSection(params: RemainingFolderAppG
             PickerEmptyText(text = stringResource(R.string.core_common_no_apps_found))
         }
         return
-    }
-    item(key = "header_remaining", span = fullSpan) {
-        AureoleText(
-            text = stringResource(R.string.home_folder_picker_drag_hint),
-            color = AureoleDS.colors.onSurfaceLow,
-            modifier = Modifier.padding(vertical = AureoleDS.dimens.xxSmall),
-            format = AureoleTextFormatParams(style = AureoleDS.typography.labelSmall)
-        )
     }
     items(
         items = params.apps,

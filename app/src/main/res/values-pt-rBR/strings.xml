@@ -35,6 +35,12 @@
     <string name="core_common_no_apps_found">Nenhum aplicativo encontrado.</string>
     <string name="home_folder_add_apps">Adicionar apps</string>
     <string name="home_folder_picker_empty">Nenhum aplicativo na pasta.</string>
+    <plurals name="home_folder_picker_in_folder">
+        <item quantity="one">%1$d na pasta</item>
+        <item quantity="many">%1$d na pasta</item>
+        <item quantity="other">%1$d na pasta</item>
+    </plurals>
+    <string name="home_folder_picker_reorder">Reordenar</string>
     <string name="home_folder_picker_drag_hint">Segure um app e deslize para marcar vários</string>
     <string name="core_common_search_app_placeholder">Buscar aplicativo&#8230;</string>
 
