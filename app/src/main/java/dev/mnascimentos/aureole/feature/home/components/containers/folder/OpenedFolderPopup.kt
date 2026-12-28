@@ -25,12 +25,14 @@ import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.
 import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.FolderPopupMetrics
 import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.GridFolderPopupParams
 import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.OpenedFolderPopupConfig
+import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.OpenedFolderWidgetsParams
 import dev.mnascimentos.aureole.feature.home.model.LocalHomeActions
 import dev.mnascimentos.aureole.feature.home.model.MainUiState
 
 /**
  * The opened folder. Grid mode ([OpenedFolderPopupConfig.isGridFolderEnabled] or the folder's own flag) is a
- * centered popup with only the apps; list mode is anchored near the folder by the caller. Adding apps and
+ * centered popup with the apps; list mode is anchored near the folder by the caller. The folder's widgets, if any,
+ * sit on top of the apps in both modes. Adding apps and
  * editing the folder live in the folder menu (long press on the folder), not here.
  */
 @Composable
@@ -47,6 +49,8 @@ fun OpenedFolderPopup(
         }
     }
 
+    val widgets = rememberOpenedFolderWidgets(folder, config.appWidgetHost)
+
     if (isGridMode) {
         GridFolderPopup(
             params = GridFolderPopupParams(
@@ -54,12 +58,13 @@ fun OpenedFolderPopup(
                 appsInFolder = appsInFolder,
                 actions = config.actions,
                 hazeState = config.hazeState,
-                isHazeEnabled = true
+                isHazeEnabled = true,
+                widgets = widgets
             ),
             modifier = modifier
         )
     } else {
-        ListFolderPopupBox(config = config, appsInFolder = appsInFolder, modifier = modifier)
+        ListFolderPopupBox(config = config, appsInFolder = appsInFolder, widgets = widgets, modifier = modifier)
     }
 }
 
@@ -67,15 +72,23 @@ fun OpenedFolderPopup(
 private fun ListFolderPopupBox(
     config: OpenedFolderPopupConfig,
     appsInFolder: List<AppInfo>,
+    widgets: OpenedFolderWidgetsParams?,
     modifier: Modifier = Modifier
 ) {
     val uiState = LocalHomeUiState.current
     val homeActions = LocalHomeActions.current
+    // With widgets the list takes the screen's width (less its margins) so the widget fits; without, it stays
+    // narrow next to the folder.
+    val width = if (widgets != null) {
+        Modifier.fillMaxWidth()
+    } else {
+        Modifier.widthIn(min = FolderPopupMetrics.WidthMin, max = FolderPopupMetrics.WidthMax)
+    }
 
     AureolePopupBox(
         hazeState = null,
         modifier = modifier
-            .widthIn(min = FolderPopupMetrics.WidthMin, max = FolderPopupMetrics.WidthMax)
+            .then(width)
             .heightIn(max = FolderPopupMetrics.HeightMax)
     ) {
         if (config.folder.name.isNotBlank()) {
@@ -100,7 +113,15 @@ private fun ListFolderPopupBox(
                 appsInFolder = appsInFolder,
                 isLeftHandedMode = uiState.isLeftHandedMode,
                 onAppClick = config.actions.onAppClick,
-                onAppLongClick = { app -> homeActions.onOpenFolderAppBottomSheet(app, config.folder) }
+                onAppLongClick = { app -> homeActions.onOpenFolderAppBottomSheet(app, config.folder) },
+                header = widgets?.let { params ->
+                    {
+                        OpenedFolderWidgetCarousel(
+                            params = params,
+                            modifier = Modifier.padding(bottom = AureoleDS.dimens.medium)
+                        )
+                    }
+                }
             )
         }
     }

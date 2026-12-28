@@ -164,7 +164,8 @@ internal fun CreateFolderOverlay(
 internal fun OpenedFolderOverlay(
     uiState: MainUiState,
     hazeState: HazeState,
-    actions: HomeScreenActions
+    actions: HomeScreenActions,
+    appWidgetHost: AppWidgetHost? = null
 ) {
     var lastFolder by remember { mutableStateOf<AppFolder?>(null) }
     val activeFolder = uiState.activeFolder
@@ -184,7 +185,8 @@ internal fun OpenedFolderOverlay(
                 params = OpenedFolderOverlayParams(
                     uiState = uiState,
                     folderToDisplay = folderToDisplay,
-                    hazeState = hazeState
+                    hazeState = hazeState,
+                    appWidgetHost = appWidgetHost
                 ),
                 actions = actions
             )
@@ -213,7 +215,11 @@ private fun OpenedFolderOverlayContent(
             fallbackPx = with(density) { AureoleDS.dimens.xxLarge.toPx() }
         )
         val popupPadding = with(OpenedFolderOverlayUtils) {
-            Modifier.popupPadding(isGridFolderEnabled, uiState.isLeftHandedMode)
+            Modifier.popupPadding(
+                isGridFolderEnabled = isGridFolderEnabled,
+                isLeftHandedMode = uiState.isLeftHandedMode,
+                hasWidgets = folderToDisplay.widgetIds.isNotEmpty()
+            )
         }
 
         OpenedFolderPlacementLayout(
@@ -230,7 +236,8 @@ private fun OpenedFolderOverlayContent(
                         onAppClick = { app -> actions.onFolderIntent(FolderViewIntent.LaunchApp(app.packageName)) },
                         onAddApps = { actions.onFolderIntent(FolderViewIntent.AddAppToFolder(folderToDisplay.id)) }
                     ),
-                    isGridFolderEnabled = isGridFolderEnabled
+                    isGridFolderEnabled = isGridFolderEnabled,
+                    appWidgetHost = params.appWidgetHost
                 ),
                 modifier = popupPadding
             )

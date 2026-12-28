@@ -1,5 +1,6 @@
 package dev.mnascimentos.aureole.feature.home.components.containers.folder.model
 
+import android.appwidget.AppWidgetHost
 import androidx.compose.ui.unit.dp
 import dev.chrisbanes.haze.HazeState
 import dev.mnascimentos.aureole.core.data.model.AppFolder
@@ -51,7 +52,9 @@ data class FolderAppPickerFooterParams(
 data class OpenedFolderOverlayParams(
     val uiState: MainUiState,
     val folderToDisplay: AppFolder,
-    val hazeState: HazeState
+    val hazeState: HazeState,
+    /** Host of the folder's live widgets, the same as the widget groups'; null shows boxes in their place. */
+    val appWidgetHost: AppWidgetHost? = null
 )
 
 data class OpenedFolderPopupConfig(
@@ -59,7 +62,9 @@ data class OpenedFolderPopupConfig(
     val allApps: List<AppInfo>,
     val actions: FolderPopupActions,
     val isGridFolderEnabled: Boolean = false,
-    val hazeState: HazeState? = null
+    val hazeState: HazeState? = null,
+    /** Host of the folder's live widgets, the same as the widget groups'; null shows boxes in their place. */
+    val appWidgetHost: AppWidgetHost? = null
 )
 
 data class GridFolderPopupParams(
@@ -67,7 +72,9 @@ data class GridFolderPopupParams(
     val appsInFolder: List<AppInfo>,
     val actions: FolderPopupActions,
     val hazeState: HazeState?,
-    val isHazeEnabled: Boolean
+    val isHazeEnabled: Boolean,
+    /** The widgets on top of the apps; null when the folder has none. */
+    val widgets: OpenedFolderWidgetsParams? = null
 )
 
 data class FolderAppPickerFooterActions(

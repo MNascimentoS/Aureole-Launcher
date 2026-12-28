@@ -1,6 +1,10 @@
 package dev.mnascimentos.aureole.feature.home.components.containers.folder
 
 import androidx.compose.foundation.ExperimentalFoundationApi
+import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.showsEmptyFolderHint
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.layout.layout
+import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
@@ -50,6 +54,7 @@ import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.
 import dev.mnascimentos.aureole.feature.home.model.LocalHomeActions
 
 private const val GRID_COLUMNS = 4
+private const val WIDGETS_ITEM_KEY = "opened_folder_widgets"
 
 /** App names go over the glass: the tint keeps them legible on any wallpaper. */
 private const val POPUP_GLASS_ALPHA = 0.72f
@@ -103,9 +108,10 @@ private fun GridFolderContainer(
                     .padding(bottom = AureoleDS.dimens.medium)
             )
         }
-        if (params.appsInFolder.isEmpty()) {
+        if (showsEmptyFolderHint(params.appsInFolder.size, params.widgets?.widgetIds?.size ?: 0)) {
             EmptyFolderGridContent(onAddApps = params.actions.onAddApps)
         } else {
+            // With widgets the carousel and the apps scroll together within the same height limit.
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -151,13 +157,26 @@ private fun PopulatedFolderGrid(
     actions: FolderPopupActions
 ) {
     val homeActions = LocalHomeActions.current
+    val widgets = params.widgets
+    val gridPadding = AureoleDS.dimens.xSmall
     LazyVerticalGrid(
         columns = GridCells.Fixed(GRID_COLUMNS),
-        contentPadding = PaddingValues(AureoleDS.dimens.xSmall),
+        // The carousel starts right under the title, as wide as the popup's content.
+        contentPadding = PaddingValues(
+            start = gridPadding,
+            end = gridPadding,
+            bottom = gridPadding,
+            top = if (widgets != null) AureoleDS.dimens.zero else gridPadding
+        ),
         horizontalArrangement = Arrangement.spacedBy(AureoleDS.dimens.medium),
         verticalArrangement = Arrangement.spacedBy(FolderButtonMetrics.GridGap),
         modifier = Modifier.fillMaxWidth()
     ) {
+        if (widgets != null) {
+            item(key = WIDGETS_ITEM_KEY, span = { GridItemSpan(maxLineSpan) }, contentType = WIDGETS_ITEM_KEY) {
+                OpenedFolderWidgetCarousel(params = widgets, modifier = Modifier.outsetHorizontally(gridPadding))
+            }
+        }
         items(
             items = appsInFolder,
             key = { it.packageName },
@@ -216,6 +235,14 @@ private fun OpenedFolderSamsungGridAppItem(
             modifier = Modifier.fillMaxWidth()
         )
     }
+}
+
+/** Grows the content by [outset] on each side, over the padding of the grid around it. */
+private fun Modifier.outsetHorizontally(outset: Dp): Modifier = layout { measurable, constraints ->
+    val extra = outset.roundToPx() * 2
+    val width = constraints.maxWidth + extra
+    val placeable = measurable.measure(constraints.copy(minWidth = width, maxWidth = width))
+    layout(constraints.maxWidth, placeable.height) { placeable.place(-extra / 2, 0) }
 }
 
 @AureolePreview
