@@ -99,4 +99,25 @@ class OpenedFolderWidgetTest {
         composeTestRule.onAllNodesWithTag(WIDGET_PLACEHOLDER_TAG).assertCountEquals(0)
         composeTestRule.onNodeWithText("Add apps").assertIsDisplayed()
     }
+
+    @Test
+    fun `grid folder with a widget has no title`() {
+        open(AppFolder(id = "f", name = "Tools", widgetIds = listOf(7), displayAsGrid = true))
+
+        composeTestRule.onAllNodesWithText("Tools").assertCountEquals(0)
+    }
+
+    @Test
+    fun `list folder with a widget has no title`() {
+        open(AppFolder(id = "f", name = "Tools", appPackageNames = listOf(app.packageName), widgetIds = listOf(7, 8)))
+
+        composeTestRule.onAllNodesWithText("Tools").assertCountEquals(0)
+    }
+
+    @Test
+    fun `folders without widgets keep their title`() {
+        open(AppFolder(id = "f", name = "Tools", appPackageNames = listOf(app.packageName), displayAsGrid = true))
+
+        composeTestRule.onNodeWithText("Tools").assertIsDisplayed()
+    }
 }

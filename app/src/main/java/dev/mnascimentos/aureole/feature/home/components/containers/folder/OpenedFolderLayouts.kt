@@ -51,6 +51,7 @@ import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.
 import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.FolderPopupMetrics
 import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.GridFolderPopupParams
 import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.showsEmptyFolderHint
+import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.showsOpenedFolderTitle
 import dev.mnascimentos.aureole.feature.home.model.LocalHomeActions
 
 private const val GRID_COLUMNS = 4
@@ -96,7 +97,8 @@ private fun GridFolderContainer(
             .padding(AureoleDS.dimens.medium),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        if (params.folder.name.isNotBlank()) {
+        // With widgets the folder has no title: the carousel starts right at the popup's padding.
+        if (showsOpenedFolderTitle(params.folder.name, params.widgets?.widgetIds?.size ?: 0)) {
             Text(
                 text = params.folder.name,
                 style = AureoleDS.typography.titleLarge,

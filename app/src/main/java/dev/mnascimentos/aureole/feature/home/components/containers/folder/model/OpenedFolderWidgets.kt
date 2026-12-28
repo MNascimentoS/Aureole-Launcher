@@ -36,5 +36,8 @@ fun folderCarouselHeightDp(providerHeightsDp: List<Float>): Float {
 /** Dots under the carousel, and swiping between widgets, only with 2 or more widgets. */
 fun showsFolderCarouselDots(widgetCount: Int): Boolean = widgetCount >= 2
 
+/** The opened folder shows its [name] on top only when it has a name and no widgets; widgets take the top. */
+fun showsOpenedFolderTitle(name: String, widgetCount: Int): Boolean = name.isNotBlank() && widgetCount == 0
+
 /** The "no apps" hint of an opened folder: only when it has neither apps nor widgets. */
 fun showsEmptyFolderHint(appCount: Int, widgetCount: Int): Boolean = appCount == 0 && widgetCount == 0

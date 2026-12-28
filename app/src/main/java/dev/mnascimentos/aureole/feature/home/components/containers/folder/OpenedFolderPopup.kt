@@ -25,6 +25,7 @@ import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.
 import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.GridFolderPopupParams
 import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.OpenedFolderPopupConfig
 import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.OpenedFolderWidgetsParams
+import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.showsOpenedFolderTitle
 import dev.mnascimentos.aureole.feature.home.model.LocalHomeActions
 import dev.mnascimentos.aureole.feature.home.model.MainUiState
 
@@ -89,7 +90,8 @@ private fun ListFolderPopupBox(
             .then(width)
             .heightIn(max = FolderPopupMetrics.HeightMax)
     ) {
-        if (config.folder.name.isNotBlank()) {
+        // With widgets the list has no title: the carousel starts at the popup's 16 dp padding.
+        if (showsOpenedFolderTitle(config.folder.name, widgets?.widgetIds?.size ?: 0)) {
             Text(
                 text = config.folder.name,
                 style = AureoleDS.typography.titleSmall,
@@ -105,7 +107,12 @@ private fun ListFolderPopupBox(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = AureoleDS.dimens.small, vertical = AureoleDS.dimens.xSmall)
+                .padding(
+                    start = AureoleDS.dimens.small,
+                    end = AureoleDS.dimens.small,
+                    top = if (widgets != null) AureoleDS.dimens.medium else AureoleDS.dimens.xSmall,
+                    bottom = AureoleDS.dimens.xSmall
+                )
         ) {
             OpenedFolderAppList(
                 appsInFolder = appsInFolder,

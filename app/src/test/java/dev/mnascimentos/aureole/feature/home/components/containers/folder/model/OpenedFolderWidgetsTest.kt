@@ -39,4 +39,11 @@ class OpenedFolderWidgetsTest {
         assertFalse(showsEmptyFolderHint(appCount = 3, widgetCount = 0))
         assertFalse(showsEmptyFolderHint(appCount = 3, widgetCount = 2))
     }
+
+    @Test
+    fun `title only with a name and without widgets`() {
+        assertTrue(showsOpenedFolderTitle(name = "Tools", widgetCount = 0))
+        assertFalse(showsOpenedFolderTitle(name = "Tools", widgetCount = 1))
+        assertFalse(showsOpenedFolderTitle(name = " ", widgetCount = 0))
+    }
 }

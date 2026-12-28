@@ -41,6 +41,7 @@ import dev.mnascimentos.aureole.core.designsystem.utils.LongPressViewConfigurati
 import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.DragSelection
 import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.FIRST_GRID_CELL_INDEX
 import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.FOLDER_PICKER_GRID_TEST_TAG
+import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.FOLDER_PICKER_SCRUBBER_TEST_TAG
 import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.FolderAppPickerBodyParams
 import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.FolderPickerMetrics
 import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.PickerCellBounds
@@ -131,7 +132,10 @@ internal fun FolderAppPickerBrowseGrid(
                 gridState = gridState,
                 gridHeightPx = constraints.maxHeight.toFloat(),
                 onTick = tick,
-                modifier = Modifier.align(if (params.isLeftHandedMode) Alignment.TopStart else Alignment.TopEnd)
+                // The column is only as tall as its letters: pinned at the bottom, near the thumb.
+                modifier = Modifier
+                    .align(if (params.isLeftHandedMode) Alignment.BottomStart else Alignment.BottomEnd)
+                    .testTag(FOLDER_PICKER_SCRUBBER_TEST_TAG)
             )
         }
     }

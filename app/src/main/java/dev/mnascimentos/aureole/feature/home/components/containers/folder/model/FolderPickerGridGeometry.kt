@@ -28,6 +28,9 @@ const val NON_LETTER_BUCKET = '#'
 /** Test tag of the browse grid, where the hold-and-slide gesture lives. */
 const val FOLDER_PICKER_GRID_TEST_TAG = "folder_picker_grid"
 
+/** Test tag of the picker's alphabet column, pinned at the bottom of the grid. */
+const val FOLDER_PICKER_SCRUBBER_TEST_TAG = "folder_picker_scrubber"
+
 private const val REMAINING_CELL_KEY_PREFIX = "rem_"
 
 /** Lazy key of the grid cell of an app that is not in the folder. */
