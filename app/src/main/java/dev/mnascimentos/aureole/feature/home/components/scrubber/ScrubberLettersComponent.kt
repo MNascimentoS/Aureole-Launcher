@@ -70,8 +70,8 @@ fun BoxScope.ScrubberAlphabetItems(
             modifier = modifier
                 .align(params.alignment)
                 .padding(
-                    start = if (isLeftHandedMode) ScrubberDimensions.LabelOffset else dimens.zero,
-                    end = if (isLeftHandedMode) dimens.zero else ScrubberDimensions.LabelOffset
+                    start = if (isLeftHandedMode) params.labelOffset else dimens.zero,
+                    end = if (isLeftHandedMode) dimens.zero else params.labelOffset
                 )
                 .graphicsLayer {
                     val currentTouchY = params.touchYPx
@@ -97,6 +97,7 @@ fun BoxScope.ScrubberAlphabetItems(
                 },
             format = AureoleTextFormatParams(
                 style = AureoleDS.typography.labelSmall,
+                fontSize = params.letterFontSize,
                 fontWeight = if (isActive) FontWeight.ExtraBold else FontWeight.Medium
             )
         )

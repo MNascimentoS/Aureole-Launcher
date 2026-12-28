@@ -80,7 +80,19 @@ class FolderPickerGridGeometryTest {
     }
 
     @Test
-    fun `first grid cell comes right after the header of the other apps`() {
-        assertEquals(1, FIRST_GRID_CELL_INDEX)
+    fun `first grid cell is the first lazy item, with no hint row before it`() {
+        assertEquals(0, FIRST_GRID_CELL_INDEX)
+    }
+
+    @Test
+    fun `alphabet column takes a fixed step per letter plus the bottom gap`() {
+        assertEquals(0.5f, pickerScrubberFraction(1000f, 24, 20f, 20f), 0.0001f)
+    }
+
+    @Test
+    fun `alphabet column takes the whole grid when it is shorter than the letters`() {
+        assertEquals(1f, pickerScrubberFraction(300f, 26, 20f, 8f), 0f)
+        assertEquals(1f, pickerScrubberFraction(0f, 26, 20f, 8f), 0f)
+        assertEquals(1f, pickerScrubberFraction(500f, 0, 20f, 8f), 0f)
     }
 }

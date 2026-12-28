@@ -4,7 +4,7 @@ import androidx.compose.animation.core.withInfiniteAnimationFrameNanos
 import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
 import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -41,12 +41,15 @@ import dev.mnascimentos.aureole.core.designsystem.utils.LongPressViewConfigurati
 import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.DragSelection
 import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.FIRST_GRID_CELL_INDEX
 import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.FOLDER_PICKER_GRID_TEST_TAG
+import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.FOLDER_PICKER_SCRUBBER_TEST_TAG
 import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.FolderAppPickerBodyParams
+import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.FolderPickerMetrics
 import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.PickerCellBounds
 import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.RemainingFolderAppGridParams
 import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.edgeAutoScrollDelta
 import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.hitTestCell
 import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.letterIndex
+import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.pickerScrubberFraction
 import dev.mnascimentos.aureole.feature.home.components.scrubber.CurvedAlphabetScrubber
 import dev.mnascimentos.aureole.feature.home.components.scrubber.model.ScrubberCallbacks
 import dev.mnascimentos.aureole.feature.home.components.scrubber.model.ScrubberOptions
@@ -111,9 +114,9 @@ internal fun FolderAppPickerBrowseGrid(
 
     val letters = remember(shownApps) { letterIndex(shownApps, FIRST_GRID_CELL_INDEX) { it.label } }
     val showScrubber = letters.isNotEmpty() && !LocalHomeUiState.current.isAlphabetScrubberDisabled
-    val gutter = if (showScrubber) AureoleDS.dimens.minTouchTarget + AureoleDS.dimens.xSmall else AureoleDS.dimens.zero
+    val gutter = if (showScrubber) FolderPickerMetrics.AlphabetGutter else AureoleDS.dimens.zero
 
-    Box(modifier = modifier.fillMaxWidth()) {
+    BoxWithConstraints(modifier = modifier.fillMaxWidth()) {
         PickerLazyGrid(
             gridState = gridState,
             isSelecting = isSelecting,
@@ -127,8 +130,12 @@ internal fun FolderAppPickerBrowseGrid(
             PickerScrubber(
                 letters = letters,
                 gridState = gridState,
+                gridHeightPx = constraints.maxHeight.toFloat(),
                 onTick = tick,
-                modifier = Modifier.align(if (params.isLeftHandedMode) Alignment.TopStart else Alignment.TopEnd)
+                // The column is only as tall as its letters: pinned at the bottom, near the thumb.
+                modifier = Modifier
+                    .align(if (params.isLeftHandedMode) Alignment.BottomStart else Alignment.BottomEnd)
+                    .testTag(FOLDER_PICKER_SCRUBBER_TEST_TAG)
             )
         }
     }
@@ -168,7 +175,7 @@ private fun PickerLazyGrid(
                 .then(modifier)
                 .testTag(FOLDER_PICKER_GRID_TEST_TAG),
             userScrollEnabled = !isSelecting,
-            verticalArrangement = Arrangement.spacedBy(AureoleDS.dimens.xxSmall),
+            verticalArrangement = Arrangement.spacedBy(AureoleDS.dimens.small),
             horizontalArrangement = Arrangement.spacedBy(AureoleDS.dimens.xxSmall),
             content = content
         )
@@ -180,10 +187,21 @@ private fun PickerLazyGrid(
 private fun PickerScrubber(
     letters: Map<Char, Int>,
     gridState: LazyGridState,
+    gridHeightPx: Float,
     onTick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val scope = rememberCoroutineScope()
+    val density = LocalDensity.current
+    // Letters pinned at the bottom with a fixed step; a short grid shrinks the step to fit.
+    val heightFraction = with(density) {
+        pickerScrubberFraction(
+            gridHeightPx = gridHeightPx,
+            letterCount = letters.size,
+            stepPx = FolderPickerMetrics.LetterStep.toPx(),
+            bottomPx = FolderPickerMetrics.LetterBottomGap.toPx()
+        )
+    }
     CurvedAlphabetScrubber(
         alphabet = letters.keys.toList(),
         callbacks = ScrubberCallbacks(
@@ -195,9 +213,11 @@ private fun PickerScrubber(
         modifier = modifier,
         options = ScrubberOptions(
             isAlwaysVisible = true,
-            heightFraction = 1f,
-            bottomPadding = AureoleDS.dimens.xSmall,
-            hasPillBackground = true
+            heightFraction = heightFraction,
+            bottomPadding = FolderPickerMetrics.LetterBottomGap,
+            hasPillBackground = false,
+            letterFontSize = FolderPickerMetrics.LetterSize,
+            columnWidth = FolderPickerMetrics.AlphabetGutter
         )
     )
 }

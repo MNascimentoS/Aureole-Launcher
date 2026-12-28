@@ -13,7 +13,11 @@ internal suspend fun HomeViewModel.removeFolderWithUndo(folderId: String) {
     val folder = uiState.value.folders.find { it.id == folderId }
     deleteFolder(folderId)
     if (folder == null) return
-    showUndo(TextResource.fromResId(R.string.home_undo_folder_removed)) {
+    // The folder's widgets keep their host ids while "Undo" can still bring the folder back.
+    showUndo(
+        message = TextResource.fromResId(R.string.home_undo_folder_removed),
+        onDiscard = { releaseWidgets(folder.widgetIds) }
+    ) {
         viewModelScope.launch { restoreFolder(folder) }
     }
 }

@@ -18,4 +18,6 @@ data class AppFolder(
     val emoji: String? = null,
     /** Own color of the folder (a theme role or a fixed color); null uses the color of the container. */
     val color: ThemeColorRef? = null,
+    /** App widgets shown on top of the apps when the folder opens, in carousel order (host ids). */
+    val widgetIds: List<Int> = emptyList(),
 )

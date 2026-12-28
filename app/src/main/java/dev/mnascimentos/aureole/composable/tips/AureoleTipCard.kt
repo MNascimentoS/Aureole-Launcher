@@ -49,7 +49,7 @@ fun AureoleTipCard(content: TipCardContent, modifier: Modifier = Modifier) {
                 paneTitle = region
                 liveRegion = LiveRegionMode.Polite
             }
-            .padding(horizontal = AureoleDS.dimens.medium, vertical = AureoleDS.dimens.small),
+            .padding(horizontal = AureoleDS.dimens.medium, vertical = AureoleDS.dimens.xSmall),
         verticalArrangement = Arrangement.spacedBy(AureoleDS.dimens.xxSmall)
     ) {
         Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {

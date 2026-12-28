@@ -34,15 +34,17 @@ import dev.mnascimentos.aureole.core.designsystem.theme.AureoleDS
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleLauncherTheme
 import dev.mnascimentos.aureole.core.designsystem.utils.AureolePreview
 
+private const val HEADER_KEY = "opened_folder_header"
+
 @Composable
 fun OpenedFolderAppList(
     appsInFolder: List<AppInfo>,
-    isLeftHandedMode: Boolean,
     onAppClick: (AppInfo) -> Unit,
     modifier: Modifier = Modifier,
-    onAppLongClick: ((AppInfo) -> Unit)? = null
+    onAppLongClick: ((AppInfo) -> Unit)? = null,
+    header: (@Composable () -> Unit)? = null
 ) {
-    if (appsInFolder.isEmpty()) {
+    if (appsInFolder.isEmpty() && header == null) {
         Box(
             modifier = modifier
                 .fillMaxWidth()
@@ -60,6 +62,8 @@ fun OpenedFolderAppList(
             contentPadding = PaddingValues(vertical = AureoleDS.dimens.minimal),
             modifier = modifier.fillMaxWidth()
         ) {
+            // The header (the folder's widgets) scrolls together with the rows.
+            header?.let { content -> item(key = HEADER_KEY, contentType = HEADER_KEY) { content() } }
             items(
                 items = appsInFolder,
                 key = { it.packageName },
@@ -67,7 +71,7 @@ fun OpenedFolderAppList(
             ) { app ->
                 OpenedFolderAppItemRow(
                     app = app,
-                    isLeftHandedMode = isLeftHandedMode,
+                    isLeftHandedMode = LocalHomeUiState.current.isLeftHandedMode,
                     onClick = { onAppClick(app) },
                     onLongClick = { onAppLongClick?.invoke(app) }
                 )
@@ -145,7 +149,6 @@ private fun OpenedFolderAppListPreview() {
     AureoleLauncherTheme {
         OpenedFolderAppList(
             appsInFolder = sampleApps,
-            isLeftHandedMode = false,
             onAppClick = {}
         )
     }

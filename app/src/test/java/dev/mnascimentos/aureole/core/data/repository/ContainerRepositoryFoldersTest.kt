@@ -18,11 +18,13 @@ import org.robolectric.RuntimeEnvironment
 class ContainerRepositoryFoldersTest {
 
     private lateinit var repository: ContainerRepository
+    private lateinit var folderRepository: FolderRepository
 
     @Before
     fun setUp() {
         val context: Context = RuntimeEnvironment.getApplication()
         repository = ContainerRepository(context)
+        folderRepository = FolderRepository(context)
     }
 
     @After
@@ -90,6 +92,17 @@ class ContainerRepositoryFoldersTest {
 
         assertNull(repository.getContainer(PANEL))
         assertTrue(repository.getAllContainers().flatMap { it.folders }.none { it.id == FOLDER })
+    }
+
+    @Test
+    fun `when a group is saved from an older copy of a folder, should keep the widgets saved since`() = runBlocking {
+        repository.addFolderToPanel(PANEL, AppFolder(id = FOLDER, name = "Trabalho"))
+        val older = requireNotNull(repository.getContainer(PANEL))
+        folderRepository.updateFolderWidgets(FOLDER, listOf(7, 3))
+
+        repository.saveContainer(older)
+
+        assertEquals(listOf(7, 3), requireNotNull(repository.getContainer(PANEL)).folders.single().widgetIds)
     }
 
     private companion object {

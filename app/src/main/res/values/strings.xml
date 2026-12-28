@@ -35,7 +35,19 @@
     <string name="core_common_no_apps_found">No apps found.</string>
     <string name="home_folder_add_apps">Add apps</string>
     <string name="home_folder_picker_empty">No apps in the folder.</string>
+    <plurals name="home_folder_picker_in_folder">
+        <item quantity="one">%1$d in the folder</item>
+        <item quantity="other">%1$d in the folder</item>
+    </plurals>
+    <string name="home_folder_picker_reorder">Reorder</string>
     <string name="home_folder_picker_drag_hint">Hold an app and slide to mark several</string>
+    <string name="home_folder_picker_widget_hint">Shows on top of the apps</string>
+    <plurals name="home_folder_picker_widget_count">
+        <item quantity="one">%1$d widget</item>
+        <item quantity="other">%1$d widgets</item>
+    </plurals>
+    <string name="home_folder_picker_widget_add">Add</string>
+    <string name="home_folder_picker_widget_remove">Remove %1$s from the folder</string>
     <string name="core_common_search_app_placeholder">Search app&#8230;</string>
 
     <!-- Quick Buttons -->
@@ -489,7 +501,6 @@
     <string name="home_quickbutton_search_placeholder">Search shortcut or app&#8230;</string>
     <string name="core_common_search_best_hint">best result below &#183; &#8629; picks</string>
     <string name="core_common_search_empty">Nothing with &#8220;%1$s&#8221;.</string>
-    <string name="home_folder_picker_tray_label">Selected · hold and drag to reorder</string>
     <string name="home_clock_tab_style">Style</string>
     <string name="home_clock_tab_format">Format</string>
     <string name="home_clock_tab_colors">Colors</string>
@@ -721,11 +732,8 @@
     <string name="home_container_group_type_folder_empty">Folder · empty</string>
     <string name="home_container_group_position_label">POSITION</string>
     <string name="home_container_group_upright">Upright</string>
-    <string name="home_container_group_upright_line">On the side of the screen</string>
     <string name="home_container_group_lying">Lying down</string>
-    <string name="home_container_group_lying_line">A row, like a dock</string>
     <string name="home_container_group_alignment_label">ALIGNMENT</string>
-    <string name="home_container_group_alignment_help">Where the items sit inside the group\'s space</string>
     <string name="home_container_group_spacing_label">SPACE BETWEEN ITEMS</string>
     <string name="home_container_group_spacing_tight">Tight</string>
     <string name="home_container_group_spacing_normal">Normal</string>

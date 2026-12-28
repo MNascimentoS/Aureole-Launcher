@@ -30,6 +30,7 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.isSpecified
 import dev.mnascimentos.aureole.composable.LocalHomeUiState
 import dev.mnascimentos.aureole.composable.ProvideHomeUiState
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleDS
@@ -137,7 +138,13 @@ private fun ScrubberContainer(
             selectedIndex = -1,
             scrubberAlpha = scrubberAlpha,
             alignment = alignment,
-            isProminentSelection = options.isProminentSelection
+            isProminentSelection = options.isProminentSelection,
+            letterFontSize = options.letterFontSize,
+            labelOffset = if (options.columnWidth.isSpecified) {
+                options.columnWidth / 2 - dimens.xxSmall
+            } else {
+                ScrubberDimensions.LabelOffset
+            }
         ),
         onLetterUnderFinger = reportLetter.report,
         modifier = baseModifier.then(gestureModifier)
@@ -226,13 +233,14 @@ private fun Modifier.scrubberBaseModifier(
     pillColor: Color,
     onLettersHeightChanged: (Float) -> Unit
 ): Modifier {
+    val isCompact = options.columnWidth.isSpecified
     return this
         .scrubberBand(options.heightFraction, options.bottomPadding)
         .padding(
-            start = if (isLeftHandedMode) dimens.xSmall else dimens.zero,
-            end = if (isLeftHandedMode) dimens.zero else dimens.xSmall
+            start = if (isLeftHandedMode && !isCompact) dimens.xSmall else dimens.zero,
+            end = if (!isLeftHandedMode && !isCompact) dimens.xSmall else dimens.zero
         )
-        .width(dimens.minTouchTarget)
+        .width(if (isCompact) options.columnWidth else dimens.minTouchTarget)
         .then(
             if (options.hasPillBackground) {
                 Modifier.drawBehind {

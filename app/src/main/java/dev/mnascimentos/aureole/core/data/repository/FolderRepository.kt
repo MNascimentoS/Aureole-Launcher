@@ -12,6 +12,7 @@ import dev.mnascimentos.aureole.core.data.model.FolderDetails
 import dev.mnascimentos.aureole.core.data.model.FolderDetailsUpdate
 import dev.mnascimentos.aureole.core.data.model.LegacyFolderJson
 import dev.mnascimentos.aureole.core.data.model.details
+import dev.mnascimentos.aureole.core.data.model.encodeWidgetIds
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import timber.log.Timber
@@ -65,11 +66,16 @@ class FolderRepository(
 
     private suspend fun writeDetails(folderId: String, details: FolderDetails) {
         folderDao.updateFolderDetails(FolderDetailsUpdate.of(folderId, details))
-        details.displayAsGrid?.let { folderDao.updateFolderDisplay(folderId, it) }
+        details.displayAsGrid?.let { folderDao.updateFolderLayout(folderId, displayAsGrid = it, widgetIds = null) }
     }
 
     suspend fun updateFolderApps(folderId: String, packageNames: List<String>) = withContext(Dispatchers.IO) {
         folderDao.updateFolderItems(folderId, packageNames)
+    }
+
+    /** Saves the widgets of the folder, in carousel order. */
+    suspend fun updateFolderWidgets(folderId: String, widgetIds: List<Int>) = withContext(Dispatchers.IO) {
+        folderDao.updateFolderLayout(folderId, displayAsGrid = null, widgetIds = encodeWidgetIds(widgetIds))
     }
 
     suspend fun deleteFolder(folderId: String) = withContext(Dispatchers.IO) {

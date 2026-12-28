@@ -45,7 +45,7 @@ data class AureoleDimens(
     val dashLength: Dp = 6.dp,
     val floatingElevation: Dp = 8.dp,
     val previewListMaxHeight: Dp = 300.dp,
-    val shortcutTileHeight: Dp = 92.dp,
+    val shortcutTileHeight: Dp = 76.dp,
     val settingsContentMaxWidth: Dp = 480.dp,
     val sideSheetMaxWidth: Dp = 400.dp,
     val backgroundThumbHeight: Dp = 84.dp,

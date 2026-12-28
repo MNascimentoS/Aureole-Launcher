@@ -288,8 +288,9 @@ class FolderComponentsTest {
         composeTestRule.mainClock.advanceTimeBy(SHEET_ENTER_MS)
 
         composeTestRule.onNodeWithText("Apps in Folder: Social").assertIsDisplayed()
-        // The chosen app shows both in the grid (checked) and in the tray.
-        composeTestRule.onAllNodesWithText("Test App").assertCountEquals(2)
+        // The chosen app shows checked in the grid; the tray is the closed pill with the count.
+        composeTestRule.onAllNodesWithText("Test App").assertCountEquals(1)
+        composeTestRule.onNodeWithText("1 in the folder", substring = true).assertIsDisplayed()
         composeTestRule.onNodeWithText("Browser").assertIsDisplayed()
 
         // Closing saves what changed: the app marked now joins the one already in the folder.
@@ -473,7 +474,7 @@ class FolderComponentsTest {
         }
         composeTestRule.mainClock.advanceTimeBy(SHEET_ENTER_MS)
 
-        composeTestRule.onNodeWithText("No apps in the folder.").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Hold an app and slide to mark several").assertIsDisplayed()
         composeTestRule.onNodeWithText("No apps found.").assertIsDisplayed()
     }
 
@@ -486,7 +487,6 @@ class FolderComponentsTest {
                 AureoleLauncherTheme {
                     OpenedFolderAppList(
                         appsInFolder = listOf(sampleApp),
-                        isLeftHandedMode = true,
                         onAppClick = { clickedApp = it }
                     )
                 }
@@ -503,7 +503,6 @@ class FolderComponentsTest {
             AureoleLauncherTheme {
                 OpenedFolderAppList(
                     appsInFolder = emptyList(),
-                    isLeftHandedMode = false,
                     onAppClick = {}
                 )
             }

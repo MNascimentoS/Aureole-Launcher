@@ -9,6 +9,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -18,6 +19,7 @@ import com.google.android.play.core.appupdate.AppUpdateManager
 import dev.mnascimentos.aureole.HomeActionsFactory
 import dev.mnascimentos.aureole.composable.LocalHomeUiState
 import dev.mnascimentos.aureole.core.designsystem.model.LocalLeftHanded
+import dev.mnascimentos.aureole.feature.home.components.containers.folder.extensions.onWidgetIdsReleased
 import dev.mnascimentos.aureole.feature.home.components.onboarding.extensions.refreshDefaultLauncherStatus
 import dev.mnascimentos.aureole.feature.home.components.widgets.WidgetHostManager
 import dev.mnascimentos.aureole.feature.home.components.widgets.extensions.cancelAddingWidgetGroup
@@ -48,6 +50,14 @@ fun MainRoute(
         appWidgetHost = appWidgetHost,
         appWidgetManager = appWidgetManager
     )
+
+    // Folders let go of widgets in the view model; the host, which lives here, deletes their ids.
+    LaunchedEffect(uiState.widgetIdsToRelease) {
+        val ids = uiState.widgetIdsToRelease
+        if (ids.isEmpty()) return@LaunchedEffect
+        ids.forEach { appWidgetHost.deleteAppWidgetId(it) }
+        viewModel.onWidgetIdsReleased(ids)
+    }
 
     val baseActions = rememberHomeActions(
         context = context,

@@ -6,6 +6,7 @@ import dev.mnascimentos.aureole.core.data.model.LauncherItemState
 import dev.mnascimentos.aureole.core.data.model.LauncherItemType
 import dev.mnascimentos.aureole.core.data.repository.consumeLegacyWidgetDotsOff
 import dev.mnascimentos.aureole.feature.home.HomeViewModel
+import dev.mnascimentos.aureole.feature.home.components.containers.folder.extensions.takeWidgetForFolder
 import dev.mnascimentos.aureole.feature.home.model.getWidgetIdsForStack
 
 fun HomeViewModel.loadWidgetSettings() {
@@ -63,13 +64,18 @@ internal fun HomeViewModel.resolveTargetStackId(targetStackId: String?): String 
 }
 
 /**
- * Adds the bound widget [widgetId]: to a new "Widgets" group when the picker was opened for one
- * ([startAddingWidgetGroup]), otherwise to the group it was opened from ([targetStackId] or the one being edited).
+ * Adds the bound widget [widgetId]: to the folder the picker was opened for, if any; to a new "Widgets" group when
+ * the picker was opened for one ([startAddingWidgetGroup]); otherwise to the group it was opened from
+ * ([targetStackId] or the one being edited).
  */
 fun HomeViewModel.addWidgetId(
     widgetId: Int,
     targetStackId: String? = null
 ) {
+    if (takeWidgetForFolder(widgetId)) {
+        updateUiState { it.copy(isAddingWidgetGroup = false) }
+        return
+    }
     val isNewGroup = uiState.value.isAddingWidgetGroup &&
         (targetStackId ?: uiState.value.targetWidgetStackId) == null
     if (isNewGroup) addWidgetGroup(widgetId) else addWidgetToStack(widgetId, targetStackId)

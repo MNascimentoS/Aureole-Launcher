@@ -21,7 +21,7 @@ class AureoleDimensTokensTest {
         assertEquals(6.dp, dimens.dashLength)
         assertEquals(8.dp, dimens.floatingElevation)
         assertEquals(300.dp, dimens.previewListMaxHeight)
-        assertEquals(92.dp, dimens.shortcutTileHeight)
+        assertEquals(76.dp, dimens.shortcutTileHeight)
     }
 
     @Test

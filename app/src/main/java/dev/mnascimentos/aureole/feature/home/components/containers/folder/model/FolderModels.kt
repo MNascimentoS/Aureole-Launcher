@@ -1,5 +1,6 @@
 package dev.mnascimentos.aureole.feature.home.components.containers.folder.model
 
+import android.appwidget.AppWidgetHost
 import androidx.compose.ui.unit.dp
 import dev.chrisbanes.haze.HazeState
 import dev.mnascimentos.aureole.core.data.model.AppFolder
@@ -38,18 +39,25 @@ data class FolderAppPickerBodyParams(
     val trayApps: List<AppInfo> = emptyList(),
     val isLeftHandedMode: Boolean = false,
     /** Packages the folder had when the picker opened; closing saves only when the selection differs. */
-    val initialPackages: List<String> = emptyList()
+    val initialPackages: List<String> = emptyList(),
+    /** The "Add widget" row above the grid; null hides it (a folder outside a group). */
+    val widgetRow: FolderWidgetRowParams? = null,
+    /** The tray of the chosen apps starts open (it is closed when the picker opens). */
+    val isTrayInitiallyOpen: Boolean = false
 )
 
 data class FolderAppPickerFooterParams(
     val trayApps: List<AppInfo>,
-    val searchQuery: String
+    val searchQuery: String,
+    val isTrayInitiallyOpen: Boolean = false
 )
 
 data class OpenedFolderOverlayParams(
     val uiState: MainUiState,
     val folderToDisplay: AppFolder,
-    val hazeState: HazeState
+    val hazeState: HazeState,
+    /** Host of the folder's live widgets, the same as the widget groups'; null shows boxes in their place. */
+    val appWidgetHost: AppWidgetHost? = null
 )
 
 data class OpenedFolderPopupConfig(
@@ -57,7 +65,9 @@ data class OpenedFolderPopupConfig(
     val allApps: List<AppInfo>,
     val actions: FolderPopupActions,
     val isGridFolderEnabled: Boolean = false,
-    val hazeState: HazeState? = null
+    val hazeState: HazeState? = null,
+    /** Host of the folder's live widgets, the same as the widget groups'; null shows boxes in their place. */
+    val appWidgetHost: AppWidgetHost? = null
 )
 
 data class GridFolderPopupParams(
@@ -65,7 +75,9 @@ data class GridFolderPopupParams(
     val appsInFolder: List<AppInfo>,
     val actions: FolderPopupActions,
     val hazeState: HazeState?,
-    val isHazeEnabled: Boolean
+    val isHazeEnabled: Boolean,
+    /** The widgets on top of the apps; null when the folder has none. */
+    val widgets: OpenedFolderWidgetsParams? = null
 )
 
 data class FolderAppPickerFooterActions(

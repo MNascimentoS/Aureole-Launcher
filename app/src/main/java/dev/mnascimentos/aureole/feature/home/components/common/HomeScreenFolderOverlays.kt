@@ -32,7 +32,8 @@ fun HomeScreenFolderOverlays(
     OpenedFolderOverlay(
         uiState = uiState,
         hazeState = hazeState,
-        actions = actions
+        actions = actions,
+        appWidgetHost = appWidgetHost
     )
 
     AddAppToFolderOverlay(

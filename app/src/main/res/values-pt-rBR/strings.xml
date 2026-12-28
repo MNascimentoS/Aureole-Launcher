@@ -35,7 +35,21 @@
     <string name="core_common_no_apps_found">Nenhum aplicativo encontrado.</string>
     <string name="home_folder_add_apps">Adicionar apps</string>
     <string name="home_folder_picker_empty">Nenhum aplicativo na pasta.</string>
+    <plurals name="home_folder_picker_in_folder">
+        <item quantity="one">%1$d na pasta</item>
+        <item quantity="many">%1$d na pasta</item>
+        <item quantity="other">%1$d na pasta</item>
+    </plurals>
+    <string name="home_folder_picker_reorder">Reordenar</string>
     <string name="home_folder_picker_drag_hint">Segure um app e deslize para marcar vários</string>
+    <string name="home_folder_picker_widget_hint">Aparece acima dos apps</string>
+    <plurals name="home_folder_picker_widget_count">
+        <item quantity="one">%1$d widget</item>
+        <item quantity="many">%1$d widgets</item>
+        <item quantity="other">%1$d widgets</item>
+    </plurals>
+    <string name="home_folder_picker_widget_add">Adicionar</string>
+    <string name="home_folder_picker_widget_remove">Tirar %1$s da pasta</string>
     <string name="core_common_search_app_placeholder">Buscar aplicativo&#8230;</string>
 
     <!-- Quick Buttons -->
@@ -495,7 +509,6 @@
     <string name="home_quickbutton_search_placeholder">Buscar atalho ou app&#8230;</string>
     <string name="core_common_search_best_hint">melhor resultado embaixo &#183; &#8629; escolhe</string>
     <string name="core_common_search_empty">Nada com &#8220;%1$s&#8221;.</string>
-    <string name="home_folder_picker_tray_label">Escolhidos · segure e arraste para ordenar</string>
     <string name="home_clock_tab_style">Estilo</string>
     <string name="home_clock_tab_format">Formato</string>
     <string name="home_clock_tab_colors">Cores</string>
@@ -729,11 +742,8 @@
     <string name="home_container_group_type_folder_empty">Pasta · vazia</string>
     <string name="home_container_group_position_label">POSIÇÃO</string>
     <string name="home_container_group_upright">Em pé</string>
-    <string name="home_container_group_upright_line">Na lateral da tela</string>
     <string name="home_container_group_lying">Deitado</string>
-    <string name="home_container_group_lying_line">Uma fileira, como um dock</string>
     <string name="home_container_group_alignment_label">ALINHAMENTO</string>
-    <string name="home_container_group_alignment_help">Onde os itens ficam dentro do espaço do grupo</string>
     <string name="home_container_group_spacing_label">ESPAÇO ENTRE ITENS</string>
     <string name="home_container_group_spacing_tight">Justo</string>
     <string name="home_container_group_spacing_normal">Normal</string>

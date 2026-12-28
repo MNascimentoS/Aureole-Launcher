@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateListOf
@@ -43,6 +44,8 @@ import dev.mnascimentos.aureole.feature.home.components.containers.folder.Opened
 import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.FolderAppPickerBodyParams
 import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.FolderAppPickerCallbacks
 import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.FolderPopupActions
+import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.FolderWidgetRowParams
+import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.FolderWidgetThumb
 import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.OpenedFolderPopupConfig
 import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.sortedForPickerGrid
 import dev.mnascimentos.aureole.feature.home.components.containers.model.EditContainerScreenParams
@@ -382,11 +385,21 @@ private val GRID_APPS: List<AppInfo> = listOf(
 ).mapIndexed { index, label -> sampleApp(label, "pkg.$index", GRID_COLORS[index % GRID_COLORS.size]) }
 
 private val MARKED_LABELS = listOf("Câmera", "Fotos", "Galeria")
+private val FULL_TRAY_LABELS = listOf("Agenda", "Banco", "Câmera", "Chat", "Fotos", "Galeria", "Mapas", "Música")
+private val SMALL_PHONE_SIZE = DpSize(360.dp, 640.dp)
 
-/** Escolher apps da pasta: grade com três apps marcados e a bandeja dos escolhidos. */
+/**
+ * Escolher apps da pasta: linha "Add widget" com [widgets], grade com três apps marcados e a bandeja dos
+ * escolhidos.
+ */
 @Composable
-private fun PickerGridCase(isLeftHanded: Boolean) {
-    val selectedApps = GRID_APPS.filter { it.label in MARKED_LABELS }
+private fun PickerGridCase(
+    isLeftHanded: Boolean,
+    widgets: List<FolderWidgetThumb> = emptyList(),
+    markedLabels: List<String> = MARKED_LABELS,
+    isTrayOpen: Boolean = false
+) {
+    val selectedApps = GRID_APPS.filter { it.label in markedLabels }
     val selected = remember { mutableStateListOf<String>().apply { addAll(selectedApps.map { it.packageName }) } }
     HomeBehindCase(MainUiState(isLeftHandedMode = isLeftHanded)) {
         FolderAppPickerDialogBody(
@@ -396,7 +409,9 @@ private fun PickerGridCase(isLeftHanded: Boolean) {
                 gridApps = sortedForPickerGrid(GRID_APPS) { it.label },
                 selectedPackages = selected,
                 trayApps = selectedApps,
-                isLeftHandedMode = isLeftHanded
+                isLeftHandedMode = isLeftHanded,
+                widgetRow = FolderWidgetRowParams(widgets = widgets, onAdd = {}, onRemove = {}),
+                isTrayInitiallyOpen = isTrayOpen
             ),
             onSearchQueryChange = {},
             onSearch = {},
@@ -415,6 +430,63 @@ private fun PickerGridCase(isLeftHanded: Boolean) {
 @AureoleLandscapePreview
 @Composable
 private fun PastaAppsScreenshotTest() = PickerGridCase(isLeftHanded = false)
+
+/**
+ * Apps da pasta, com widget.
+ *
+ * Dois widgets na pasta: miniaturas com ✕ e "2 widgets" na linha acima da grade.
+ *
+ * @en Folder apps, with widget
+ */
+@PreviewTest
+@AureolePreview
+@Composable
+private fun PastaAppsWidgetScreenshotTest() = PickerGridCase(
+    isLeftHanded = false,
+    widgets = listOf(
+        FolderWidgetThumb(widgetId = 1, label = "Weather"),
+        FolderWidgetThumb(widgetId = 2, label = "Calendar")
+    )
+)
+
+/**
+ * Apps da pasta, bandeja cheia.
+ *
+ * Oito apps escolhidos: a pílula "8 in the folder · Reorder" fechada sobre a busca, a grade com vãos de 12 dp.
+ *
+ * @en Folder apps, full tray
+ */
+@PreviewTest
+@AureolePreview
+@Composable
+private fun PastaAppsBandejaCheiaScreenshotTest() = PickerGridCase(isLeftHanded = false, markedLabels = FULL_TRAY_LABELS)
+
+/**
+ * Apps da pasta, bandeja aberta.
+ *
+ * A pílula aberta mostra a bandeja de hoje: ícones reordenáveis com ✕.
+ *
+ * @en Folder apps, tray open
+ */
+@PreviewTest
+@AureolePreview
+@Composable
+private fun PastaAppsBandejaAbertaScreenshotTest() =
+    PickerGridCase(isLeftHanded = false, markedLabels = FULL_TRAY_LABELS, isTrayOpen = true)
+
+/**
+ * Apps da pasta, tela pequena.
+ *
+ * Em 360 × 640 com bandeja cheia a grade ainda mostra duas linhas inteiras.
+ *
+ * @en Folder apps, small phone
+ */
+@PreviewTest
+@AureolePreview
+@Composable
+private fun PastaAppsTelaPequenaScreenshotTest() = Box(modifier = Modifier.size(SMALL_PHONE_SIZE)) {
+    PickerGridCase(isLeftHanded = false, markedLabels = FULL_TRAY_LABELS)
+}
 
 /**
  * Apps da pasta, busca.
@@ -459,6 +531,63 @@ private fun PastaAppsBuscaScreenshotTest() {
 @AureolePreview
 @Composable
 private fun PastaAppsCanhotoScreenshotTest() = PickerGridCase(isLeftHanded = true)
+
+private const val WIDGET_FOLDER_APPS = 4
+private val WIDGET_ANCHOR_TOP = 120.dp
+
+/** Pasta de grupo com [widgetIds] e quatro apps, aberta numa home sem host de widgets (caixas no lugar). */
+@Composable
+private fun OpenedFolderWidgetCase(widgetIds: List<Int>, isGrid: Boolean) {
+    val apps = (1..WIDGET_FOLDER_APPS).map { index -> sampleApp("App $index", "com.example.app$index", 0xFF1B65C0) }
+    val folder = AppFolder(
+        id = "f1",
+        name = "Work",
+        appPackageNames = apps.map { it.packageName },
+        widgetIds = widgetIds,
+        displayAsGrid = isGrid
+    )
+    HomeCase(MainUiState()) {
+        Box(modifier = Modifier.height(PHONE_HEIGHT).fillMaxWidth()) {
+            OpenedFolderPlacementLayout(
+                anchorTopPx = with(LocalDensity.current) { WIDGET_ANCHOR_TOP.toPx() },
+                isGridFolder = isGrid,
+                isLeftHanded = false
+            ) {
+                OpenedFolderPopup(
+                    config = OpenedFolderPopupConfig(
+                        folder = folder,
+                        allApps = apps,
+                        actions = FolderPopupActions(onDismiss = {}, onAppClick = {})
+                    )
+                )
+            }
+        }
+    }
+}
+
+/**
+ * Pasta aberta, com widget em grade.
+ *
+ * Um widget no topo, sem pontos, e os apps em grade embaixo.
+ *
+ * @en Open folder, widget in grid
+ */
+@PreviewTest
+@AureolePreview
+@Composable
+private fun PastaWidgetGradeScreenshotTest() = OpenedFolderWidgetCase(widgetIds = listOf(1), isGrid = true)
+
+/**
+ * Pasta aberta, com widgets em lista.
+ *
+ * Dois widgets no carrossel, com pontos, sobre a lista de apps.
+ *
+ * @en Open folder, widgets in list
+ */
+@PreviewTest
+@AureolePreview
+@Composable
+private fun PastaWidgetListaScreenshotTest() = OpenedFolderWidgetCase(widgetIds = listOf(1, 2), isGrid = false)
 
 private const val NEW_PANEL_ID = "panel_new"
 

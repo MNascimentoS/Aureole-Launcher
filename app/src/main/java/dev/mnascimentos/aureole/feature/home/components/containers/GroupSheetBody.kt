@@ -14,9 +14,12 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
 import dev.mnascimentos.aureole.composable.reorder.rememberReorderAutoScroll
 import dev.mnascimentos.aureole.composable.reorder.reorderAutoScrollViewport
 import dev.mnascimentos.aureole.composable.sheets.SheetPageSwitch
+import dev.mnascimentos.aureole.composable.sheets.animatesHeightSwaps
+import dev.mnascimentos.aureole.composable.sheets.rememberSwapAlpha
 import dev.mnascimentos.aureole.core.data.model.QuickButtonModel
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleDS
 import dev.mnascimentos.aureole.core.designsystem.utils.fadingEdges
@@ -28,18 +31,25 @@ import dev.mnascimentos.aureole.feature.home.components.containers.model.GroupTa
 import dev.mnascimentos.aureole.feature.home.components.containers.model.GroupTip
 import dev.mnascimentos.aureole.feature.home.components.quickbutton.QuickButtonShortcutPickerContent
 
-/** The content of the group sheet: the tab chosen, or the page open in its place. */
+/**
+ * The content of the group sheet: the tab chosen, or the page open in its place. [isSliding] holds while a color page
+ * slides in or out, which resizes the content on its own.
+ */
 @Composable
-internal fun ColumnScope.GroupSheetBody(params: GroupSheetBodyParams) {
+internal fun ColumnScope.GroupSheetBody(params: GroupSheetBodyParams, isSliding: Boolean = false) {
     val state = params.state
     val nav = params.nav
     var query by remember(nav.page) { mutableStateOf("") }
-    // The color pages slide in over the tabs and back, as in the clock; the other
-    // pages swap in the same frame, as before.
+    // The color pages slide in over the tabs and back, as in the clock, resizing the sheet as they go. The other
+    // pages and the tabs swap in the same frame and fade in, while the sheet goes to their height on its spring.
+    val alpha = rememberSwapAlpha(nav.tab to nav.page.takeUnless { it is GroupSheetPage.Color })
     SheetPageSwitch(
         page = nav.page,
         isOnTabs = { it == GroupSheetPage.Tabs },
-        modifier = Modifier.weight(1f, fill = false),
+        modifier = Modifier
+            .weight(1f, fill = false)
+            .animatesHeightSwaps(follows = isSliding)
+            .graphicsLayer { this.alpha = alpha() },
         slides = { from, to -> from is GroupSheetPage.Color || to is GroupSheetPage.Color }
     ) { page ->
         when (page) {

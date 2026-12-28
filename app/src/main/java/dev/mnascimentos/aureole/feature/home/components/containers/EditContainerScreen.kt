@@ -103,7 +103,8 @@ fun EditContainerScreen(
                             tips = tips,
                             onRemove = removal.remove,
                             onSelectTab = selectTab
-                        )
+                        ),
+                        isSliding = !tabBar.isIdle
                     )
                 }
             )

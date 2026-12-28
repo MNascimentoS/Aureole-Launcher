@@ -7,11 +7,13 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.DpSize
@@ -35,19 +37,24 @@ import dev.mnascimentos.aureole.core.designsystem.model.OverlayLayout
 import dev.mnascimentos.aureole.core.designsystem.model.TextResource
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleDS
 import dev.mnascimentos.aureole.feature.home.components.clock.model.showsClockSaveHint
+import dev.mnascimentos.aureole.feature.home.components.containers.model.GROUP_POSITION_BADGE_TAG
+import dev.mnascimentos.aureole.feature.home.components.containers.model.GROUP_PREVIEW_TAG
 import dev.mnascimentos.aureole.feature.home.components.containers.model.GroupRemovalBar
 import dev.mnascimentos.aureole.feature.home.components.containers.model.GroupSheetNav
 import dev.mnascimentos.aureole.feature.home.components.containers.model.GroupSheetPage
 import dev.mnascimentos.aureole.feature.home.components.containers.model.GroupTab
 import dev.mnascimentos.aureole.feature.home.components.containers.model.addSlotCountFor
 import dev.mnascimentos.aureole.feature.home.components.containers.model.groupItemCount
+import dev.mnascimentos.aureole.feature.home.components.containers.model.groupPreviewCellSize
+import dev.mnascimentos.aureole.feature.home.components.containers.model.groupPreviewOrientation
+import dev.mnascimentos.aureole.feature.home.components.containers.model.isLyingDown
 import dev.mnascimentos.aureole.feature.home.model.LocalHomeActions
 
 /**
- * The header of the page open in [nav]: back arrow, title and subtitle, no tab bar; on the tabs, [this].
- * Back ([onBack]) returns to the tab; dragging down or tapping outside closes the sheet ([onClose]). While the tab bar
- * still shrinks away under a color page ([isTabBarDrawn]) it keeps its margins, so the sheet does
- * not jump.
+ * The header of the page open in [nav]: title and subtitle centered, no back arrow and no tab bar; on the tabs,
+ * [this]. The system back ([onBack]) returns to the tab; dragging down or tapping outside closes the sheet
+ * ([onClose]). While the tab bar still shrinks away under a color page ([isTabBarDrawn]) it keeps its margins, so the
+ * sheet does not jump.
  */
 @Composable
 internal fun AureoleEditOverlayConfig.forGroupPage(
@@ -80,41 +87,62 @@ internal fun AureoleEditOverlayConfig.forGroupPage(
         subtitle = subtitle,
         onBack = onBack,
         onClose = onClose,
-        hasBackArrow = nav.page !is GroupSheetPage.Color
+        hasBackArrow = false
     ).copy(hasTabBottomBar = nav.page is GroupSheetPage.Color && isTabBarDrawn)
 }
 
 /**
- * The group drawn above the sheet as on the home: at the size of its cell, shrunk if it does not fit,
- * inside the dashed outline of the cell, with the "+" slots that open "Add apps" ([onAddApps]). Never measured yet,
- * it keeps the old bounded preview.
+ * The group drawn above the sheet: always lying down in a row there, and standing up in a column next to the sheet
+ * (landscape), whatever position it saves ([groupPreviewOrientation]); the saved one shows in a badge on the top
+ * corner. Inside the dashed outline of the cell, with the "+" slots that open "Add apps" ([onAddApps]), the whole
+ * row (or column) shrinks to fit the room, never scrolls. Short, so it rises with the sheet and stays pinned on top.
  */
 @Composable
 internal fun GroupSheetPreview(state: EditContainerState, homeSize: DpSize?, onAddApps: () -> Unit) {
-    val config = state.toConfig().copy(addSlotCount = addSlotCountFor(state.itemsList.size), onAddSlotClick = onAddApps)
+    val layout = LocalOverlayLayout.current
+    val isSideBySide = layout == OverlayLayout.SIDE_BY_SIDE
+    val orientation = groupPreviewOrientation(layout)
+    val config = state.toConfig().copy(
+        orientation = orientation,
+        addSlotCount = addSlotCountFor(state.itemsList.size),
+        onAddSlotClick = onAddApps
+    )
+    // Half of the badge rises above the outline: the preview keeps room for it, so it is never under the status bar.
+    val badgeOverhang = AureoleDS.dimens.large / 2
     AureolePreviewFrame {
         BoxWithConstraints(
             modifier = Modifier.fillMaxWidth().padding(horizontal = AureoleDS.dimens.large),
             contentAlignment = Alignment.Center
         ) {
-            // A group that fills its cell is as big as the cell on the home. Any other wraps its items, so it grows as
-            // they are added, and in both the whole shrinks to the room above the sheet. Next to the sheet
-            // (landscape) it grows to the width of its column instead.
-            val isSideBySide = LocalOverlayLayout.current == OverlayLayout.SIDE_BY_SIDE
+            // A group that fills its cell is as big as the cell on the home, turned to lie as the preview draws it.
+            // Any other wraps its items, so it grows as they are added; in both the whole shrinks to the room.
+            // Next to the sheet (landscape) it grows to the width of its column instead.
+            val roomHeight = (maxHeight - badgeOverhang).value
             val sizeModifier = homeSize?.takeIf { state.isExpandCell && it.width.value >= 1f && it.height.value >= 1f }
+                ?.let { groupPreviewCellSize(it, isLyingDown(orientation)) }
                 ?.let { size ->
                     val scale =
-                        previewScale(isSideBySide, size.width.value, size.height.value, maxWidth.value, maxHeight.value)
+                        previewScale(isSideBySide, size.width.value, size.height.value, maxWidth.value, roomHeight)
                     Modifier.scaledLayout(scale).size(size)
                 } ?: Modifier.fitInRoom(grows = isSideBySide)
-            Container(
-                config = config,
-                onFolderClick = { _, _ -> },
-                modifier = Modifier
-                    .aureoleDashedBorder()
-                    .padding(AureoleDS.dimens.xSmall)
-                    .then(sizeModifier)
-            )
+            Box(modifier = Modifier.padding(top = badgeOverhang)) {
+                Container(
+                    config = config,
+                    onFolderClick = { _, _ -> },
+                    modifier = Modifier
+                        .testTag(GROUP_PREVIEW_TAG)
+                        .aureoleDashedBorder()
+                        .padding(AureoleDS.dimens.xSmall)
+                        .then(sizeModifier)
+                )
+                GroupPositionBadge(
+                    isUpright = !isLyingDown(state.orientation),
+                    modifier = Modifier
+                        .align(Alignment.TopEnd)
+                        .offset(x = -AureoleDS.dimens.medium, y = -badgeOverhang)
+                        .testTag(GROUP_POSITION_BADGE_TAG)
+                )
+            }
         }
     }
 }

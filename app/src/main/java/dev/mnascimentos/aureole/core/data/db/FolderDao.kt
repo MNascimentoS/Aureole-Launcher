@@ -11,6 +11,7 @@ import dev.mnascimentos.aureole.core.data.model.FolderDetailsUpdate
 import dev.mnascimentos.aureole.core.data.model.FolderEntity
 import dev.mnascimentos.aureole.core.data.model.FolderItemEntity
 import dev.mnascimentos.aureole.core.data.model.FolderWithItems
+import dev.mnascimentos.aureole.core.data.model.encodeWidgetIds
 
 @Dao
 interface FolderDao {
@@ -39,7 +40,8 @@ interface FolderDao {
             icon = appFolder.icon,
             displayAsGrid = appFolder.displayAsGrid,
             iconType = appFolder.iconType,
-            emoji = appFolder.emoji
+            emoji = appFolder.emoji,
+            widgetIds = encodeWidgetIds(appFolder.widgetIds)
         )
         insertFolderEntity(folderEntity)
         deleteFolderItems(appFolder.id)
@@ -57,9 +59,15 @@ interface FolderDao {
     @Update(entity = FolderEntity::class)
     suspend fun updateFolderDetails(details: FolderDetailsUpdate)
 
-    /** Saves whether a closed folder shows a preview of its apps (and opens as a grid) or its icon (a list). */
-    @Query("UPDATE folders SET display_as_grid = :displayAsGrid WHERE id = :folderId")
-    suspend fun updateFolderDisplay(folderId: String, displayAsGrid: Boolean)
+    /**
+     * Saves what a folder shows apart from its details: whether a closed folder previews its apps and opens as a grid
+     * ([displayAsGrid]) and its widgets, as [encodeWidgetIds] writes them ([widgetIds]). A null leaves it as it is.
+     */
+    @Query(
+        "UPDATE folders SET display_as_grid = COALESCE(:displayAsGrid, display_as_grid), " +
+            "widget_ids = COALESCE(:widgetIds, widget_ids) WHERE id = :folderId"
+    )
+    suspend fun updateFolderLayout(folderId: String, displayAsGrid: Boolean?, widgetIds: String?)
 
     @Query("UPDATE folders SET name = :name WHERE id = :folderId")
     suspend fun renameFolder(folderId: String, name: String)
