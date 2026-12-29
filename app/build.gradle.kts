@@ -99,6 +99,28 @@ android {
     }
 }
 
+// Region: Release signing guard
+// bundleRelease (o que vai à Play) exige keystore e as três variáveis; assembleRelease segue com a chave de debug.
+val verifyReleaseSigning by tasks.registering {
+    val keystoreFile = rootProject.file("release.keystore")
+    doLast {
+        val missing = buildList {
+            if (!keystoreFile.exists()) add("release.keystore")
+            listOf("KEYSTORE_PASSWORD", "KEY_ALIAS", "KEY_PASSWORD").forEach { name ->
+                if (System.getenv(name).isNullOrEmpty()) add(name)
+            }
+        }
+        if (missing.isNotEmpty()) {
+            throw GradleException(
+                "bundleRelease exige a assinatura de release. Faltando: ${missing.joinToString(", ")}"
+            )
+        }
+    }
+}
+tasks.configureEach {
+    if (name == "bundleRelease") dependsOn(verifyReleaseSigning)
+}
+
 // Region: Kotlin Compilation
 tasks.withType<KotlinCompile>().configureEach {
     compilerOptions {
