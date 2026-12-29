@@ -20,6 +20,10 @@ object FolderPickerMetrics {
     val PillHeight = 40.dp
     val PillIconOverlap = 8.dp
     const val PillIconCount = 5
+
+    /** The "Done" button that closes the open tray. */
+    val TrayDoneWidth = 60.dp
+    val TrayDoneHeight = 28.dp
 }
 
 /** Letter of the scrubber that gathers every label that does not start with a letter. */

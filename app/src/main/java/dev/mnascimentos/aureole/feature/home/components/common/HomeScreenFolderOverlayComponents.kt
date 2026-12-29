@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -24,9 +25,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import dev.chrisbanes.haze.HazeState
 import dev.mnascimentos.aureole.composable.ProvideHomeUiState
-import dev.mnascimentos.aureole.composable.dialogs.CreateFolderDialog
 import dev.mnascimentos.aureole.core.data.model.AppFolder
-import dev.mnascimentos.aureole.core.data.model.FolderDetails
 import dev.mnascimentos.aureole.core.data.model.LauncherItemState
 import dev.mnascimentos.aureole.core.data.model.LauncherItemType
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleDS
@@ -35,19 +34,24 @@ import dev.mnascimentos.aureole.core.designsystem.utils.AureolePreview
 import dev.mnascimentos.aureole.core.designsystem.utils.backdropBlur
 import dev.mnascimentos.aureole.core.designsystem.utils.glassBlurRadius
 import dev.mnascimentos.aureole.feature.home.components.containers.folder.ContainerFolderBottomSheet
-import dev.mnascimentos.aureole.feature.home.components.containers.folder.EditFolderDialog
-import dev.mnascimentos.aureole.feature.home.components.containers.folder.FolderAppPickerDialog
+import dev.mnascimentos.aureole.feature.home.components.containers.folder.FolderSheet
 import dev.mnascimentos.aureole.feature.home.components.containers.folder.OpenedFolderOverlayUtils
 import dev.mnascimentos.aureole.feature.home.components.containers.folder.OpenedFolderPlacementLayout
 import dev.mnascimentos.aureole.feature.home.components.containers.folder.OpenedFolderPopup
 import dev.mnascimentos.aureole.feature.home.components.containers.folder.extensions.loadFolderWidgetThumbs
 import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.ContainerFolderBottomSheetParams
 import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.FolderPopupActions
+import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.FolderSheetActions
+import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.FolderSheetParams
+import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.FolderSheetTab
 import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.FolderViewIntent
 import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.FolderWidgetRowParams
+import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.NEW_FOLDER_DRAFT_ID
 import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.OpenedFolderOverlayParams
 import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.OpenedFolderPopupConfig
 import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.canHoldWidgets
+import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.folderSheetTabFor
+import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.newFolderOpensExpanded
 import dev.mnascimentos.aureole.feature.home.components.quickbutton.HomeScreenQuickButtonOverlays
 import dev.mnascimentos.aureole.feature.home.components.widgets.EditWidgetGroupScreen
 import dev.mnascimentos.aureole.feature.home.components.widgets.model.EditWidgetGroupActions
@@ -149,14 +153,43 @@ private fun WidgetStackOverlay(
     }
 }
 
+/**
+ * The folder sheet creating a folder: "Create" saves it with its name, look, apps and the widgets picked meanwhile
+ * (only in a group, where a folder can have widgets); closing without it lets those widgets go.
+ */
 @Composable
 internal fun CreateFolderOverlay(
-    isVisible: Boolean,
-    onCloseFolder: () -> Unit,
-    onSubmit: (FolderDetails) -> Unit
+    uiState: MainUiState,
+    actions: HomeScreenActions
 ) {
-    if (isVisible) {
-        CreateFolderDialog(onDismiss = onCloseFolder, onSubmit = onSubmit, pickApps = true)
+    if (!uiState.isCreateFolderDialogVisible) return
+    val context = LocalContext.current
+    val widgetIds = uiState.newFolderWidgetIds
+    val thumbs = remember(widgetIds, context) { loadFolderWidgetThumbs(context, widgetIds) }
+    val widgetRow = if (uiState.targetPanelIdForFolder != null) {
+        FolderWidgetRowParams(
+            widgets = thumbs,
+            onAdd = { actions.onFolderIntent(FolderViewIntent.AddWidgetToFolder(NEW_FOLDER_DRAFT_ID)) },
+            onRemove = { id -> actions.onFolderIntent(FolderViewIntent.RemoveFolderWidget(NEW_FOLDER_DRAFT_ID, id)) }
+        )
+    } else {
+        null
+    }
+    ProvideHomeUiState(uiState) {
+        FolderSheet(
+            params = FolderSheetParams(
+                allApps = uiState.apps,
+                widgetRow = widgetRow,
+                isLeftHanded = uiState.isLeftHandedMode,
+                newFolderOpensExpanded = uiState.newFolderOpensExpanded()
+            ),
+            actions = FolderSheetActions(
+                onDismiss = { actions.onFolderIntent(FolderViewIntent.CloseFolder) },
+                onSave = { details, apps ->
+                    actions.onFolderIntent(FolderViewIntent.SubmitFolderName(details, apps, widgetIds))
+                }
+            )
+        )
     }
 }
 
@@ -236,7 +269,6 @@ private fun OpenedFolderOverlayContent(
                         onAppClick = { app -> actions.onFolderIntent(FolderViewIntent.LaunchApp(app.packageName)) },
                         onAddApps = { actions.onFolderIntent(FolderViewIntent.AddAppToFolder(folderToDisplay.id)) }
                     ),
-                    isGridFolderEnabled = isGridFolderEnabled,
                     appWidgetHost = params.appWidgetHost
                 ),
                 modifier = popupPadding
@@ -280,57 +312,57 @@ private fun OpenedFolderBackgroundBox(
     }
 }
 
+/**
+ * The folder sheet editing the open folder, from its menu ("Edit folder items" opens on Apps, "Edit folder" on Look),
+ * the app menu or the "+" of the open folder. Closing saves what changed; the widgets are written as they are picked
+ * or taken out.
+ */
 @Composable
-internal fun AddAppToFolderOverlay(
+internal fun EditFolderOverlay(
     uiState: MainUiState,
     actions: HomeScreenActions
 ) {
-    if (uiState.isAddAppToFolderDialogVisible && uiState.activeFolder != null) {
-        val folder = uiState.activeFolder
-        val context = LocalContext.current
-        val thumbs = remember(folder.widgetIds, context) { loadFolderWidgetThumbs(context, folder.widgetIds) }
-        val widgetRow = if (folder.canHoldWidgets) {
-            FolderWidgetRowParams(
-                widgets = thumbs,
-                onAdd = { actions.onFolderIntent(FolderViewIntent.AddWidgetToFolder(folder.id)) },
-                onRemove = { id -> actions.onFolderIntent(FolderViewIntent.RemoveFolderWidget(folder.id, id)) }
-            )
-        } else {
-            null
-        }
-        ProvideHomeUiState(uiState) {
-            FolderAppPickerDialog(
-                folder = folder,
-                allApps = uiState.apps,
-                widgetRow = widgetRow,
-                onDismiss = { actions.onSetAddAppToFolderDialogVisible(false) },
-                onSave = { selectedPackages ->
-                    actions.onFolderIntent(
-                        FolderViewIntent.SaveFolderApps(
-                            uiState.activeFolder.id,
-                            selectedPackages
-                        )
-                    )
-                }
-            )
-        }
-    }
-}
-
-@Composable
-internal fun RenameFolderOverlay(
-    uiState: MainUiState,
-    actions: HomeScreenActions
-) {
-    if (uiState.isRenameFolderDialogVisible && uiState.activeFolder != null) {
-        EditFolderDialog(
-            folder = uiState.activeFolder,
-            onDismiss = { actions.onSetRenameFolderDialogVisible(false) },
-            onSave = { details ->
-                actions.onFolderIntent(FolderViewIntent.RenameFolder(uiState.activeFolder.id, details))
-            },
-            onDelete = { actions.onFolderIntent(FolderViewIntent.DeleteFolder(uiState.activeFolder.id)) }
+    val folder = uiState.activeFolder
+    if (folder == null || !(uiState.isAddAppToFolderDialogVisible || uiState.isRenameFolderDialogVisible)) return
+    val context = LocalContext.current
+    val thumbs = remember(folder.widgetIds, context) { loadFolderWidgetThumbs(context, folder.widgetIds) }
+    val widgetRow = if (folder.canHoldWidgets) {
+        FolderWidgetRowParams(
+            widgets = thumbs,
+            onAdd = { actions.onFolderIntent(FolderViewIntent.AddWidgetToFolder(folder.id)) },
+            onRemove = { id -> actions.onFolderIntent(FolderViewIntent.RemoveFolderWidget(folder.id, id)) }
         )
+    } else {
+        null
+    }
+    val initialTab = folderSheetTabFor(
+        isEditingLook = uiState.isRenameFolderDialogVisible,
+        isEditingItems = uiState.isAddAppToFolderDialogVisible
+    )
+    ProvideHomeUiState(uiState) {
+        key(folder.id) {
+            FolderSheet(
+                params = FolderSheetParams(
+                    allApps = uiState.apps,
+                    folder = folder,
+                    initialTab = initialTab,
+                    widgetRow = widgetRow,
+                    isLeftHanded = uiState.isLeftHandedMode,
+                    // "Edit folder items" opens with the tray of the folder's apps open, to reorder or take out.
+                    isTrayInitiallyOpen = initialTab == FolderSheetTab.APPS
+                ),
+                actions = FolderSheetActions(
+                    onDismiss = {
+                        actions.onSetAddAppToFolderDialogVisible(false)
+                        actions.onSetRenameFolderDialogVisible(false)
+                    },
+                    onSave = { details, apps ->
+                        actions.onFolderIntent(FolderViewIntent.SaveFolder(folder.id, details, apps))
+                    },
+                    onDelete = { actions.onFolderIntent(FolderViewIntent.DeleteFolder(folder.id)) }
+                )
+            )
+        }
     }
 }
 
@@ -338,6 +370,20 @@ internal fun RenameFolderOverlay(
 @Composable
 private fun CreateFolderOverlayPreview() {
     AureoleLauncherTheme {
-        CreateFolderOverlay(isVisible = true, onCloseFolder = {}, onSubmit = {})
+        CreateFolderOverlay(
+            uiState = MainUiState(isCreateFolderDialogVisible = true),
+            actions = HomeScreenActions(
+                onWidgetRowHeightChanged = {},
+                onAppClick = {},
+                onExpandNotificationShade = {},
+                onFolderIntent = {},
+                onSetAddAppToFolderDialogVisible = {},
+                onSetRenameFolderDialogVisible = {},
+                onSearchQueryChanged = {},
+                onSettingsClick = {},
+                onAllAppsDrawerClose = {},
+                onAllAppsDrawerOpen = {}
+            )
+        )
     }
 }

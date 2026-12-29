@@ -31,7 +31,8 @@ Caminhos relativos a `app/src/main/java/dev/mnascimentos/aureole/` (`M/`). Não 
 | 4→5 | `containers` ganha `background_color_ref`, `item_color_ref` (`ThemeColorRef` JSON, nulo = "Nenhuma") e `item_spacing` (padrão 'NORMAL', `ContainerItemSpacing`); o switch antigo vira cor por `migratedContainerColors` (`core/data/model/ContainerColors.kt`: `CONTAINER_BACKGROUND_THEME_REF` = SURFACE, `CONTAINER_ITEM_THEME_REF` = VARIANT). `is_background_enabled` segue gravado = fundo não nulo |
 | 5→6 | `containers` ganha `background_fill` (padrão 'LAUNCHER') |
 | 6→7 | `containers` ganha `item_fill` (padrão 'LAUNCHER') |
-| 7→8 | `folders` ganha `widget_ids` (padrão ''): host ids dos widgets da pasta, em ordem, separados por vírgula (`encodeWidgetIds`/`parseWidgetIds` em `core/data/model/FolderWidgetIds.kt`; `AppFolder.widgetIds`). Gravado à parte (`FolderDao.updateFolderWidgets`); `ContainerRepository.saveContainer` mantém os gravados, então uma cópia antiga da pasta não os apaga |
+| 7→8 | `folders` ganha `widget_ids` (padrão ''): host ids dos widgets da pasta, em ordem, separados por vírgula (`encodeWidgetIds`/`parseWidgetIds` em `core/data/model/FolderWidgetIds.kt`; `AppFolder.widgetIds`). Gravado à parte (`FolderDao.updateFolderLayout` com `FolderLayoutUpdate`); `ContainerRepository.saveContainer` mantém os gravados, então uma cópia antiga da pasta não os apaga |
+| 8→9 | `folders` ganha `opens_expanded` (padrão 1, `AppFolder.opensExpanded`): como a pasta abre (Expanded = popup grande no centro, Popup = lista ao lado), separado de `display_as_grid` (só o visual fechado). Migra de `display_as_grid OR containers.is_grid_folder_enabled` do grupo; o popup lê só a pasta |
 - Sem 1→2: versões abaixo de 2 caem em `fallbackToDestructiveMigration(dropAllTables = true)`.
 
 ## Preferências (constantes `KEY_*` no `companion object` de cada repositório)

@@ -39,13 +39,12 @@ import dev.mnascimentos.aureole.composable.dialogs.model.effectiveEmoji
 import dev.mnascimentos.aureole.composable.dialogs.model.effectiveIcon
 import dev.mnascimentos.aureole.composable.dialogs.model.folderEmojiChoices
 import dev.mnascimentos.aureole.composable.dialogs.model.folderIconSuggestions
-import dev.mnascimentos.aureole.composable.dialogs.model.folderIconTypeAt
-import dev.mnascimentos.aureole.composable.dialogs.model.folderIconTypeIndex
 import dev.mnascimentos.aureole.composable.dialogs.model.isFolderIconMarked
+import dev.mnascimentos.aureole.composable.dialogs.model.lookIndex
+import dev.mnascimentos.aureole.composable.dialogs.model.withLookAt
 import dev.mnascimentos.aureole.composable.icons.AureoleIconCatalogGrid
 import dev.mnascimentos.aureole.composable.menu.AureoleMenuEntries
 import dev.mnascimentos.aureole.composable.menu.AureoleMenuRow
-import dev.mnascimentos.aureole.composable.menu.AureoleMenuSectionLabel
 import dev.mnascimentos.aureole.composable.menu.model.MenuEntry
 import dev.mnascimentos.aureole.composable.menu.model.MenuRowParams
 import dev.mnascimentos.aureole.composable.sheets.model.ComponentColorRole
@@ -61,8 +60,9 @@ import dev.mnascimentos.aureole.core.designsystem.theme.AureoleLauncherTheme
 import dev.mnascimentos.aureole.core.designsystem.utils.AureolePreview
 
 /**
- * Body of the folder form, in a single scroll: what the folder shows
- * (Icon | Letter | Emoji) with its choices, the folder color and, when editing, "Delete folder" at the end.
+ * Body of the folder form (the Look tab), in a single scroll: what the folder shows closed (Apps | Icon | Letter |
+ * Emoji) with its choices, the folder color, how it opens (Expanded | Popup) and, when editing, "Delete folder" at
+ * the end, after the only divider of the tab.
  */
 @Composable
 internal fun FolderFormBody(state: FolderFormBodyState, actions: FolderFormBodyActions) {
@@ -75,23 +75,21 @@ internal fun FolderFormBody(state: FolderFormBodyState, actions: FolderFormBodyA
             .padding(bottom = AureoleDS.dimens.xSmall),
         verticalArrangement = Arrangement.spacedBy(AureoleDS.dimens.xSmall)
     ) {
-        FolderIconTypeControl(type = draft.iconType, onSelect = { update(draft.copy(iconType = it)) })
-        when (draft.iconType) {
-            FolderIconType.ICON -> FolderIconSuggestionsSection(
-                draft = draft,
-                onPick = { update(draft.copy(icon = it)) },
-                onOpenAllIcons = actions.onOpenAllIcons
-            )
-            FolderIconType.LETTER -> FolderLetterNote()
-            FolderIconType.EMOJI -> FolderEmojiSection(
-                draft = draft,
-                onPick = { update(draft.copy(emoji = it)) }
-            )
+        FolderLookControl(index = draft.lookIndex(), onSelect = { update(draft.withLookAt(it)) })
+        if (draft.displayAsGrid != true) {
+            when (draft.iconType) {
+                FolderIconType.ICON -> FolderIconSuggestionsSection(
+                    draft = draft,
+                    onPick = { update(draft.copy(icon = it)) },
+                    onOpenAllIcons = actions.onOpenAllIcons
+                )
+                FolderIconType.LETTER -> FolderLetterNote()
+                FolderIconType.EMOJI -> FolderEmojiSection(
+                    draft = draft,
+                    onPick = { update(draft.copy(emoji = it)) }
+                )
+            }
         }
-        FolderDisplayControl(
-            isGrid = draft.displayAsGrid ?: true,
-            onSelect = { update(draft.copy(displayAsGrid = it)) }
-        )
         AureoleColorField(
             params = ColorFieldParams(
                 title = stringResource(R.string.home_folder_color),
@@ -100,6 +98,10 @@ internal fun FolderFormBody(state: FolderFormBodyState, actions: FolderFormBodyA
                 role = ComponentColorRole.CARD,
                 onSelect = { update(draft.copy(color = it)) }
             )
+        )
+        FolderOpensControl(
+            opensExpanded = draft.opensExpanded,
+            onSelect = { update(draft.copy(opensExpanded = it)) }
         )
         actions.onDelete?.takeIf { state.showDelete }?.let { onDelete ->
             AureoleMenuEntries(
@@ -119,26 +121,31 @@ internal fun FolderFormBody(state: FolderFormBodyState, actions: FolderFormBodyA
     }
 }
 
+/** What the folder shows closed, in one segmented control: its apps' preview, its icon, its letter or an emoji. */
 @Composable
-private fun FolderIconTypeControl(type: FolderIconType, onSelect: (FolderIconType) -> Unit) {
+private fun FolderLookControl(index: Int, onSelect: (Int) -> Unit) {
     val description = stringResource(R.string.home_folder_type_label)
     AureoleSegmentedControl(
         options = listOf(
+            stringResource(R.string.home_folder_type_apps),
             stringResource(R.string.home_folder_type_icon),
             stringResource(R.string.home_folder_type_letter),
             stringResource(R.string.home_folder_type_emoji)
         ),
-        selectedIndex = folderIconTypeIndex(type),
-        onSelect = { onSelect(folderIconTypeAt(it)) },
+        selectedIndex = index,
+        onSelect = onSelect,
         modifier = Modifier.semantics { contentDescription = description }
     )
 }
 
-/** How the folder shows closed: a preview of its apps (it then opens as a grid) or its icon (a list). */
+/** How the folder opens: the big popup in the middle (Expanded) or the small list next to it (Popup). */
 @Composable
-private fun FolderDisplayControl(isGrid: Boolean, onSelect: (Boolean) -> Unit) {
-    val description = stringResource(R.string.home_folder_display_label)
-    Column(verticalArrangement = Arrangement.spacedBy(AureoleDS.dimens.xSmall)) {
+private fun FolderOpensControl(opensExpanded: Boolean, onSelect: (Boolean) -> Unit) {
+    val description = stringResource(R.string.home_folder_opens_label)
+    Column(
+        modifier = Modifier.padding(top = AureoleDS.dimens.xSmall),
+        verticalArrangement = Arrangement.spacedBy(AureoleDS.dimens.xSmall)
+    ) {
         AureoleText(
             text = description,
             color = AureoleDS.colors.onSurfaceMedium,
@@ -147,10 +154,10 @@ private fun FolderDisplayControl(isGrid: Boolean, onSelect: (Boolean) -> Unit) {
         )
         AureoleSegmentedControl(
             options = listOf(
-                stringResource(R.string.home_folder_display_preview),
-                stringResource(R.string.home_folder_display_icon)
+                stringResource(R.string.home_folder_opens_expanded),
+                stringResource(R.string.home_folder_opens_popup)
             ),
-            selectedIndex = if (isGrid) 0 else 1,
+            selectedIndex = if (opensExpanded) 0 else 1,
             onSelect = { onSelect(it == 0) },
             modifier = Modifier.semantics { contentDescription = description }
         )
@@ -164,21 +171,13 @@ private fun FolderIconSuggestionsSection(
     onOpenAllIcons: () -> Unit
 ) {
     val marked = draft.effectiveIcon()
-    val name = draft.name.trim()
-    AureoleMenuSectionLabel(
-        text = if (name.isEmpty()) {
-            stringResource(R.string.home_folder_suggested)
-        } else {
-            stringResource(R.string.home_folder_suggested_for, name)
-        }
-    )
     Row(horizontalArrangement = Arrangement.spacedBy(AureoleDS.dimens.xSmall)) {
         folderIconSuggestions(draft.name, draft.icon).forEach { key ->
             FolderChoiceTile(isSelected = isFolderIconMarked(key, marked), onClick = { onPick(key) }) { tint ->
                 FolderIconRegistry.RenderIcon(
                     name = key,
                     tint = tint,
-                    modifier = Modifier.size(AureoleDS.dimens.iconLarge)
+                    modifier = Modifier.size(AureoleDS.dimens.iconMedium)
                 )
             }
         }

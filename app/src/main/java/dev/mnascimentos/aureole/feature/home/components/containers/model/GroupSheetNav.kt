@@ -7,10 +7,12 @@ import dev.mnascimentos.aureole.composable.dialogs.model.FolderFormDraft
 import dev.mnascimentos.aureole.composable.dialogs.model.FolderFormMode
 import dev.mnascimentos.aureole.composable.dialogs.model.initialFolderDraft
 import dev.mnascimentos.aureole.core.data.model.AppFolder
+import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.FolderSheetTab
 
 /**
- * Where the group sheet is: the [tab] and, in its place, the [page] open; and while a folder is
- * edited in place, the form's draft (the typed name stays as typed; the group gets the resolved one).
+ * Where the group sheet is: the [tab] and, in its place, the [page] open; and while a folder is made ("New folder")
+ * or edited in place, its draft (the typed name stays as typed; the group gets the resolved one), the tab of the
+ * folder (Apps | Look) and whether Look shows the grid of every icon.
  */
 class GroupSheetNav(initialTab: GroupTab = GroupTab.ITEMS) {
     var tab: GroupTab by mutableStateOf(initialTab)
@@ -20,33 +22,43 @@ class GroupSheetNav(initialTab: GroupTab = GroupTab.ITEMS) {
     var folderDraft: FolderFormDraft by mutableStateOf(FolderFormDraft(name = ""))
         private set
     var folderMode: FolderFormMode by mutableStateOf(FolderFormMode.FORM)
-
-    /** What "New folder" has so far: the name typed and the apps picked, in order. */
-    var newFolder: NewFolderDraft by mutableStateOf(NewFolderDraft())
+    var folderTab: FolderSheetTab by mutableStateOf(FolderSheetTab.APPS)
 
     /** True while a page covers the tabs. */
     val isOnPage: Boolean
         get() = page != GroupSheetPage.Tabs
+
+    /** True on the pages of a folder (new or edited), which share the folder's name line and tabs. */
+    val isOnFolderPage: Boolean
+        get() = page == GroupSheetPage.NewFolder || page is GroupSheetPage.FolderEditor
 
     fun selectTab(target: GroupTab) {
         tab = target
         page = GroupSheetPage.Tabs
     }
 
-    fun open(target: GroupSheetPage) {
-        if (target == GroupSheetPage.NewFolder) newFolder = NewFolderDraft()
+    /** Opens [target]; a new folder starts with the group's look and opening ([isGroupGridFolder]). */
+    fun open(target: GroupSheetPage, isGroupGridFolder: Boolean = true) {
+        if (target == GroupSheetPage.NewFolder) {
+            startFolder(initialFolderDraft(null, isGroupGridFolder).copy(displayAsGrid = isGroupGridFolder))
+        }
         page = target
     }
 
-    /** Opens the folder form of [folder] in place of the tabs. */
+    /** Opens the folder sheet of [folder] in place of the tabs, on its apps. */
     fun openFolder(folder: AppFolder) {
-        folderDraft = initialFolderDraft(folder)
-        folderMode = FolderFormMode.FORM
+        startFolder(initialFolderDraft(folder))
         page = GroupSheetPage.FolderEditor(folder.id)
     }
 
     fun editFolderDraft(draft: FolderFormDraft) {
         folderDraft = draft
+    }
+
+    /** Picks the folder's tab; Look always opens on its form. */
+    fun selectFolderTab(target: FolderSheetTab) {
+        folderTab = target
+        folderMode = FolderFormMode.FORM
     }
 
     /**
@@ -56,7 +68,7 @@ class GroupSheetNav(initialTab: GroupTab = GroupTab.ITEMS) {
     fun back(): Boolean {
         val current = page
         return when {
-            current is GroupSheetPage.FolderEditor && folderMode == FolderFormMode.ALL_ICONS -> {
+            isOnFolderPage && folderMode == FolderFormMode.ALL_ICONS -> {
                 folderMode = FolderFormMode.FORM
                 true
             }
@@ -67,7 +79,10 @@ class GroupSheetNav(initialTab: GroupTab = GroupTab.ITEMS) {
             else -> false
         }
     }
-}
 
-/** The folder being made in "New folder": its [name] (blank takes the default) and the [apps] picked. */
-data class NewFolderDraft(val name: String = "", val apps: List<String> = emptyList())
+    private fun startFolder(draft: FolderFormDraft) {
+        folderDraft = draft
+        folderMode = FolderFormMode.FORM
+        folderTab = FolderSheetTab.APPS
+    }
+}

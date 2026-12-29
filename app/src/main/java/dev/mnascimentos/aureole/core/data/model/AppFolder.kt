@@ -20,4 +20,6 @@ data class AppFolder(
     val color: ThemeColorRef? = null,
     /** App widgets shown on top of the apps when the folder opens, in carousel order (host ids). */
     val widgetIds: List<Int> = emptyList(),
+    /** Opens as the big popup in the middle of the screen (true) or as the small list next to the folder (false). */
+    val opensExpanded: Boolean = true,
 )

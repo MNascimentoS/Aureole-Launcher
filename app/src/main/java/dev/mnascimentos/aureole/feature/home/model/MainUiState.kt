@@ -37,6 +37,8 @@ data class MainUiState(
     val targetWidgetFolderId: String? = null,
     /** Host ids no folder uses anymore, waiting for the widget host to delete them. */
     val widgetIdsToRelease: List<Int> = emptyList(),
+    /** Widgets picked for the folder still being created; they go into it on "Create", or are let go. */
+    val newFolderWidgetIds: List<Int> = emptyList(),
 
     // Settings
     val isLeftHandedMode: Boolean = false,

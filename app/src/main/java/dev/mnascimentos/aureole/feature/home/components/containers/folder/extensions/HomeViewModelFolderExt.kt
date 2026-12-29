@@ -6,7 +6,10 @@ import dev.mnascimentos.aureole.core.designsystem.model.TextResource
 import dev.mnascimentos.aureole.feature.home.HomeViewModel
 import dev.mnascimentos.aureole.feature.home.components.containers.folder.OpenedFolderOverlayUtils
 import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.FolderViewIntent
+import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.NEW_FOLDER_DRAFT_ID
+import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.discardingNewFolderWidgets
 import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.pickingWidgetFor
+import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.withoutNewFolderWidget
 import dev.mnascimentos.aureole.feature.home.extensions.showUndo
 import kotlinx.coroutines.launch
 
@@ -26,7 +29,7 @@ internal suspend fun HomeViewModel.handleFolderIntent(intent: FolderViewIntent) 
                 )
             }
         }
-        is FolderViewIntent.SubmitFolderName -> createNewFolder(intent.details, intent.pickApps)
+        is FolderViewIntent.SubmitFolderName -> createNewFolder(intent)
         is FolderViewIntent.OpenFolder -> openFolder(intent)
         is FolderViewIntent.CloseFolder -> closeFolder()
         is FolderViewIntent.LaunchApp -> launchAppFromFolder(intent.packageName)
@@ -40,11 +43,14 @@ internal suspend fun HomeViewModel.handleFolderIntent(intent: FolderViewIntent) 
                 )
             }
         }
-        is FolderViewIntent.SaveFolderApps -> saveFolderApps(intent)
-        is FolderViewIntent.RenameFolder -> renameFolder(intent)
+        is FolderViewIntent.SaveFolder -> saveFolder(intent)
         is FolderViewIntent.DeleteFolder -> removeFolderWithUndo(intent.folderId)
         is FolderViewIntent.AddWidgetToFolder -> updateUiState { it.pickingWidgetFor(intent.folderId) }
-        is FolderViewIntent.RemoveFolderWidget -> removeWidgetFromFolder(intent.folderId, intent.widgetId)
+        is FolderViewIntent.RemoveFolderWidget -> if (intent.folderId == NEW_FOLDER_DRAFT_ID) {
+            updateUiState { it.withoutNewFolderWidget(intent.widgetId) }
+        } else {
+            removeWidgetFromFolder(intent.folderId, intent.widgetId)
+        }
     }
 }
 
@@ -62,7 +68,8 @@ private fun HomeViewModel.openFolder(intent: FolderViewIntent.OpenFolder) {
 
 private fun HomeViewModel.closeFolder() {
     updateUiState {
-        it.copy(
+        // A folder sheet closed without "Create" lets the widgets picked for it go.
+        it.discardingNewFolderWidgets().copy(
             openedFolderId = null,
             activeFolder = null,
             isAddAppToFolderDialogVisible = false,

@@ -9,7 +9,6 @@ import dev.mnascimentos.aureole.composable.LocalHomeUiState
 import dev.mnascimentos.aureole.core.designsystem.model.LocalLeftHanded
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleLauncherTheme
 import dev.mnascimentos.aureole.core.designsystem.utils.AureolePreview
-import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.FolderViewIntent
 import dev.mnascimentos.aureole.feature.home.model.HomeScreenActions
 import dev.mnascimentos.aureole.feature.home.model.LocalHomeActions
 import dev.mnascimentos.aureole.feature.home.model.MainUiState
@@ -23,10 +22,8 @@ fun HomeScreenFolderOverlays(
     val actions = LocalHomeActions.current
 
     CreateFolderOverlay(
-        isVisible = uiState.isCreateFolderDialogVisible,
-        onCloseFolder = { actions.onFolderIntent(FolderViewIntent.CloseFolder) },
-        // "Create and pick apps": the new folder opens with its app picker.
-        onSubmit = { details -> actions.onFolderIntent(FolderViewIntent.SubmitFolderName(details, pickApps = true)) }
+        uiState = uiState,
+        actions = actions
     )
 
     OpenedFolderOverlay(
@@ -36,12 +33,7 @@ fun HomeScreenFolderOverlays(
         appWidgetHost = appWidgetHost
     )
 
-    AddAppToFolderOverlay(
-        uiState = uiState,
-        actions = actions
-    )
-
-    RenameFolderOverlay(
+    EditFolderOverlay(
         uiState = uiState,
         actions = actions
     )

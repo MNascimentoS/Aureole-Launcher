@@ -126,7 +126,8 @@ internal class EditContainerState(
             panelId = panel.id,
             name = details.name,
             appPackageNames = apps,
-            displayAsGrid = isGridFolderEnabled
+            displayAsGrid = isGridFolderEnabled,
+            opensExpanded = isGridFolderEnabled
         ).withDetails(details)
         folders = folders + newFolder
         itemsList = itemsList + ContainerItemEntity(

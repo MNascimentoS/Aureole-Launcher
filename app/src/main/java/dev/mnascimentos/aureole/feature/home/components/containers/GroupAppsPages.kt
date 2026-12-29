@@ -5,9 +5,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -18,10 +16,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -31,10 +26,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import dev.mnascimentos.aureole.R
-import dev.mnascimentos.aureole.composable.LocalHomeUiState
 import dev.mnascimentos.aureole.composable.appitem.AureoleAppIcon
 import dev.mnascimentos.aureole.composable.appitem.model.AureoleAppIconParams
-import dev.mnascimentos.aureole.composable.dialogs.FolderNamePill
 import dev.mnascimentos.aureole.composable.search.AureoleSearchField
 import dev.mnascimentos.aureole.core.data.model.AppInfo
 import dev.mnascimentos.aureole.core.designsystem.components.AureoleText
@@ -43,10 +36,8 @@ import dev.mnascimentos.aureole.core.designsystem.icons.Check
 import dev.mnascimentos.aureole.core.designsystem.icons.Plus
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleDS
 import dev.mnascimentos.aureole.core.search.rankByQuery
-import dev.mnascimentos.aureole.feature.home.components.containers.folder.FolderAppPickerPanel
 import dev.mnascimentos.aureole.feature.home.components.containers.model.GroupAppListParams
 import dev.mnascimentos.aureole.feature.home.components.containers.model.GroupSheetMetrics
-import dev.mnascimentos.aureole.feature.home.components.containers.model.NewFolderDraft
 import dev.mnascimentos.aureole.feature.home.components.containers.model.appsMissingForFolder
 import dev.mnascimentos.aureole.feature.home.components.containers.model.canCreateFolder
 
@@ -57,30 +48,6 @@ import dev.mnascimentos.aureole.feature.home.components.containers.model.canCrea
 @Composable
 internal fun ColumnScope.GroupAddAppsPage(params: GroupAppListParams) {
     GroupAppList(params)
-}
-
-/**
- * "New folder": FOLDER NAME, then the folder's own app picker (grid with drag-to-mark and A-Z, tray of the
- * chosen apps in order, search). The button that creates it sits at the foot of the sheet ([GroupNewFolderFooter]);
- * [onAppsChange] gets the chosen packages as they change.
- */
-@Composable
-internal fun ColumnScope.GroupNewFolderPage(
-    draft: NewFolderDraft,
-    onNameChange: (String) -> Unit,
-    allApps: List<AppInfo>,
-    onAppsChange: (List<String>) -> Unit
-) {
-    val selected = remember { mutableStateListOf<String>().apply { addAll(draft.apps) } }
-    LaunchedEffect(Unit) { snapshotFlow { selected.toList() }.collect(onAppsChange) }
-    GroupSectionLabel(text = stringResource(R.string.home_container_group_folder_name_label))
-    FolderNamePill(value = draft.name, onValueChange = onNameChange, modifier = Modifier.fillMaxWidth())
-    Spacer(modifier = Modifier.height(AureoleDS.dimens.small))
-    FolderAppPickerPanel(
-        allApps = allApps,
-        selectedPackages = selected,
-        isLeftHandedMode = LocalHomeUiState.current.isLeftHandedMode
-    )
 }
 
 /**

@@ -30,7 +30,7 @@ import dev.mnascimentos.aureole.feature.home.model.LocalHomeActions
 import dev.mnascimentos.aureole.feature.home.model.MainUiState
 
 /**
- * The opened folder. Grid mode ([OpenedFolderPopupConfig.isGridFolderEnabled] or the folder's own flag) is a
+ * The opened folder. Expanded ([dev.mnascimentos.aureole.core.data.model.AppFolder.opensExpanded]) is a
  * centered popup with the apps; list mode is anchored near the folder by the caller. The folder's widgets, if any,
  * sit on top of the apps in both modes. Adding apps and
  * editing the folder live in the folder menu (long press on the folder), not here.
@@ -41,7 +41,7 @@ fun OpenedFolderPopup(
     modifier: Modifier = Modifier
 ) {
     val folder = config.folder
-    val isGridMode = config.isGridFolderEnabled || folder.displayAsGrid
+    val isGridMode = folder.opensExpanded
 
     val appsInFolder = remember(folder, config.allApps) {
         folder.appPackageNames.mapNotNull { pkgName ->

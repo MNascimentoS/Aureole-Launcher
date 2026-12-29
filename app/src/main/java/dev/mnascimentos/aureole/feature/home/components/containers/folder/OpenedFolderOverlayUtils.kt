@@ -40,8 +40,8 @@ internal object OpenedFolderOverlayUtils {
     fun folderAnchorTopPx(topYPx: Float, statusInsetPx: Float, fallbackPx: Float): Float =
         if (topYPx > 0f) topYPx - statusInsetPx else fallbackPx
 
-    /** A folder opens as a grid or as a list by its own choice, made in the folder form. */
-    fun isGridFolderMode(folder: AppFolder): Boolean = folder.displayAsGrid
+    /** A folder opens expanded (the big grid) or as a popup (the list) by its own choice, made in the folder sheet. */
+    fun isGridFolderMode(folder: AppFolder): Boolean = folder.opensExpanded
 
     /**
      * The folder [folderId] as it opens: just as it is saved, so one that shows its icon opens as a list every

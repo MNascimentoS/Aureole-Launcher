@@ -56,7 +56,6 @@ class FolderPickerScrubberTest {
                     Box(modifier = Modifier.fillMaxWidth().height(gridHeightDp.dp)) {
                         FolderAppPickerBrowseGrid(
                             params = FolderAppPickerBodyParams(
-                                folderName = "Media",
                                 searchQuery = "",
                                 gridApps = apps(letters),
                                 selectedPackages = mutableListOf(),

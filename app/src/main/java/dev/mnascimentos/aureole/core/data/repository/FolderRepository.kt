@@ -7,9 +7,11 @@ import com.google.gson.JsonSyntaxException
 import com.google.gson.reflect.TypeToken
 import dev.mnascimentos.aureole.core.data.db.AppDatabase
 import dev.mnascimentos.aureole.core.data.db.FolderDao
+import dev.mnascimentos.aureole.core.data.db.updateFolderLayout
 import dev.mnascimentos.aureole.core.data.model.AppFolder
 import dev.mnascimentos.aureole.core.data.model.FolderDetails
 import dev.mnascimentos.aureole.core.data.model.FolderDetailsUpdate
+import dev.mnascimentos.aureole.core.data.model.FolderLayoutUpdate
 import dev.mnascimentos.aureole.core.data.model.LegacyFolderJson
 import dev.mnascimentos.aureole.core.data.model.details
 import dev.mnascimentos.aureole.core.data.model.encodeWidgetIds
@@ -66,7 +68,12 @@ class FolderRepository(
 
     private suspend fun writeDetails(folderId: String, details: FolderDetails) {
         folderDao.updateFolderDetails(FolderDetailsUpdate.of(folderId, details))
-        details.displayAsGrid?.let { folderDao.updateFolderLayout(folderId, displayAsGrid = it, widgetIds = null) }
+        if (details.displayAsGrid != null || details.opensExpanded != null) {
+            folderDao.updateFolderLayout(
+                folderId,
+                FolderLayoutUpdate(displayAsGrid = details.displayAsGrid, opensExpanded = details.opensExpanded)
+            )
+        }
     }
 
     suspend fun updateFolderApps(folderId: String, packageNames: List<String>) = withContext(Dispatchers.IO) {
@@ -75,7 +82,7 @@ class FolderRepository(
 
     /** Saves the widgets of the folder, in carousel order. */
     suspend fun updateFolderWidgets(folderId: String, widgetIds: List<Int>) = withContext(Dispatchers.IO) {
-        folderDao.updateFolderLayout(folderId, displayAsGrid = null, widgetIds = encodeWidgetIds(widgetIds))
+        folderDao.updateFolderLayout(folderId, FolderLayoutUpdate(widgetIds = encodeWidgetIds(widgetIds)))
     }
 
     suspend fun deleteFolder(folderId: String) = withContext(Dispatchers.IO) {

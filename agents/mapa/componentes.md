@@ -52,7 +52,7 @@ Antes de criar um composable, procure aqui. Regras em `agents/aureole_components
 | GroupSheetPreview, GroupPositionGlyph, GroupPositionBadge | feature/home/components/containers/GroupSheetParts.kt, GroupPositionGlyph.kt (+ `model/GroupPreviewLayout.kt`) | Prévia do "Personalizar grupo": linha em retrato e coluna em paisagem (`groupPreviewOrientation`), qualquer que seja a posição salva, que encolhe inteira para caber e fica presa no topo; selo da posição salva; mini-figura de 3 quadrados (selo e segmento de Position) | state, homeSize / isUpright, square | Sheet do grupo |
 | AureoleCenteredOptionTile | composable/optiontile/AureoleOptionTile.kt (+ `model/OptionTileContent.kt`) | Tile de opção visual com amostra e rótulo centrados (`onClick` nulo = desligado); Layout e Format do relógio | Escolha visual |
 | AureoleIconCatalogGrid | composable/icons/AureoleIconCatalogGrid.kt | Catálogo de ícones | Escolher ícone |
-| AureoleSearchField | composable/search/AureoleSearchField.kt | Campo de busca | Busca em sheet |
+| AureoleSearchField, AureoleSearchPill | composable/search/AureoleSearchField.kt | Campo de busca (contorno) e a variante em pílula cheia de 48 dp, sem contorno (tela única da pasta) | Busca em sheet |
 | AureoleFloatingSearchBar | core/designsystem/components/AureoleFloatingSearchBar.kt | Busca flutuante | Busca principal |
 
 ## Dialogs
@@ -60,8 +60,9 @@ Antes de criar um composable, procure aqui. Regras em `agents/aureole_components
 |---|---|---|
 | AureoleDialog (2 overloads), AureoleDialogHeader | core/designsystem/components/AureoleDialog.kt | Dialog base |
 | AureoleConfirmDialog | composable/sheets/AureoleConfirmDialog.kt | Confirmar sim/não |
-| CreateFolderDialog, FolderFormDialog, FolderFormSheet | composable/dialogs/ | Criar/editar pasta (dialog e sheet) |
-| FolderFormGlyphCard, FolderNamePill, FolderGlyph, FolderBadge | composable/dialogs/FolderFormComponents.kt, FolderGlyph.kt | Peças de pasta |
+| FolderSheet | feature/home/components/containers/folder/FolderSheet.kt (+ `FolderSheetParts.kt`, `model/FolderSheetModels.kt`, `model/FolderSheetPicker.kt`) | Tela única de criar/editar pasta: linha do nome (48 dp), abas Apps / Look no topo; Apps = linha "Add widget", grade, pílula e busca; Look = `FolderFormContent`. Criar tem "Create" fixo; editar salva ao fechar. Home, menu da pasta, menu do app e Ajustes abrem esta sheet; no "Personalizar grupo" as páginas de pasta usam o mesmo topo (`FolderSheetHead`) |
+| FolderFormContent | composable/dialogs/FolderFormContent.kt (+ `FolderFormSections.kt`) | Aba Look da pasta: Icon / Letter / Emoji, sugeridos (sem rótulo), "All icons", como fica fechada, cor e "Delete folder" |
+| FolderNameRow, FolderNamePill, FolderGlyph, FolderBadge | composable/dialogs/FolderFormComponents.kt, FolderGlyph.kt | Peças de pasta |
 | FavoriteAppsDialog | composable/favorites/FavoriteAppsDialog.kt | Gerenciar favoritos |
 | UpdateAvailableDialog, UpdateDownloadedDialog | feature/home/components/overlays/InAppUpdateDialog.kt | Update in-app (só home) |
 | SecretBestScorePopup | feature/secretgame/components/SecretBestScorePopup.kt | Recorde do jogo (popup central, exceção registrada em `aureole_components.md` §6) |

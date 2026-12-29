@@ -4,21 +4,28 @@ import androidx.lifecycle.viewModelScope
 import dev.mnascimentos.aureole.R
 import dev.mnascimentos.aureole.core.designsystem.model.TextResource
 import dev.mnascimentos.aureole.feature.home.HomeViewModel
+import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.NEW_FOLDER_DRAFT_ID
 import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.releasingWidgets
 import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.widgetsReleased
+import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.withNewFolderWidget
 import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.withWidget
 import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.withoutWidget
 import dev.mnascimentos.aureole.feature.home.extensions.showUndo
 import kotlinx.coroutines.launch
 
 /**
- * Hands the widget just bound to the folder the picker was opened for (`targetWidgetFolderId`).
+ * Hands the widget just bound to the folder the picker was opened for (`targetWidgetFolderId`), or to the draft of
+ * the folder being created.
  * False when the picker was not opened for a folder, so the widget goes where it went before.
  */
 internal fun HomeViewModel.takeWidgetForFolder(widgetId: Int): Boolean {
     val folderId = uiState.value.targetWidgetFolderId ?: return false
     updateUiState { it.copy(targetWidgetFolderId = null) }
-    viewModelScope.launch { addWidgetToFolder(folderId, widgetId) }
+    if (folderId == NEW_FOLDER_DRAFT_ID) {
+        updateUiState { it.withNewFolderWidget(widgetId) }
+    } else {
+        viewModelScope.launch { addWidgetToFolder(folderId, widgetId) }
+    }
     return true
 }
 

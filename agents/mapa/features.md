@@ -42,9 +42,9 @@ Caminhos relativos a `app/src/main/java/dev/mnascimentos/aureole/` (`M/`). Só e
 | 1 | `WallpaperBackground` + `MainHomeLayout` | sempre | HomeScreen.kt (`HomeScreenBody`) |
 | 2 | `AppsDrawerOverlay` | `isAllAppsDrawerOpen` | components/overlays/HomeOverlays.kt |
 | 3 | `ScrubberOverlay` | scrubber ligado e teclado oculto | idem |
-| 4 | `CreateFolderDialog` | `isCreateFolderDialogVisible` | components/common/HomeScreenFolderOverlays.kt |
+| 4 | `FolderSheet` criando (`CreateFolderOverlay`; widgets do rascunho em `newFolderWidgetIds`) | `isCreateFolderDialogVisible` | components/common/HomeScreenFolderOverlays.kt |
 | 5 | `OpenedFolderPopup` | `activeFolder != null` e sem dialog de pasta aberto | idem |
-| 6 | `FolderAppPickerDialog`, `EditFolderDialog` | `isAddAppToFolderDialogVisible`, `isRenameFolderDialogVisible` | idem |
+| 6 | `FolderSheet` editando (`EditFolderOverlay`: aba Apps, ou Look só com `isRenameFolderDialogVisible`) | `isAddAppToFolderDialogVisible`, `isRenameFolderDialogVisible` | idem |
 | 7 | `AppItemBottomSheet` (container/pasta), `ContainerFolderBottomSheet`, `WidgetStackBottomSheet` | `activeContainerAppBottomSheet`, `activeFolderAppBottomSheet`, `activeContainerFolderBottomSheet`, `activeWidgetStackBottomSheet` | HomeScreenFolderOverlayComponents.kt |
 | 8 | `QuickButtonSettings/Appearance` e `ShortcutSelection` sheets | `showQuickButton*`, `showShortcutSelectionBottomSheet` | components/quickbutton/HomeScreenQuickButtonOverlays.kt |
 | 9 | `CustomizeBottomSheet`, `EditClockBottomSheet` | `showCustomizeBottomSheet` (deixa de contar como camada com `isCustomizeLeaving`, quando só o "Desfazer" fica), `showEditClockBottomSheet` | HomeScreen.kt (`HomeOverlaysDialogsAndErrors`) |

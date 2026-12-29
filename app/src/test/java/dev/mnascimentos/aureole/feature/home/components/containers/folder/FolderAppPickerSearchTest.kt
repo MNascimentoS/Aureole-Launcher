@@ -4,6 +4,7 @@ import android.content.ComponentName
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -14,6 +15,8 @@ import dev.mnascimentos.aureole.composable.ProvideHomeUiState
 import dev.mnascimentos.aureole.core.data.model.AppFolder
 import dev.mnascimentos.aureole.core.data.model.AppInfo
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleLauncherTheme
+import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.FolderSheetActions
+import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.FolderSheetParams
 import dev.mnascimentos.aureole.feature.home.model.MainUiState
 import dev.mnascimentos.aureole.testing.closeOverlayWithBack
 import org.junit.Assert.assertEquals
@@ -47,19 +50,24 @@ class FolderAppPickerSearchTest {
         composeTestRule.setContent {
             ProvideHomeUiState(MainUiState(isLeftHandedMode = isLeftHanded)) {
                 AureoleLauncherTheme {
-                    FolderAppPickerDialog(
-                        folder = AppFolder(id = "f", name = "Media", appPackageNames = selected),
-                        allApps = listOf(gallery, camera, camcorder),
-                        onDismiss = {},
-                        onSave = onSave
+                    FolderSheet(
+                        params = FolderSheetParams(
+                            allApps = listOf(gallery, camera, camcorder),
+                            folder = AppFolder(id = "f", name = "Media", appPackageNames = selected),
+                            isLeftHanded = isLeftHanded
+                        ),
+                        actions = FolderSheetActions(onDismiss = {}, onSave = { _, apps -> onSave(apps) })
                     )
                 }
             }
         }
     }
 
+    /** The search field: the last text field (the name of the folder is the first). */
+    private fun searchField() = composeTestRule.onAllNodes(hasSetTextAction()).onLast()
+
     private fun search(text: String) {
-        composeTestRule.onNode(hasSetTextAction()).performTextInput(text)
+        searchField().performTextInput(text)
         composeTestRule.mainClock.advanceTimeBy(1000L)
         composeTestRule.waitForIdle()
     }
@@ -81,7 +89,7 @@ class FolderAppPickerSearchTest {
         setPicker(emptyList(), onSave = { saved = it })
         search("cam")
 
-        composeTestRule.onNode(hasSetTextAction()).performImeAction()
+        searchField().performImeAction()
         composeTestRule.waitForIdle()
         composeTestRule.closeOverlayWithBack()
 
@@ -94,7 +102,7 @@ class FolderAppPickerSearchTest {
         setPicker(listOf("com.camcorder"), onSave = { saved = it })
         search("cam")
 
-        composeTestRule.onNode(hasSetTextAction()).performImeAction()
+        searchField().performImeAction()
         composeTestRule.waitForIdle()
         composeTestRule.closeOverlayWithBack()
 
@@ -106,8 +114,8 @@ class FolderAppPickerSearchTest {
         var saved = emptyList<String>()
         setPicker(emptyList(), onSave = { saved = it })
 
-        composeTestRule.onNode(hasSetTextAction()).performTextInput("gal")
-        composeTestRule.onNode(hasSetTextAction()).performImeAction()
+        searchField().performTextInput("gal")
+        searchField().performImeAction()
         composeTestRule.waitForIdle()
         composeTestRule.closeOverlayWithBack()
 
@@ -120,7 +128,7 @@ class FolderAppPickerSearchTest {
         setPicker(listOf("com.gallery"), onSave = { saved = it })
         search("zzz")
 
-        composeTestRule.onNode(hasSetTextAction()).performImeAction()
+        searchField().performImeAction()
         composeTestRule.waitForIdle()
         composeTestRule.closeOverlayWithBack()
 
@@ -144,7 +152,7 @@ class FolderAppPickerSearchTest {
     fun `left handed mode renders the sheet with no save button`() {
         setPicker(listOf("com.gallery"), onSave = {}, isLeftHanded = true)
 
-        composeTestRule.onNodeWithText("Apps in Folder: Media").assertExists()
+        composeTestRule.onNodeWithText("Edit folder").assertExists()
         composeTestRule.onNodeWithText("Save 1 app").assertDoesNotExist()
     }
 }

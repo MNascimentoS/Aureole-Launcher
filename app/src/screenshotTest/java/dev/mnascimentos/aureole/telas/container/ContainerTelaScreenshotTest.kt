@@ -23,8 +23,6 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import com.android.tools.screenshot.PreviewTest
-import dev.mnascimentos.aureole.composable.dialogs.FolderFormSheet
-import dev.mnascimentos.aureole.composable.dialogs.model.FolderFormParams
 import dev.mnascimentos.aureole.core.data.model.AppFolder
 import dev.mnascimentos.aureole.core.data.model.AppInfo
 import dev.mnascimentos.aureole.core.data.model.ContainerItemEntity
@@ -38,11 +36,12 @@ import dev.mnascimentos.aureole.core.designsystem.palette.ThemeColorRole
 import dev.mnascimentos.aureole.core.designsystem.utils.AureoleLandscapePreview
 import dev.mnascimentos.aureole.core.designsystem.utils.AureolePreview
 import dev.mnascimentos.aureole.feature.home.components.containers.EditContainerScreen
-import dev.mnascimentos.aureole.feature.home.components.containers.folder.FolderAppPickerDialogBody
+import dev.mnascimentos.aureole.feature.home.components.containers.folder.FolderSheet
 import dev.mnascimentos.aureole.feature.home.components.containers.folder.OpenedFolderPlacementLayout
 import dev.mnascimentos.aureole.feature.home.components.containers.folder.OpenedFolderPopup
-import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.FolderAppPickerBodyParams
-import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.FolderAppPickerCallbacks
+import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.FolderSheetActions
+import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.FolderSheetParams
+import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.FolderSheetTab
 import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.FolderPopupActions
 import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.FolderWidgetRowParams
 import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.FolderWidgetThumb
@@ -343,19 +342,19 @@ private val SAMPLE_FOLDER = AppFolder(
     color = ThemeColorRef.Role(ThemeColorRole.OUTLINE)
 )
 
+/** A aba Aparência da tela única da pasta: criando ([folder] nulo, com "Criar") ou editando. */
 @Composable
 private fun FolderFormCase(folder: AppFolder?) = HomeBehindCase(MainUiState()) {
-    FolderFormSheet(
-        params = FolderFormParams(folder = folder, onDelete = if (folder != null) ({}) else null),
-        onDismiss = {},
-        onSave = {}
+    FolderSheet(
+        params = FolderSheetParams(allApps = GRID_APPS, folder = folder, initialTab = FolderSheetTab.LOOK),
+        actions = FolderSheetActions(onDismiss = {}, onSave = { _, _ -> }, onDelete = {})
     )
 }
 
 /**
  * Formulário de pasta, criar.
  *
- * Pasta nova: nome vazio sob o tile, segmento Ícone com as sugestões, "Criar e escolher apps".
+ * Pasta nova, aba Aparência: nome vazio na linha do topo, segmento Ícone com as sugestões, "Criar" fixo.
  *
  * @en Folder form, create
  */
@@ -368,7 +367,7 @@ private fun PastaCriarScreenshotTest() = FolderFormCase(folder = null)
 /**
  * Formulário de pasta, editar.
  *
- * Editar pasta: cor própria, ícone salvo marcado, "Excluir pasta" no fim, sem botões.
+ * Editar pasta, aba Aparência: cor própria, ícone salvo marcado, "Excluir pasta" no fim, sem botões.
  *
  * @en Folder form, edit
  */
@@ -399,23 +398,21 @@ private fun PickerGridCase(
     markedLabels: List<String> = MARKED_LABELS,
     isTrayOpen: Boolean = false
 ) {
-    val selectedApps = GRID_APPS.filter { it.label in markedLabels }
-    val selected = remember { mutableStateListOf<String>().apply { addAll(selectedApps.map { it.packageName }) } }
+    val folder = AppFolder(
+        id = "media",
+        name = "Media",
+        appPackageNames = GRID_APPS.filter { it.label in markedLabels }.map { it.packageName }
+    )
     HomeBehindCase(MainUiState(isLeftHandedMode = isLeftHanded)) {
-        FolderAppPickerDialogBody(
-            params = FolderAppPickerBodyParams(
-                folderName = "Media",
-                searchQuery = "",
-                gridApps = sortedForPickerGrid(GRID_APPS) { it.label },
-                selectedPackages = selected,
-                trayApps = selectedApps,
-                isLeftHandedMode = isLeftHanded,
+        FolderSheet(
+            params = FolderSheetParams(
+                allApps = GRID_APPS,
+                folder = folder,
                 widgetRow = FolderWidgetRowParams(widgets = widgets, onAdd = {}, onRemove = {}),
+                isLeftHanded = isLeftHanded,
                 isTrayInitiallyOpen = isTrayOpen
             ),
-            onSearchQueryChange = {},
-            onSearch = {},
-            callbacks = FolderAppPickerCallbacks(onDismiss = {}, onSave = {})
+            actions = FolderSheetActions(onDismiss = {}, onSave = { _, _ -> })
         )
     }
 }
@@ -502,22 +499,15 @@ private fun PastaAppsBuscaScreenshotTest() {
     val camcorder = sampleApp("Camcorder", "com.camcorder", 0xFF2E7D32)
     val camera = sampleApp("Camera Pro", "com.pro", 0xFF1B65C0)
     val gallery = sampleApp("Gallery", "com.gallery", 0xFFC62828)
-    val selected = remember { mutableStateListOf(camera.packageName, gallery.packageName) }
+    val folder = AppFolder(id = "media", name = "Media", appPackageNames = listOf(camera.packageName, gallery.packageName))
     HomeBehindCase(MainUiState()) {
-        FolderAppPickerDialogBody(
-            params = FolderAppPickerBodyParams(
-                folderName = "Media",
-                searchQuery = "cam",
-                gridApps = listOf(camcorder),
-                selectedPackages = selected,
-                isSearching = true,
-                searchResults = listOf(camcorder, camera),
-                trayApps = listOf(camera, gallery),
-                isLeftHandedMode = false
+        FolderSheet(
+            params = FolderSheetParams(
+                allApps = listOf(camcorder, camera, gallery),
+                folder = folder,
+                initialSearch = "cam"
             ),
-            onSearchQueryChange = {},
-            onSearch = {},
-            callbacks = FolderAppPickerCallbacks(onDismiss = {}, onSave = {})
+            actions = FolderSheetActions(onDismiss = {}, onSave = { _, _ -> })
         )
     }
 }
