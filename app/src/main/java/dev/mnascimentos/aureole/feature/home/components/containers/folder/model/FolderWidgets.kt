@@ -42,4 +42,24 @@ fun MainUiState.releasingWidgets(ids: List<Int>): MainUiState =
 fun MainUiState.widgetsReleased(ids: List<Int>): MainUiState =
     copy(widgetIdsToRelease = widgetIdsToRelease - ids.toSet())
 
+/** The widget [widgetId] was picked for the folder still being created: it waits in its draft. */
+fun MainUiState.withNewFolderWidget(widgetId: Int): MainUiState =
+    if (widgetId in newFolderWidgetIds) this else copy(newFolderWidgetIds = newFolderWidgetIds + widgetId)
+
+/** The ✕ of a widget of the folder still being created: it leaves the draft and its host id goes at once. */
+fun MainUiState.withoutNewFolderWidget(widgetId: Int): MainUiState =
+    if (widgetId !in newFolderWidgetIds) {
+        this
+    } else {
+        copy(newFolderWidgetIds = newFolderWidgetIds - widgetId).releasingWidgets(listOf(widgetId))
+    }
+
+/** The folder being created now holds [widgetIds]: they leave the draft without being let go. */
+fun MainUiState.newFolderWidgetsTaken(widgetIds: List<Int>): MainUiState =
+    copy(newFolderWidgetIds = newFolderWidgetIds - widgetIds.toSet())
+
+/** The sheet that creates a folder closed without creating it: every widget of its draft is let go. */
+fun MainUiState.discardingNewFolderWidgets(): MainUiState =
+    releasingWidgets(newFolderWidgetIds).copy(newFolderWidgetIds = emptyList())
+
 private const val NO_PENDING_WIDGET = -1

@@ -25,7 +25,9 @@ data class LegacyFolderJson(
             iconPackage = iconPackage,
             icon = icon,
             appPackageNames = appPackageNames.orEmpty(),
-            displayAsGrid = displayAsGrid ?: false
+            displayAsGrid = displayAsGrid ?: false,
+            // Back then a folder opened as a grid only when it previewed its apps.
+            opensExpanded = displayAsGrid ?: false
         )
     }
 }

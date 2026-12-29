@@ -48,7 +48,6 @@ internal fun ColumnScope.FolderAppPickerPanel(
     val searchResults = remember(debouncedQuery, sortedApps) { searchFolderApps(sortedApps, debouncedQuery) }
     val trayApps = selectedTrayApps(selectedPackages, appMap)
     val params = FolderAppPickerBodyParams(
-        folderName = "",
         searchQuery = searchQuery,
         gridApps = gridApps,
         selectedPackages = selectedPackages,

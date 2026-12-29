@@ -20,6 +20,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
@@ -45,6 +46,7 @@ private const val GLASS_TINT_ALPHA = 0.72f
  * @param modifier The modifier to be applied to the layout.
  * @param cornerRadius The corner radius of the popup.
  * @param hazeState The haze state for the background blur effect.
+ * @param containerColor Opaque fill of the popup; null keeps the theme surface (glass when [hazeState] is set).
  * @param content The content of the popup.
  */
 @Composable
@@ -52,12 +54,13 @@ fun AureolePopupBox(
     modifier: Modifier = Modifier,
     cornerRadius: Dp = AureoleDS.dimens.radiusMedium,
     hazeState: HazeState? = null,
+    containerColor: Color? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    val surfaceColor = AureoleDS.colors.surface
+    val surfaceColor = containerColor ?: AureoleDS.colors.surface
 
     val shape = RoundedCornerShape(cornerRadius)
-    val surface = if (hazeState != null) {
+    val surface = if (hazeState != null && containerColor == null) {
         Modifier
             .glassSurface(
                 hazeState = hazeState,

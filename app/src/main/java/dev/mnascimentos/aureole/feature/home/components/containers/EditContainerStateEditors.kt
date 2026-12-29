@@ -28,9 +28,18 @@ internal fun EditContainerState.addQuickButton(model: QuickButtonModel = QuickBu
     return qbId
 }
 
-/** Writes the name and look chosen in the in-place folder editor to the folder [folderId]. */
-internal fun EditContainerState.updateFolder(folderId: String, details: FolderDetails) {
-    folders = folders.map { if (it.id == folderId) it.withDetails(details) else it }
+/**
+ * Writes the name and look chosen in the in-place folder sheet to the folder [folderId], and its [apps] in order
+ * when given.
+ */
+internal fun EditContainerState.updateFolder(folderId: String, details: FolderDetails, apps: List<String>? = null) {
+    folders = folders.map { folder ->
+        if (folder.id != folderId) {
+            folder
+        } else {
+            folder.withDetails(details).let { if (apps != null) it.copy(appPackageNames = apps) else it }
+        }
+    }
 }
 
 /**

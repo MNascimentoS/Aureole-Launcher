@@ -33,15 +33,15 @@ class FolderUtilsAndRegistryTest {
     }
 
     @Test
-    fun `when folder displayAsGrid is true, should return true for isGridFolderMode`() {
-        val folder = AppFolder(id = "1", name = "Test", displayAsGrid = true)
+    fun `when the folder opens expanded, should return true for isGridFolderMode`() {
+        val folder = AppFolder(id = "1", name = "Test", opensExpanded = true)
 
         assertTrue(OpenedFolderOverlayUtils.isGridFolderMode(folder))
     }
 
     @Test
-    fun `when the folder shows its icon, should open as a list even in a group that had the preview on`() {
-        val folder = AppFolder(id = "1", name = "Test", panelId = "p1", displayAsGrid = false)
+    fun `when the folder is set to Popup, should open as a list even when it previews its apps`() {
+        val folder = AppFolder(id = "1", name = "Test", panelId = "p1", displayAsGrid = true, opensExpanded = false)
 
         assertFalse(OpenedFolderOverlayUtils.isGridFolderMode(folder))
     }

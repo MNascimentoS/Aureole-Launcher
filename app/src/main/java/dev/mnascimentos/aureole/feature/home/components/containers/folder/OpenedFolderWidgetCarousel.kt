@@ -18,6 +18,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.rememberNestedScrollInteropConnection
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import dev.mnascimentos.aureole.composable.LocalHomeUiState
 import dev.mnascimentos.aureole.composable.widgets.WidgetPlaceholder
@@ -61,12 +62,13 @@ private fun providerHeightsDp(
 
 /**
  * The folder's widgets on top of its apps, one at a time at the tallest provider's height. With 2 or more widgets
- * it swipes sideways and shows the dots below; with one it stands still, without dots.
+ * it swipes sideways and shows the dots [dotsGap] below; with one it stands still, without dots.
  */
 @Composable
 fun OpenedFolderWidgetCarousel(
     params: OpenedFolderWidgetsParams,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    dotsGap: Dp = AureoleDS.dimens.medium
 ) {
     val pageCount = params.widgetIds.size
     val hasDots = showsFolderCarouselDots(pageCount)
@@ -101,8 +103,8 @@ fun OpenedFolderWidgetCarousel(
             }
         }
         if (hasDots) {
-            // The bar keeps 4 dp above its dots: they sit 16 dp below the widget.
-            Spacer(modifier = Modifier.height(AureoleDS.dimens.medium - AureoleDS.dimens.xxSmall))
+            // The bar keeps 4 dp above its dots: they sit [dotsGap] below the widget.
+            Spacer(modifier = Modifier.height(dotsGap - AureoleDS.dimens.xxSmall))
             WidgetPositionIndicatorBar(pageCount = pageCount, currentPage = pagerState.currentPage)
         }
     }

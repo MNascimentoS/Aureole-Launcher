@@ -75,7 +75,7 @@ internal fun ColumnScope.GroupItemsTab(params: GroupItemsTabParams) {
             title = stringResource(R.string.home_container_group_add_folder),
             line = stringResource(R.string.home_container_group_add_folder_line),
             icon = { m, c -> AureoleDS.icons.Folder(modifier = m, tint = c) },
-            onClick = { nav.open(GroupSheetPage.NewFolder) },
+            onClick = { nav.open(GroupSheetPage.NewFolder, isGroupGridFolder = state.isGridFolderEnabled) },
             modifier = Modifier.weight(1f)
         )
         GroupAddTile(

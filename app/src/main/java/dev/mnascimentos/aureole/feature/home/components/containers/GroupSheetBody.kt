@@ -63,12 +63,7 @@ internal fun ColumnScope.GroupSheetBody(params: GroupSheetBodyParams, isSliding:
                     onToggle = state::toggleApp
                 )
             )
-            GroupSheetPage.NewFolder -> GroupNewFolderPage(
-                draft = nav.newFolder,
-                onNameChange = { nav.newFolder = nav.newFolder.copy(name = it) },
-                allApps = params.allApps,
-                onAppsChange = { nav.newFolder = nav.newFolder.copy(apps = it) }
-            )
+            GroupSheetPage.NewFolder -> GroupFolderPage(nav, params.allApps, nav::editFolderDraft)
             GroupSheetPage.QuickButton -> GroupScrollingPage {
                 QuickButtonShortcutPickerContent(model = QuickButtonModel(), apps = params.allApps, onPick = { action ->
                     state.addQuickButton(action)
@@ -79,7 +74,7 @@ internal fun ColumnScope.GroupSheetBody(params: GroupSheetBodyParams, isSliding:
                 // Applied at once; the page stays open, and the system back returns to the Appearance tab.
                 state.setColor(page.target, picked)
             }
-            is GroupSheetPage.FolderEditor -> GroupFolderEditorPage(nav, state, page.folderId)
+            is GroupSheetPage.FolderEditor -> GroupFolderEditorPage(nav, state, page.folderId, params.allApps)
             is GroupSheetPage.QuickButtonEditor -> GroupQuickButtonEditorPage(state, page.quickButtonId)
         }
     }

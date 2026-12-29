@@ -7,8 +7,11 @@ import dev.mnascimentos.aureole.core.data.model.LauncherItemState
 import dev.mnascimentos.aureole.core.designsystem.model.TextResource
 import dev.mnascimentos.aureole.feature.home.HomeViewModel
 import dev.mnascimentos.aureole.feature.home.components.clock.extensions.hasItemOnAnyLayout
+import dev.mnascimentos.aureole.feature.home.components.containers.folder.extensions.releaseWidgets
+import dev.mnascimentos.aureole.feature.home.components.containers.model.DroppedContainers
 import dev.mnascimentos.aureole.feature.home.components.containers.model.GroupCloseOutcome
 import dev.mnascimentos.aureole.feature.home.components.containers.model.groupCloseOutcome
+import dev.mnascimentos.aureole.feature.home.components.containers.model.widgetIdsOfGroups
 import dev.mnascimentos.aureole.feature.home.components.containers.model.withEditContainerClosed
 import dev.mnascimentos.aureole.feature.home.components.containers.model.withEditContainerOpened
 import dev.mnascimentos.aureole.feature.home.components.onboarding.extensions.confirmContainerTaskOnSave
@@ -47,27 +50,25 @@ internal suspend fun HomeViewModel.ensureContainer(id: String): ContainerModel =
 /**
  * Erases the containers among [items] (items, folders and config) and returns what puts them back. A container
  * still on the other layout, or any removal during grid edit (which can be cancelled), is left alone. Same
- * immediate delete + snapshot undo as `dropFavoritesList`.
+ * immediate delete + snapshot undo as `dropFavoritesList`. The widgets of their folders are only listed: the
+ * caller lets them go once nothing can bring the groups back.
  */
-internal fun HomeViewModel.dropContainers(items: List<LauncherItemState>): () -> Unit {
+internal fun HomeViewModel.dropContainers(items: List<LauncherItemState>): DroppedContainers {
     val state = uiState.value
     val snapshots = if (state.isGridEditMode) {
         emptyList()
     } else {
         items.containerIds().filterNot { state.hasItemOnAnyLayout(it) }.mapNotNull { state.containers[it] }
     }
-    if (snapshots.isNotEmpty()) {
-        viewModelScope.launch {
-            snapshots.forEach { containerRepository.deleteContainer(it.id) }
-            refreshContainers()
-        }
+    if (snapshots.isEmpty()) return DroppedContainers()
+    viewModelScope.launch {
+        snapshots.forEach { containerRepository.deleteContainer(it.id) }
+        refreshContainers()
     }
-    return {
-        if (snapshots.isNotEmpty()) {
-            viewModelScope.launch {
-                snapshots.forEach { containerRepository.saveContainer(it) }
-                refreshContainers()
-            }
+    return DroppedContainers(widgetIds = state.widgetIdsOfGroups(snapshots.map { it.id })) {
+        viewModelScope.launch {
+            snapshots.forEach { containerRepository.saveContainer(it) }
+            refreshContainers()
         }
     }
 }
@@ -136,6 +137,7 @@ fun HomeViewModel.saveContainerModel(panel: ContainerModel) {
 
 /** Takes the group [panelId] off the grid and erases it (a new group closed empty, or the Undo of "added"). */
 private fun HomeViewModel.discardContainer(panelId: String) {
+    releaseWidgets(uiState.value.widgetIdsOfGroups(listOf(panelId)))
     deleteGridItem(panelId)
     viewModelScope.launch {
         containerRepository.deleteContainer(panelId)

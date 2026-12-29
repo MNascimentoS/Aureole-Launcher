@@ -5,6 +5,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import dev.mnascimentos.aureole.core.data.model.AppFolder
 import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.OpenedFolderWidgetMetrics
+import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.opensWithWidgetScreenMargin
 
 private val SIDE_PADDING_DP = 88.dp
 private val GRID_FOLDER_HORIZONTAL_PADDING = 24.dp
@@ -13,15 +14,15 @@ internal object OpenedFolderOverlayUtils {
 
     /**
      * Side padding of the opened folder: the list keeps off the other half of the screen, the grid off the edges.
-     * A folder with widgets ([hasWidgets]), grid or list, keeps the same small margin on both sides so the widget
-     * gets the width.
+     * A grid folder with widgets ([hasWidgets]) keeps the same small margin on both sides so the widget gets the
+     * width; a list folder with widgets keeps the list's own place.
      */
     fun Modifier.popupPadding(
         isGridFolderEnabled: Boolean,
         isLeftHandedMode: Boolean,
         hasWidgets: Boolean = false
     ): Modifier {
-        return if (hasWidgets) {
+        return if (opensWithWidgetScreenMargin(isGridFolderEnabled, hasWidgets)) {
             this.padding(horizontal = OpenedFolderWidgetMetrics.ScreenMargin)
         } else if (isGridFolderEnabled) {
             this.padding(horizontal = GRID_FOLDER_HORIZONTAL_PADDING)
@@ -40,8 +41,8 @@ internal object OpenedFolderOverlayUtils {
     fun folderAnchorTopPx(topYPx: Float, statusInsetPx: Float, fallbackPx: Float): Float =
         if (topYPx > 0f) topYPx - statusInsetPx else fallbackPx
 
-    /** A folder opens as a grid or as a list by its own choice, made in the folder form. */
-    fun isGridFolderMode(folder: AppFolder): Boolean = folder.displayAsGrid
+    /** A folder opens expanded (the big grid) or as a popup (the list) by its own choice, made in the folder sheet. */
+    fun isGridFolderMode(folder: AppFolder): Boolean = folder.opensExpanded
 
     /**
      * The folder [folderId] as it opens: just as it is saved, so one that shows its icon opens as a list every

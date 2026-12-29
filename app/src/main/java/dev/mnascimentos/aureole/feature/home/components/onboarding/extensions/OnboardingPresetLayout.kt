@@ -77,7 +77,8 @@ internal fun presetContainerModel(
                 panelId = id,
                 name = folder.name,
                 appPackageNames = folder.packageNames,
-                displayAsGrid = base.isGridFolderEnabled
+                displayAsGrid = base.isGridFolderEnabled,
+                opensExpanded = base.isGridFolderEnabled
             )
         },
         appPackageNames = plan.groupApps

@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
+import androidx.compose.foundation.lazy.grid.LazyGridScope
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
@@ -40,12 +41,15 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.LayoutDirection
 import dev.mnascimentos.aureole.composable.icons.model.ICON_GRID_COLUMNS
 import dev.mnascimentos.aureole.composable.icons.model.IconGridItem
+import dev.mnascimentos.aureole.composable.icons.model.IconGridSuggestions
 import dev.mnascimentos.aureole.composable.icons.model.chipScrollDelta
 import dev.mnascimentos.aureole.composable.icons.model.iconGridCategories
 import dev.mnascimentos.aureole.composable.icons.model.iconGridCategoryAt
+import dev.mnascimentos.aureole.composable.icons.model.iconGridHasSuggestions
 import dev.mnascimentos.aureole.composable.icons.model.iconGridHeaderIndex
 import dev.mnascimentos.aureole.composable.icons.model.iconGridItems
 import dev.mnascimentos.aureole.composable.icons.model.initialIconGridIndex
+import dev.mnascimentos.aureole.composable.icons.model.isHeader
 import dev.mnascimentos.aureole.composable.icons.model.isIconSelected
 import dev.mnascimentos.aureole.composable.mirror.LeftHandMirror
 import dev.mnascimentos.aureole.composable.sheets.edgeToEdgeRow
@@ -68,7 +72,8 @@ import kotlinx.coroutines.launch
  * one scrolls to its category, and scrolling the grid marks the chip of the category on screen and brings that chip
  * fully into view. The name of the category on screen stays pinned at the top of the grid while it scrolls (a
  * `LazyVerticalGrid` has no sticky headers, so it is an overlay). The icon [selectedKey] (old keys included) is
- * drawn filled and the grid opens on its category. Mirrored in the left-handed mode.
+ * drawn filled and the grid opens on its category. [suggested] icons, when given, come first as a category of their
+ * own (chip and header with their label), and the grid then opens on them. Mirrored in the left-handed mode.
  *
  * The grid scrolls by itself, so the parent must bound its height (for example `heightIn(max = ...)`) and must not
  * scroll vertically.
@@ -78,14 +83,20 @@ fun AureoleIconCatalogGrid(
     selectedKey: String?,
     onSelect: (String) -> Unit,
     modifier: Modifier = Modifier,
-    isLeftHanded: Boolean = LocalLeftHanded.current
+    isLeftHanded: Boolean = LocalLeftHanded.current,
+    suggested: IconGridSuggestions? = null
 ) {
-    val items = remember { iconGridItems() }
-    val categories = remember(items) { iconGridCategories(items) }
+    val items = remember(suggested?.keys) { iconGridItems(suggested = suggested?.keys.orEmpty()) }
+    val hasSuggestions = iconGridHasSuggestions(items)
+    // A null chip stands for the suggested group.
+    val categories: List<AureoleIconCategory?> = remember(items) {
+        (if (hasSuggestions) listOf(null) else emptyList<AureoleIconCategory?>()) + iconGridCategories(items)
+    }
     val gridState = rememberLazyGridState(initialFirstVisibleItemIndex = initialIconGridIndex(items, selectedKey))
     val active by remember(items) {
         derivedStateOf { iconGridCategoryAt(items, gridState.firstVisibleItemIndex) ?: categories.first() }
     }
+    val suggestedLabel = suggested?.label.orEmpty()
     val scope = rememberCoroutineScope()
     // The category names keep the reading direction, at the start like every section label.
     val readingDirection = LocalLayoutDirection.current
@@ -97,8 +108,10 @@ fun AureoleIconCatalogGrid(
             IconCategoryChips(
                 categories = categories,
                 active = active,
+                suggestedLabel = suggestedLabel,
                 onCategorySelected = { category ->
-                    scope.launch { gridState.animateScrollToItem(iconGridHeaderIndex(items, category)) }
+                    val index = category?.let { iconGridHeaderIndex(items, it) } ?: 0
+                    scope.launch { gridState.animateScrollToItem(index) }
                 }
             )
             Box(modifier = Modifier.fillMaxWidth().weight(1f, fill = false)) {
@@ -110,24 +123,10 @@ fun AureoleIconCatalogGrid(
                     verticalArrangement = Arrangement.spacedBy(AureoleDS.dimens.xSmall),
                     contentPadding = PaddingValues(bottom = AureoleDS.dimens.xSmall)
                 ) {
-                    items(
-                        items = items,
-                        key = { it.gridKey() },
-                        span = { GridItemSpan(if (it is IconGridItem.Header) maxLineSpan else 1) },
-                        contentType = { it::class }
-                    ) { item ->
-                        when (item) {
-                            is IconGridItem.Header -> CategoryHeader(item.category, readingDirection)
-                            is IconGridItem.Icon -> IconTile(
-                                entry = item.entry,
-                                isSelected = isIconSelected(item.entry, selectedKey),
-                                onClick = { onSelect(item.entry.key) }
-                            )
-                        }
-                    }
+                    iconCatalogCells(items, selectedKey, suggestedLabel, readingDirection, onSelect)
                 }
                 CategoryHeader(
-                    category = active,
+                    label = active?.let { stringResource(it.label) } ?: suggestedLabel,
                     readingDirection = readingDirection,
                     modifier = Modifier.align(Alignment.TopStart)
                 )
@@ -136,15 +135,45 @@ fun AureoleIconCatalogGrid(
     }
 }
 
+/** The cells of the grid: the names of the groups across the whole row, then their icons. */
+private fun LazyGridScope.iconCatalogCells(
+    items: List<IconGridItem>,
+    selectedKey: String?,
+    suggestedLabel: String,
+    readingDirection: LayoutDirection,
+    onSelect: (String) -> Unit
+) {
+    items(
+        items = items,
+        key = { it.gridKey() },
+        span = { GridItemSpan(if (it.isHeader()) maxLineSpan else 1) },
+        contentType = { it::class }
+    ) { item ->
+        when (item) {
+            is IconGridItem.Header -> CategoryHeader(
+                label = stringResource(item.category.label),
+                readingDirection = readingDirection
+            )
+            IconGridItem.SuggestedHeader -> CategoryHeader(suggestedLabel, readingDirection)
+            is IconGridItem.Icon -> IconTile(
+                entry = item.entry,
+                isSelected = isIconSelected(item.entry, selectedKey),
+                onClick = { onSelect(item.entry.key) }
+            )
+        }
+    }
+}
+
 private fun IconGridItem.gridKey(): String = when (this) {
     is IconGridItem.Header -> "header_${category.name}"
-    is IconGridItem.Icon -> entry.key
+    IconGridItem.SuggestedHeader -> "header_suggested"
+    is IconGridItem.Icon -> if (isSuggested) "suggested_${entry.key}" else entry.key
 }
 
 /** Category name row, opaque so the icons scroll under the pinned copy. */
 @Composable
 private fun CategoryHeader(
-    category: AureoleIconCategory,
+    label: String,
     readingDirection: LayoutDirection,
     modifier: Modifier = Modifier
 ) = CompositionLocalProvider(LocalLayoutDirection provides readingDirection) {
@@ -156,7 +185,7 @@ private fun CategoryHeader(
         contentAlignment = Alignment.CenterStart
     ) {
         AureoleText(
-            text = stringResource(category.label),
+            text = label,
             color = AureoleDS.colors.onSurfaceHigh,
             format = AureoleTextFormatParams(style = AureoleDS.typography.titleSmall, maxLines = 1)
         )
@@ -165,9 +194,10 @@ private fun CategoryHeader(
 
 @Composable
 private fun IconCategoryChips(
-    categories: List<AureoleIconCategory>,
-    active: AureoleIconCategory,
-    onCategorySelected: (AureoleIconCategory) -> Unit
+    categories: List<AureoleIconCategory?>,
+    active: AureoleIconCategory?,
+    suggestedLabel: String,
+    onCategorySelected: (AureoleIconCategory?) -> Unit
 ) {
     val activeIndex = categories.indexOf(active).coerceAtLeast(0)
     val listState = rememberLazyListState(initialFirstVisibleItemIndex = activeIndex)
@@ -194,9 +224,9 @@ private fun IconCategoryChips(
         contentPadding = edgeToEdgeRowPadding(inset),
         horizontalArrangement = Arrangement.spacedBy(AureoleDS.dimens.xSmall)
     ) {
-        items(categories, key = { it.name }) { category ->
+        items(categories, key = { it?.name ?: SUGGESTED_CHIP_KEY }) { category ->
             CategoryChip(
-                label = stringResource(category.label),
+                label = category?.let { stringResource(it.label) } ?: suggestedLabel,
                 isSelected = category == active,
                 onClick = { onCategorySelected(category) }
             )
@@ -246,6 +276,7 @@ private fun IconTile(entry: AureoleIconEntry, isSelected: Boolean, onClick: () -
     }
 }
 
+private const val SUGGESTED_CHIP_KEY = "suggested"
 private const val PREVIEW_ROWS = 3
 
 @AureolePreview

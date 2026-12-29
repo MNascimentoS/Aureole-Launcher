@@ -64,4 +64,40 @@ class FolderWidgetsTest {
 
         assertEquals(listOf(3), queued.widgetsReleased(listOf(1, 2)).widgetIdsToRelease)
     }
+
+    @Test
+    fun `a widget picked for the folder being created waits in its draft, once`() {
+        val state = MainUiState().withNewFolderWidget(4).withNewFolderWidget(5).withNewFolderWidget(4)
+
+        assertEquals(listOf(4, 5), state.newFolderWidgets())
+        assertEquals(emptyList<Int>(), state.widgetIdsToRelease)
+    }
+
+    @Test
+    fun `the x of a draft widget lets it go at once`() {
+        val state = MainUiState(newFolderWidgetIds = listOf(4, 5)).withoutNewFolderWidget(4)
+
+        assertEquals(listOf(5), state.newFolderWidgets())
+        assertEquals(listOf(4), state.widgetIdsToRelease)
+        assertEquals(state, state.withoutNewFolderWidget(9))
+    }
+
+    @Test
+    fun `Create takes the draft widgets without letting them go`() {
+        val state = MainUiState(newFolderWidgetIds = listOf(4, 5)).newFolderWidgetsTaken(listOf(4, 5))
+
+        assertEquals(emptyList<Int>(), state.newFolderWidgets())
+        assertEquals(emptyList<Int>(), state.widgetIdsToRelease)
+    }
+
+    @Test
+    fun `closing without Create lets every draft widget go`() {
+        val state = MainUiState(newFolderWidgetIds = listOf(4, 5)).discardingNewFolderWidgets()
+
+        assertEquals(emptyList<Int>(), state.newFolderWidgets())
+        assertEquals(listOf(4, 5), state.widgetIdsToRelease)
+        assertEquals(MainUiState(), MainUiState().discardingNewFolderWidgets())
+    }
+
+    private fun MainUiState.newFolderWidgets() = newFolderWidgetIds
 }

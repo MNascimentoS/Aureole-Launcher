@@ -60,7 +60,7 @@ class FolderFormModelsTest {
     fun `saving a new icon folder pins the suggested icon`() {
         val details = FolderFormDraft(name = "Banco").toDetails("New Folder")
 
-        assertEquals(FolderDetails(name = "Banco", icon = "account_balance"), details)
+        assertEquals(FolderDetails(name = "Banco", icon = "account_balance", opensExpanded = true), details)
     }
 
     @Test
@@ -73,7 +73,7 @@ class FolderFormModelsTest {
         val details = FolderFormDraft(name = "Work", iconType = FolderIconType.LETTER, icon = "star", color = variant)
             .toDetails("New Folder")
 
-        assertEquals(FolderDetails("Work", "star", FolderIconType.LETTER, null, variant), details)
+        assertEquals(FolderDetails("Work", "star", FolderIconType.LETTER, null, variant, opensExpanded = true), details)
     }
 
     @Test
@@ -152,5 +152,37 @@ class FolderFormModelsTest {
     @Test
     fun `the common emojis fill whole rows with the plus tile`() {
         assertEquals(0, (FOLDER_EMOJIS.size + 1) % FOLDER_EMOJI_COLUMNS)
+    }
+
+    @Test
+    fun `the draft of a saved folder holds its apps and widgets, a new one none`() {
+        val folder = AppFolder(
+            id = "f",
+            name = "Tools",
+            icon = "build",
+            appPackageNames = listOf("a"),
+            widgetIds = listOf(3)
+        )
+
+        val draft = initialFolderDraft(folder)
+
+        assertEquals(listOf("a"), draft.appPackageNames)
+        assertEquals(listOf(3), draft.widgetIds)
+        assertEquals(emptyList<String>(), initialFolderDraft(null).appPackageNames)
+        assertEquals(emptyList<Int>(), initialFolderDraft(null).widgetIds)
+    }
+
+    @Test
+    fun `closing has something to save when the name, the look or the apps changed`() {
+        val initial = initialFolderDraft(
+            AppFolder(id = "f", name = "Tools", icon = "build", appPackageNames = listOf("a"))
+        )
+
+        assertFalse(initial.isChangedFrom(initial, "New folder"))
+        assertTrue(initial.copy(name = "Work").isChangedFrom(initial, "New folder"))
+        assertTrue(initial.copy(appPackageNames = listOf("a", "b")).isChangedFrom(initial, "New folder"))
+        assertTrue(initial.copy(appPackageNames = emptyList()).isChangedFrom(initial, "New folder"))
+        // The widgets are written as they are picked, so they never count.
+        assertFalse(initial.copy(widgetIds = listOf(1)).isChangedFrom(initial, "New folder"))
     }
 }

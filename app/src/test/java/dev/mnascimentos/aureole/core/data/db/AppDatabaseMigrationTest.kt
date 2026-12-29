@@ -10,6 +10,7 @@ import dev.mnascimentos.aureole.core.data.model.ContainerItemEntity
 import dev.mnascimentos.aureole.core.data.model.ContainerItemType
 import dev.mnascimentos.aureole.core.data.model.FolderEntity
 import dev.mnascimentos.aureole.core.data.model.FolderIconType
+import dev.mnascimentos.aureole.core.data.model.FolderLayoutUpdate
 import dev.mnascimentos.aureole.core.data.model.encodeWidgetIds
 import dev.mnascimentos.aureole.core.designsystem.palette.ThemeColorRef
 import dev.mnascimentos.aureole.core.designsystem.palette.ThemeColorRole
@@ -203,7 +204,7 @@ class AppDatabaseMigrationTest {
         val (before, after) = runBlocking {
             val dao = upgraded.folderDao()
             val kept = dao.getAllFoldersWithItems().single().toAppFolder()
-            dao.updateFolderLayout(FOLDER_ID, displayAsGrid = null, widgetIds = encodeWidgetIds(listOf(11, 4)))
+            dao.updateFolderLayout(FOLDER_ID, FolderLayoutUpdate(widgetIds = encodeWidgetIds(listOf(11, 4))))
             kept to dao.getAllFoldersWithItems().single().toAppFolder()
         }
         upgraded.close()
@@ -211,6 +212,37 @@ class AppDatabaseMigrationTest {
         assertEquals("Social", before.name)
         assertEquals(emptyList<Int>(), before.widgetIds)
         assertEquals(listOf(11, 4), after.widgetIds)
+    }
+
+    @Test
+    fun `when upgrading from version 8, should keep every folder opening as it did`() {
+        val database = AppDatabase.buildDatabase(context, TEST_DATABASE)
+        runBlocking {
+            val dao = database.folderDao()
+            dao.insertFolderEntity(FolderEntity(id = FOLDER_ID, name = "Social", displayAsGrid = true))
+            dao.insertFolderEntity(FolderEntity(id = "folder_list", name = "Tools", displayAsGrid = false))
+            database.containerDao().insertOrUpdateContainer(ContainerEntity(id = PANEL_ID, isGridFolderEnabled = true))
+            dao.insertFolderEntity(
+                FolderEntity(id = "folder_group", panelId = PANEL_ID, name = "Games", displayAsGrid = false)
+            )
+        }
+        database.close()
+        rollBackToVersion8()
+
+        val upgraded = AppDatabase.buildDatabase(context, TEST_DATABASE)
+        val (before, after) = runBlocking {
+            val dao = upgraded.folderDao()
+            val kept = dao.getAllFoldersWithItems().map { it.toAppFolder() }.associateBy { it.id }
+            dao.updateFolderLayout(FOLDER_ID, FolderLayoutUpdate(opensExpanded = false))
+            kept to dao.getAllFoldersWithItems().map { it.toAppFolder() }.single { it.id == FOLDER_ID }
+        }
+        upgraded.close()
+
+        assertEquals(true, before.getValue(FOLDER_ID).opensExpanded)
+        assertEquals(false, before.getValue("folder_list").opensExpanded)
+        assertEquals(true, before.getValue("folder_group").opensExpanded)
+        assertEquals(false, after.opensExpanded)
+        assertEquals(true, after.displayAsGrid)
     }
 
     /** A 0.9.x install: the current schema rolled back to version 3, with one folder in it. */
@@ -278,8 +310,18 @@ class AppDatabaseMigrationTest {
         }
     }
 
+    /** Drops the column version 9 added to `folders` and stamps the file as version 8. */
+    private fun rollBackToVersion8() {
+        val path = context.getDatabasePath(TEST_DATABASE).path
+        SQLiteDatabase.openDatabase(path, null, SQLiteDatabase.OPEN_READWRITE).use { raw ->
+            raw.rebuildWithoutColumns("folders", VERSION_9_COLUMNS, VERSION_8_FOLDER_COLUMNS)
+            raw.version = 8
+        }
+    }
+
     /** Drops the column version 8 added to `folders` and stamps the file as version 7. */
     private fun rollBackToVersion7() {
+        rollBackToVersion8()
         val path = context.getDatabasePath(TEST_DATABASE).path
         SQLiteDatabase.openDatabase(path, null, SQLiteDatabase.OPEN_READWRITE).use { raw ->
             raw.rebuildWithoutColumns("folders", VERSION_8_COLUMNS, VERSION_7_FOLDER_COLUMNS)
@@ -383,6 +425,8 @@ class AppDatabaseMigrationTest {
         const val VERSION_6_CONTAINER_COLUMNS = "$VERSION_5_CONTAINER_COLUMNS, background_fill"
         val VERSION_8_COLUMNS = listOf("`widget_ids` TEXT NOT NULL DEFAULT '', ")
         const val VERSION_7_FOLDER_COLUMNS = "$VERSION_3_FOLDER_COLUMNS, icon_type, emoji"
+        val VERSION_9_COLUMNS = listOf("`opens_expanded` INTEGER NOT NULL DEFAULT 1, ")
+        const val VERSION_8_FOLDER_COLUMNS = "$VERSION_7_FOLDER_COLUMNS, widget_ids"
         const val LEGACY_BACKGROUND = 0xFF336699L
     }
 }

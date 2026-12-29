@@ -38,6 +38,7 @@ import dev.mnascimentos.aureole.R
 import dev.mnascimentos.aureole.composable.LocalHomeUiState
 import dev.mnascimentos.aureole.composable.appitem.AureoleAppIcon
 import dev.mnascimentos.aureole.composable.appitem.model.AureoleAppIconParams
+import dev.mnascimentos.aureole.composable.dialogs.folderOwnColor
 import dev.mnascimentos.aureole.composable.dialogs.model.FolderButtonMetrics
 import dev.mnascimentos.aureole.core.data.model.AppFolder
 import dev.mnascimentos.aureole.core.data.model.AppInfo
@@ -77,7 +78,11 @@ private fun GridFolderContainer(
     val effectiveHazeState = params.hazeState ?: LocalHazeState.current
     val containerShape = RoundedCornerShape(AureoleDS.dimens.radiusLarge)
 
-    val surface = if (params.isHazeEnabled && effectiveHazeState != null) {
+    val ownColor = folderOwnColor(params.folder)
+    val surface = if (ownColor != null) {
+        // The folder's own color fills the popup, opaque and without the glass.
+        Modifier.clip(containerShape).background(ownColor)
+    } else if (params.isHazeEnabled && effectiveHazeState != null) {
         Modifier
             .glassSurface(
                 hazeState = effectiveHazeState,

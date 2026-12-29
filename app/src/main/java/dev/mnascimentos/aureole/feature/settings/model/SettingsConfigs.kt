@@ -49,7 +49,7 @@ data class SettingsScreenActions(
     val onClearErrorMessage: () -> Unit = {},
     val onAddFolderClick: () -> Unit = {},
     val onDismissCreateFolderDialog: () -> Unit = {},
-    val onSubmitCreateFolder: (FolderDetails) -> Unit = {},
+    val onSubmitCreateFolder: (FolderDetails, List<String>) -> Unit = { _, _ -> },
     val onToggleHaze: () -> Unit = {},
     val onToggleInAppUpdate: () -> Unit = {},
     val onHeaderOffsetChanged: (Int) -> Unit = {},

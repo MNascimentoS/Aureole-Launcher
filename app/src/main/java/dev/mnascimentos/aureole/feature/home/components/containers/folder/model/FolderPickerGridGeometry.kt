@@ -18,9 +18,23 @@ object FolderPickerMetrics {
 
     /** Pill of the chosen apps above the search field. */
     val PillHeight = 40.dp
+
+    /** The open tray (the card "In the folder"): the pill's background grows up to it from its base. */
+    val TrayCardHeight = 120.dp
     val PillIconOverlap = 8.dp
     const val PillIconCount = 5
+
+    /** The "Done" button that closes the open tray. */
+    val TrayDoneWidth = 60.dp
+    val TrayDoneHeight = 28.dp
 }
+
+/** Pill <-> card of the tray: what leaves fades out in this time, while the background grows. */
+const val TRAY_FADE_OUT_MS = 120
+
+/** What arrives fades in in this time, after [TRAY_FADE_IN_DELAY_MS]. */
+const val TRAY_FADE_IN_MS = 200
+const val TRAY_FADE_IN_DELAY_MS = 150
 
 /** Letter of the scrubber that gathers every label that does not start with a letter. */
 const val NON_LETTER_BUCKET = '#'

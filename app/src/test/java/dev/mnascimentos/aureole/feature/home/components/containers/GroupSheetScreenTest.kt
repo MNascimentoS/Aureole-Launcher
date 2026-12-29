@@ -266,7 +266,7 @@ class GroupSheetScreenTest {
     }
 
     @Test
-    fun `when a folder of the group is tapped, should open its form in the sheet`() {
+    fun `when a folder of the group is tapped, should open its folder sheet in the sheet`() {
         val folder = AppFolder(id = "folder", panelId = "group", name = "Misc", appPackageNames = listOf(APP_PACKAGE))
         val item = ContainerItemEntity(
             id = "item",
@@ -279,6 +279,10 @@ class GroupSheetScreenTest {
         composeTestRule.onNodeWithText("Misc").performSemanticsAction(SemanticsActions.OnClick)
         composeTestRule.waitForIdle()
 
+        // The folder sheet opens on its apps; the look is the other tab.
+        composeTestRule.onNodeWithText("Folder color").assertDoesNotExist()
+        composeTestRule.onNodeWithText("Look").performSemanticsAction(SemanticsActions.OnClick)
+        composeTestRule.waitForIdle()
         composeTestRule.onNodeWithText("Folder color").assertExists()
     }
 

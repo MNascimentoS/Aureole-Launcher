@@ -25,7 +25,8 @@ data class FolderWithItems(
             iconType = folder.iconType,
             emoji = folder.emoji,
             color = parseThemeColorRef(folder.color),
-            widgetIds = parseWidgetIds(folder.widgetIds)
+            widgetIds = parseWidgetIds(folder.widgetIds),
+            opensExpanded = folder.opensExpanded
         )
     }
 }

@@ -30,8 +30,10 @@
     <!-- Folders -->
     <string name="home_folder_edit_title">Edit folder</string>
     <string name="home_folder_new_title">New folder</string>
+    <string name="home_folder_tab_apps">Apps</string>
+    <string name="home_folder_tab_look">Look</string>
+    <string name="home_folder_tab_bar_description">Folder tabs</string>
     <string name="home_folder_name_placeholder">New folder</string>
-    <string name="home_folder_apps_in_folder">Apps in Folder: %1$s</string>
     <string name="core_common_no_apps_found">No apps found.</string>
     <string name="home_folder_add_apps">Add apps</string>
     <string name="home_folder_picker_empty">No apps in the folder.</string>
@@ -40,15 +42,17 @@
         <item quantity="other">%1$d in the folder</item>
     </plurals>
     <string name="home_folder_picker_reorder">Reorder</string>
+    <string name="home_folder_picker_tray_title">In the folder</string>
+    <string name="home_folder_picker_tray_hint">Hold and drag to reorder</string>
+    <string name="home_folder_picker_tray_done">Done</string>
+    <string name="home_folder_picker_search_placeholder">Search apps</string>
     <string name="home_folder_picker_drag_hint">Hold an app and slide to mark several</string>
     <string name="home_folder_picker_widget_hint">Shows on top of the apps</string>
     <plurals name="home_folder_picker_widget_count">
         <item quantity="one">%1$d widget</item>
         <item quantity="other">%1$d widgets</item>
     </plurals>
-    <string name="home_folder_picker_widget_add">Add</string>
     <string name="home_folder_picker_widget_remove">Remove %1$s from the folder</string>
-    <string name="core_common_search_app_placeholder">Search app&#8230;</string>
 
     <!-- Quick Buttons -->
     <string name="home_quickbutton_settings_title">Quick button</string>
@@ -599,25 +603,20 @@
     <string name="home_folder_name_clear">Clear name</string>
     <string name="home_folder_name_edit">Edit name</string>
     <string name="home_folder_type_label">What the folder shows</string>
+    <string name="home_folder_type_apps">Apps</string>
     <string name="home_folder_type_icon">Icon</string>
     <string name="home_folder_type_letter">Letter</string>
     <string name="home_folder_type_emoji">Emoji</string>
-    <string name="home_folder_suggested_for">Suggested for “%1$s”</string>
-    <string name="home_folder_suggested">Suggested</string>
-    <string name="home_folder_all_icons">All icons</string>
-    <plurals name="home_folder_all_icons_count">
-        <item quantity="one">%1$d icon in %2$s categories</item>
-        <item quantity="other">%1$d icons in %2$s categories</item>
-    </plurals>
-    <string name="home_folder_all_icons_back">Back to the folder</string>
+    <string name="home_folder_icon">Folder icon</string>
+    <string name="home_folder_icon_subtitle">%1$s · %2$s</string>
+    <string name="home_folder_icon_suggested">Suggested for “%1$s”</string>
     <string name="home_folder_letter_note">The first letter of the name, in the theme font. It changes with the name.</string>
     <string name="home_folder_emoji_more">Another emoji</string>
     <string name="home_folder_emoji_hint">Type an emoji</string>
-    <string name="home_folder_display_label">How the folder looks when closed</string>
-    <string name="home_folder_display_preview">App preview</string>
-    <string name="home_folder_display_icon">Folder icon</string>
+    <string name="home_folder_opens_label">How the folder opens</string>
+    <string name="home_folder_opens_expanded">Expanded</string>
+    <string name="home_folder_opens_popup">Popup</string>
     <string name="home_folder_color">Folder color</string>
-    <string name="home_folder_create_pick_apps">Create and pick apps</string>
     <string name="home_shortcut_name_all_apps">All apps</string>
     <string name="home_shortcut_name_assistant">Assistant</string>
     <string name="home_shortcut_name_aureole_settings">Aureole settings</string>
@@ -726,7 +725,6 @@
     <string name="home_container_group_search">Search apps</string>
     <string name="home_container_group_new_folder_title">New folder</string>
     <string name="home_container_group_new_folder_subtitle">Choose at least 2 apps</string>
-    <string name="home_container_group_folder_name_label">FOLDER NAME</string>
     <string name="home_container_group_folder_default_name">Folder</string>
     <string name="home_container_group_item_count_empty">empty</string>
     <string name="home_container_group_type_folder_empty">Folder · empty</string>

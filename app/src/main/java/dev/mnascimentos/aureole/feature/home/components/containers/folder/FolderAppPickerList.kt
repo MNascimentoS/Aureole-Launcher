@@ -1,5 +1,6 @@
 package dev.mnascimentos.aureole.feature.home.components.containers.folder
 
+import android.content.ComponentName
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
@@ -21,10 +22,10 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.core.graphics.drawable.toDrawable
 import dev.mnascimentos.aureole.R
 import dev.mnascimentos.aureole.composable.appitem.AureoleAppIcon
 import dev.mnascimentos.aureole.composable.appitem.model.AureoleAppIconParams
-import dev.mnascimentos.aureole.core.data.model.AppFolder
 import dev.mnascimentos.aureole.core.data.model.AppInfo
 import dev.mnascimentos.aureole.core.designsystem.components.AureoleText
 import dev.mnascimentos.aureole.core.designsystem.components.AureoleTextFormatParams
@@ -120,14 +121,14 @@ internal fun SelectedFolderAppRow(
 
 @AureolePreview
 @Composable
-private fun FolderAppPickerDialogPreview() {
-    val mockFolder = AppFolder(id = "1", name = "Social")
+private fun SelectedFolderAppRowPreview() {
+    val sampleApp = AppInfo(
+        label = "Camera",
+        packageName = "com.example.camera",
+        componentName = ComponentName("com.example.camera", "MainActivity"),
+        icon = 0xFF2E7D32.toInt().toDrawable()
+    )
     AureoleLauncherTheme {
-        FolderAppPickerDialog(
-            folder = mockFolder,
-            allApps = emptyList(),
-            onDismiss = {},
-            onSave = {}
-        )
+        SelectedFolderAppRow(app = sampleApp, onToggleSelect = {})
     }
 }

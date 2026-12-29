@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -14,6 +15,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.core.graphics.drawable.toDrawable
 import dev.mnascimentos.aureole.composable.ProvideHomeUiState
+import dev.mnascimentos.aureole.composable.dialogs.folderOwnColor
 import dev.mnascimentos.aureole.core.data.model.AppFolder
 import dev.mnascimentos.aureole.core.data.model.AppInfo
 import dev.mnascimentos.aureole.core.designsystem.components.AureolePopupBox
@@ -24,13 +26,14 @@ import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.
 import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.FolderPopupMetrics
 import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.GridFolderPopupParams
 import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.OpenedFolderPopupConfig
+import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.OpenedFolderWidgetMetrics
 import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.OpenedFolderWidgetsParams
 import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.showsOpenedFolderTitle
 import dev.mnascimentos.aureole.feature.home.model.LocalHomeActions
 import dev.mnascimentos.aureole.feature.home.model.MainUiState
 
 /**
- * The opened folder. Grid mode ([OpenedFolderPopupConfig.isGridFolderEnabled] or the folder's own flag) is a
+ * The opened folder. Expanded ([dev.mnascimentos.aureole.core.data.model.AppFolder.opensExpanded]) is a
  * centered popup with the apps; list mode is anchored near the folder by the caller. The folder's widgets, if any,
  * sit on top of the apps in both modes. Adding apps and
  * editing the folder live in the folder menu (long press on the folder), not here.
@@ -41,7 +44,7 @@ fun OpenedFolderPopup(
     modifier: Modifier = Modifier
 ) {
     val folder = config.folder
-    val isGridMode = config.isGridFolderEnabled || folder.displayAsGrid
+    val isGridMode = folder.opensExpanded
 
     val appsInFolder = remember(folder, config.allApps) {
         folder.appPackageNames.mapNotNull { pkgName ->
@@ -76,16 +79,17 @@ private fun ListFolderPopupBox(
     modifier: Modifier = Modifier
 ) {
     val homeActions = LocalHomeActions.current
-    // With widgets the list takes the screen's width (less its margins) so the widget fits; without, it stays
-    // narrow next to the folder.
+    // With widgets the list keeps its place next to the folder at its widest, so the carousel gets 16 dp on each side.
     val width = if (widgets != null) {
-        Modifier.fillMaxWidth()
+        Modifier.width(FolderPopupMetrics.WidthMax)
     } else {
         Modifier.widthIn(min = FolderPopupMetrics.WidthMin, max = FolderPopupMetrics.WidthMax)
     }
 
     AureolePopupBox(
         hazeState = null,
+        // The folder's own color, opaque, fills the list too; without one it stays the theme surface.
+        containerColor = folderOwnColor(config.folder),
         modifier = modifier
             .then(width)
             .heightIn(max = FolderPopupMetrics.HeightMax)
@@ -120,9 +124,15 @@ private fun ListFolderPopupBox(
                 onAppLongClick = { app -> homeActions.onOpenFolderAppBottomSheet(app, config.folder) },
                 header = widgets?.let { params ->
                     {
+                        // In the list the carousel has a fixed height, 16 dp from each side of the popup.
                         OpenedFolderWidgetCarousel(
-                            params = params,
-                            modifier = Modifier.padding(bottom = AureoleDS.dimens.medium)
+                            params = params.copy(heightDp = OpenedFolderWidgetMetrics.LIST_HEIGHT_DP),
+                            dotsGap = AureoleDS.dimens.smallCompact,
+                            modifier = Modifier.padding(
+                                start = AureoleDS.dimens.medium - AureoleDS.dimens.small,
+                                end = AureoleDS.dimens.medium - AureoleDS.dimens.small,
+                                bottom = AureoleDS.dimens.xSmall
+                            )
                         )
                     }
                 }

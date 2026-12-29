@@ -11,6 +11,7 @@ private const val VERSION_WITH_GROUP_COLORS = 5
 private const val VERSION_WITH_BACKGROUND_FILL = 6
 private const val VERSION_WITH_ITEM_FILL = 7
 private const val VERSION_WITH_FOLDER_WIDGETS = 8
+private const val VERSION_WITH_FOLDER_OPENING = 9
 
 /** Version 3 lets containers hold quick buttons. */
 val MIGRATION_2_3 = object : Migration(VERSION_WITHOUT_QUICK_BUTTONS, VERSION_WITH_QUICK_BUTTONS) {
@@ -78,5 +79,20 @@ val MIGRATION_6_7 = object : Migration(VERSION_WITH_BACKGROUND_FILL, VERSION_WIT
 val MIGRATION_7_8 = object : Migration(VERSION_WITH_ITEM_FILL, VERSION_WITH_FOLDER_WIDGETS) {
     override fun migrate(db: SupportSQLiteDatabase) {
         db.execSQL("ALTER TABLE folders ADD COLUMN widget_ids TEXT NOT NULL DEFAULT ''")
+    }
+}
+
+/**
+ * Version 9 splits how a folder opens (`opens_expanded`) from how it looks closed (`display_as_grid`): until now a
+ * folder opened as the big popup when it previewed its apps or when its group turned grid folders on, so every
+ * folder keeps opening as it did.
+ */
+val MIGRATION_8_9 = object : Migration(VERSION_WITH_FOLDER_WIDGETS, VERSION_WITH_FOLDER_OPENING) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE folders ADD COLUMN opens_expanded INTEGER NOT NULL DEFAULT 1")
+        db.execSQL(
+            "UPDATE folders SET opens_expanded = (display_as_grid OR COALESCE(" +
+                "(SELECT is_grid_folder_enabled FROM containers WHERE containers.id = folders.panel_id), 0))"
+        )
     }
 }

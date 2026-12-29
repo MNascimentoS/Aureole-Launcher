@@ -26,7 +26,7 @@ class FolderAppPickerWidgetRowTest {
     val composeTestRule = createComposeRule()
 
     @Test
-    fun `without widgets the row says where they show and Add opens the picker`() {
+    fun `without widgets the row says where they show and the plus opens the picker`() {
         var added = 0
         composeTestRule.setContent {
             AureoleLauncherTheme {
@@ -38,7 +38,7 @@ class FolderAppPickerWidgetRowTest {
 
         composeTestRule.onNodeWithText("Add widget").assertIsDisplayed()
         composeTestRule.onNodeWithText("Shows on top of the apps").assertIsDisplayed()
-        composeTestRule.onNodeWithText("Add").performClick()
+        composeTestRule.onNodeWithContentDescription("Add widget").performClick()
 
         assertEquals(1, added)
     }

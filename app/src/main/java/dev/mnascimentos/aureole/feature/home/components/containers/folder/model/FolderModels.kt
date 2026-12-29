@@ -28,8 +28,8 @@ data class RemainingFolderAppGridParams(
     val onToggleSelect: (String) -> Unit
 )
 
+/** What the grid (or the search results) of the folder's app picker draws. */
 data class FolderAppPickerBodyParams(
-    val folderName: String,
     val searchQuery: String,
     /** Every app, in grid order (alphabetical); the marked ones show a check. */
     val gridApps: List<AppInfo>,
@@ -37,19 +37,15 @@ data class FolderAppPickerBodyParams(
     val isSearching: Boolean = false,
     val searchResults: List<AppInfo> = emptyList(),
     val trayApps: List<AppInfo> = emptyList(),
-    val isLeftHandedMode: Boolean = false,
-    /** Packages the folder had when the picker opened; closing saves only when the selection differs. */
-    val initialPackages: List<String> = emptyList(),
-    /** The "Add widget" row above the grid; null hides it (a folder outside a group). */
-    val widgetRow: FolderWidgetRowParams? = null,
-    /** The tray of the chosen apps starts open (it is closed when the picker opens). */
-    val isTrayInitiallyOpen: Boolean = false
+    val isLeftHandedMode: Boolean = false
 )
 
 data class FolderAppPickerFooterParams(
     val trayApps: List<AppInfo>,
     val searchQuery: String,
-    val isTrayInitiallyOpen: Boolean = false
+    val isTrayInitiallyOpen: Boolean = false,
+    /** False hides the search (a folder being created). */
+    val showsSearch: Boolean = true
 )
 
 data class OpenedFolderOverlayParams(
@@ -64,7 +60,6 @@ data class OpenedFolderPopupConfig(
     val folder: AppFolder,
     val allApps: List<AppInfo>,
     val actions: FolderPopupActions,
-    val isGridFolderEnabled: Boolean = false,
     val hazeState: HazeState? = null,
     /** Host of the folder's live widgets, the same as the widget groups'; null shows boxes in their place. */
     val appWidgetHost: AppWidgetHost? = null
@@ -86,10 +81,4 @@ data class FolderAppPickerFooterActions(
     val onRemove: (String) -> Unit,
     /** A tray swap: the app at `from` of the tray now sits at `to`. */
     val onMove: (from: Int, to: Int) -> Unit
-)
-
-/** What the picker does when it closes: [onSave] gets the chosen packages in order. */
-data class FolderAppPickerCallbacks(
-    val onDismiss: () -> Unit,
-    val onSave: (List<String>) -> Unit
 )
