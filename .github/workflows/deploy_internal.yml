@@ -55,14 +55,21 @@ jobs:
         id: unit_tests
         run: ./gradlew testDebugUnitTest jacocoTestCoverageVerification
 
-      # ---- Full Report (para branch ou PR de release/*) ----
-      - name: Full Report - Build, Coverage & Lint
+      # ---- Gate de lint e detekt (caminho da Play: PR de release/* e run manual) ----
+      # Sem continue-on-error: aviso em lint ou detekt deixa o check vermelho e o deploy_internal não roda.
+      - name: Lint & Detekt Gate
+        id: lint_gate
+        if: ${{ !cancelled() && (github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && startsWith(github.head_ref, 'release/'))) }}
+        timeout-minutes: 25
+        run: ./gradlew lintDebug detekt --continue
+
+      # ---- Full Report (para PR de release/*) ----
+      - name: Full Report - Build & Coverage
         id: full_report
         if: ${{ !cancelled() && github.event_name == 'pull_request' && startsWith(github.head_ref, 'release/') }}
-        continue-on-error: true
         timeout-minutes: 25
         run: >
-          ./gradlew assembleRelease jacocoTestReport lintDebug detekt
+          ./gradlew assembleRelease jacocoTestReport
           -x testDebugUnitTest --continue
 
       - name: Full Report - Metadata
@@ -73,8 +80,11 @@ jobs:
           HEAD_REF: ${{ github.head_ref || github.ref_name }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
           TESTS: ${{ steps.unit_tests.outcome }}
-          REPORTS: ${{ steps.full_report.outcome }}
+          LINT_GATE: ${{ steps.lint_gate.outcome }}
+          FULL_REPORT: ${{ steps.full_report.outcome }}
         run: |
+          REPORTS=failure
+          if [ "$LINT_GATE" = success ] && [ "$FULL_REPORT" = success ]; then REPORTS=success; fi
           mkdir -p app/build/full-report
           jq -n --arg head_sha "$HEAD_SHA" --arg merge_sha "$GITHUB_SHA" --arg branch "$HEAD_REF" \
             --arg pr "$PR_NUMBER" --arg tests "$TESTS" --arg reports "$REPORTS" --arg run_id "$GITHUB_RUN_ID" \
