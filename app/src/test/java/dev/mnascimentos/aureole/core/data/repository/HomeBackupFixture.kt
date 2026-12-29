@@ -120,7 +120,10 @@ internal class HomeBackupFixture(private val context: Context) {
             assertEquals(listOf("Work"), column("SELECT title FROM containers"))
             assertEquals(listOf("Social"), column("SELECT name FROM folders"))
             assertEquals(listOf("a.b"), column("SELECT package_name FROM folder_items WHERE folder_id = '$FOLDER_ID'"))
-            assertEquals(listOf(FOLDER_ID), column("SELECT folder_id FROM container_items WHERE panel_id = '$GROUP_ID'"))
+            assertEquals(
+                listOf(FOLDER_ID),
+                column("SELECT folder_id FROM container_items WHERE panel_id = '$GROUP_ID'")
+            )
             assertEquals(listOf("c.d"), column("SELECT package_name FROM container_favorite_items"))
         }
 

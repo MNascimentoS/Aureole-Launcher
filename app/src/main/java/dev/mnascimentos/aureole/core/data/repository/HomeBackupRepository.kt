@@ -6,9 +6,12 @@ import android.net.Uri
 import androidx.room.RoomDatabase
 import dev.mnascimentos.aureole.core.data.backup.ArchiveReadResult
 import dev.mnascimentos.aureole.core.data.backup.HomeBackupArchive
+import dev.mnascimentos.aureole.core.data.backup.HomeBackupContentsReader
 import dev.mnascimentos.aureole.core.data.backup.HomeBackupStore
+import dev.mnascimentos.aureole.core.data.backup.HomeBackups
 import dev.mnascimentos.aureole.core.data.backup.HomeRestorer
 import dev.mnascimentos.aureole.core.data.backup.model.HomeBackup
+import dev.mnascimentos.aureole.core.data.backup.model.HomeBackupContents
 import dev.mnascimentos.aureole.core.data.backup.model.HomeBackupImportResult
 import dev.mnascimentos.aureole.core.data.backup.model.HomeBackupOrigin
 import dev.mnascimentos.aureole.core.data.backup.model.HomeBackupSource
@@ -48,12 +51,16 @@ class HomeBackupRepository(
     private val database: RoomDatabase,
     private val onRestored: suspend () -> Unit = {},
     private val config: HomeBackupConfig = HomeBackupConfig()
-) {
+) : HomeBackups {
     private val lock = Mutex()
     private val beforeUpdate = store(HomeBackupStore.BEFORE_UPDATE_DIR)
     private val latest = store(HomeBackupStore.LATEST_DIR)
     private val imported = store(HomeBackupStore.IMPORTED_DIR)
     private val archive = HomeBackupArchive(config.databaseName)
+    private val contentsReader = HomeBackupContentsReader(
+        config.databaseName,
+        File(context.cacheDir, CONTENTS_WORK_DIR)
+    )
     private val restorer = HomeRestorer(
         context = context,
         databaseName = config.databaseName,
@@ -63,12 +70,19 @@ class HomeBackupRepository(
     )
 
     /** The copy the list shows, or null when there is none. */
-    suspend fun latestBackup(): HomeBackup? = withContext(Dispatchers.IO) {
+    override suspend fun latestBackup(): HomeBackup? = withContext(Dispatchers.IO) {
         listOfNotNull(backupOf(beforeUpdate), backupOf(latest)).maxByOrNull { it.createdAt }
     }
 
+    /** Counts what [backup] holds; null when it could not be read. */
+    override suspend fun contentsOf(backup: HomeBackup): HomeBackupContents? = locked {
+        runCatching { contentsReader.read(backup.directory) }
+            .onFailure { Timber.tag(TAG).w(it, "Could not read the backup") }
+            .getOrNull()
+    }
+
     /** Copies the home as it is now; null when the copy could not be written (the previous one stays). */
-    suspend fun backUpNow(): HomeBackup? = locked {
+    override suspend fun backUpNow(): HomeBackup? = locked {
         runCatching {
             withWritesHeld { latest.stage(config.databaseVersion, HomeBackupOrigin.MANUAL) }
             latest.commitStaged()
@@ -83,7 +97,7 @@ class HomeBackupRepository(
      * Puts [backup] back as the whole home. The home in use is copied first ("Before restore"); without that copy
      * nothing is touched. When the restore fails halfway, that copy is put back.
      */
-    suspend fun restore(backup: HomeBackup): HomeRestoreResult = locked {
+    override suspend fun restore(backup: HomeBackup): HomeRestoreResult = locked {
         val safety = runCatching {
             withWritesHeld { latest.stage(config.databaseVersion, HomeBackupOrigin.BEFORE_RESTORE) }
         }.onFailure { Timber.tag(TAG).w(it, "Could not copy the home before restoring") }.getOrNull()
@@ -139,6 +153,10 @@ class HomeBackupRepository(
         }
     }
 
+    override suspend fun exportTo(backup: HomeBackup, uri: String): Boolean = export(backup, Uri.parse(uri))
+
+    override suspend fun importFrom(uri: String): HomeBackupImportResult = import(Uri.parse(uri))
+
     /** Reads the file the user picked ([uri], from `OpenDocument`). */
     suspend fun import(uri: Uri): HomeBackupImportResult {
         val input = withContext(Dispatchers.IO) {
@@ -182,6 +200,7 @@ class HomeBackupRepository(
     private companion object {
         const val TAG = "HomeBackupRepository"
         const val IMPORT_WORK_DIR = "backup-import"
+        const val CONTENTS_WORK_DIR = "backup-contents"
         const val WRITE_TRUNCATE = "wt"
         const val CHECKPOINT_SQL = "PRAGMA wal_checkpoint(TRUNCATE)"
     }

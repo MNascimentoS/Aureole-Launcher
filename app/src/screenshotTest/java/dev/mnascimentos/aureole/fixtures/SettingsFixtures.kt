@@ -7,6 +7,7 @@ import androidx.compose.ui.Modifier
 import dev.mnascimentos.aureole.core.designsystem.components.AureoleOverlayBackdrop
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleLauncherTheme
 import dev.mnascimentos.aureole.core.designsystem.utils.previewBlurSource
+import dev.mnascimentos.aureole.feature.backup.model.BackupSheetParams
 import dev.mnascimentos.aureole.feature.settings.components.SettingsSheetHost
 import dev.mnascimentos.aureole.feature.settings.model.SettingsArea
 import dev.mnascimentos.aureole.feature.settings.model.SettingsScreenActions
@@ -37,8 +38,9 @@ internal fun SettingsSheetCase(
     sheet: SettingsSheet,
     uiState: SettingsUiState = SettingsUiState(),
     scroll: Int = 0,
-    themedIconsPreview: Boolean = false
-) = OrientedCase { SettingsSheetContent(sheet, uiState, scroll, themedIconsPreview) }
+    themedIconsPreview: Boolean = false,
+    backup: BackupSheetParams = BackupSheetParams()
+) = OrientedCase { SettingsSheetContent(sheet, uiState, scroll, themedIconsPreview, backup) }
 
 /** O mesmo que [SettingsSheetCase], sem o [OrientedCase], para quem já está dentro de um. */
 @Composable
@@ -46,7 +48,8 @@ internal fun SettingsSheetContent(
     sheet: SettingsSheet,
     uiState: SettingsUiState = SettingsUiState(),
     scroll: Int = 0,
-    themedIconsPreview: Boolean = false
+    themedIconsPreview: Boolean = false,
+    backup: BackupSheetParams = BackupSheetParams()
 ) {
     AureoleLauncherTheme {
         SettingsSheetHost(
@@ -56,7 +59,8 @@ internal fun SettingsSheetContent(
                 onNavigateToLicenses = {},
                 initialSheet = sheet,
                 initialScroll = scroll,
-                initialThemedIconsPreview = themedIconsPreview
+                initialThemedIconsPreview = themedIconsPreview,
+                backup = backup
             )
         ) { onOpenArea ->
             SettingsRootScreen(

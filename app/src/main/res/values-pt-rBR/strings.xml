@@ -787,4 +787,47 @@
         <item quantity="many">Criar pasta com %1$d apps</item>
         <item quantity="other">Criar pasta com %1$d apps</item>
     </plurals>
+    <string name="settings_advanced_backup_restore">Backup e restauração</string>
+    <string name="settings_backup_title">Backup e restauração</string>
+    <string name="settings_backup_section_on_phone">Neste aparelho</string>
+    <string name="settings_backup_empty">Nenhum backup ainda</string>
+    <string name="settings_backup_back_up_now">Fazer backup agora</string>
+    <string name="settings_backup_backing_up">Fazendo backup…</string>
+    <string name="settings_backup_import">Importar de arquivo</string>
+    <string name="settings_backup_importing">Lendo o arquivo…</string>
+    <string name="settings_backup_origin_before_update">Antes da atualização</string>
+    <string name="settings_backup_origin_before_restore">Antes de restaurar</string>
+    <string name="settings_backup_origin_manual">Manual</string>
+    <string name="settings_backup_origin_file">De um arquivo</string>
+    <string name="settings_backup_section_inside">O que tem dentro</string>
+    <plurals name="settings_backup_inside_groups">
+        <item quantity="one">%1$d grupo</item>
+        <item quantity="other">%1$d grupos</item>
+    </plurals>
+    <plurals name="settings_backup_inside_folders">
+        <item quantity="one">%1$d pasta</item>
+        <item quantity="other">%1$d pastas</item>
+    </plurals>
+    <plurals name="settings_backup_inside_favorites">
+        <item quantity="one">%1$d favorito</item>
+        <item quantity="other">%1$d favoritos</item>
+    </plurals>
+    <plurals name="settings_backup_inside_widgets">
+        <item quantity="one">%1$d widget</item>
+        <item quantity="other">%1$d widgets</item>
+    </plurals>
+    <string name="settings_backup_inside_grid">Grade da home, em pé e deitada</string>
+    <string name="settings_backup_inside_clock">Relógio</string>
+    <string name="settings_backup_inside_settings">Ajustes</string>
+    <string name="settings_backup_inside_wallpaper">Foto de fundo</string>
+    <string name="settings_backup_restore">Restaurar</string>
+    <string name="settings_backup_restoring">Restaurando…</string>
+    <string name="settings_backup_export">Exportar para arquivo</string>
+    <string name="settings_backup_exporting">Exportando…</string>
+    <string name="settings_backup_error_not_backup">Este arquivo não é um backup do Aureole</string>
+    <string name="settings_backup_error_newer_version">Este backup é de uma versão mais nova do Aureole</string>
+    <string name="settings_backup_error_backup_failed">Não deu para fazer o backup. Veja o espaço livre e tente de novo.</string>
+    <string name="settings_backup_error_restore_failed">Não deu para restaurar. Sua home continua como estava.</string>
+    <string name="settings_backup_error_export_failed">Não deu para gravar o arquivo</string>
+    <string name="settings_backup_exported">Backup exportado</string>
 </resources>

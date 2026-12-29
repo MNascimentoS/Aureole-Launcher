@@ -45,5 +45,8 @@ enum class HomeRestoreResult {
 fun exportFileName(createdAt: Long, zone: ZoneId = ZoneId.systemDefault()): String =
     "aureole-backup-${Instant.ofEpochMilli(createdAt).atZone(zone).toLocalDate()}.aureole"
 
-/** The MIME type the exported file is written and opened with (a zip). */
-const val HOME_BACKUP_MIME_TYPE = "application/zip"
+/**
+ * The MIME type the exported file is created with. The file is a zip, but with `application/zip` the system file
+ * picker appends `.zip` to the name; a generic type keeps `aureole-backup-YYYY-MM-DD.aureole` as it is.
+ */
+const val HOME_BACKUP_MIME_TYPE = "application/octet-stream"

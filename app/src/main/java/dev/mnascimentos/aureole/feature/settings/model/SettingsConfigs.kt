@@ -17,7 +17,8 @@ data class PreferenceItemConfig(
 data class SettingsAdvancedDialogActions(
     val onNavigateToContributors: () -> Unit,
     val onNavigateToLicenses: () -> Unit,
-    val onOpenReleaseNotesDialog: () -> Unit
+    val onOpenReleaseNotesDialog: () -> Unit,
+    val onOpenBackup: () -> Unit = {}
 )
 
 data class SettingsScreenActions(

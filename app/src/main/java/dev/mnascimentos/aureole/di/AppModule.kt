@@ -2,6 +2,7 @@ package dev.mnascimentos.aureole.di
 
 import dev.mnascimentos.aureole.core.data.backup.AppDatabaseRecovery
 import dev.mnascimentos.aureole.core.data.backup.DatabaseRecovery
+import dev.mnascimentos.aureole.core.data.backup.HomeBackups
 import dev.mnascimentos.aureole.core.data.cache.IconCache
 import dev.mnascimentos.aureole.core.data.db.AppDatabase
 import dev.mnascimentos.aureole.core.data.db.AppInfoDao
@@ -22,6 +23,7 @@ import dev.mnascimentos.aureole.core.network.SpkiPinValidator
 import dev.mnascimentos.aureole.core.telemetry.DefaultTelemetryLogger
 import dev.mnascimentos.aureole.core.telemetry.TelemetryLogger
 import dev.mnascimentos.aureole.core.undo.UndoController
+import dev.mnascimentos.aureole.feature.backup.BackupViewModel
 import dev.mnascimentos.aureole.feature.home.HomeViewModel
 import dev.mnascimentos.aureole.feature.home.components.widgets.WidgetPickerViewModel
 import dev.mnascimentos.aureole.feature.home.model.HomeRepositories
@@ -98,7 +100,9 @@ val appModule = module {
             AppDatabase.markRestored()
         })
     }
+    single<HomeBackups> { get<HomeBackupRepository>() }
     viewModel { RecoveryViewModel(get<DatabaseRecovery>()) }
+    viewModel { BackupViewModel(get<HomeBackups>()) }
     viewModelOf(::SettingsViewModel)
     viewModelOf(::WidgetPickerViewModel)
 }
