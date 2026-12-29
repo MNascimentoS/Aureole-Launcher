@@ -35,6 +35,9 @@ abstract class AppDatabase : RoomDatabase() {
     companion object {
         private const val DATABASE_NAME = "aureole_app_database.db"
 
+        /** Version 1 predates every release with groups, so it is the only one allowed to start empty. */
+        private const val FIRST_UNSUPPORTED_VERSION = 1
+
         @Volatile
         private var instance: AppDatabase? = null
 
@@ -56,7 +59,7 @@ abstract class AppDatabase : RoomDatabase() {
                     MIGRATION_7_8,
                     MIGRATION_8_9
                 )
-                .fallbackToDestructiveMigration(dropAllTables = true)
+                .fallbackToDestructiveMigrationFrom(dropAllTables = true, FIRST_UNSUPPORTED_VERSION)
                 .build()
     }
 }
