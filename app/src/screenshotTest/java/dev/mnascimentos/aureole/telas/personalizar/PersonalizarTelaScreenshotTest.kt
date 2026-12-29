@@ -48,7 +48,7 @@ private fun CustomizeCase(
 ) {
     val sampleData = createSampleHomeData()
     val uiState = sampleData.uiState.copy(isLeftHandedMode = isLeftHanded)
-    HomeBehindCase(uiState) {
+    HomeBehindCase(uiState, areas = sampleData.areas) {
         CustomizeBottomSheet(
             uiState = uiState,
             actions = sampleData.actions,
@@ -67,7 +67,7 @@ private fun HubCase(
 ) {
     val sampleData = createSampleHomeData()
     val uiState = sampleData.uiState.copy(isLeftHandedMode = isLeftHanded)
-    HomeBehindCase(uiState, dimens = dimens) {
+    HomeBehindCase(uiState, dimens = dimens, areas = sampleData.areas) {
         CustomizeBottomSheet(
             uiState = uiState,
             actions = sampleData.actions,
@@ -128,13 +128,13 @@ private fun CustomizeAreaCase(area: SettingsArea) {
     val sampleData = createSampleHomeData()
     val state = rememberAureoleEditOverlayState()
     val frame = remember(state) { AreaSheetFrame(state = state, onDismissed = {}) }
-    HomeBehindCase(sampleData.uiState) {
+    HomeBehindCase(sampleData.uiState, areas = sampleData.areas) {
         AureoleOverlayBackdrop(hazeState = LocalHazeState.current, modifier = Modifier.fillMaxSize())
         SettingsAreaOverlay(
             request = SettingsAreaRequest(area = area, onClosed = {}, frame = frame),
             uiState = SettingsUiState(
-                selectedThemeName = sampleData.uiState.selectedThemeName,
-                selectedFontName = sampleData.uiState.selectedFontName
+                selectedThemeName = sampleData.appearance.selectedThemeName,
+                selectedFontName = sampleData.appearance.selectedFontName
             ),
             actions = SettingsScreenActions()
         )

@@ -39,6 +39,7 @@ import dev.mnascimentos.aureole.composable.appitem.model.AureoleAppIconParams
 import dev.mnascimentos.aureole.composable.dialogs.FolderGlyph
 import dev.mnascimentos.aureole.composable.dialogs.folderOwnColor
 import dev.mnascimentos.aureole.composable.dialogs.model.FolderButtonMetrics
+import dev.mnascimentos.aureole.composable.homeAppearanceState
 import dev.mnascimentos.aureole.core.data.model.AppFolder
 import dev.mnascimentos.aureole.core.data.model.QuickButtonModel
 import dev.mnascimentos.aureole.core.data.model.ShortcutType
@@ -160,6 +161,7 @@ fun ContainerFolderButton(
     params: ContainerFolderButtonParams,
     modifier: Modifier = Modifier,
 ) {
+    val appearance = homeAppearanceState()
     val uiState = LocalHomeUiState.current
     val showGridPreview = params.folder.displayAsGrid
     val isBackgroundEnabled = params.isBackgroundEnabled
@@ -209,7 +211,7 @@ fun ContainerFolderButton(
                 folder = params.folder,
                 allApps = uiState.apps,
                 modifier = Modifier.size(buttonSize),
-                isThemed = uiState.isThemedAppIconsEnabled
+                isThemed = appearance.isThemedAppIconsEnabled
             )
         } else {
             FolderIconOrTextContent(
@@ -265,6 +267,7 @@ fun ContainerAppItem(
     params: ContainerAppItemParams,
     modifier: Modifier = Modifier,
 ) {
+    val appearance = homeAppearanceState()
     val app = params.app
     val showLabels = params.showLabels
     val onAppClick = params.onAppClick
@@ -279,7 +282,7 @@ fun ContainerAppItem(
         FolderButtonMetrics.MediumSize
     }
     val cornerRadius = AureoleDS.dimens.radiusMedium
-    val isThemed = uiState.isThemedAppIconsEnabled
+    val isThemed = appearance.isThemedAppIconsEnabled
     val tileColor = if (isThemed && params.itemColorRef != null) containerItemColor(params.itemColorRef) else null
 
     Column(
@@ -332,6 +335,7 @@ fun ContainerQuickButtonItem(
     config: ContainerConfig,
     modifier: Modifier = Modifier
 ) {
+    val appearance = homeAppearanceState()
     val actions = LocalHomeActions.current
     val uiState = LocalHomeUiState.current
     val context = LocalContext.current
@@ -372,7 +376,7 @@ fun ContainerQuickButtonItem(
                 style = QuickButtonGridItemStyle(
                     shape = RoundedCornerShape(cornerRadius),
                     appInfo = appInfo,
-                    glass = quickButtonGlassOf(config.hazeState, uiState.isHazeEnabled, uiState.hazeOpacity)
+                    glass = quickButtonGlassOf(config.hazeState, appearance.isHazeEnabled, appearance.hazeOpacity)
                 )
             )
         }

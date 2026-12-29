@@ -43,7 +43,7 @@ private fun P02AvisoOnboardingScreenshotTest() {
     val uiState = sampleData.uiState.copy(
         onboarding = OnboardingUiState(stage = OnboardingStage.CHECKLIST, isChecklistExpanded = false)
     )
-    HomeBehindCase(uiState) {
+    HomeBehindCase(uiState, areas = sampleData.areas) {
         EditClockOverlay(
             uiState = uiState,
             clockState = ClockUiState(),
@@ -62,7 +62,7 @@ private fun P02AvisoOnboardingScreenshotTest() {
 private fun TimeOnlyLayoutCase(tab: ClockTab) {
     val sampleData = createSampleHomeData()
     val uiState = sampleData.uiState
-    HomeBehindCase(uiState) {
+    HomeBehindCase(uiState, areas = sampleData.areas) {
         EditClockOverlay(
             uiState = uiState,
             clockState = ClockUiState(clockStyle = ClockLayout.TIME_ONLY.key),

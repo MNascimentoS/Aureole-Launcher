@@ -38,6 +38,7 @@ import dev.mnascimentos.aureole.composable.clock.model.ClockTextSpan
 import dev.mnascimentos.aureole.composable.clock.model.clockTextSpan
 import dev.mnascimentos.aureole.composable.clock.rememberClockTextWidthDp
 import dev.mnascimentos.aureole.composable.clock.scaledLayout
+import dev.mnascimentos.aureole.composable.homeAppearanceState
 import dev.mnascimentos.aureole.composable.preview.model.previewFitScale
 import dev.mnascimentos.aureole.composable.sheets.isTabBarDrawn
 import dev.mnascimentos.aureole.composable.sheets.rememberSheetTabBarState
@@ -66,6 +67,7 @@ import dev.mnascimentos.aureole.feature.home.components.clock.model.EditClockPag
 import dev.mnascimentos.aureole.feature.home.components.clock.model.EditClockPickerOpeners
 import dev.mnascimentos.aureole.feature.home.components.clock.model.EditClockStates
 import dev.mnascimentos.aureole.feature.home.components.clock.model.clockSheetContentKey
+import dev.mnascimentos.aureole.feature.home.model.AppearanceUiState
 import dev.mnascimentos.aureole.feature.home.model.HomeScreenActions
 import dev.mnascimentos.aureole.feature.home.model.MainUiState
 import kotlinx.coroutines.delay
@@ -101,6 +103,7 @@ internal fun EditClockOverlay(
     onDismissRequest: () -> Unit,
     options: EditClockOverlayOptions = EditClockOverlayOptions()
 ) {
+    val appearance = homeAppearanceState()
     // The editor shows and changes the clock being edited: its clock fields hold that clock's look.
     val editedClock = remember(clockState) { clockState.forClockEditor() }
     var isVisible by rememberEditorVisibility(onDismissRequest)
@@ -109,10 +112,10 @@ internal fun EditClockOverlay(
     var tempCustomGreeting by remember(savedGreeting) { mutableStateOf(savedGreeting) }
     val pagerState = rememberClockPagerState(options.initialTab)
     val pageHeights = rememberClockPageHeights()
-    val effectiveHazeState = if (uiState.isHazeEnabled) options.hazeState else null
+    val effectiveHazeState = if (appearance.isHazeEnabled) options.hazeState else null
     var openPage by remember { mutableStateOf(options.initialPage) }
     // The clock may be glass with the glass of the launcher off: its preview always gets what to blur.
-    val preview = clockPreview(uiState, editedClock, tempCustomGreeting, options.hazeState)
+    val preview = clockPreview(appearance, editedClock, tempCustomGreeting, options.hazeState)
     val greeting = EditClockGreeting(tempCustomGreeting) {
         tempCustomGreeting = it
         actions.onUpdateClockCustomGreeting(it)
@@ -145,7 +148,7 @@ internal fun EditClockOverlay(
                     hasTabBottomBar = tabBar.isTabBarDrawn
                 ),
                 previewContent = preview,
-                previewReserveContent = clockPreviewReserve(uiState, editedClock, tempCustomGreeting),
+                previewReserveContent = clockPreviewReserve(appearance, editedClock, tempCustomGreeting),
                 bottomBarContent = clockBottomBar(tabBar, uiState, editedClock, actions, pagerState),
                 sheetContent = {
                     EditClockSheetBody(
@@ -189,13 +192,13 @@ private fun clockOverlayConfig(
 
 /** The clock being edited above the sheet, with the message being typed. */
 private fun clockPreview(
-    uiState: MainUiState,
+    appearance: AppearanceUiState,
     clockState: ClockUiState,
     tempCustomGreeting: String,
     hazeState: HazeState?
 ): @Composable BoxScope.() -> Unit = {
     EditClockPreviewCard(
-        uiState = uiState,
+        appearance = appearance,
         clockState = clockState,
         tempCustomGreeting = tempCustomGreeting,
         hazeState = hazeState
@@ -252,7 +255,7 @@ private fun rememberClockPagerState(initialTab: ClockTab): PagerState {
  */
 @Composable
 internal fun EditClockPreviewCard(
-    uiState: MainUiState,
+    appearance: AppearanceUiState,
     clockState: ClockUiState,
     tempCustomGreeting: String,
     hazeState: HazeState? = null
@@ -288,9 +291,9 @@ internal fun EditClockPreviewCard(
         HomeClockHeader(
             modifier = clockModifier,
             hazeConfig = ClockHazeConfig(
-                isHazeEnabled = uiState.isHazeEnabled,
+                isHazeEnabled = appearance.isHazeEnabled,
                 hazeState = hazeState,
-                hazeOpacity = uiState.hazeOpacity,
+                hazeOpacity = appearance.hazeOpacity,
                 isBackgroundEnabled = clockState.isClockBackgroundEnabled,
                 blursWallpaperOnly = true
             ),

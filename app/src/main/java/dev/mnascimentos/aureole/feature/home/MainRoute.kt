@@ -46,11 +46,20 @@ fun MainRoute(
     val context = LocalContext.current
     val mainState = viewModel.uiState.collectAsState()
     val uiState by mainState
-    // Read here as states, not values: a change of the clock or the widgets does not redraw the whole home.
+    // Read here as states, not values: a change of one area does not redraw the whole home.
     val clockState = viewModel.clockState.collectAsState()
     val widgetsState = viewModel.widgetsState.collectAsState()
-    val isOverlayActive by remember(mainState, clockState, widgetsState) {
-        derivedStateOf { HomeAreas(mainState.value, clockState.value, widgetsState.value).isOverlayActive }
+    val groupsState = viewModel.groupsState.collectAsState()
+    val appearanceState = viewModel.appearanceState.collectAsState()
+    val isOverlayActive by remember(mainState, clockState, widgetsState, groupsState) {
+        derivedStateOf {
+            HomeAreas(
+                main = mainState.value,
+                clock = clockState.value,
+                widgets = widgetsState.value,
+                groups = groupsState.value
+            ).isOverlayActive
+        }
     }
 
     BackHandler(enabled = isOverlayActive) {
@@ -83,7 +92,12 @@ fun MainRoute(
         LocalLeftHanded provides uiState.isLeftHandedMode,
         LocalHomeActions provides homeActions
     ) {
-        ProvideHomeAreaStates(clock = clockState, widgets = widgetsState) {
+        ProvideHomeAreaStates(
+            clock = clockState,
+            widgets = widgetsState,
+            groups = groupsState,
+            appearance = appearanceState
+        ) {
             MainScaffold(
                 appWidgetHost = appWidgetHost,
                 onWidgetSelected = { widgetHostManager.handleWidgetSelected(it) }

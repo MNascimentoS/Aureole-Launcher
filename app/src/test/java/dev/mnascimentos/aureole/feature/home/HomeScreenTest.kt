@@ -2,6 +2,7 @@ package dev.mnascimentos.aureole.feature.home
 
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import dev.mnascimentos.aureole.composable.LocalHomeAreaStates
 import dev.mnascimentos.aureole.composable.LocalHomeUiState
 import dev.mnascimentos.aureole.composable.ProvideHomeUiState
 import dev.mnascimentos.aureole.core.data.model.ContainerModel
@@ -11,9 +12,12 @@ import dev.mnascimentos.aureole.core.designsystem.model.LocalLeftHanded
 import dev.mnascimentos.aureole.core.designsystem.model.TextResource
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleLauncherTheme
 import dev.mnascimentos.aureole.feature.home.components.clock.model.ClockUiState
+import dev.mnascimentos.aureole.feature.home.components.containers.model.GroupsUiState
+import dev.mnascimentos.aureole.feature.home.model.HomeAreas
 import dev.mnascimentos.aureole.feature.home.model.LocalHomeActions
 import dev.mnascimentos.aureole.feature.home.model.MainUiState
 import dev.mnascimentos.aureole.feature.home.model.createDefaultHomeScreenActions
+import dev.mnascimentos.aureole.feature.home.model.homeAreaStatesOf
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -84,7 +88,7 @@ class HomeScreenTest {
         composeTestRule.setContent {
             AureoleLauncherTheme {
                 CompositionLocalProvider(LocalHomeActions provides createDefaultHomeScreenActions()) {
-                    ProvideHomeUiState(uiState, clockState = ClockUiState(showEditClockBottomSheet = true)) {
+                    ProvideHomeUiState(HomeAreas(uiState, clock = ClockUiState(showEditClockBottomSheet = true))) {
                         HomeScreen(appWidgetHost = null)
                     }
                 }
@@ -148,8 +152,8 @@ class HomeScreenTest {
     @Test
     fun `when edit container dialog is visible, should render edit container screen`() {
         val container = ContainerModel(id = "cont_1", title = "Container 1")
-        val uiState = MainUiState(
-            isLoading = false,
+        val uiState = MainUiState(isLoading = false)
+        val groups = GroupsUiState(
             isEditContainerDialogVisible = true,
             editingContainerId = "cont_1",
             containers = mapOf("cont_1" to container)
@@ -159,6 +163,7 @@ class HomeScreenTest {
             AureoleLauncherTheme {
                 CompositionLocalProvider(
                     LocalHomeUiState provides uiState,
+                    LocalHomeAreaStates provides homeAreaStatesOf(groups = groups),
                     LocalLeftHanded provides uiState.isLeftHandedMode,
                     LocalHomeActions provides createDefaultHomeScreenActions()
                 ) {

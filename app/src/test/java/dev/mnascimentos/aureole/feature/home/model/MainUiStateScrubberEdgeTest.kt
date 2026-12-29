@@ -39,10 +39,10 @@ class MainUiStateScrubberEdgeTest {
             "widget picker" to widgetsChange { it.copy(showWidgetPicker = true) },
             "customize" to mainChange { it.copy(showCustomizeBottomSheet = true) },
             "search query" to mainChange { it.copy(searchQuery = "ma") },
-            "opened folder" to mainChange { it.copy(activeFolder = folder) },
-            "create folder" to mainChange { it.copy(isCreateFolderDialogVisible = true) },
-            "favorite picker" to mainChange { it.copy(showFavoritePickerDialog = true) },
-            "container app sheet" to mainChange {
+            "opened folder" to groupsChange { it.copy(activeFolder = folder) },
+            "create folder" to groupsChange { it.copy(isCreateFolderDialogVisible = true) },
+            "favorite picker" to groupsChange { it.copy(showFavoritePickerDialog = true) },
+            "container app sheet" to groupsChange {
                 it.copy(activeContainerAppBottomSheet = ContainerAppBottomSheetState(app, "p"))
             },
         )

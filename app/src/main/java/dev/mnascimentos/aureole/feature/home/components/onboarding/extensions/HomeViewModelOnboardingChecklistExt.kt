@@ -8,6 +8,7 @@ import dev.mnascimentos.aureole.feature.home.components.onboarding.model.Appeara
 import dev.mnascimentos.aureole.feature.home.components.onboarding.model.OnboardingSignal
 import dev.mnascimentos.aureole.feature.home.components.onboarding.model.VisualChoice
 import dev.mnascimentos.aureole.feature.home.components.onboarding.model.resolveVisualClose
+import dev.mnascimentos.aureole.feature.home.extensions.updateAppearanceState
 
 internal const val DEFAULT_PALETTE_NAME = "Frostbite"
 internal const val DEFAULT_FONT_NAME = "Istok Web"
@@ -52,18 +53,18 @@ fun HomeViewModel.selectPalette(themeName: String) {
     val seedColor = resolveThemeSeedColor(themeName)
     settingsRepository.selectedThemeName = themeName
     settingsRepository.manualSeedColor = seedColor
-    updateUiState { it.copy(selectedThemeName = themeName, manualSeedColor = seedColor) }
+    updateAppearanceState { it.copy(selectedThemeName = themeName, manualSeedColor = seedColor) }
 }
 
 /** Turns the themed icons on or off, as the "Themed icons" switch of the settings does. */
 fun HomeViewModel.setThemedAppIcons(enabled: Boolean) {
     settingsRepository.isThemedAppIconsEnabled = enabled
-    updateUiState { it.copy(isThemedAppIconsEnabled = enabled) }
+    updateAppearanceState { it.copy(isThemedAppIconsEnabled = enabled) }
 }
 
 fun HomeViewModel.selectFont(fontName: String) {
     settingsRepository.selectedFontName = fontName
-    updateUiState { it.copy(selectedFontName = fontName) }
+    updateAppearanceState { it.copy(selectedFontName = fontName) }
 }
 
 fun HomeViewModel.setChecklistExpanded(expanded: Boolean) {

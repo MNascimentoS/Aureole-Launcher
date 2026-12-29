@@ -1,4 +1,4 @@
-package dev.mnascimentos.aureole.feature.home.model
+package dev.mnascimentos.aureole.feature.home.components.containers.model
 
 import dev.mnascimentos.aureole.core.data.repository.FavoriteContainerRepository
 import dev.mnascimentos.aureole.feature.home.grid.GridDefaults
@@ -19,5 +19,5 @@ fun isLegacyFavoritesId(itemId: String?): Boolean = itemId == null || itemId in 
  * The packages favorited in the list [itemId]: its own saved favorites, else the global ones for the legacy list
  * only. A list created later has no saved favorites yet, so it is empty instead of inheriting another list's apps.
  */
-fun MainUiState.favoritesOf(itemId: String?): List<String> =
+fun GroupsUiState.favoritesOf(itemId: String?): List<String> =
     itemId?.let { containerFavorites[it] } ?: if (isLegacyFavoritesId(itemId)) favoriteAppPackages else emptyList()

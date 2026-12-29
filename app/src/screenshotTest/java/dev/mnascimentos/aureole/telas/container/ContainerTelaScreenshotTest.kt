@@ -108,7 +108,7 @@ private fun GroupSheetCase(
 ) {
     val sampleData = createSampleHomeData()
     val apps = sampleData.apps.take(PANEL_APPS)
-    HomeBehindCase(sampleData.uiState) {
+    HomeBehindCase(sampleData.uiState, areas = sampleData.areas) {
         EditContainerScreen(
             params = EditContainerScreenParams(
                 panel = sampleGroup(apps.map { it.packageName }),
@@ -224,7 +224,10 @@ private fun group(children: List<LauncherItemState>) = LauncherItemState(
 @AureolePreview
 @AureoleLandscapePreview
 @Composable
-private fun RolavelScreenshotTest() = HomeBehindCase(createSampleHomeData().uiState) {
+private fun RolavelScreenshotTest() = HomeBehindCase(
+    createSampleHomeData().uiState,
+    areas = createSampleHomeData().areas
+) {
     EditGridItemDialog(
         item = group(
             listOf(
@@ -297,7 +300,14 @@ private fun PastaScreenshotTest() {
     val sampleData = createSampleHomeData()
     val folder = sampleData.folders.first().copy(displayAsGrid = false)
     HomeScreenCase(
-        sampleData.uiState.copy(openedFolderId = folder.id, activeFolder = folder, activeFolderTopYPx = FOLDER_TOP_PX)
+        sampleData.uiState,
+        areas = sampleData.areas.copy(
+            groups = sampleData.groups.copy(
+                openedFolderId = folder.id,
+                activeFolder = folder,
+                activeFolderTopYPx = FOLDER_TOP_PX
+            )
+        )
     )
 }
 
@@ -629,7 +639,7 @@ private fun NewGroupCase(
             emptyList()
         }
     )
-    HomeBehindCase(sampleData.uiState) {
+    HomeBehindCase(sampleData.uiState, areas = sampleData.areas) {
         EditContainerScreen(
             params = EditContainerScreenParams(
                 panel = panel,

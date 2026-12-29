@@ -151,7 +151,7 @@ class HomeActionsFactoryTest {
         val opened = viewModel.uiState.value
         assertTrue(opened.showCustomizeBottomSheet)
         assertTrue(opened.showAddContainerDialog)
-        assertTrue(opened.showFavoritePickerDialog)
+        assertTrue(viewModel.groupsState.value.showFavoritePickerDialog)
 
         actions.onCloseCustomizeBottomSheet()
         actions.onCloseAddContainerDialog()
@@ -182,12 +182,12 @@ class HomeActionsFactoryTest {
         val actions = actions()
 
         actions.onChooseFavorites("list_1")
-        val opened = viewModel.uiState.value
+        val opened = viewModel.groupsState.value
         assertTrue(opened.showFavoritePickerDialog)
         assertEquals("list_1", opened.activeFavoriteContainerId)
 
         actions.onDismissFavoritePicker()
-        val closed = viewModel.uiState.value
+        val closed = viewModel.groupsState.value
         assertFalse(closed.showFavoritePickerDialog)
     }
 

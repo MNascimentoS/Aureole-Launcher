@@ -49,7 +49,7 @@ private fun HomeViewModel.applyLoadedGrid(loaded: LoadedGrid, isLandscape: Boole
     updateUiState { it.withLoadedGrid(loaded, isLandscape) }
     // A reset or the default layout can bring a container that has no entity yet.
     val hasMissingContainer = (loaded.portrait + loaded.landscape)
-        .missingContainerIds(uiState.value.containers.keys)
+        .missingContainerIds(groupsState.value.containers.keys)
         .isNotEmpty()
     if (hasMissingContainer) loadContainers()
 }

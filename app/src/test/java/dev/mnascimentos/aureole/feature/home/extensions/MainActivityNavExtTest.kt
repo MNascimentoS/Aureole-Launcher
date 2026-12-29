@@ -19,6 +19,7 @@ import dev.mnascimentos.aureole.feature.home.model.HomeAreas
 import dev.mnascimentos.aureole.feature.home.model.HomeRepositories
 import dev.mnascimentos.aureole.feature.home.model.MainUiState
 import dev.mnascimentos.aureole.feature.home.model.WidgetStackBottomSheetState
+import dev.mnascimentos.aureole.feature.home.model.groupsChange
 import dev.mnascimentos.aureole.feature.home.model.isOverlayActive
 import dev.mnascimentos.aureole.feature.home.model.mainChange
 import dev.mnascimentos.aureole.feature.home.model.widgetsChange
@@ -94,17 +95,17 @@ class MainActivityNavExtTest {
             BackCase("widget resize", widgetsChange { it.copy(showWidgetResizeDialog = true) }) {
                 !it.widgets.showWidgetResizeDialog
             },
-            BackCase("opened folder", mainChange { it.copy(activeFolder = AppFolder(id = "f", name = "F")) }) {
-                it.main.activeFolder == null
+            BackCase("opened folder", groupsChange { it.copy(activeFolder = AppFolder(id = "f", name = "F")) }) {
+                it.groups.activeFolder == null
             },
-            BackCase("create folder", mainChange { it.copy(isCreateFolderDialogVisible = true) }) {
-                !it.main.isCreateFolderDialogVisible
+            BackCase("create folder", groupsChange { it.copy(isCreateFolderDialogVisible = true) }) {
+                !it.groups.isCreateFolderDialogVisible
             },
-            BackCase("add app to folder", mainChange { it.copy(isAddAppToFolderDialogVisible = true) }) {
-                !it.main.isAddAppToFolderDialogVisible
+            BackCase("add app to folder", groupsChange { it.copy(isAddAppToFolderDialogVisible = true) }) {
+                !it.groups.isAddAppToFolderDialogVisible
             },
-            BackCase("rename folder", mainChange { it.copy(isRenameFolderDialogVisible = true) }) {
-                !it.main.isRenameFolderDialogVisible
+            BackCase("rename folder", groupsChange { it.copy(isRenameFolderDialogVisible = true) }) {
+                !it.groups.isRenameFolderDialogVisible
             },
             BackCase("all apps drawer", mainChange { it.copy(isAllAppsDrawerOpen = true) }) {
                 !it.main.isAllAppsDrawerOpen
@@ -116,8 +117,8 @@ class MainActivityNavExtTest {
                     it.copy(activeWidgetStackBottomSheet = WidgetStackBottomSheetState(widgetId = 1, stackId = "s"))
                 }
             ) { it.widgets.activeWidgetStackBottomSheet == null },
-            BackCase("favorite picker", mainChange { it.copy(showFavoritePickerDialog = true) }) {
-                !it.main.showFavoritePickerDialog
+            BackCase("favorite picker", groupsChange { it.copy(showFavoritePickerDialog = true) }) {
+                !it.groups.showFavoritePickerDialog
             },
             BackCase("add container", mainChange { it.copy(showAddContainerDialog = true) }) {
                 !it.main.showAddContainerDialog
@@ -125,8 +126,8 @@ class MainActivityNavExtTest {
             BackCase("editing grid item", mainChange { it.copy(editingGridItem = LauncherItemState(id = "item")) }) {
                 it.main.editingGridItem == null
             },
-            BackCase("edit container", mainChange { it.copy(isEditContainerDialogVisible = true) }) {
-                !it.main.isEditContainerDialogVisible
+            BackCase("edit container", groupsChange { it.copy(isEditContainerDialogVisible = true) }) {
+                !it.groups.isEditContainerDialogVisible
             },
             BackCase("grid edit mode", mainChange { it.copy(isGridEditMode = true) }) { !it.main.isGridEditMode },
         )
@@ -171,15 +172,13 @@ class MainActivityNavExtTest {
     @Test
     fun `when an editor is open over the checklist, should close the editor first`() {
         viewModel.updateUiState {
-            MainUiState(
-                showFavoritePickerDialog = true,
-                onboarding = OnboardingUiState(stage = OnboardingStage.CHECKLIST, isChecklistExpanded = true)
-            )
+            MainUiState(onboarding = OnboardingUiState(stage = OnboardingStage.CHECKLIST, isChecklistExpanded = true))
         }
+        viewModel.updateGroupsState { it.copy(showFavoritePickerDialog = true) }
 
         handleBackNavigation(viewModel.areas, viewModel)
 
-        assertFalse(viewModel.uiState.value.showFavoritePickerDialog)
+        assertFalse(viewModel.groupsState.value.showFavoritePickerDialog)
         assertTrue(viewModel.uiState.value.onboarding.isChecklistExpanded)
     }
 

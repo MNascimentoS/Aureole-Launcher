@@ -16,10 +16,13 @@ import dev.mnascimentos.aureole.composable.favorites.model.FavoriteAppsDialogAct
 import dev.mnascimentos.aureole.composable.favorites.model.FavoriteAppsDialogConfig
 import dev.mnascimentos.aureole.composable.favorites.model.ShowAllAppsParams
 import dev.mnascimentos.aureole.composable.favorites.model.ShowLabelsParams
+import dev.mnascimentos.aureole.composable.homeAppearanceState
+import dev.mnascimentos.aureole.composable.homeGroupsState
 import dev.mnascimentos.aureole.composable.homeWidgetsState
 import dev.mnascimentos.aureole.composable.rememberFromHomeAreas
 import dev.mnascimentos.aureole.composable.sheets.ReleaseNotesBottomSheet
 import dev.mnascimentos.aureole.core.designsystem.utils.LocalHazeState
+import dev.mnascimentos.aureole.feature.home.components.containers.model.favoritesOf
 import dev.mnascimentos.aureole.feature.home.components.favorites.extensions.findAppsList
 import dev.mnascimentos.aureole.feature.home.components.onboarding.OnboardingHostComponent
 import dev.mnascimentos.aureole.feature.home.components.onboarding.extensions.rememberTouchExplorationEnabled
@@ -32,7 +35,6 @@ import dev.mnascimentos.aureole.feature.home.model.HomeScreenActions
 import dev.mnascimentos.aureole.feature.home.model.LocalHomeActions
 import dev.mnascimentos.aureole.feature.home.model.MainUiState
 import dev.mnascimentos.aureole.feature.home.model.canShowUpdatePrompt
-import dev.mnascimentos.aureole.feature.home.model.favoritesOf
 import dev.mnascimentos.aureole.feature.home.model.isAppsLoading
 
 @Composable
@@ -55,7 +57,6 @@ fun MainScaffold(
         )
 
         WidgetPickerOverlay(
-            uiState = uiState,
             onDismiss = actions.onDismissWidgetPicker,
             onWidgetSelected = onWidgetSelected
         )
@@ -87,14 +88,14 @@ fun MainScaffold(
 
 @Composable
 private fun WidgetPickerOverlay(
-    uiState: MainUiState,
     onDismiss: () -> Unit,
     onWidgetSelected: (AppWidgetProviderInfo) -> Unit
 ) {
     if (homeWidgetsState().showWidgetPicker) {
+        val appearance = homeAppearanceState()
         WidgetPickerScreen(
             params = WidgetPickerScreenParams(
-                isBlurEnabled = uiState.isHazeEnabled,
+                isBlurEnabled = appearance.isHazeEnabled,
                 hazeState = LocalHazeState.current,
                 // Select first: the onboarding judges its widget task when the picker closes, so the widget
                 // (or its bind screen) must already be there, else the task fails and drops the widget list.
@@ -113,9 +114,11 @@ private fun FavoritePickerOverlay(
     uiState: MainUiState,
     actions: HomeScreenActions
 ) {
-    if (uiState.showFavoritePickerDialog) {
-        val containerId = uiState.activeFavoriteContainerId
-        val favPackages = uiState.favoritesOf(containerId)
+    val groups = homeGroupsState()
+    val appearance = homeAppearanceState()
+    if (groups.showFavoritePickerDialog) {
+        val containerId = groups.activeFavoriteContainerId
+        val favPackages = groups.favoritesOf(containerId)
         // Only a home apps list has the switch; the drawer's favorites (no id) keep the plain menu.
         val appsList = containerId?.let { uiState.gridItems.findAppsList(it) }
 
@@ -126,7 +129,7 @@ private fun FavoritePickerOverlay(
                 containerId = containerId,
                 isLoading = uiState.isAppsLoading,
                 rowConfig = AppItemRowConfig(
-                    isThemedAppIconsEnabled = uiState.isThemedAppIconsEnabled,
+                    isThemedAppIconsEnabled = appearance.isThemedAppIconsEnabled,
                     isLeftHandedMode = uiState.isLeftHandedMode
                 ),
                 showAllApps = appsList?.let { list ->

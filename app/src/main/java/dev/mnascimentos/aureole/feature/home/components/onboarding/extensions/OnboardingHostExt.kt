@@ -82,7 +82,11 @@ fun HomeAreas.toOnboardingHostParams(hazeState: HazeState?, isTouchExplorationEn
 private fun MainUiState.hostParams(areas: HomeAreas, hazeState: HazeState?, isTouchExplorationEnabled: Boolean) =
     OnboardingHostParams(
         onboarding = onboarding,
-        glass = OnboardingGlass(hazeState = hazeState, isHazeEnabled = isHazeEnabled, hazeOpacity = hazeOpacity),
+        glass = OnboardingGlass(
+            hazeState = hazeState,
+            isHazeEnabled = areas.appearance.isHazeEnabled,
+            hazeOpacity = areas.appearance.hazeOpacity
+        ),
         coachConfig = GestureCoachConfig(
             isAlphabetScrubberDisabled = isAlphabetScrubberDisabled,
             isLeftHandedMode = isLeftHandedMode,
@@ -92,11 +96,11 @@ private fun MainUiState.hostParams(areas: HomeAreas, hazeState: HazeState?, isTo
             isAllAppsOpen = isAllAppsDrawerOpen
         ),
         selection = AppearanceSelection(
-            paletteName = selectedThemeName,
-            fontName = selectedFontName,
+            paletteName = areas.appearance.selectedThemeName,
+            fontName = areas.appearance.selectedFontName,
             clockTimeFormat = areas.clock.clockTimeFormat,
             clockDateFormat = areas.clock.clockDateFormat,
-            isThemedIcons = isThemedAppIconsEnabled
+            isThemedIcons = areas.appearance.isThemedAppIconsEnabled
         ),
         isHomeOverlayActive = areas.isHomeOverlayActive,
         showEditHint = isGridEditMode && onboarding.pendingTask?.isJudgedOnSave == true && !areas.isTaskEditorOpen,

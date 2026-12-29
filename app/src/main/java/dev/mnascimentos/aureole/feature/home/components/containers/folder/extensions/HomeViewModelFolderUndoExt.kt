@@ -10,7 +10,7 @@ import kotlinx.coroutines.launch
 
 /** Deletes the folder and offers "Undo", which puts the folder back with its apps. */
 internal suspend fun HomeViewModel.removeFolderWithUndo(folderId: String) {
-    val folder = uiState.value.folders.find { it.id == folderId }
+    val folder = groupsState.value.folders.find { it.id == folderId }
     deleteFolder(folderId)
     if (folder == null) return
     // The folder's widgets keep their host ids while "Undo" can still bring the folder back.

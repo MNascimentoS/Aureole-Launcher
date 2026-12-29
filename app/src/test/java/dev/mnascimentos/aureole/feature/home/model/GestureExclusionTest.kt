@@ -23,11 +23,11 @@ class GestureExclusionTest {
         "grid edit mode" to mainChange { it.copy(isGridEditMode = true) },
         "customize sheet" to mainChange { it.copy(showCustomizeBottomSheet = true) },
         "search" to mainChange { it.copy(searchQuery = "ma") },
-        "opened folder" to mainChange { it.copy(activeFolder = folder) },
-        "create folder dialog" to mainChange { it.copy(isCreateFolderDialogVisible = true) },
-        "favorite picker dialog" to mainChange { it.copy(showFavoritePickerDialog = true) },
+        "opened folder" to groupsChange { it.copy(activeFolder = folder) },
+        "create folder dialog" to groupsChange { it.copy(isCreateFolderDialogVisible = true) },
+        "favorite picker dialog" to groupsChange { it.copy(showFavoritePickerDialog = true) },
         "widget picker" to widgetsChange { it.copy(showWidgetPicker = true) },
-        "container app sheet" to mainChange {
+        "container app sheet" to groupsChange {
             it.copy(activeContainerAppBottomSheet = ContainerAppBottomSheetState(app, "p"))
         },
         "onboarding" to mainChange { it.copy(onboarding = OnboardingUiState(stage = OnboardingStage.WELCOME)) },

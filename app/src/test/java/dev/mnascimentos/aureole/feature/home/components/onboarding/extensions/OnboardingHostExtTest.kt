@@ -9,6 +9,7 @@ import dev.mnascimentos.aureole.feature.home.components.onboarding.model.Appeara
 import dev.mnascimentos.aureole.feature.home.components.onboarding.model.ChecklistMorph
 import dev.mnascimentos.aureole.feature.home.components.onboarding.model.OnboardingSurface
 import dev.mnascimentos.aureole.feature.home.components.onboarding.model.OnboardingUiState
+import dev.mnascimentos.aureole.feature.home.model.AppearanceUiState
 import dev.mnascimentos.aureole.feature.home.model.MainUiState
 import dev.mnascimentos.aureole.feature.home.model.withAreas
 import org.junit.Assert.assertEquals
@@ -65,16 +66,19 @@ class OnboardingHostExtTest {
         val hazeState = HazeState()
         val uiState = MainUiState(
             onboarding = OnboardingUiState(stage = OnboardingStage.GESTURES),
-            isHazeEnabled = false,
-            hazeOpacity = 0.3f,
             isAlphabetScrubberDisabled = true,
             isLeftHandedMode = true,
-            selectedThemeName = "Abyss",
-            selectedFontName = "Inter",
             isAllAppsDrawerOpen = true
         )
+        val appearance = AppearanceUiState(
+            isHazeEnabled = false,
+            hazeOpacity = 0.3f,
+            selectedThemeName = "Abyss",
+            selectedFontName = "Inter"
+        )
 
-        val params = uiState.withAreas().toOnboardingHostParams(hazeState = hazeState, isTouchExplorationEnabled = true)
+        val params = uiState.withAreas(appearance = appearance)
+            .toOnboardingHostParams(hazeState = hazeState, isTouchExplorationEnabled = true)
 
         assertEquals(OnboardingStage.GESTURES, params.onboarding.stage)
         assertSame(hazeState, params.glass.hazeState)

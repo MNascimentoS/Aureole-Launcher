@@ -16,14 +16,14 @@ fun HomeViewModel.toggleLeftHandedMode() {
 }
 
 fun HomeViewModel.toggleContainer() {
-    val newValue = !uiState.value.isContainerEnabled
+    val newValue = !groupsState.value.isContainerEnabled
     settingsRepository.isContainerEnabled = newValue
-    updateUiState { it.copy(isContainerEnabled = newValue) }
+    updateGroupsState { it.copy(isContainerEnabled = newValue) }
 }
 
 fun HomeViewModel.setContainerPosition(position: String) {
     settingsRepository.containerPosition = position
-    updateUiState { it.copy(containerPosition = position) }
+    updateGroupsState { it.copy(containerPosition = position) }
 }
 
 fun HomeViewModel.toggleHomeOpensAllApps() {

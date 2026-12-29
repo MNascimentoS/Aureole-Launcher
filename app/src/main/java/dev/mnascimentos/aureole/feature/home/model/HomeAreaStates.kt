@@ -3,6 +3,7 @@ package dev.mnascimentos.aureole.feature.home.model
 import androidx.compose.runtime.State
 import androidx.compose.runtime.mutableStateOf
 import dev.mnascimentos.aureole.feature.home.components.clock.model.ClockUiState
+import dev.mnascimentos.aureole.feature.home.components.containers.model.GroupsUiState
 import dev.mnascimentos.aureole.feature.home.components.widgets.model.WidgetsUiState
 
 /**
@@ -11,5 +12,7 @@ import dev.mnascimentos.aureole.feature.home.components.widgets.model.WidgetsUiS
  */
 class HomeAreaStates(
     val clock: State<ClockUiState> = mutableStateOf(ClockUiState()),
-    val widgets: State<WidgetsUiState> = mutableStateOf(WidgetsUiState())
+    val widgets: State<WidgetsUiState> = mutableStateOf(WidgetsUiState()),
+    val groups: State<GroupsUiState> = mutableStateOf(GroupsUiState()),
+    val appearance: State<AppearanceUiState> = mutableStateOf(AppearanceUiState())
 )

@@ -22,6 +22,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import dev.mnascimentos.aureole.R
 import dev.mnascimentos.aureole.composable.LocalHomeUiState
+import dev.mnascimentos.aureole.composable.homeAppearanceState
 import dev.mnascimentos.aureole.core.data.model.AppInfo
 import dev.mnascimentos.aureole.core.data.model.ContainerItemEntity
 import dev.mnascimentos.aureole.core.data.model.ContainerItemType
@@ -145,14 +146,15 @@ private fun ColumnRenderItem(
     config: ContainerConfig,
     columnConfig: ContainerColumnConfig
 ) {
+    val appearance = homeAppearanceState()
     val actions = LocalHomeActions.current
     val uiState = LocalHomeUiState.current
     val itemGlass = containerItemGlassOf(
         fill = config.itemFill,
         hazeState = config.hazeState,
-        isHazeSupported = uiState.isHazeSupported,
-        isLauncherGlass = uiState.isHazeEnabled,
-        tintAlpha = uiState.hazeOpacity
+        isHazeSupported = appearance.isHazeSupported,
+        isLauncherGlass = appearance.isHazeEnabled,
+        tintAlpha = appearance.hazeOpacity
     )
     when (renderItem) {
         is ContainerRenderItem.Folder -> {
@@ -260,14 +262,15 @@ private fun RowRenderItem(
     config: ContainerConfig,
     rowConfig: ContainerRowConfig
 ) {
+    val appearance = homeAppearanceState()
     val actions = LocalHomeActions.current
     val uiState = LocalHomeUiState.current
     val itemGlass = containerItemGlassOf(
         fill = config.itemFill,
         hazeState = config.hazeState,
-        isHazeSupported = uiState.isHazeSupported,
-        isLauncherGlass = uiState.isHazeEnabled,
-        tintAlpha = uiState.hazeOpacity
+        isHazeSupported = appearance.isHazeSupported,
+        isLauncherGlass = appearance.isHazeEnabled,
+        tintAlpha = appearance.hazeOpacity
     )
     when (renderItem) {
         is ContainerRenderItem.Folder -> {

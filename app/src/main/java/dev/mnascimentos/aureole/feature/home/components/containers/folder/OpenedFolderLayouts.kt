@@ -35,11 +35,11 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import dev.mnascimentos.aureole.R
-import dev.mnascimentos.aureole.composable.LocalHomeUiState
 import dev.mnascimentos.aureole.composable.appitem.AureoleAppIcon
 import dev.mnascimentos.aureole.composable.appitem.model.AureoleAppIconParams
 import dev.mnascimentos.aureole.composable.dialogs.folderOwnColor
 import dev.mnascimentos.aureole.composable.dialogs.model.FolderButtonMetrics
+import dev.mnascimentos.aureole.composable.homeAppearanceState
 import dev.mnascimentos.aureole.core.data.model.AppFolder
 import dev.mnascimentos.aureole.core.data.model.AppInfo
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleDS
@@ -205,7 +205,7 @@ private fun OpenedFolderSamsungGridAppItem(
     onClick: () -> Unit,
     onLongClick: () -> Unit = {}
 ) {
-    val uiState = LocalHomeUiState.current
+    val appearance = homeAppearanceState()
 
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -225,7 +225,7 @@ private fun OpenedFolderSamsungGridAppItem(
             app = app,
             size = FolderButtonMetrics.SmallSize,
             params = AureoleAppIconParams(
-                isThemed = uiState.isThemedAppIconsEnabled,
+                isThemed = appearance.isThemedAppIconsEnabled,
                 showThemedBox = false,
                 legacyShape = RoundedCornerShape(AureoleDS.dimens.radiusMedium),
                 contentDescription = app.label

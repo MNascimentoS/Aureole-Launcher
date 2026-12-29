@@ -8,7 +8,7 @@ import dev.mnascimentos.aureole.core.data.model.ClockConfig
 import dev.mnascimentos.aureole.feature.home.components.clock.model.ClockUiState
 import dev.mnascimentos.aureole.feature.home.components.clock.resolveClockConfig
 import dev.mnascimentos.aureole.feature.home.components.clock.resolveClockHazeConfig
-import dev.mnascimentos.aureole.feature.home.model.MainUiState
+import dev.mnascimentos.aureole.feature.home.model.AppearanceUiState
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -72,7 +72,7 @@ class ClockUiStateExtTest {
     @Test
     fun `when the header has its own background switch, should not use the one of the state`() {
         val haze = ClockHazeConfig(isBackgroundEnabled = true)
-        val home = MainUiState()
+        val home = AppearanceUiState()
         val noBackground = ClockUiState()
         val background = ClockUiState(clockBackgroundColorRef = CLOCK_CARD_THEME_REF.toJson())
 
@@ -87,8 +87,8 @@ class ClockUiStateExtTest {
     fun `the fill picked for a clock wins over the glass of the launcher, where the device can blur`() {
         val glass = ClockConfig(cardFill = "GLASS").toHeaderConfig()
         val solid = ClockConfig(cardFill = "SOLID").toHeaderConfig()
-        val glassOff = MainUiState(isHazeEnabled = false)
-        val glassOn = MainUiState(isHazeEnabled = true)
+        val glassOff = AppearanceUiState(isHazeEnabled = false)
+        val glassOn = AppearanceUiState(isHazeEnabled = true)
         val clock = ClockUiState()
 
         assertTrue(resolveClockHazeConfig(ClockHazeConfig(), glassOff, clock, glass).isHazeEnabled)

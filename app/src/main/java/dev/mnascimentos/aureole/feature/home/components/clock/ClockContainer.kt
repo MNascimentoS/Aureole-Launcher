@@ -7,8 +7,8 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.toSize
 import dev.chrisbanes.haze.HazeState
-import dev.mnascimentos.aureole.composable.LocalHomeUiState
 import dev.mnascimentos.aureole.composable.clock.model.ClockHazeConfig
+import dev.mnascimentos.aureole.composable.homeAppearanceState
 import dev.mnascimentos.aureole.composable.homeClockState
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleLauncherTheme
 import dev.mnascimentos.aureole.core.designsystem.utils.AureolePreview
@@ -16,7 +16,6 @@ import dev.mnascimentos.aureole.feature.home.components.clock.extensions.clockCo
 import dev.mnascimentos.aureole.feature.home.components.clock.extensions.toHeaderConfig
 import dev.mnascimentos.aureole.feature.home.model.HomeScreenActions
 import dev.mnascimentos.aureole.feature.home.model.LocalHomeActions
-import dev.mnascimentos.aureole.feature.home.model.MainUiState
 
 /**
  * The clock [clockId] of the grid, drawn with its own config (or the default one when it has none); a tap
@@ -27,9 +26,9 @@ fun ClockContainer(
     modifier: Modifier = Modifier,
     clockId: String? = null,
     hazeState: HazeState? = null,
-    uiState: MainUiState = LocalHomeUiState.current,
     actions: HomeScreenActions = LocalHomeActions.current
 ) {
+    val appearance = homeAppearanceState()
     val clockState = homeClockState()
     val clockConfig = clockState.clockConfigOf(clockId)
     val density = LocalDensity.current
@@ -42,8 +41,8 @@ fun ClockContainer(
         HomeClockHeader(
             hazeConfig = ClockHazeConfig(
                 hazeState = hazeState,
-                isHazeEnabled = uiState.isHazeEnabled,
-                hazeOpacity = uiState.hazeOpacity,
+                isHazeEnabled = appearance.isHazeEnabled,
+                hazeOpacity = appearance.hazeOpacity,
                 isBackgroundEnabled = clockConfig.isBackgroundEnabled
             ),
             config = clockConfig.toHeaderConfig(),

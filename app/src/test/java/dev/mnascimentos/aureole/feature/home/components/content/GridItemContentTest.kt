@@ -6,6 +6,7 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.dp
+import dev.mnascimentos.aureole.composable.LocalHomeAreaStates
 import dev.mnascimentos.aureole.composable.LocalHomeUiState
 import dev.mnascimentos.aureole.core.data.model.AppFolder
 import dev.mnascimentos.aureole.core.data.model.ContainerModel
@@ -14,12 +15,14 @@ import dev.mnascimentos.aureole.core.data.model.LauncherItemType
 import dev.mnascimentos.aureole.core.designsystem.model.LocalLeftHanded
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleLauncherTheme
 import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.FolderViewIntent
+import dev.mnascimentos.aureole.feature.home.components.containers.model.GroupsUiState
 import dev.mnascimentos.aureole.feature.home.components.favorites.model.FavoritesListConfig
 import dev.mnascimentos.aureole.feature.home.components.widgets.model.StackedWidgetConfig
 import dev.mnascimentos.aureole.feature.home.model.GridItemContentParams
 import dev.mnascimentos.aureole.feature.home.model.HomeScreenActions
 import dev.mnascimentos.aureole.feature.home.model.LocalHomeActions
 import dev.mnascimentos.aureole.feature.home.model.MainUiState
+import dev.mnascimentos.aureole.feature.home.model.homeAreaStatesOf
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -210,19 +213,20 @@ class GridItemContentTest {
         val folder = AppFolder(id = "f1", name = "Folder 1")
         val containerItem = LauncherItemState(id = "p1", type = LauncherItemType.SHORTCUTS_CONTAINER)
         val model = ContainerModel(id = "p1", folders = listOf(folder), showFolderLabels = true)
-        val uiState = MainUiState(openedFolderId = null, containers = mapOf("p1" to model))
+        val uiState = MainUiState()
+        val groups = GroupsUiState(openedFolderId = null, containers = mapOf("p1" to model))
 
         composeTestRule.setContent {
             AureoleLauncherTheme {
                 CompositionLocalProvider(
                     LocalHomeUiState provides uiState,
+                    LocalHomeAreaStates provides homeAreaStatesOf(groups = groups),
                     LocalLeftHanded provides uiState.isLeftHandedMode,
                     LocalHomeActions provides actions
                 ) {
                     GridContainerContent(
                         item = containerItem,
-                        hazeState = null,
-                        uiState = uiState
+                        hazeState = null
                     )
                 }
             }
@@ -242,19 +246,20 @@ class GridItemContentTest {
         val folder = AppFolder(id = "f1", name = "Folder 1")
         val containerItem = LauncherItemState(id = "p1", type = LauncherItemType.SHORTCUTS_CONTAINER)
         val model = ContainerModel(id = "p1", folders = listOf(folder), showFolderLabels = true)
-        val uiState = MainUiState(openedFolderId = "f1", containers = mapOf("p1" to model))
+        val uiState = MainUiState()
+        val groups = GroupsUiState(openedFolderId = "f1", containers = mapOf("p1" to model))
 
         composeTestRule.setContent {
             AureoleLauncherTheme {
                 CompositionLocalProvider(
                     LocalHomeUiState provides uiState,
+                    LocalHomeAreaStates provides homeAreaStatesOf(groups = groups),
                     LocalLeftHanded provides uiState.isLeftHandedMode,
                     LocalHomeActions provides actions
                 ) {
                     GridContainerContent(
                         item = containerItem,
-                        hazeState = null,
-                        uiState = uiState
+                        hazeState = null
                     )
                 }
             }

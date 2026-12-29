@@ -11,7 +11,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.Dp
 import dev.chrisbanes.haze.HazeState
-import dev.mnascimentos.aureole.composable.LocalHomeUiState
+import dev.mnascimentos.aureole.composable.homeAppearanceState
 import dev.mnascimentos.aureole.core.data.model.AppFolder
 import dev.mnascimentos.aureole.core.data.model.CONTAINER_BACKGROUND_THEME_REF
 import dev.mnascimentos.aureole.core.data.model.ContainerItemSpacing
@@ -63,12 +63,12 @@ fun Container(
     onFolderClick: (AppFolder, Float) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val uiState = LocalHomeUiState.current
+    val appearance = homeAppearanceState()
     // The group background: "Theme" is the theme surface of before; null draws no background and no glass.
     val hasBackground = config.backgroundColorRef != null
     val surfaceColor = config.backgroundColorRef?.resolve(AureoleDS.colors) ?: AureoleDS.colors.surface
     // Glass or solid is the group's pick, over the glass of the launcher; never glass where the device cannot blur.
-    val isGlass = uiState.isHazeSupported && config.backgroundFill.isGlass(uiState.isHazeEnabled)
+    val isGlass = appearance.isHazeSupported && config.backgroundFill.isGlass(appearance.isHazeEnabled)
     val hasHaze = hasBackground && isGlass && (config.hazeState != null)
 
     // The same blur as the card of the clock, so two glasses side by side on the home look alike.
@@ -77,7 +77,7 @@ fun Container(
     val hazeModifier = Modifier.containerGlass(
         hazeState = config.hazeState.takeIf { hasHaze },
         blurRadius = blurRadius,
-        tint = surfaceColor.copy(alpha = uiState.hazeOpacity),
+        tint = surfaceColor.copy(alpha = appearance.hazeOpacity),
         shape = RoundedCornerShape(AureoleDS.dimens.radiusLarge)
     )
     val backgroundColor = getBackgroundColor(hasBackground, hasHaze, surfaceColor)

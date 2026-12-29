@@ -29,6 +29,7 @@ import dev.mnascimentos.aureole.composable.LocalHomeUiState
 import dev.mnascimentos.aureole.composable.appitem.AureoleAppIcon
 import dev.mnascimentos.aureole.composable.appitem.model.AureoleAppIconParams
 import dev.mnascimentos.aureole.composable.clock.model.ClockHeaderConfig
+import dev.mnascimentos.aureole.composable.homeAppearanceState
 import dev.mnascimentos.aureole.composable.preview.aureoleDashedBorder
 import dev.mnascimentos.aureole.core.data.model.AppInfo
 import dev.mnascimentos.aureole.core.data.model.QuickButtonModel
@@ -57,12 +58,13 @@ import kotlin.random.Random
  */
 @Composable
 internal fun CustomizeAddPreview(item: CustomizeAddItem, modifier: Modifier = Modifier, seed: Int? = null) {
+    val appearance = homeAppearanceState()
     val uiState = LocalHomeUiState.current
     val drawSeed = remember(item, seed) { seed ?: Random.nextInt() }
     val sample = remember(uiState.apps, drawSeed) {
         hubPreviewSample(uiState.apps, AureoleFolderIcons.all.map { it.key }, drawSeed)
     }
-    val isThemed = uiState.isThemedAppIconsEnabled
+    val isThemed = appearance.isThemedAppIconsEnabled
     Box(
         modifier = modifier
             .fillMaxWidth()

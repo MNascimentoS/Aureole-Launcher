@@ -24,7 +24,10 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import dev.chrisbanes.haze.HazeState
+import dev.mnascimentos.aureole.composable.ProvideHomeMainState
 import dev.mnascimentos.aureole.composable.ProvideHomeUiState
+import dev.mnascimentos.aureole.composable.homeAppearanceState
+import dev.mnascimentos.aureole.composable.homeGroupsState
 import dev.mnascimentos.aureole.composable.homeWidgetsState
 import dev.mnascimentos.aureole.core.data.model.AppFolder
 import dev.mnascimentos.aureole.core.data.model.LauncherItemState
@@ -52,12 +55,14 @@ import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.
 import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.OpenedFolderPopupConfig
 import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.canHoldWidgets
 import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.folderSheetTabFor
+import dev.mnascimentos.aureole.feature.home.components.containers.model.GroupsUiState
 import dev.mnascimentos.aureole.feature.home.components.quickbutton.HomeScreenQuickButtonOverlays
 import dev.mnascimentos.aureole.feature.home.components.widgets.EditWidgetGroupScreen
 import dev.mnascimentos.aureole.feature.home.components.widgets.model.EditWidgetGroupActions
 import dev.mnascimentos.aureole.feature.home.components.widgets.model.EditWidgetGroupParams
 import dev.mnascimentos.aureole.feature.home.components.widgets.model.getWidgetIdsForStack
 import dev.mnascimentos.aureole.feature.home.components.widgets.model.isWidgetDotsEnabled
+import dev.mnascimentos.aureole.feature.home.model.HomeAreas
 import dev.mnascimentos.aureole.feature.home.model.HomeScreenActions
 import dev.mnascimentos.aureole.feature.home.model.MainUiState
 
@@ -70,18 +75,16 @@ internal fun HomeScreenFolderBottomSheetOverlays(
     appWidgetHost: AppWidgetHost? = null,
     hazeState: HazeState? = null
 ) {
-    ContainerAppAndFolderOverlays(uiState = uiState, actions = actions)
+    ContainerAppAndFolderOverlays(actions = actions)
     WidgetStackOverlay(uiState = uiState, actions = actions, appWidgetHost = appWidgetHost, hazeState = hazeState)
     HomeScreenQuickButtonOverlays(uiState = uiState, actions = actions, hazeState = hazeState)
 }
 
 @Composable
-private fun ContainerAppAndFolderOverlays(
-    uiState: MainUiState,
-    actions: HomeScreenActions
-) {
-    ContainerAppSheetOverlay(uiState = uiState, actions = actions)
-    uiState.activeContainerFolderBottomSheet?.let { state ->
+private fun ContainerAppAndFolderOverlays(actions: HomeScreenActions) {
+    val groups = homeGroupsState()
+    ContainerAppSheetOverlay(actions = actions)
+    groups.activeContainerFolderBottomSheet?.let { state ->
         ContainerFolderBottomSheet(
             params = ContainerFolderBottomSheetParams(
                 onEditShortcuts = {
@@ -113,7 +116,7 @@ private fun ContainerAppAndFolderOverlays(
             onDismiss = actions.onCloseContainerFolderBottomSheet
         )
     }
-    FolderAppSheetOverlay(uiState = uiState, actions = actions)
+    FolderAppSheetOverlay(actions = actions)
 }
 
 @Composable
@@ -123,6 +126,7 @@ private fun WidgetStackOverlay(
     appWidgetHost: AppWidgetHost? = null,
     hazeState: HazeState? = null
 ) {
+    val appearance = homeAppearanceState()
     val widgetsState = homeWidgetsState()
     widgetsState.activeWidgetStackBottomSheet?.let { state ->
         val item = LauncherItemState(
@@ -139,7 +143,7 @@ private fun WidgetStackOverlay(
                 widgets = widgetsState.getWidgetIdsForStack(state.stackId),
                 appWidgetHost = appWidgetHost,
                 isIndicatorEnabled = widgetsState.isWidgetDotsEnabled(state.stackId, uiState.isLandscape),
-                hazeState = if (uiState.isHazeEnabled) hazeState else null
+                hazeState = if (appearance.isHazeEnabled) hazeState else null
             ),
             actions = EditWidgetGroupActions(
                 onToggleIndicator = { actions.onToggleWidgetStackDots(state.stackId) },
@@ -164,11 +168,12 @@ internal fun CreateFolderOverlay(
     uiState: MainUiState,
     actions: HomeScreenActions
 ) {
-    if (!uiState.isCreateFolderDialogVisible) return
+    val groups = homeGroupsState()
+    if (!groups.isCreateFolderDialogVisible) return
     val context = LocalContext.current
     val widgetIds = homeWidgetsState().newFolderWidgetIds
     val thumbs = remember(widgetIds, context) { loadFolderWidgetThumbs(context, widgetIds) }
-    val widgetRow = if (uiState.targetPanelIdForFolder != null) {
+    val widgetRow = if (groups.targetPanelIdForFolder != null) {
         FolderWidgetRowParams(
             widgets = thumbs,
             onAdd = { actions.onFolderIntent(FolderViewIntent.AddWidgetToFolder(NEW_FOLDER_DRAFT_ID)) },
@@ -177,7 +182,7 @@ internal fun CreateFolderOverlay(
     } else {
         null
     }
-    ProvideHomeUiState(uiState) {
+    ProvideHomeMainState(uiState) {
         FolderSheet(
             params = FolderSheetParams(
                 allApps = uiState.apps,
@@ -201,12 +206,13 @@ internal fun OpenedFolderOverlay(
     actions: HomeScreenActions,
     appWidgetHost: AppWidgetHost? = null
 ) {
+    val groups = homeGroupsState()
     var lastFolder by remember { mutableStateOf<AppFolder?>(null) }
-    val activeFolder = uiState.activeFolder
+    val activeFolder = groups.activeFolder
     if (activeFolder != null) lastFolder = activeFolder
 
-    val isVisible = activeFolder != null && !uiState.isCreateFolderDialogVisible &&
-        !uiState.isRenameFolderDialogVisible && !uiState.isAddAppToFolderDialogVisible
+    val isVisible = activeFolder != null && !groups.isCreateFolderDialogVisible &&
+        !groups.isRenameFolderDialogVisible && !groups.isAddAppToFolderDialogVisible
     val folderToDisplay = activeFolder ?: lastFolder
 
     AnimatedVisibility(
@@ -233,6 +239,7 @@ private fun OpenedFolderOverlayContent(
     params: OpenedFolderOverlayParams,
     actions: HomeScreenActions
 ) {
+    val groups = homeGroupsState()
     val uiState = params.uiState
     val folderToDisplay = params.folderToDisplay
     val isGridFolderEnabled = OpenedFolderOverlayUtils.isGridFolderMode(folderToDisplay)
@@ -244,7 +251,7 @@ private fun OpenedFolderOverlayContent(
     ) {
         val density = LocalDensity.current
         val anchorTopPx = OpenedFolderOverlayUtils.folderAnchorTopPx(
-            topYPx = uiState.activeFolderTopYPx,
+            topYPx = groups.activeFolderTopYPx,
             statusInsetPx = WindowInsets.statusBars.getTop(density).toFloat(),
             fallbackPx = with(density) { AureoleDS.dimens.xxLarge.toPx() }
         )
@@ -323,8 +330,9 @@ internal fun EditFolderOverlay(
     uiState: MainUiState,
     actions: HomeScreenActions
 ) {
-    val folder = uiState.activeFolder
-    if (folder == null || !(uiState.isAddAppToFolderDialogVisible || uiState.isRenameFolderDialogVisible)) return
+    val groups = homeGroupsState()
+    val folder = groups.activeFolder
+    if (folder == null || !(groups.isAddAppToFolderDialogVisible || groups.isRenameFolderDialogVisible)) return
     val context = LocalContext.current
     val thumbs = remember(folder.widgetIds, context) { loadFolderWidgetThumbs(context, folder.widgetIds) }
     val widgetRow = if (folder.canHoldWidgets) {
@@ -337,10 +345,10 @@ internal fun EditFolderOverlay(
         null
     }
     val initialTab = folderSheetTabFor(
-        isEditingLook = uiState.isRenameFolderDialogVisible,
-        isEditingItems = uiState.isAddAppToFolderDialogVisible
+        isEditingLook = groups.isRenameFolderDialogVisible,
+        isEditingItems = groups.isAddAppToFolderDialogVisible
     )
-    ProvideHomeUiState(uiState) {
+    ProvideHomeMainState(uiState) {
         key(folder.id) {
             FolderSheet(
                 params = FolderSheetParams(
@@ -370,21 +378,24 @@ internal fun EditFolderOverlay(
 @AureolePreview
 @Composable
 private fun CreateFolderOverlayPreview() {
+    val areas = HomeAreas(MainUiState(), groups = GroupsUiState(isCreateFolderDialogVisible = true))
     AureoleLauncherTheme {
-        CreateFolderOverlay(
-            uiState = MainUiState(isCreateFolderDialogVisible = true),
-            actions = HomeScreenActions(
-                onWidgetRowHeightChanged = {},
-                onAppClick = {},
-                onExpandNotificationShade = {},
-                onFolderIntent = {},
-                onSetAddAppToFolderDialogVisible = {},
-                onSetRenameFolderDialogVisible = {},
-                onSearchQueryChanged = {},
-                onSettingsClick = {},
-                onAllAppsDrawerClose = {},
-                onAllAppsDrawerOpen = {}
+        ProvideHomeUiState(areas) {
+            CreateFolderOverlay(
+                uiState = areas.main,
+                actions = HomeScreenActions(
+                    onWidgetRowHeightChanged = {},
+                    onAppClick = {},
+                    onExpandNotificationShade = {},
+                    onFolderIntent = {},
+                    onSetAddAppToFolderDialogVisible = {},
+                    onSetRenameFolderDialogVisible = {},
+                    onSearchQueryChanged = {},
+                    onSettingsClick = {},
+                    onAllAppsDrawerClose = {},
+                    onAllAppsDrawerOpen = {}
+                )
             )
-        )
+        }
     }
 }

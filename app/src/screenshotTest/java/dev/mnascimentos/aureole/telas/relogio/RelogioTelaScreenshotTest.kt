@@ -29,7 +29,7 @@ private const val FIXED_NOW_MILLIS = 1_794_418_140_000L
 @Composable
 private fun EditClockCase(tab: ClockTab = ClockTab.STYLE, page: ClockSheetPage? = null) {
     val sampleData = createSampleHomeData()
-    HomeBehindCase(sampleData.uiState) {
+    HomeBehindCase(sampleData.uiState, areas = sampleData.areas) {
         EditClockOverlay(
             uiState = sampleData.uiState,
             clockState = ClockUiState(),

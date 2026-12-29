@@ -1,8 +1,5 @@
 package dev.mnascimentos.aureole.feature.home.components.onboarding.extensions
 
-import dev.mnascimentos.aureole.core.data.model.ContainerItemEntity
-import dev.mnascimentos.aureole.core.data.model.ContainerItemType
-import dev.mnascimentos.aureole.core.data.model.ContainerModel
 import dev.mnascimentos.aureole.core.data.model.GestureCoachStep
 import dev.mnascimentos.aureole.core.data.model.LauncherItemState
 import dev.mnascimentos.aureole.core.data.model.LauncherItemType
@@ -39,7 +36,7 @@ class OnboardingReducerTest {
     fun `when the stage is not gestures or checklist, should return next untouched`() {
         listOf(OnboardingStage.COMPLETED, OnboardingStage.WELCOME, OnboardingStage.DEFAULT_HOME).forEach { stage ->
             val previous = stateAt(stage)
-            val next = previous.copy(isAllAppsDrawerOpen = true, favoriteAppPackages = listOf("a"))
+            val next = previous.copy(isAllAppsDrawerOpen = true)
 
             assertSame(next, OnboardingReducer.reduce(previous, next))
         }
@@ -236,11 +233,8 @@ class OnboardingReducerTest {
     }
 
     @Test
-    fun `when favorites, containers or widgets change, should not derive their tasks`() {
-        val item = ContainerItemEntity(id = "i", panelId = "c", itemType = ContainerItemType.APP, packageName = "a")
+    fun `when widgets are on the grid, should not derive their tasks`() {
         val state = MainUiState(
-            favoriteAppPackages = listOf("a"),
-            containers = mapOf("c" to ContainerModel(id = "c", items = listOf(item))),
             gridItems = listOf(LauncherItemState(id = "stack", type = LauncherItemType.WIDGET_LIST))
         )
 
@@ -252,9 +246,10 @@ class OnboardingReducerTest {
         val previous = stateAt(
             OnboardingStage.CHECKLIST,
             OnboardingUiState(isChecklistExpanded = false, pendingTask = OnboardingTask.ADD_FAVORITE_APPS)
-        ).copy(showFavoritePickerDialog = true, isGridEditMode = true)
+        ).copy(isGridEditMode = true)
 
-        val result = OnboardingReducer.reduce(previous, previous.copy(favoriteAppPackages = listOf("a")))
+        // The favorite lives in the groups area: the main state the reducer sees is the same, with the picker open.
+        val result = OnboardingReducer.reduce(previous, previous.copy(), isAreaEditorOpen = true)
 
         assertTrue(result.onboarding.completedTasks.isEmpty())
         assertFalse(result.onboarding.isChecklistExpanded)
@@ -292,8 +287,8 @@ class OnboardingReducerTest {
         val previous = stateAt(
             OnboardingStage.CHECKLIST,
             OnboardingUiState(completedTasks = setOf(OnboardingTask.ADD_FAVORITE_APPS), isChecklistExpanded = false)
-        ).copy(favoriteAppPackages = listOf("a"))
-        val next = previous.copy(favoriteAppPackages = emptyList())
+        )
+        val next = previous.copy()
 
         val result = OnboardingReducer.reduce(previous, next)
 

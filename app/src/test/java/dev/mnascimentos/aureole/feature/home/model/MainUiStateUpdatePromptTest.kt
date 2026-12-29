@@ -32,10 +32,10 @@ class MainUiStateUpdatePromptTest {
             "release notes sheet" to mainChange { it.copy(showReleaseNotesBottomSheet = true) },
             "edit clock sheet" to clockChange { it.copy(showEditClockBottomSheet = true) },
             "search query" to mainChange { it.copy(searchQuery = "ma") },
-            "opened folder" to mainChange { it.copy(activeFolder = AppFolder(id = "f", name = "Trabalho")) },
-            "favorite picker" to mainChange { it.copy(showFavoritePickerDialog = true) },
+            "opened folder" to groupsChange { it.copy(activeFolder = AppFolder(id = "f", name = "Trabalho")) },
+            "favorite picker" to groupsChange { it.copy(showFavoritePickerDialog = true) },
             "settings dialog" to mainChange { it.copy(showSettingsDialog = true) },
-            "container app sheet" to mainChange {
+            "container app sheet" to groupsChange {
                 it.copy(activeContainerAppBottomSheet = ContainerAppBottomSheetState(app, "p"))
             },
         )

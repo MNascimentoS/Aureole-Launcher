@@ -4,6 +4,7 @@ import dev.mnascimentos.aureole.core.data.model.LauncherItemState
 import dev.mnascimentos.aureole.core.data.model.LauncherItemType
 import dev.mnascimentos.aureole.core.data.model.OnboardingStage
 import dev.mnascimentos.aureole.feature.home.HomeViewModel
+import dev.mnascimentos.aureole.feature.home.components.containers.model.GroupsUiState
 import dev.mnascimentos.aureole.feature.home.grid.GridDefaults
 import dev.mnascimentos.aureole.feature.home.grid.GridEngineUtils
 import dev.mnascimentos.aureole.feature.home.grid.model.GridLimits
@@ -30,8 +31,9 @@ internal fun HomeViewModel.ensureAppsOnCompletion(previous: MainUiState) {
 internal fun HomeViewModel.ensureAppsComponent() {
     val state = uiState.value
     val isLeftHanded = settingsRepository.isLeftHandedMode
-    val portrait = state.withAppsComponent(state.portraitGridItems, isLandscape = false, isLeftHanded = isLeftHanded)
-    val landscape = state.withAppsComponent(state.landscapeGridItems, isLandscape = true, isLeftHanded = isLeftHanded)
+    val groups = groupsState.value
+    val portrait = groups.withAppsComponent(state.portraitGridItems, isLandscape = false, isLeftHanded = isLeftHanded)
+    val landscape = groups.withAppsComponent(state.landscapeGridItems, isLandscape = true, isLeftHanded = isLeftHanded)
     if (portrait == state.portraitGridItems && landscape == state.landscapeGridItems) return
     gridRepository.saveGridItems(portrait, isLandscape = false)
     gridRepository.saveGridItems(landscape, isLandscape = true)
@@ -44,7 +46,7 @@ internal fun HomeViewModel.ensureAppsComponent() {
     }
 }
 
-private fun MainUiState.withAppsComponent(
+private fun GroupsUiState.withAppsComponent(
     items: List<LauncherItemState>,
     isLandscape: Boolean,
     isLeftHanded: Boolean

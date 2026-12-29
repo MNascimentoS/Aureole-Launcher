@@ -13,7 +13,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import dev.mnascimentos.aureole.R
 import dev.mnascimentos.aureole.composable.LocalHomeUiState
-import dev.mnascimentos.aureole.composable.ProvideHomeUiState
+import dev.mnascimentos.aureole.composable.ProvideHomeMainState
 import dev.mnascimentos.aureole.composable.dialogs.model.toDetails
 import dev.mnascimentos.aureole.composable.sheets.SheetTabBarVisibility
 import dev.mnascimentos.aureole.composable.sheets.isTabBarDrawn
@@ -62,7 +62,7 @@ fun EditContainerScreen(
     val effectiveUiState =
         if (currentUiState.apps.isEmpty()) currentUiState.copy(apps = params.allApps) else currentUiState
 
-    ProvideHomeUiState(effectiveUiState) {
+    ProvideHomeMainState(effectiveUiState) {
         DismissAfterAnimation(isVisible, params.onDismiss)
         val closer = remember(state) {
             EditContainerCloser(save = { latestParams.onSave(state.toModel()) }, close = { isVisible = false })

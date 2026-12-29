@@ -6,6 +6,7 @@ import dev.mnascimentos.aureole.core.data.repository.isContainerTipsSeen
 import dev.mnascimentos.aureole.feature.home.HomeViewModel
 import dev.mnascimentos.aureole.feature.home.components.containers.model.withContainerSize
 import dev.mnascimentos.aureole.feature.home.components.containers.model.withEditContainerOpened
+import dev.mnascimentos.aureole.feature.home.extensions.updateGroupsState
 import kotlinx.coroutines.launch
 
 /**
@@ -15,7 +16,7 @@ import kotlinx.coroutines.launch
 fun HomeViewModel.openNewContainerEditor(panelId: String) {
     viewModelScope.launch {
         val panel = ensureContainer(panelId)
-        updateUiState {
+        updateGroupsState {
             it.withEditContainerOpened(panelId, isNew = true).copy(containers = it.containers + (panelId to panel))
         }
     }
@@ -24,11 +25,11 @@ fun HomeViewModel.openNewContainerEditor(panelId: String) {
 /** The first group's tips were skipped or finished: they, and "Start here", never show again. */
 fun HomeViewModel.markContainerTipsSeen() {
     settingsRepository.isContainerTipsSeen = true
-    updateUiState { it.copy(isContainerTipsSeen = true) }
+    updateGroupsState { it.copy(isContainerTipsSeen = true) }
 }
 
 /** Keeps in memory the size the group [panelId] has on the home, for the editor preview. */
 fun HomeViewModel.recordContainerSize(panelId: String, size: DpSize) {
-    if (uiState.value.containerSizes[panelId] == size) return
-    updateUiState { it.withContainerSize(panelId, size) }
+    if (groupsState.value.containerSizes[panelId] == size) return
+    updateGroupsState { it.withContainerSize(panelId, size) }
 }

@@ -1,7 +1,9 @@
 package dev.mnascimentos.aureole.feature.home.extensions
 
 import dev.mnascimentos.aureole.feature.home.components.clock.model.ClockUiState
+import dev.mnascimentos.aureole.feature.home.components.containers.model.GroupsUiState
 import dev.mnascimentos.aureole.feature.home.components.widgets.model.WidgetsUiState
+import dev.mnascimentos.aureole.feature.home.model.AppearanceUiState
 import dev.mnascimentos.aureole.feature.home.model.HomeAreas
 import dev.mnascimentos.aureole.feature.home.model.MainUiState
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -21,21 +23,24 @@ class HomeAreasStore(
     private val main = MutableStateFlow(MainUiState())
     private val clock = MutableStateFlow(ClockUiState())
     private val widgets = MutableStateFlow(WidgetsUiState())
+    private val groups = MutableStateFlow(GroupsUiState())
+    private val appearance = MutableStateFlow(AppearanceUiState())
 
     val mainState: StateFlow<MainUiState> = main.asStateFlow()
     val clockState: StateFlow<ClockUiState> = clock.asStateFlow()
     val widgetsState: StateFlow<WidgetsUiState> = widgets.asStateFlow()
+    val groupsState: StateFlow<GroupsUiState> = groups.asStateFlow()
+    val appearanceState: StateFlow<AppearanceUiState> = appearance.asStateFlow()
 
     /** Every area as it is now. */
     val value: HomeAreas
-        get() = HomeAreas(main.value, clock.value, widgets.value)
+        get() = HomeAreas(main.value, clock.value, widgets.value, groups.value, appearance.value)
 
     /** Applies [transform] to all the areas at once, through [reduceMain]; returns the areas before it. */
     fun update(transform: (HomeAreas) -> HomeAreas): HomeAreas = synchronized(lock) {
         val previous = value
         val next = transform(previous)
-        clock.value = next.clock
-        widgets.value = next.widgets
+        publishAreas(next)
         main.value = reduceMain(previous, next)
         previous
     }
@@ -44,9 +49,16 @@ class HomeAreasStore(
     fun updateRaw(transform: (HomeAreas) -> HomeAreas) {
         synchronized(lock) {
             val next = transform(value)
-            clock.value = next.clock
-            widgets.value = next.widgets
+            publishAreas(next)
             main.value = next.main
         }
+    }
+
+    /** Every area but the main one, which each update publishes on its own terms. */
+    private fun publishAreas(next: HomeAreas) {
+        clock.value = next.clock
+        widgets.value = next.widgets
+        groups.value = next.groups
+        appearance.value = next.appearance
     }
 }

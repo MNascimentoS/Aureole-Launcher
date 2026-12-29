@@ -10,6 +10,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.compose.ui.res.stringResource
 import dev.mnascimentos.aureole.R
+import dev.mnascimentos.aureole.composable.homeAppearanceState
 import dev.mnascimentos.aureole.composable.sheets.AureoleSheetSavedHint
 import dev.mnascimentos.aureole.composable.sheets.SheetPageSwitch
 import dev.mnascimentos.aureole.composable.sheets.SheetTabBarVisibility
@@ -96,7 +97,7 @@ internal fun EditClockSheetBody(
     SheetPageSwitch(page = page, isOnTabs = { it == null }) { shown ->
         when (shown) {
             is ClockSheetPage.Color -> EditClockColorPage(
-                uiState = params.uiState,
+                appearance = homeAppearanceState(),
                 clockState = params.clockState,
                 role = shown.role,
                 onFillChange = params.actions.onUpdateClockCardFill,

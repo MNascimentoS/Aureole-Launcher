@@ -25,6 +25,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import dev.mnascimentos.aureole.R
 import dev.mnascimentos.aureole.composable.LocalHomeUiState
+import dev.mnascimentos.aureole.composable.homeAppearanceState
 import dev.mnascimentos.aureole.composable.homeWidgetsState
 import dev.mnascimentos.aureole.composable.widgets.AddWidgetButton
 import dev.mnascimentos.aureole.composable.widgets.WidgetPlaceholder
@@ -97,6 +98,7 @@ private fun StackedWidgetPagerContent(
     pagerParams: StackedWidgetPagerParams,
     modifier: Modifier = Modifier
 ) {
+    val appearance = homeAppearanceState()
     val config = pagerParams.config
     val widgetIds = pagerParams.widgetIds
     val appWidgetHost = pagerParams.appWidgetHost
@@ -129,8 +131,8 @@ private fun StackedWidgetPagerContent(
             onClick = { actions.onAddWidgetClick(stackId) },
             modifier = modifier.heightIn(min = config.currentHeightDp),
             hazeState = config.hazeState,
-            isHazeEnabled = uiState.isHazeEnabled,
-            hazeOpacity = uiState.hazeOpacity
+            isHazeEnabled = appearance.isHazeEnabled,
+            hazeOpacity = appearance.hazeOpacity
         )
     }
 }

@@ -4,6 +4,7 @@ import dev.mnascimentos.aureole.core.data.model.ContainerItemEntity
 import dev.mnascimentos.aureole.core.data.model.ContainerItemType
 import dev.mnascimentos.aureole.core.data.model.ContainerModel
 import dev.mnascimentos.aureole.core.data.model.QuickButtonModel
+import dev.mnascimentos.aureole.feature.home.components.containers.model.GroupsUiState
 import dev.mnascimentos.aureole.feature.home.grid.GridDefaults
 import dev.mnascimentos.aureole.feature.home.model.MainUiState
 
@@ -16,25 +17,34 @@ private val EXAMPLE_FAVORITES = listOf("com.example.phone", "com.example.message
 /**
  * A home de exemplo dos screenshots, perto da do aparelho: relógio, "Add widget", 3
  * favoritos, Browser e Settings em "All apps" e, à direita, o grupo de atalhos com Browser, Camera, o botão de
- * adicionar e a pasta "Work". A grade é a padrão (`GridDefaults`) da orientação e da mão pedidas.
+ * adicionar e a pasta "Work". A grade é a padrão (`GridDefaults`) da orientação e da mão pedidas; favoritos,
+ * pastas e o grupo vêm de [exampleHomeAreas].
  */
 internal fun exampleHomeState(isLandscape: Boolean = false, isLeftHanded: Boolean = false): MainUiState {
     val base = createSampleHomeData().uiState
     val items = GridDefaults.getDefaultGridItems(isLandscape = isLandscape, isLeftHanded = isLeftHanded)
-    val favorites = EXAMPLE_FAVORITES.mapNotNull { pkg -> base.apps.find { it.packageName == pkg } }
     return base.copy(
         isLandscape = isLandscape,
         isLeftHandedMode = isLeftHanded,
-        favoriteApps = favorites,
-        favoriteAppPackages = favorites.map { it.packageName },
         gridItems = items,
-        landscapeGridItems = if (isLandscape) items else base.landscapeGridItems,
-        containers = mapOf(GridDefaults.CONTAINER_ITEM_ID to exampleShortcuts(base))
+        landscapeGridItems = if (isLandscape) items else base.landscapeGridItems
     )
 }
 
+/** As áreas da home de exemplo: os 3 favoritos, as pastas e o grupo de atalhos, com a aparência dos exemplos. */
+internal fun exampleHomeAreas(): HomeFixtureAreas {
+    val sample = createSampleHomeData()
+    val favorites = EXAMPLE_FAVORITES.mapNotNull { pkg -> sample.apps.find { it.packageName == pkg } }
+    val groups = sample.groups.copy(
+        favoriteApps = favorites,
+        favoriteAppPackages = favorites.map { it.packageName },
+        containers = mapOf(GridDefaults.CONTAINER_ITEM_ID to exampleShortcuts(sample.groups))
+    )
+    return HomeFixtureAreas(groups = groups, appearance = sample.appearance)
+}
+
 /** O grupo de atalhos à direita: 2 apps, o botão de adicionar e uma pasta, sem fundo (como no aparelho). */
-private fun exampleShortcuts(base: MainUiState): ContainerModel {
+private fun exampleShortcuts(base: GroupsUiState): ContainerModel {
     val id = GridDefaults.CONTAINER_ITEM_ID
     val folder = base.folders.first { it.id == SAMPLE_WORK_FOLDER_ID }.copy(panelId = id)
     val addButton = QuickButtonModel(id = ADD_BUTTON_ID)

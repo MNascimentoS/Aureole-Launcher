@@ -21,6 +21,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameMillis
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
+import dev.mnascimentos.aureole.composable.homeAppearanceState
 import dev.mnascimentos.aureole.core.designsystem.components.AureoleOverlayBackdrop
 import dev.mnascimentos.aureole.core.designsystem.model.LocalLeftHanded
 import dev.mnascimentos.aureole.core.designsystem.model.rememberAureoleEditOverlayState
@@ -41,6 +42,7 @@ import dev.mnascimentos.aureole.feature.home.components.overlays.model.Customize
 import dev.mnascimentos.aureole.feature.home.components.overlays.model.CustomizeSheetOptions
 import dev.mnascimentos.aureole.feature.home.components.overlays.model.customizeShowcaseProgress
 import dev.mnascimentos.aureole.feature.home.components.overlays.model.hubGlassFor
+import dev.mnascimentos.aureole.feature.home.model.AppearanceUiState
 import dev.mnascimentos.aureole.feature.home.model.HomeHoldRing
 import dev.mnascimentos.aureole.feature.home.model.HomeScreenActions
 import dev.mnascimentos.aureole.feature.home.model.MainUiState
@@ -130,14 +132,14 @@ fun CustomizeBottomSheet(
                 actions = actions,
                 onBack = { page = CustomizePage.MAIN },
                 onAdded = { isVisible = false },
-                options = options.addWidgets ?: uiState.hubOptions(options.initialAddItem)
+                options = options.addWidgets ?: homeAppearanceState().hubOptions(options.initialAddItem)
             )
         }
     }
 }
 
 /** How the widget hub opens for this home: its header offset and its "Cards and glass". */
-private fun MainUiState.hubOptions(initialSelected: CustomizeAddItem?) = AddWidgetsOptions(
+private fun AppearanceUiState.hubOptions(initialSelected: CustomizeAddItem?) = AddWidgetsOptions(
     headerOffsetPercent = headerOffsetPercent,
     glass = hubGlassFor(isHazeEnabled, isHazeSupported, hazeOpacity),
     initialSelected = initialSelected

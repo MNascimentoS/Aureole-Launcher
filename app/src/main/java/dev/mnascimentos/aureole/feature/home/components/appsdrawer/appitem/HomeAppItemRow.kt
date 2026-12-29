@@ -8,6 +8,7 @@ import dev.mnascimentos.aureole.composable.LocalHomeUiState
 import dev.mnascimentos.aureole.composable.appitem.AppItemRow
 import dev.mnascimentos.aureole.composable.appitem.model.AppItemRowActions
 import dev.mnascimentos.aureole.composable.appitem.model.AppItemRowConfig
+import dev.mnascimentos.aureole.composable.homeAppearanceState
 import dev.mnascimentos.aureole.core.data.model.AppInfo
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleLauncherTheme
 import dev.mnascimentos.aureole.core.designsystem.utils.AureolePreview
@@ -21,6 +22,7 @@ fun HomeAppItemRow(
     config: AppItemRowConfig = AppItemRowConfig(),
     actions: AppItemRowActions = AppItemRowActions()
 ) {
+    val appearance = homeAppearanceState()
     val uiState = LocalHomeUiState.current
     val homeActions = LocalHomeActions.current
     AppItemRow(
@@ -28,7 +30,7 @@ fun HomeAppItemRow(
         onClick = onClick,
         modifier = modifier,
         config = config.copy(
-            isThemedAppIconsEnabled = uiState.isThemedAppIconsEnabled,
+            isThemedAppIconsEnabled = appearance.isThemedAppIconsEnabled,
             isLeftHandedMode = uiState.isLeftHandedMode
         ),
         actions = actions.copy(

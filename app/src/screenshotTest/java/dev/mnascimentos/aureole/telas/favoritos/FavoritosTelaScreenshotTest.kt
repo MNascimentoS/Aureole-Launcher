@@ -26,7 +26,7 @@ private val THREE_FAVORITES = listOf("com.example.phone", "com.example.messages"
 @Composable
 private fun FavoritesCase(isLeftHanded: Boolean, favorites: List<String>) {
     val sampleData = createSampleHomeData()
-    HomeBehindCase(sampleData.uiState.copy(isLeftHandedMode = isLeftHanded)) {
+    HomeBehindCase(sampleData.uiState.copy(isLeftHandedMode = isLeftHanded), areas = sampleData.areas) {
         FavoriteAppsDialog(
             config = FavoriteAppsDialogConfig(
                 allApps = sampleData.apps,

@@ -1,7 +1,6 @@
 package dev.mnascimentos.aureole.feature.home.components.containers.model
 
 import androidx.compose.ui.unit.DpSize
-import dev.mnascimentos.aureole.feature.home.model.MainUiState
 
 /**
  * Saves and closes the container editor exactly once, however many dismiss paths fire (drag, scrim tap, back
@@ -32,7 +31,7 @@ class EditContainerCloser(
  * Opens the editor for [panelId]; the counter changes on every open so a stale editor is always recreated. [isNew]
  * for a group just added from "Add component".
  */
-fun MainUiState.withEditContainerOpened(panelId: String, isNew: Boolean = false): MainUiState = copy(
+fun GroupsUiState.withEditContainerOpened(panelId: String, isNew: Boolean = false): GroupsUiState = copy(
     editingContainerId = panelId,
     isEditContainerDialogVisible = true,
     editContainerOpenCount = editContainerOpenCount + 1,
@@ -40,7 +39,7 @@ fun MainUiState.withEditContainerOpened(panelId: String, isNew: Boolean = false)
 )
 
 /** Closes the editor; a late close for [panelId] must not close an editor reopened for another container. */
-fun MainUiState.withEditContainerClosed(panelId: String?): MainUiState =
+fun GroupsUiState.withEditContainerClosed(panelId: String?): GroupsUiState =
     if (panelId != null && editingContainerId != panelId) {
         this
     } else {
@@ -48,5 +47,5 @@ fun MainUiState.withEditContainerClosed(panelId: String?): MainUiState =
     }
 
 /** [this] state with the group [panelId] measured on the home at [size]. */
-fun MainUiState.withContainerSize(panelId: String, size: DpSize): MainUiState =
+fun GroupsUiState.withContainerSize(panelId: String, size: DpSize): GroupsUiState =
     copy(containerSizes = containerSizes + (panelId to size))

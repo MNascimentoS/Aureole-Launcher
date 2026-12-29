@@ -13,6 +13,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
+import dev.mnascimentos.aureole.composable.ProvideHomeUiState
 import dev.mnascimentos.aureole.core.data.model.AppInfo
 import dev.mnascimentos.aureole.core.data.model.QuickButtonAppearance
 import dev.mnascimentos.aureole.core.data.model.QuickButtonModel
@@ -21,6 +22,8 @@ import dev.mnascimentos.aureole.core.data.model.ShortcutAction
 import dev.mnascimentos.aureole.core.designsystem.icons.AureoleIconCatalog
 import dev.mnascimentos.aureole.core.designsystem.palette.ThemeColorRef
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleLauncherTheme
+import dev.mnascimentos.aureole.feature.home.model.AppearanceUiState
+import dev.mnascimentos.aureole.feature.home.model.HomeAreas
 import dev.mnascimentos.aureole.feature.home.model.HomeScreenActions
 import dev.mnascimentos.aureole.feature.home.model.MainUiState
 import dev.mnascimentos.aureole.feature.home.model.createDefaultHomeScreenActions
@@ -54,20 +57,19 @@ class QuickButtonAppearanceBottomSheetTest {
                 click = ShortcutAction.openApp("com.example.gallery")
             )
         )
-        val uiState = MainUiState(
-            activeQuickButtonModel = model,
-            apps = listOf(appInfo),
-            isHazeEnabled = true
-        )
+        val uiState = MainUiState(activeQuickButtonModel = model, apps = listOf(appInfo))
+        val appearance = AppearanceUiState(isHazeEnabled = true)
 
         // Act
         composeTestRule.setContent {
             AureoleLauncherTheme {
-                QuickButtonAppearanceBottomSheet(
-                    uiState = uiState,
-                    actions = createDefaultHomeScreenActions(),
-                    onDismissRequest = {}
-                )
+                ProvideHomeUiState(HomeAreas(uiState, appearance = appearance)) {
+                    QuickButtonAppearanceBottomSheet(
+                        uiState = uiState,
+                        actions = createDefaultHomeScreenActions(),
+                        onDismissRequest = {}
+                    )
+                }
             }
         }
 

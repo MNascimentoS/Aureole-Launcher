@@ -29,6 +29,7 @@ import dev.mnascimentos.aureole.R
 import dev.mnascimentos.aureole.composable.LocalHomeUiState
 import dev.mnascimentos.aureole.composable.appitem.AureoleAppIcon
 import dev.mnascimentos.aureole.composable.appitem.model.AureoleAppIconParams
+import dev.mnascimentos.aureole.composable.homeAppearanceState
 import dev.mnascimentos.aureole.core.data.model.AppInfo
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleDS
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleLauncherTheme
@@ -88,9 +89,9 @@ private fun OpenedFolderAppItemRow(
     onClick: () -> Unit,
     onLongClick: () -> Unit = {}
 ) {
-    val uiState = LocalHomeUiState.current
+    val appearance = homeAppearanceState()
     val iconParams = AureoleAppIconParams(
-        isThemed = uiState.isThemedAppIconsEnabled,
+        isThemed = appearance.isThemedAppIconsEnabled,
         showThemedBox = false,
         legacyShape = CircleShape,
         contentDescription = app.label

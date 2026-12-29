@@ -113,12 +113,13 @@ private fun HomeViewModel.undoPreset(before: OnboardingUiState, placement: Prese
     loadGridItemsNow(uiState.value.isLandscape)
     updateAreas { areas ->
         val state = areas.main
+        val groups = areas.groups
         val clock = areas.clock
         areas.copy(
-            main = state.copy(
-                onboarding = state.onboarding.undoingPreset(before),
-                containerFavorites = placement.appsListId?.let { state.containerFavorites - it }
-                    ?: state.containerFavorites
+            main = state.copy(onboarding = state.onboarding.undoingPreset(before)),
+            groups = groups.copy(
+                containerFavorites = placement.appsListId?.let { groups.containerFavorites - it }
+                    ?: groups.containerFavorites
             ),
             clock = clock.copy(clockConfigs = placement.clockId?.let { clock.clockConfigs - it } ?: clock.clockConfigs)
         )

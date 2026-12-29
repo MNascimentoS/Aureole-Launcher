@@ -3,9 +3,10 @@ package dev.mnascimentos.aureole.feature.home.components.favorites.extensions
 import androidx.lifecycle.viewModelScope
 import dev.mnascimentos.aureole.core.data.model.LauncherItemType
 import dev.mnascimentos.aureole.feature.home.HomeViewModel
+import dev.mnascimentos.aureole.feature.home.components.containers.model.favoritesOf
+import dev.mnascimentos.aureole.feature.home.components.containers.model.isLegacyFavoritesId
 import dev.mnascimentos.aureole.feature.home.components.onboarding.extensions.placeNewGridItem
-import dev.mnascimentos.aureole.feature.home.model.favoritesOf
-import dev.mnascimentos.aureole.feature.home.model.isLegacyFavoritesId
+import dev.mnascimentos.aureole.feature.home.extensions.updateGroupsState
 import kotlinx.coroutines.launch
 import timber.log.Timber
 
@@ -45,13 +46,12 @@ fun HomeViewModel.setShowAllApps(itemId: String, show: Boolean) {
  * offer silently drops the older one, so a delayed delete would leave orphan rows behind.
  */
 internal fun HomeViewModel.dropFavoritesList(listId: String): () -> Unit {
-    val state = uiState.value
-    val previous = state.favoritesOf(listId)
+    val previous = groupsState.value.favoritesOf(listId)
     val isLegacy = isLegacyFavoritesId(listId)
     viewModelScope.launch {
         runCatching { favoriteContainerRepository.deleteContainer(listId) }.onFailure { Timber.e(it) }
         if (isLegacy) settingsRepository.favoriteAppPackages = emptyList()
-        updateUiState {
+        updateGroupsState {
             it.copy(
                 favoriteAppPackages = if (isLegacy) emptyList() else it.favoriteAppPackages,
                 containerFavorites = it.containerFavorites - listId

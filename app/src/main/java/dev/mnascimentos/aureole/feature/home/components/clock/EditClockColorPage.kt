@@ -27,7 +27,7 @@ import dev.mnascimentos.aureole.feature.home.components.clock.model.clockColorRe
 import dev.mnascimentos.aureole.feature.home.components.clock.model.clockColorTiles
 import dev.mnascimentos.aureole.feature.home.components.clock.model.selectedClockColorTile
 import dev.mnascimentos.aureole.feature.home.components.clock.model.toClockColorRef
-import dev.mnascimentos.aureole.feature.home.model.MainUiState
+import dev.mnascimentos.aureole.feature.home.model.AppearanceUiState
 
 /**
  * The color page of the clock editor, shown in the sheet itself in place of the tabs. Every tile is the
@@ -40,7 +40,7 @@ import dev.mnascimentos.aureole.feature.home.model.MainUiState
  */
 @Composable
 internal fun EditClockColorPage(
-    uiState: MainUiState,
+    appearance: AppearanceUiState,
     clockState: ClockUiState,
     role: ComponentColorRole,
     onFillChange: (String) -> Unit = {},
@@ -60,8 +60,8 @@ internal fun EditClockColorPage(
             onSelect = { tile -> onPick(tile.toClockColorRef(role)) }
         ),
         modifier = Modifier.padding(horizontal = AureoleDS.dimens.small),
-        fills = if (role == ComponentColorRole.CARD && uiState.isHazeSupported) {
-            clockCardFills(uiState = uiState, clockState = clockState, onFillChange = onFillChange)
+        fills = if (role == ComponentColorRole.CARD && appearance.isHazeSupported) {
+            clockCardFills(appearance = appearance, clockState = clockState, onFillChange = onFillChange)
         } else {
             null
         }
@@ -72,13 +72,13 @@ internal fun EditClockColorPage(
 @Composable
 @ReadOnlyComposable
 private fun clockCardFills(
-    uiState: MainUiState,
+    appearance: AppearanceUiState,
     clockState: ClockUiState,
     onFillChange: (String) -> Unit
 ): ColorPageFills {
     val role = ComponentColorRole.CARD
     val color = clockColorRefFor(clockState, role)?.resolve(AureoleDS.colors) ?: clockDefaultColor(role)
-    val marked = ClockCardFillOption.markedFor(clockState, uiState.isHazeEnabled)
+    val marked = ClockCardFillOption.markedFor(clockState, appearance.isHazeEnabled)
     return ColorPageFills(
         label = stringResource(R.string.home_clock_card_fill),
         options = ClockCardFillOption.entries.map { option ->
@@ -98,7 +98,7 @@ private fun EditClockColorPagePreview() {
     AureoleLauncherTheme {
         Box(modifier = Modifier.background(AureoleDS.colors.surface)) {
             EditClockColorPage(
-                uiState = MainUiState(),
+                appearance = AppearanceUiState(),
                 clockState = ClockUiState(),
                 role = ComponentColorRole.CARD,
                 onPick = {}

@@ -31,7 +31,7 @@ class MainUiStateOverlayTest {
     fun `when any single overlay is open, should report an active overlay`() {
         val overlays = mapOf<String, (HomeAreas) -> HomeAreas>(
             "grid edit mode" to mainChange { it.copy(isGridEditMode = true) },
-            "favorite picker" to mainChange { it.copy(showFavoritePickerDialog = true) },
+            "favorite picker" to groupsChange { it.copy(showFavoritePickerDialog = true) },
             "widget picker" to widgetsChange { it.copy(showWidgetPicker = true) },
             "widget popup" to widgetsChange { it.copy(showWidgetPopup = true) },
             "widget resize" to widgetsChange { it.copy(showWidgetResizeDialog = true) },
@@ -40,14 +40,14 @@ class MainUiStateOverlayTest {
             },
             "add container" to mainChange { it.copy(showAddContainerDialog = true) },
             "editing grid item" to mainChange { it.copy(editingGridItem = LauncherItemState(id = "item")) },
-            "edit container" to mainChange { it.copy(isEditContainerDialogVisible = true) },
-            "container app sheet" to mainChange {
+            "edit container" to groupsChange { it.copy(isEditContainerDialogVisible = true) },
+            "container app sheet" to groupsChange {
                 it.copy(activeContainerAppBottomSheet = ContainerAppBottomSheetState(app, "p"))
             },
-            "container folder sheet" to mainChange {
+            "container folder sheet" to groupsChange {
                 it.copy(activeContainerFolderBottomSheet = ContainerFolderBottomSheetState(folder, "p"))
             },
-            "folder app sheet" to mainChange {
+            "folder app sheet" to groupsChange {
                 it.copy(activeFolderAppBottomSheet = FolderAppBottomSheetState(app, folder))
             },
             "release notes" to mainChange { it.copy(showReleaseNotesBottomSheet = true) },
@@ -58,10 +58,10 @@ class MainUiStateOverlayTest {
             "shortcut selection" to mainChange { it.copy(showShortcutSelectionBottomSheet = true) },
             "all apps drawer" to mainChange { it.copy(isAllAppsDrawerOpen = true) },
             "search query" to mainChange { it.copy(searchQuery = "ma") },
-            "opened folder" to mainChange { it.copy(activeFolder = folder) },
-            "create folder" to mainChange { it.copy(isCreateFolderDialogVisible = true) },
-            "add app to folder" to mainChange { it.copy(isAddAppToFolderDialogVisible = true) },
-            "rename folder" to mainChange { it.copy(isRenameFolderDialogVisible = true) },
+            "opened folder" to groupsChange { it.copy(activeFolder = folder) },
+            "create folder" to groupsChange { it.copy(isCreateFolderDialogVisible = true) },
+            "add app to folder" to groupsChange { it.copy(isAddAppToFolderDialogVisible = true) },
+            "rename folder" to groupsChange { it.copy(isRenameFolderDialogVisible = true) },
         )
 
         overlays.forEach { (name, open) ->

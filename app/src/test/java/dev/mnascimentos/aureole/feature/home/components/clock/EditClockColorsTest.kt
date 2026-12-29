@@ -27,6 +27,7 @@ import dev.mnascimentos.aureole.core.designsystem.theme.AureoleLauncherTheme
 import dev.mnascimentos.aureole.feature.home.components.clock.model.ClockTab
 import dev.mnascimentos.aureole.feature.home.components.clock.model.ClockUiState
 import dev.mnascimentos.aureole.feature.home.components.clock.model.EditClockOverlayOptions
+import dev.mnascimentos.aureole.feature.home.model.AppearanceUiState
 import dev.mnascimentos.aureole.feature.home.model.HomeScreenActions
 import dev.mnascimentos.aureole.feature.home.model.MainUiState
 import dev.mnascimentos.aureole.feature.home.model.createDefaultHomeScreenActions
@@ -110,13 +111,13 @@ class EditClockColorsTest {
     @Test
     fun `Card background marks what the card is, on the card color page only`() {
         val picked = mutableListOf<String>()
-        val uiState = MainUiState(isHazeEnabled = true)
+        val appearance = AppearanceUiState(isHazeEnabled = true)
         var clockState by mutableStateOf(ClockUiState())
         var role by mutableStateOf(ComponentColorRole.CARD)
         composeTestRule.setContent {
             AureoleLauncherTheme {
                 EditClockColorPage(
-                    uiState = uiState,
+                    appearance = appearance,
                     clockState = clockState,
                     role = role,
                     onFillChange = { picked += it },
@@ -154,7 +155,7 @@ class EditClockColorsTest {
         composeTestRule.setContent {
             AureoleLauncherTheme {
                 EditClockColorPage(
-                    uiState = MainUiState(isHazeSupported = false),
+                    appearance = AppearanceUiState(isHazeSupported = false),
                     clockState = ClockUiState(),
                     role = ComponentColorRole.CARD,
                     onPick = {}

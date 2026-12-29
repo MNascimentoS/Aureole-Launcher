@@ -6,7 +6,6 @@ import dev.mnascimentos.aureole.core.data.model.ContainerItemType
 import dev.mnascimentos.aureole.core.data.model.ContainerModel
 import dev.mnascimentos.aureole.core.data.model.LauncherItemState
 import dev.mnascimentos.aureole.core.data.model.LauncherItemType
-import dev.mnascimentos.aureole.feature.home.model.MainUiState
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -33,7 +32,7 @@ class ContainerConfigForTest {
     @Test
     fun `loaded container resolves its own model`() {
         val hazeState = HazeState()
-        val uiState = MainUiState(
+        val uiState = GroupsUiState(
             containers = mapOf("c1" to model("c1", "app.one").copy(position = "Center", showFolderLabels = true)),
             openedFolderId = "f1"
         )
@@ -51,7 +50,7 @@ class ContainerConfigForTest {
 
     @Test
     fun `container without a loaded model starts empty and ignores the global settings`() {
-        val uiState = MainUiState(
+        val uiState = GroupsUiState(
             containerPosition = "Center",
             isContainerBackgroundEnabled = true,
             isContainerExpandCell = true,
@@ -79,8 +78,7 @@ class ContainerConfigForTest {
             type = LauncherItemType.SCROLL_VIEW,
             children = listOf(container("c1"), container("c2"))
         )
-        val uiState = MainUiState(
-            gridItems = listOf(group),
+        val uiState = GroupsUiState(
             containers = mapOf(
                 "c1" to model("c1", "app.one", "app.two"),
                 "c2" to model("c2", "app.three").copy(orientation = "Horizontal")

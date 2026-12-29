@@ -351,12 +351,12 @@ class OnboardingActionsFactoryTest {
         actions.onTaskClick(OnboardingTask.CHOOSE_VISUAL)
         assertEquals(AppearancePicker.PALETTE, viewModel.uiState.value.onboarding.activePicker)
         // A new install starts with the themed icons off; the switch of the Visual sheet turns them on.
-        assertFalse(viewModel.uiState.value.isThemedAppIconsEnabled)
+        assertFalse(viewModel.appearanceState.value.isThemedAppIconsEnabled)
         actions.onCloseVisual(VisualChoice(paletteName = "Abyss", themedIcons = true))
-        assertEquals("Abyss", viewModel.uiState.value.selectedThemeName)
-        assertTrue(viewModel.uiState.value.isThemedAppIconsEnabled)
+        assertEquals("Abyss", viewModel.appearanceState.value.selectedThemeName)
+        assertTrue(viewModel.appearanceState.value.isThemedAppIconsEnabled)
         // First visit: the untouched font tab gets the default.
-        assertEquals("Istok Web", viewModel.uiState.value.selectedFontName)
+        assertEquals("Istok Web", viewModel.appearanceState.value.selectedFontName)
         assertNull(viewModel.uiState.value.onboarding.activePicker)
         assertTrue(OnboardingTask.CHOOSE_VISUAL in viewModel.uiState.value.onboarding.completedTasks)
 

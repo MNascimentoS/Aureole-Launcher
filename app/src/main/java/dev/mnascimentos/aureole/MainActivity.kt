@@ -42,9 +42,9 @@ import dev.mnascimentos.aureole.feature.home.HomeViewModel
 import dev.mnascimentos.aureole.feature.home.MainRoute
 import dev.mnascimentos.aureole.feature.home.components.onboarding.model.isBlocking
 import dev.mnascimentos.aureole.feature.home.extensions.setAllAppsDrawerOpen
+import dev.mnascimentos.aureole.feature.home.model.AppearanceUiState
 import dev.mnascimentos.aureole.feature.home.model.GestureExclusion
 import dev.mnascimentos.aureole.feature.home.model.HomeAreas
-import dev.mnascimentos.aureole.feature.home.model.MainUiState
 import dev.mnascimentos.aureole.feature.home.model.gestureExclusion
 import dev.mnascimentos.aureole.feature.home.model.gestureExclusionRects
 import org.koin.androidx.viewmodel.ext.android.viewModel
@@ -115,45 +115,49 @@ class MainActivity : ComponentActivity() {
     private fun setupContent() {
         setContent(parent = motionCompositionContext()) {
             val mainState = viewModel.uiState.collectAsState()
-            val uiState by mainState
-            // The clock and widget areas are read only through the exclusion: a change of them alone does not
-            // compose the root again.
+            // The main, clock, widget and groups areas are read only through the exclusion: a change of them alone
+            // does not compose the root again; the appearance makes the theme.
             val clockState = viewModel.clockState.collectAsState()
             val widgetsState = viewModel.widgetsState.collectAsState()
-            val exclusion by remember(mainState, clockState, widgetsState) {
-                derivedStateOf { HomeAreas(mainState.value, clockState.value, widgetsState.value).gestureExclusion() }
+            val groupsState = viewModel.groupsState.collectAsState()
+            val appearance by viewModel.appearanceState.collectAsState()
+            val exclusion by remember(mainState, clockState, widgetsState, groupsState) {
+                derivedStateOf {
+                    HomeAreas(
+                        main = mainState.value,
+                        clock = clockState.value,
+                        widgets = widgetsState.value,
+                        groups = groupsState.value
+                    ).gestureExclusion()
+                }
             }
 
             LaunchedEffect(exclusion) {
                 updateGestureExclusion(exclusion)
             }
 
-            MainActivityRootContent(
-                uiState = uiState
-            )
+            MainActivityRootContent(appearance = appearance)
         }
     }
 
     @Composable
-    private fun MainActivityRootContent(
-        uiState: MainUiState
-    ) {
+    private fun MainActivityRootContent(appearance: AppearanceUiState) {
         val hazeState = rememberHazeState()
         val isDarkTheme = isSystemInDarkTheme()
-        val palette = getPaletteByName(uiState.selectedThemeName, isDarkTheme, uiState.manualSeedColor)
+        val palette = getPaletteByName(appearance.selectedThemeName, isDarkTheme, appearance.manualSeedColor)
 
         CompositionLocalProvider(
             LocalHazeState provides hazeState,
-            LocalGlassLevel provides uiState.glassLevel
+            LocalGlassLevel provides appearance.glassLevel
         ) {
             AureoleLauncherTheme(
                 config = AureoleThemeConfig(
                     darkTheme = isDarkTheme,
-                    isDynamicWallpaperEnabled = uiState.isDynamicWallpaperEnabled,
+                    isDynamicWallpaperEnabled = appearance.isDynamicWallpaperEnabled,
                     aureoleColors = palette.colors,
-                    aureoleFontName = uiState.selectedFontName,
-                    aureoleDimens = AureoleDimens.forCornerRadius(uiState.cornerRadiusDp)
-                        .withSheetHandleHidden(uiState.isSheetHandleHidden)
+                    aureoleFontName = appearance.selectedFontName,
+                    aureoleDimens = AureoleDimens.forCornerRadius(appearance.cornerRadiusDp)
+                        .withSheetHandleHidden(appearance.isSheetHandleHidden)
                 )
             ) {
                 MainRoute(

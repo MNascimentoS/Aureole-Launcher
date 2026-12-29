@@ -13,6 +13,7 @@ import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextReplacement
 import androidx.core.graphics.drawable.toDrawable
 import dev.chrisbanes.haze.HazeState
+import dev.mnascimentos.aureole.composable.LocalHomeAreaStates
 import dev.mnascimentos.aureole.composable.LocalHomeUiState
 import dev.mnascimentos.aureole.composable.ProvideHomeUiState
 import dev.mnascimentos.aureole.core.data.model.AppFolder
@@ -24,13 +25,16 @@ import dev.mnascimentos.aureole.feature.home.components.common.EditFolderOverlay
 import dev.mnascimentos.aureole.feature.home.components.common.HomeScreenFolderOverlays
 import dev.mnascimentos.aureole.feature.home.components.common.OpenedFolderOverlay
 import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.FolderViewIntent
+import dev.mnascimentos.aureole.feature.home.components.containers.model.GroupsUiState
 import dev.mnascimentos.aureole.feature.home.components.widgets.model.WidgetsUiState
 import dev.mnascimentos.aureole.feature.home.model.ContainerAppBottomSheetState
 import dev.mnascimentos.aureole.feature.home.model.ContainerFolderBottomSheetState
 import dev.mnascimentos.aureole.feature.home.model.FolderAppBottomSheetState
+import dev.mnascimentos.aureole.feature.home.model.HomeAreas
 import dev.mnascimentos.aureole.feature.home.model.LocalHomeActions
 import dev.mnascimentos.aureole.feature.home.model.MainUiState
 import dev.mnascimentos.aureole.feature.home.model.createDefaultHomeScreenActions
+import dev.mnascimentos.aureole.feature.home.model.homeAreaStatesOf
 import dev.mnascimentos.aureole.testing.closeOverlayWithBack
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -70,9 +74,13 @@ class HomeScreenFolderOverlaysTest {
         val intents = mutableListOf<FolderViewIntent>()
         val actions = createDefaultHomeScreenActions().copy(onFolderIntent = { intents += it })
 
+        val groups = GroupsUiState(isCreateFolderDialogVisible = true)
+
         composeTestRule.setContent {
             AureoleLauncherTheme {
-                CreateFolderOverlay(uiState = MainUiState(isCreateFolderDialogVisible = true), actions = actions)
+                ProvideHomeUiState(HomeAreas(groups = groups)) {
+                    CreateFolderOverlay(uiState = MainUiState(), actions = actions)
+                }
             }
         }
 
@@ -87,15 +95,13 @@ class HomeScreenFolderOverlaysTest {
     fun `closing a new folder with an app sends it with its apps and the widgets picked for it`() {
         val intents = mutableListOf<FolderViewIntent>()
         val actions = createDefaultHomeScreenActions().copy(onFolderIntent = { intents += it })
-        val uiState = MainUiState(
-            isCreateFolderDialogVisible = true,
-            apps = listOf(sampleApp)
-        )
-        val widgetsState = WidgetsUiState(newFolderWidgetIds = listOf(7))
+        val uiState = MainUiState(apps = listOf(sampleApp))
+        val widgets = WidgetsUiState(newFolderWidgetIds = listOf(7))
+        val groups = GroupsUiState(isCreateFolderDialogVisible = true)
 
         composeTestRule.setContent {
             AureoleLauncherTheme {
-                ProvideHomeUiState(uiState, widgetsState = widgetsState) {
+                ProvideHomeUiState(HomeAreas(uiState, widgets = widgets, groups = groups)) {
                     CreateFolderOverlay(uiState = uiState, actions = actions)
                 }
             }
@@ -115,10 +121,9 @@ class HomeScreenFolderOverlaysTest {
     fun `a new folder outside a group has no widget row`() {
         composeTestRule.setContent {
             AureoleLauncherTheme {
-                CreateFolderOverlay(
-                    uiState = MainUiState(isCreateFolderDialogVisible = true),
-                    actions = createDefaultHomeScreenActions()
-                )
+                ProvideHomeUiState(HomeAreas(groups = GroupsUiState(isCreateFolderDialogVisible = true))) {
+                    CreateFolderOverlay(uiState = MainUiState(), actions = createDefaultHomeScreenActions())
+                }
             }
         }
         composeTestRule.mainClock.advanceTimeBy(SHEET_ENTER_MS)
@@ -146,14 +151,15 @@ class HomeScreenFolderOverlaysTest {
             onSetAddAppToFolderDialogVisible = { addAppClosed = !it },
             onSetRenameFolderDialogVisible = { renameClosed = !it }
         )
-        val uiState = MainUiState(
-            isAddAppToFolderDialogVisible = true,
-            activeFolder = sampleFolder,
-            apps = listOf(sampleApp)
-        )
+        val uiState = MainUiState(apps = listOf(sampleApp))
+        val groups = GroupsUiState(isAddAppToFolderDialogVisible = true, activeFolder = sampleFolder)
 
         composeTestRule.setContent {
-            AureoleLauncherTheme { EditFolderOverlay(uiState = uiState, actions = actions) }
+            AureoleLauncherTheme {
+                ProvideHomeUiState(HomeAreas(uiState, groups = groups)) {
+                    EditFolderOverlay(uiState = uiState, actions = actions)
+                }
+            }
         }
         composeTestRule.mainClock.advanceTimeBy(SHEET_ENTER_MS)
 
@@ -170,10 +176,15 @@ class HomeScreenFolderOverlaysTest {
     fun `Edit folder opens the folder sheet on Look and saves name and apps in one intent`() {
         val intents = mutableListOf<FolderViewIntent>()
         val actions = createDefaultHomeScreenActions().copy(onFolderIntent = { intents += it })
-        val uiState = MainUiState(isRenameFolderDialogVisible = true, activeFolder = sampleFolder)
+        val uiState = MainUiState()
+        val groups = GroupsUiState(isRenameFolderDialogVisible = true, activeFolder = sampleFolder)
 
         composeTestRule.setContent {
-            AureoleLauncherTheme { EditFolderOverlay(uiState = uiState, actions = actions) }
+            AureoleLauncherTheme {
+                ProvideHomeUiState(HomeAreas(uiState, groups = groups)) {
+                    EditFolderOverlay(uiState = uiState, actions = actions)
+                }
+            }
         }
 
         composeTestRule.onNodeWithText("Edit folder").assertIsDisplayed()
@@ -191,18 +202,18 @@ class HomeScreenFolderOverlaysTest {
         val hazeState = HazeState()
         val actions = createDefaultHomeScreenActions()
 
-        val uiState = MainUiState(
-            activeFolder = sampleFolder,
-            apps = listOf(sampleApp)
-        )
+        val uiState = MainUiState(apps = listOf(sampleApp))
+        val groups = GroupsUiState(activeFolder = sampleFolder)
 
         composeTestRule.setContent {
             AureoleLauncherTheme {
-                OpenedFolderOverlay(
-                    uiState = uiState,
-                    hazeState = hazeState,
-                    actions = actions
-                )
+                ProvideHomeUiState(HomeAreas(uiState, groups = groups)) {
+                    OpenedFolderOverlay(
+                        uiState = uiState,
+                        hazeState = hazeState,
+                        actions = actions
+                    )
+                }
             }
         }
 
@@ -216,18 +227,18 @@ class HomeScreenFolderOverlaysTest {
         val actions = createDefaultHomeScreenActions()
 
         val gridFolder = sampleFolder.copy(displayAsGrid = true)
-        val uiState = MainUiState(
-            activeFolder = gridFolder,
-            apps = listOf(sampleApp)
-        )
+        val uiState = MainUiState(apps = listOf(sampleApp))
+        val groups = GroupsUiState(activeFolder = gridFolder)
 
         composeTestRule.setContent {
             AureoleLauncherTheme {
-                OpenedFolderOverlay(
-                    uiState = uiState,
-                    hazeState = hazeState,
-                    actions = actions
-                )
+                ProvideHomeUiState(HomeAreas(uiState, groups = groups)) {
+                    OpenedFolderOverlay(
+                        uiState = uiState,
+                        hazeState = hazeState,
+                        actions = actions
+                    )
+                }
             }
         }
 
@@ -247,16 +258,20 @@ class HomeScreenFolderOverlaysTest {
             onCloseContainerAppBottomSheet = { closedContainerAppSheet = true }
         )
 
-        val uiStateFolderSheet = MainUiState(
+        val uiStateFolderSheet = MainUiState()
+        val uiStateFolderSheetGroups = GroupsUiState(
+
             activeContainerFolderBottomSheet = ContainerFolderBottomSheetState(
                 folder = sampleFolder,
                 panelId = "p1"
             )
+
         )
 
         composeTestRule.setContent {
             CompositionLocalProvider(
                 LocalHomeUiState provides uiStateFolderSheet,
+                LocalHomeAreaStates provides homeAreaStatesOf(groups = uiStateFolderSheetGroups),
                 LocalLeftHanded provides uiStateFolderSheet.isLeftHandedMode,
                 LocalHomeActions provides actions
             ) {
@@ -278,16 +293,20 @@ class HomeScreenFolderOverlaysTest {
             onCloseFolderAppBottomSheet = { closedFolderAppSheet = true }
         )
 
-        val uiStateFolderAppSheet = MainUiState(
+        val uiStateFolderAppSheet = MainUiState()
+        val uiStateFolderAppSheetGroups = GroupsUiState(
+
             activeFolderAppBottomSheet = FolderAppBottomSheetState(
                 folder = sampleFolder,
                 app = sampleApp
             )
+
         )
 
         composeTestRule.setContent {
             CompositionLocalProvider(
                 LocalHomeUiState provides uiStateFolderAppSheet,
+                LocalHomeAreaStates provides homeAreaStatesOf(groups = uiStateFolderAppSheetGroups),
                 LocalLeftHanded provides uiStateFolderAppSheet.isLeftHandedMode,
                 LocalHomeActions provides actions
             ) {
@@ -310,16 +329,20 @@ class HomeScreenFolderOverlaysTest {
             onCloseContainerAppBottomSheet = { closedContainerAppSheet = true }
         )
 
-        val uiStateContainerAppSheet = MainUiState(
+        val uiStateContainerAppSheet = MainUiState()
+        val uiStateContainerAppSheetGroups = GroupsUiState(
+
             activeContainerAppBottomSheet = ContainerAppBottomSheetState(
                 app = sampleApp,
                 panelId = "p1"
             )
+
         )
 
         composeTestRule.setContent {
             CompositionLocalProvider(
                 LocalHomeUiState provides uiStateContainerAppSheet,
+                LocalHomeAreaStates provides homeAreaStatesOf(groups = uiStateContainerAppSheetGroups),
                 LocalLeftHanded provides uiStateContainerAppSheet.isLeftHandedMode,
                 LocalHomeActions provides actions
             ) {

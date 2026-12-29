@@ -11,6 +11,7 @@ import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.
 import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.withWidget
 import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.withoutWidget
 import dev.mnascimentos.aureole.feature.home.extensions.showUndo
+import dev.mnascimentos.aureole.feature.home.extensions.updateGroupsState
 import dev.mnascimentos.aureole.feature.home.extensions.updateWidgetsState
 import kotlinx.coroutines.launch
 
@@ -75,7 +76,7 @@ fun HomeViewModel.onWidgetIdsReleased(ids: List<Int>) {
 private suspend fun HomeViewModel.refreshActiveFolder(folderId: String) {
     val updatedFolders = folderRepository.getFolders()
     val updatedPanels = containerRepository.getAllContainers().associateBy { it.id }
-    updateUiState { state ->
+    updateGroupsState { state ->
         val active = state.activeFolder
         state.copy(
             containers = updatedPanels,

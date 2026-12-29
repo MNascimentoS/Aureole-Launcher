@@ -39,6 +39,8 @@ import androidx.compose.ui.unit.Dp
 import dev.chrisbanes.haze.hazeSource
 import dev.chrisbanes.haze.rememberHazeState
 import dev.mnascimentos.aureole.composable.LocalHomeUiState
+import dev.mnascimentos.aureole.composable.homeAppearanceState
+import dev.mnascimentos.aureole.composable.homeGroupsState
 import dev.mnascimentos.aureole.composable.homeWidgetsState
 import dev.mnascimentos.aureole.composable.rememberFromHomeAreas
 import dev.mnascimentos.aureole.composable.undo.AureoleUndoSnackbar
@@ -326,6 +328,7 @@ private fun BoxScope.HomeScreenBody(
 
 @Composable
 private fun HomeOverlaysDialogsAndErrors(config: HomeOverlaysConfig) {
+    val groups = homeGroupsState()
     if (config.uiState.showCustomizeBottomSheet) {
         CustomizeBottomSheet(
             uiState = config.uiState,
@@ -354,7 +357,7 @@ private fun HomeOverlaysDialogsAndErrors(config: HomeOverlaysConfig) {
                 }
             },
             isNested = (config.uiState.targetParentContainerId != null),
-            showsGroupStartHere = !config.uiState.isContainerTipsSeen
+            showsGroupStartHere = !groups.isContainerTipsSeen
         )
     }
 
@@ -370,6 +373,7 @@ private fun HomeOverlaysDialogsAndErrors(config: HomeOverlaysConfig) {
 
 @Composable
 private fun HomeEditGridItemOverlay(config: HomeOverlaysConfig) {
+    val appearance = homeAppearanceState()
     config.uiState.editingGridItem?.let { editingItem ->
         val widgetsState = homeWidgetsState()
         if (editingItem.type == LauncherItemType.WIDGET_LIST) {
@@ -379,7 +383,7 @@ private fun HomeEditGridItemOverlay(config: HomeOverlaysConfig) {
                     widgets = widgetsState.getWidgetIdsForStack(editingItem.id),
                     appWidgetHost = config.appWidgetHost,
                     isIndicatorEnabled = widgetsState.isWidgetDotsEnabled(editingItem.id, config.uiState.isLandscape),
-                    hazeState = if (config.uiState.isHazeEnabled) config.hazeState else null
+                    hazeState = if (appearance.isHazeEnabled) config.hazeState else null
                 ),
                 actions = EditWidgetGroupActions(
                     onToggleIndicator = { config.actions.onToggleWidgetStackDots(editingItem.id) },
@@ -403,22 +407,24 @@ private fun HomeEditGridItemOverlay(config: HomeOverlaysConfig) {
 
 @Composable
 private fun HomeEditContainerOverlay(config: HomeOverlaysConfig) {
-    if (config.uiState.isEditContainerDialogVisible && config.uiState.editingContainerId != null) {
-        val editingPanel = config.uiState.containers[config.uiState.editingContainerId]
-            ?: ContainerModel(id = config.uiState.editingContainerId)
+    val groups = homeGroupsState()
+    val appearance = homeAppearanceState()
+    if (groups.isEditContainerDialogVisible && groups.editingContainerId != null) {
+        val editingPanel = groups.containers[groups.editingContainerId]
+            ?: ContainerModel(id = groups.editingContainerId)
 
-        key(editingPanel.id, config.uiState.editContainerOpenCount) {
+        key(editingPanel.id, groups.editContainerOpenCount) {
             EditContainerScreen(
                 params = EditContainerScreenParams(
                     panel = editingPanel,
                     allApps = config.uiState.apps,
-                    hazeState = if (config.uiState.isHazeEnabled) config.hazeState else null,
+                    hazeState = if (appearance.isHazeEnabled) config.hazeState else null,
                     onDismiss = { config.actions.onCloseEditContainerDialog(editingPanel.id) },
                     onSave = config.actions.onSaveContainerModel,
-                    isNew = config.uiState.editingContainerIsNew,
-                    areTipsSeen = config.uiState.isContainerTipsSeen,
+                    isNew = groups.editingContainerIsNew,
+                    areTipsSeen = groups.isContainerTipsSeen,
                     onTipsSeen = config.actions.onContainerTipsSeen,
-                    homeSize = config.uiState.containerSizes[editingPanel.id]
+                    homeSize = groups.containerSizes[editingPanel.id]
                 )
             )
         }

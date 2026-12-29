@@ -20,6 +20,7 @@ import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextInput
 import androidx.core.graphics.drawable.toDrawable
 import dev.chrisbanes.haze.HazeState
+import dev.mnascimentos.aureole.composable.LocalHomeAreaStates
 import dev.mnascimentos.aureole.composable.LocalHomeUiState
 import dev.mnascimentos.aureole.composable.ProvideHomeUiState
 import dev.mnascimentos.aureole.core.data.model.AppFolder
@@ -41,11 +42,15 @@ import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.
 import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.FolderWidgetThumb
 import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.GridFolderPopupParams
 import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.OpenedFolderPopupConfig
+import dev.mnascimentos.aureole.feature.home.components.containers.model.GroupsUiState
 import dev.mnascimentos.aureole.feature.home.components.widgets.model.WidgetsUiState
+import dev.mnascimentos.aureole.feature.home.model.AppearanceUiState
+import dev.mnascimentos.aureole.feature.home.model.HomeAreas
 import dev.mnascimentos.aureole.feature.home.model.LocalHomeActions
 import dev.mnascimentos.aureole.feature.home.model.MainUiState
 import dev.mnascimentos.aureole.feature.home.model.WidgetStackBottomSheetState
 import dev.mnascimentos.aureole.feature.home.model.createDefaultHomeScreenActions
+import dev.mnascimentos.aureole.feature.home.model.homeAreaStatesOf
 import dev.mnascimentos.aureole.testing.closeOverlayWithBack
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -165,8 +170,11 @@ class FolderBranchCoverageTest {
 
         composeTestRule.setContent {
             CompositionLocalProvider(
-                LocalHomeUiState provides MainUiState(isThemedAppIconsEnabled = true),
-                LocalLeftHanded provides (MainUiState(isThemedAppIconsEnabled = true)).isLeftHandedMode
+                LocalHomeUiState provides MainUiState(),
+                LocalHomeAreaStates provides homeAreaStatesOf(
+                    appearance = AppearanceUiState(isThemedAppIconsEnabled = true)
+                ),
+                LocalLeftHanded provides MainUiState().isLeftHandedMode
             ) {
                 AureoleLauncherTheme {
                     ContainerAppItem(
@@ -413,7 +421,8 @@ class FolderBranchCoverageTest {
         val hazeState = HazeState()
         val actions = createDefaultHomeScreenActions()
 
-        val uiStateWidgetStack = MainUiState(isHazeEnabled = true)
+        val uiStateWidgetStack = MainUiState()
+        val uiStateWidgetStackAppearance = AppearanceUiState(isHazeEnabled = true)
         val widgetStack = WidgetsUiState(
             activeWidgetStackBottomSheet = WidgetStackBottomSheetState(
                 widgetId = 1,
@@ -423,8 +432,10 @@ class FolderBranchCoverageTest {
 
         composeTestRule.setContent {
             CompositionLocalProvider(LocalHomeActions provides actions) {
-                ProvideHomeUiState(uiStateWidgetStack, widgetsState = widgetStack) {
-                    AureoleLauncherTheme {
+                AureoleLauncherTheme {
+                    ProvideHomeUiState(
+                        HomeAreas(uiStateWidgetStack, widgets = widgetStack, appearance = uiStateWidgetStackAppearance)
+                    ) {
                         HomeScreenFolderBottomSheetOverlays(
                             uiState = uiStateWidgetStack,
                             actions = actions,
@@ -676,16 +687,13 @@ class FolderBranchCoverageTest {
                 displayAsGrid = true,
                 appPackageNames = listOf(app1.packageName)
             )
-        val uiState = MainUiState(
-            activeFolder = gridFolder,
-            apps = listOf(app1),
-            isLeftHandedMode = true,
-            activeFolderTopYPx = 200f
-        )
+        val uiState = MainUiState(apps = listOf(app1), isLeftHandedMode = true)
+        val groups = GroupsUiState(activeFolder = gridFolder, activeFolderTopYPx = 200f)
 
         composeTestRule.setContent {
             CompositionLocalProvider(
                 LocalHomeUiState provides uiState,
+                LocalHomeAreaStates provides homeAreaStatesOf(groups = groups),
                 LocalLeftHanded provides uiState.isLeftHandedMode,
                 LocalHomeActions provides actions
             ) {

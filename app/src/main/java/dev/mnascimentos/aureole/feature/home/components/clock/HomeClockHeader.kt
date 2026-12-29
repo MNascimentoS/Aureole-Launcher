@@ -6,12 +6,12 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import dev.mnascimentos.aureole.R
-import dev.mnascimentos.aureole.composable.LocalHomeUiState
 import dev.mnascimentos.aureole.composable.clock.ClockHeader
 import dev.mnascimentos.aureole.composable.clock.model.ClockHazeConfig
 import dev.mnascimentos.aureole.composable.clock.model.ClockHeaderConfig
 import dev.mnascimentos.aureole.composable.clock.model.ResolvedClockConfig
 import dev.mnascimentos.aureole.composable.clock.model.resolveClockColor
+import dev.mnascimentos.aureole.composable.homeAppearanceState
 import dev.mnascimentos.aureole.composable.homeClockState
 import dev.mnascimentos.aureole.core.data.model.ClockCardFill
 import dev.mnascimentos.aureole.core.data.model.ClockTextSize
@@ -24,7 +24,7 @@ import dev.mnascimentos.aureole.feature.home.components.clock.extensions.launchC
 import dev.mnascimentos.aureole.feature.home.components.clock.model.ClockUiState
 import dev.mnascimentos.aureole.feature.home.components.common.homeHold
 import dev.mnascimentos.aureole.feature.home.components.common.rememberHomeHold
-import dev.mnascimentos.aureole.feature.home.model.MainUiState
+import dev.mnascimentos.aureole.feature.home.model.AppearanceUiState
 
 /**
  * The clock on the home. With [onLongClick] it holds like every component and a tap opens the clock app of the
@@ -38,7 +38,7 @@ fun HomeClockHeader(
     onLongClick: (() -> Unit)? = null,
     isCentered: Boolean = false
 ) {
-    val uiState = LocalHomeUiState.current
+    val appearance = homeAppearanceState()
     val clockState = homeClockState()
     val context = LocalContext.current
     // On the home the clock holds like every component: marked, its editor when let go, or the Customize.
@@ -58,7 +58,7 @@ fun HomeClockHeader(
     ClockHeader(
         resolvedConfig = resolveClockConfig(config, clockState, AureoleDS.colors),
         modifier = modifier.then(holdModifier),
-        hazeConfig = resolveClockHazeConfig(hazeConfig, uiState, clockState, config),
+        hazeConfig = resolveClockHazeConfig(hazeConfig, appearance, clockState, config),
         isCentered = isCentered
     )
 }
@@ -101,15 +101,16 @@ internal fun resolveClockConfig(
  */
 internal fun resolveClockHazeConfig(
     hazeConfig: ClockHazeConfig,
-    uiState: MainUiState,
+    appearance: AppearanceUiState,
     clockState: ClockUiState,
     config: ClockHeaderConfig = ClockHeaderConfig()
 ): ClockHazeConfig {
     val fill = ClockCardFill.fromKey(config.cardFill ?: clockState.clockCardFill)
     return ClockHazeConfig(
         hazeState = hazeConfig.hazeState,
-        isHazeEnabled = uiState.isHazeSupported && fill.isGlass(hazeConfig.isHazeEnabled || uiState.isHazeEnabled),
-        hazeOpacity = if (hazeConfig.isHazeEnabled) hazeConfig.hazeOpacity else uiState.hazeOpacity,
+        isHazeEnabled = appearance.isHazeSupported &&
+            fill.isGlass(hazeConfig.isHazeEnabled || appearance.isHazeEnabled),
+        hazeOpacity = if (hazeConfig.isHazeEnabled) hazeConfig.hazeOpacity else appearance.hazeOpacity,
         isBackgroundEnabled = hazeConfig.isBackgroundEnabled &&
             (config.isBackgroundEnabled ?: clockState.isClockBackgroundEnabled),
         blursWallpaperOnly = hazeConfig.blursWallpaperOnly

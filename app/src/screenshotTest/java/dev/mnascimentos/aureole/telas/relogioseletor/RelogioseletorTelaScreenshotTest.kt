@@ -25,14 +25,14 @@ import dev.mnascimentos.aureole.feature.home.components.clock.extensions.withClo
 import dev.mnascimentos.aureole.feature.home.components.clock.model.ClockSheetPage
 import dev.mnascimentos.aureole.feature.home.components.clock.model.ClockUiState
 import dev.mnascimentos.aureole.feature.home.components.clock.model.EditClockOverlayOptions
-import dev.mnascimentos.aureole.feature.home.model.MainUiState
+import dev.mnascimentos.aureole.feature.home.model.AppearanceUiState
 import dev.mnascimentos.aureole.fixtures.HomeBehindCase
 import dev.mnascimentos.aureole.fixtures.createSampleHomeData
 
 /** O relógio sendo editado, nítido acima da sheet. */
 @Composable
-private fun ClockPreview(uiState: MainUiState): @Composable BoxScope.() -> Unit = {
-    EditClockPreviewCard(uiState = uiState, clockState = ClockUiState(), tempCustomGreeting = "")
+private fun ClockPreview(appearance: AppearanceUiState): @Composable BoxScope.() -> Unit = {
+    EditClockPreviewCard(appearance = appearance, clockState = ClockUiState(), tempCustomGreeting = "")
 }
 
 /** Size of the list header clock on the home of the sample (a phone in portrait). */
@@ -59,7 +59,7 @@ private fun FontCase(isExpanded: Boolean, isLarge: Boolean = false) {
     } else {
         ClockUiState()
     }
-    HomeBehindCase(uiState) {
+    HomeBehindCase(uiState, areas = sampleData.areas) {
         EditClockOverlay(
             uiState = uiState,
             clockState = clockState,
@@ -109,8 +109,9 @@ private fun ExpandidoScreenshotTest() = FontCase(isExpanded = true, isLarge = tr
 @AureolePreview
 @Composable
 private fun CorScreenshotTest() {
-    val uiState = createSampleHomeData().uiState
-    HomeBehindCase(uiState) {
+    val sampleData = createSampleHomeData()
+    val uiState = sampleData.uiState
+    HomeBehindCase(uiState, areas = sampleData.areas) {
         ComponentColorSheet(
             options = ComponentColorOptions(
                 role = ComponentColorRole.CARD,
@@ -119,7 +120,7 @@ private fun CorScreenshotTest() {
                 selected = null,
                 themeColor = AureoleDS.colors.onSurfaceHigh,
                 onSelect = {},
-                preview = ClockPreview(uiState),
+                preview = ClockPreview(sampleData.appearance),
                 onSettingsClick = {}
             ),
             onDismissRequest = {}

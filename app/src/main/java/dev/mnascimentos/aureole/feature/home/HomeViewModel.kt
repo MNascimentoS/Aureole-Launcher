@@ -19,6 +19,7 @@ import dev.mnascimentos.aureole.feature.home.components.clock.extensions.observe
 import dev.mnascimentos.aureole.feature.home.components.clock.extensions.withClockSettings
 import dev.mnascimentos.aureole.feature.home.components.clock.model.ClockUiState
 import dev.mnascimentos.aureole.feature.home.components.containers.extensions.loadContainers
+import dev.mnascimentos.aureole.feature.home.components.containers.model.GroupsUiState
 import dev.mnascimentos.aureole.feature.home.components.onboarding.extensions.OnboardingReducer
 import dev.mnascimentos.aureole.feature.home.components.onboarding.extensions.confirmPendingTask
 import dev.mnascimentos.aureole.feature.home.components.onboarding.extensions.enableSwipeUpForCoach
@@ -29,8 +30,11 @@ import dev.mnascimentos.aureole.feature.home.components.onboarding.model.toProgr
 import dev.mnascimentos.aureole.feature.home.components.widgets.extensions.loadWidgetSettings
 import dev.mnascimentos.aureole.feature.home.components.widgets.model.WidgetsUiState
 import dev.mnascimentos.aureole.feature.home.extensions.HomeAreasStore
+import dev.mnascimentos.aureole.feature.home.extensions.withAppearanceSettings
+import dev.mnascimentos.aureole.feature.home.extensions.withGroupSettings
 import dev.mnascimentos.aureole.feature.home.extensions.withSettings
 import dev.mnascimentos.aureole.feature.home.grid.extensions.loadGridItemsNow
+import dev.mnascimentos.aureole.feature.home.model.AppearanceUiState
 import dev.mnascimentos.aureole.feature.home.model.HomeAreas
 import dev.mnascimentos.aureole.feature.home.model.HomeRepositories
 import dev.mnascimentos.aureole.feature.home.model.MainUiState
@@ -70,6 +74,12 @@ class HomeViewModel(
 
     /** The widget area: stacks, widget row, picker, popup and dots. */
     val widgetsState: StateFlow<WidgetsUiState> = store.widgetsState
+
+    /** The groups area: app groups, favorites, folders and their dialogs and sheets. */
+    val groupsState: StateFlow<GroupsUiState> = store.groupsState
+
+    /** The appearance area: theme, font, colors, glass, icons, sheet handle, corners and header offset. */
+    val appearanceState: StateFlow<AppearanceUiState> = store.appearanceState
 
     /** Every area as it is now. */
     internal val areas: HomeAreas
@@ -152,7 +162,9 @@ class HomeViewModel(
             val savedFolders = folderRepository.getFolders()
             store.updateRaw { areas ->
                 areas.copy(
-                    main = areas.main.withSettings(settingsRepository, containerFavsMap, savedFolders),
+                    main = areas.main.withSettings(settingsRepository),
+                    groups = areas.groups.withGroupSettings(settingsRepository, containerFavsMap, savedFolders),
+                    appearance = areas.appearance.withAppearanceSettings(settingsRepository),
                     clock = areas.clock.withClockSettings(settingsRepository),
                     widgets = areas.widgets.copy(isWidgetRowEnabled = settingsRepository.isWidgetRowEnabled)
                 )

@@ -30,6 +30,7 @@ import dev.chrisbanes.haze.HazeState
 import dev.mnascimentos.aureole.R
 import dev.mnascimentos.aureole.composable.LocalHomeUiState
 import dev.mnascimentos.aureole.composable.appitem.AppListSkeletonComponent
+import dev.mnascimentos.aureole.composable.homeAppearanceState
 import dev.mnascimentos.aureole.core.designsystem.components.AureoleFloatingSearchBar
 import dev.mnascimentos.aureole.core.designsystem.components.AureoleFloatingSearchBarParams
 import dev.mnascimentos.aureole.core.designsystem.components.AureoleSearchBarHazeConfig
@@ -70,16 +71,17 @@ fun AppsListDrawer(
     hazeState: HazeState? = null,
     scrubLetter: () -> Char? = { null },
 ) {
+    val appearance = homeAppearanceState()
     val uiState = LocalHomeUiState.current
     val actions = LocalHomeActions.current
     val startPadding = if (uiState.isLeftHandedMode) AppsDrawerMetrics.HandedOffsetPadding else AureoleDS.dimens.large
     val endPadding = if (uiState.isLeftHandedMode) AureoleDS.dimens.large else AppsDrawerMetrics.HandedOffsetPadding
 
     val baseBgColor = AureoleDS.colors.background
-    val hasHaze = uiState.isHazeEnabled && (hazeState != null)
+    val hasHaze = appearance.isHazeEnabled && (hazeState != null)
     val blurRadius = glassBlurRadius(AppsDrawerMetrics.HazeBlurRadius)
     val hazeModifier =
-        Modifier.buildDrawerHaze(hasHaze, hazeState, baseBgColor, uiState.hazeOpacity, blurRadius)
+        Modifier.buildDrawerHaze(hasHaze, hazeState, baseBgColor, appearance.hazeOpacity, blurRadius)
     val drawerBgColor = if (hasHaze) Color.Transparent else baseBgColor
 
     var isSearchExpanded by remember { mutableStateOf(uiState.searchQuery.isNotEmpty()) }
@@ -93,7 +95,7 @@ fun AppsListDrawer(
             .then(hazeModifier)
             .background(drawerBgColor)
     ) {
-        val topOffsetDp = headerOffsetHeight(maxHeight, uiState.headerOffsetPercent, AureoleDS.dimens.medium)
+        val topOffsetDp = headerOffsetHeight(maxHeight, appearance.headerOffsetPercent, AureoleDS.dimens.medium)
         val extraTopPadding = if (uiState.showSearchBarInAllApps && isSearchExpanded) {
             AppsDrawerMetrics.SearchBarExtraTopPadding
         } else {
@@ -165,6 +167,7 @@ private fun BoxScope.AppsDrawerSearchBar(
     onExpandedChange: (Boolean) -> Unit,
     hazeState: HazeState?
 ) {
+    val appearance = homeAppearanceState()
     val alignModifier = if (isSearchExpanded) {
         Modifier
             .align(Alignment.TopCenter)
@@ -198,8 +201,8 @@ private fun BoxScope.AppsDrawerSearchBar(
                 placeholder = stringResource(R.string.home_apps_search_placeholder),
                 hazeConfig = AureoleSearchBarHazeConfig(
                     state = hazeState,
-                    isEnabled = uiState.isHazeEnabled,
-                    opacity = uiState.hazeOpacity
+                    isEnabled = appearance.isHazeEnabled,
+                    opacity = appearance.hazeOpacity
                 )
             )
         )

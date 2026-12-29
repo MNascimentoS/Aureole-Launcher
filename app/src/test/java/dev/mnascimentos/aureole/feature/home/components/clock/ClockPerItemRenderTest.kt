@@ -24,6 +24,7 @@ import dev.mnascimentos.aureole.core.data.model.LauncherItemType
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleLauncherTheme
 import dev.mnascimentos.aureole.feature.home.components.clock.model.ClockUiState
 import dev.mnascimentos.aureole.feature.home.components.content.GridClockContent
+import dev.mnascimentos.aureole.feature.home.model.HomeAreas
 import dev.mnascimentos.aureole.feature.home.model.LocalHomeActions
 import dev.mnascimentos.aureole.feature.home.model.MainUiState
 import dev.mnascimentos.aureole.feature.home.model.createDefaultHomeScreenActions
@@ -57,11 +58,10 @@ class ClockPerItemRenderTest {
     private fun clockItem(id: String) = LauncherItemState(id = id, type = LauncherItemType.CLOCK)
 
     @Composable
-    private fun GridClock(id: String, uiState: MainUiState = homeState) {
+    private fun GridClock(id: String) {
         GridClockContent(
             item = clockItem(id),
             hazeState = null,
-            uiState = uiState,
             modifier = Modifier.height(CLOCK_HEIGHT_DP.dp)
         )
     }
@@ -70,7 +70,7 @@ class ClockPerItemRenderTest {
     fun `when two clocks have their own config, should draw each one with its own`() {
         composeTestRule.setContent {
             AureoleLauncherTheme {
-                ProvideHomeUiState(homeState, clockState = clockArea) {
+                ProvideHomeUiState(HomeAreas(homeState, clock = clockArea)) {
                     Column {
                         GridClock(CLOCK_A)
                         GridClock(CLOCK_B)
@@ -88,7 +88,7 @@ class ClockPerItemRenderTest {
     fun `when a clock has no config, should draw it with the default look`() {
         composeTestRule.setContent {
             AureoleLauncherTheme {
-                ProvideHomeUiState(homeState, clockState = clockArea) { GridClock("clock_without_config") }
+                ProvideHomeUiState(HomeAreas(homeState, clock = clockArea)) { GridClock("clock_without_config") }
             }
         }
 
@@ -103,7 +103,7 @@ class ClockPerItemRenderTest {
 
         composeTestRule.setContent {
             AureoleLauncherTheme {
-                ProvideHomeUiState(homeState, clockState = clockArea) {
+                ProvideHomeUiState(HomeAreas(homeState, clock = clockArea)) {
                     CompositionLocalProvider(LocalHomeActions provides actions) { GridClock(CLOCK_B) }
                 }
             }
@@ -124,7 +124,7 @@ class ClockPerItemRenderTest {
 
         composeTestRule.setContent {
             AureoleLauncherTheme {
-                ProvideHomeUiState(homeState, clockState = editing) {
+                ProvideHomeUiState(HomeAreas(homeState, clock = editing)) {
                     EditClockBottomSheet(
                         uiState = homeState,
                         clockState = editing,

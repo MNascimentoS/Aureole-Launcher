@@ -37,7 +37,10 @@ private fun sampleShortcuts(): List<AureoleShortcutItem> {
 /** Menu de um app da home com atalhos do app, favorito e "Personalizar"; Remover por último. */
 @Composable
 private fun AppMenuCase(isLeftHanded: Boolean) =
-    HomeBehindCase(createSampleHomeData().uiState.copy(isLeftHandedMode = isLeftHanded)) {
+    HomeBehindCase(
+        createSampleHomeData().uiState.copy(isLeftHandedMode = isLeftHanded),
+        areas = createSampleHomeData().areas
+    ) {
         AppItemBottomSheet(
             params = AppItemBottomSheetParams(
                 app = sampleApp("Browser", "com.example.browser", 0xFF1D8FE0),

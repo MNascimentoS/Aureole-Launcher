@@ -1,18 +1,21 @@
 package dev.mnascimentos.aureole.feature.home.model
 
 import dev.mnascimentos.aureole.feature.home.components.clock.model.ClockUiState
+import dev.mnascimentos.aureole.feature.home.components.containers.model.GroupsUiState
 import dev.mnascimentos.aureole.feature.home.components.onboarding.model.blocksHome
 import dev.mnascimentos.aureole.feature.home.components.widgets.model.WidgetsUiState
 
 /**
  * Every area of the home at one moment: [main] (grid, quick button, onboarding and what has no area yet), the
- * [clock] and the [widgets]. The view model publishes each area on its own flow; this is what the helpers that read
- * more than one of them take.
+ * [clock], the [widgets], the [groups] and the [appearance]. The view model publishes each area on its own flow;
+ * this is what the helpers that read more than one of them take.
  */
 data class HomeAreas(
     val main: MainUiState = MainUiState(),
     val clock: ClockUiState = ClockUiState(),
-    val widgets: WidgetsUiState = WidgetsUiState()
+    val widgets: WidgetsUiState = WidgetsUiState(),
+    val groups: GroupsUiState = GroupsUiState(),
+    val appearance: AppearanceUiState = AppearanceUiState()
 )
 
 val HomeAreas.isOverlayActive: Boolean
@@ -37,7 +40,22 @@ val HomeAreas.isScrubberEdgeActive: Boolean
     get() = main.isAllAppsDrawerOpen && !hasOverlayBesidesDrawer && !main.onboarding.blocksHome
 
 private val HomeAreas.hasOverlayBesidesDrawer: Boolean
-    get() = main.hasOverlayBesidesDrawer || clock.showEditClockBottomSheet || widgets.isWidgetOverlayActive
+    get() = main.hasOverlayBesidesDrawer ||
+        groups.isGroupOverlayActive ||
+        clock.showEditClockBottomSheet ||
+        widgets.isWidgetOverlayActive
+
+/** A folder, a folder dialog, the favorites picker, the group editor or a group's app or folder sheet is open. */
+private val GroupsUiState.isGroupOverlayActive: Boolean
+    get() = activeFolder != null ||
+        isCreateFolderDialogVisible ||
+        isAddAppToFolderDialogVisible ||
+        isRenameFolderDialogVisible ||
+        showFavoritePickerDialog ||
+        isEditContainerDialogVisible ||
+        activeContainerAppBottomSheet != null ||
+        activeContainerFolderBottomSheet != null ||
+        activeFolderAppBottomSheet != null
 
 /** A widget picker, popup, resize dialog or stack sheet is in front of the home. */
 private val WidgetsUiState.isWidgetOverlayActive: Boolean
@@ -48,25 +66,15 @@ private val WidgetsUiState.isWidgetOverlayActive: Boolean
 
 private val MainUiState.hasOverlayBesidesDrawer: Boolean
     get() {
-        val isFolderActive = activeFolder != null ||
-            isCreateFolderDialogVisible ||
-            isAddAppToFolderDialogVisible ||
-            isRenameFolderDialogVisible
-        val isFolderOrSheetActive = showReleaseNotesBottomSheet ||
+        val isSheetActive = showReleaseNotesBottomSheet ||
             (showCustomizeBottomSheet && !isCustomizeLeaving) ||
             showQuickButtonSettingsBottomSheet ||
             showQuickButtonAppearanceBottomSheet ||
             showShortcutSelectionBottomSheet ||
-            searchQuery.isNotEmpty() ||
-            isFolderActive
+            searchQuery.isNotEmpty()
         val isContainerActive = showAddContainerDialog ||
-            editingGridItem != null ||
-            isEditContainerDialogVisible ||
-            activeContainerAppBottomSheet != null ||
-            activeContainerFolderBottomSheet != null ||
-            activeFolderAppBottomSheet != null
+            editingGridItem != null
         return isGridEditMode ||
-            showFavoritePickerDialog ||
             isContainerActive ||
-            isFolderOrSheetActive
+            isSheetActive
     }

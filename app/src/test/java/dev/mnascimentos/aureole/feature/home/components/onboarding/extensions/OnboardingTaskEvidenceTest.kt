@@ -4,6 +4,7 @@ import dev.mnascimentos.aureole.core.data.model.LauncherItemState
 import dev.mnascimentos.aureole.core.data.model.LauncherItemType
 import dev.mnascimentos.aureole.core.data.model.OnboardingTask
 import dev.mnascimentos.aureole.feature.home.components.clock.model.ClockUiState
+import dev.mnascimentos.aureole.feature.home.components.containers.model.GroupsUiState
 import dev.mnascimentos.aureole.feature.home.components.onboarding.model.OnboardingUiState
 import dev.mnascimentos.aureole.feature.home.components.widgets.model.WidgetsUiState
 import dev.mnascimentos.aureole.feature.home.grid.GridDefaults
@@ -35,8 +36,8 @@ class OnboardingTaskEvidenceTest {
         val states = listOf(
             HomeAreas(MainUiState(isGridEditMode = true)),
             HomeAreas(clock = ClockUiState(showEditClockBottomSheet = true)),
-            HomeAreas(MainUiState(showFavoritePickerDialog = true)),
-            HomeAreas(MainUiState(isEditContainerDialogVisible = true)),
+            HomeAreas(groups = GroupsUiState(showFavoritePickerDialog = true)),
+            HomeAreas(groups = GroupsUiState(isEditContainerDialogVisible = true)),
             HomeAreas(widgets = WidgetsUiState(showWidgetPicker = true)),
             HomeAreas(widgets = WidgetsUiState(pendingWidgetId = 3))
         )
@@ -77,22 +78,25 @@ class OnboardingTaskEvidenceTest {
 
     @Test
     fun `when the apps list has its own or global favorites, should meet the favorites task`() {
-        val own = MainUiState(gridItems = listOf(appsList), containerFavorites = mapOf("list" to listOf("a")))
+        val withList = MainUiState(gridItems = listOf(appsList))
+        val own = withList.areas(groups = GroupsUiState(containerFavorites = mapOf("list" to listOf("a"))))
         val legacyList = LauncherItemState(id = GridDefaults.APPS_LIST_ITEM_ID, type = LauncherItemType.APPS_LIST)
-        val global = MainUiState(gridItems = listOf(legacyList), favoriteAppPackages = listOf("a"))
-        val newListNoInherit = MainUiState(gridItems = listOf(appsList), favoriteAppPackages = listOf("a"))
-        val emptyOwn = MainUiState(
-            gridItems = listOf(appsList),
-            favoriteAppPackages = listOf("a"),
-            containerFavorites = mapOf("list" to emptyList())
+        val global = MainUiState(gridItems = listOf(legacyList))
+            .areas(groups = GroupsUiState(favoriteAppPackages = listOf("a")))
+        val newListNoInherit = withList.areas(groups = GroupsUiState(favoriteAppPackages = listOf("a")))
+        val emptyOwn = withList.areas(
+            groups = GroupsUiState(
+                favoriteAppPackages = listOf("a"),
+                containerFavorites = mapOf("list" to emptyList())
+            )
         )
-        val noList = MainUiState(favoriteAppPackages = listOf("a"))
+        val noList = MainUiState().areas(groups = GroupsUiState(favoriteAppPackages = listOf("a")))
 
-        assertTrue(own.areas().meetsRequirement(OnboardingTask.ADD_FAVORITE_APPS))
-        assertTrue(global.areas().meetsRequirement(OnboardingTask.ADD_FAVORITE_APPS))
-        assertFalse(newListNoInherit.areas().meetsRequirement(OnboardingTask.ADD_FAVORITE_APPS))
-        assertFalse(emptyOwn.areas().meetsRequirement(OnboardingTask.ADD_FAVORITE_APPS))
-        assertFalse(noList.areas().meetsRequirement(OnboardingTask.ADD_FAVORITE_APPS))
+        assertTrue(own.meetsRequirement(OnboardingTask.ADD_FAVORITE_APPS))
+        assertTrue(global.meetsRequirement(OnboardingTask.ADD_FAVORITE_APPS))
+        assertFalse(newListNoInherit.meetsRequirement(OnboardingTask.ADD_FAVORITE_APPS))
+        assertFalse(emptyOwn.meetsRequirement(OnboardingTask.ADD_FAVORITE_APPS))
+        assertFalse(noList.meetsRequirement(OnboardingTask.ADD_FAVORITE_APPS))
     }
 
     @Test
@@ -109,10 +113,11 @@ class OnboardingTaskEvidenceTest {
     @Test
     fun `when an apps list inside a scroll group has favorites, should meet the favorites task`() {
         val group = LauncherItemState(id = "group", type = LauncherItemType.SCROLL_VIEW, children = listOf(appsList))
-        val withFavorites = MainUiState(gridItems = listOf(group), containerFavorites = mapOf("list" to listOf("a")))
         val withoutFavorites = MainUiState(gridItems = listOf(group))
+        val withFavorites = withoutFavorites
+            .areas(groups = GroupsUiState(containerFavorites = mapOf("list" to listOf("a"))))
 
-        assertTrue(withFavorites.areas().meetsRequirement(OnboardingTask.ADD_FAVORITE_APPS))
+        assertTrue(withFavorites.meetsRequirement(OnboardingTask.ADD_FAVORITE_APPS))
         assertFalse(withoutFavorites.areas().meetsRequirement(OnboardingTask.ADD_FAVORITE_APPS))
     }
 
@@ -150,5 +155,8 @@ class OnboardingTaskEvidenceTest {
         assertFalse(state.meetsRequirement(OnboardingTask.CHOOSE_VISUAL))
     }
 
-    private fun MainUiState.areas(widgets: WidgetsUiState = WidgetsUiState()) = HomeAreas(this, widgets = widgets)
+    private fun MainUiState.areas(
+        widgets: WidgetsUiState = WidgetsUiState(),
+        groups: GroupsUiState = GroupsUiState()
+    ) = HomeAreas(this, widgets = widgets, groups = groups)
 }
