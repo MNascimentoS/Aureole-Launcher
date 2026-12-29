@@ -37,6 +37,7 @@ import dev.mnascimentos.aureole.composable.favorites.model.appsListSections
 import dev.mnascimentos.aureole.composable.homeAppearanceState
 import dev.mnascimentos.aureole.composable.homeClockState
 import dev.mnascimentos.aureole.composable.homeGroupsState
+import dev.mnascimentos.aureole.composable.homeSystemState
 import dev.mnascimentos.aureole.composable.homeWidgetsState
 import dev.mnascimentos.aureole.composable.menu.AureoleMenuSectionLabel
 import dev.mnascimentos.aureole.core.data.model.AppInfo
@@ -94,7 +95,7 @@ fun AppsList(
         sections = sections,
         actions = actions,
         containerId = containerId,
-        isLeftHandedMode = uiState.isLeftHandedMode,
+        isLeftHandedMode = homeSystemState().isLeftHandedMode,
         hasLabels = shouldShowLabels(options.showAllApps, options.showLabels)
     )
     when {

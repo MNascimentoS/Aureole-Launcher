@@ -15,6 +15,7 @@ import dev.mnascimentos.aureole.core.data.repository.WidgetRepository
 import dev.mnascimentos.aureole.core.data.repository.migrateVividBackground
 import dev.mnascimentos.aureole.core.undo.UndoController
 import dev.mnascimentos.aureole.feature.home.components.appsdrawer.extensions.updateAppsState
+import dev.mnascimentos.aureole.feature.home.components.appsdrawer.model.DrawerUiState
 import dev.mnascimentos.aureole.feature.home.components.clock.extensions.observeClockConfigs
 import dev.mnascimentos.aureole.feature.home.components.clock.extensions.withClockSettings
 import dev.mnascimentos.aureole.feature.home.components.clock.model.ClockUiState
@@ -31,13 +32,17 @@ import dev.mnascimentos.aureole.feature.home.components.widgets.extensions.loadW
 import dev.mnascimentos.aureole.feature.home.components.widgets.model.WidgetsUiState
 import dev.mnascimentos.aureole.feature.home.extensions.HomeAreasStore
 import dev.mnascimentos.aureole.feature.home.extensions.withAppearanceSettings
+import dev.mnascimentos.aureole.feature.home.extensions.withDrawerSettings
 import dev.mnascimentos.aureole.feature.home.extensions.withGroupSettings
-import dev.mnascimentos.aureole.feature.home.extensions.withSettings
+import dev.mnascimentos.aureole.feature.home.extensions.withSystemSettings
+import dev.mnascimentos.aureole.feature.home.extensions.withWallpaperSettings
 import dev.mnascimentos.aureole.feature.home.grid.extensions.loadGridItemsNow
 import dev.mnascimentos.aureole.feature.home.model.AppearanceUiState
 import dev.mnascimentos.aureole.feature.home.model.HomeAreas
 import dev.mnascimentos.aureole.feature.home.model.HomeRepositories
 import dev.mnascimentos.aureole.feature.home.model.MainUiState
+import dev.mnascimentos.aureole.feature.home.model.SystemUiState
+import dev.mnascimentos.aureole.feature.home.model.WallpaperUiState
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -60,13 +65,13 @@ class HomeViewModel(
 
     private val store = HomeAreasStore { previous, next ->
         OnboardingReducer.reduce(
-            previous = previous.main,
-            next = next.main,
+            previous = previous,
+            next = next,
             isAreaEditorOpen = next.isAreaTaskEditorOpen
         )
     }
 
-    /** Grid, quick button, onboarding and what has no area of its own yet. */
+    /** Apps, grid, quick button and onboarding. */
     val uiState: StateFlow<MainUiState> = store.mainState
 
     /** The clock area: clock looks and the clock editor. */
@@ -80,6 +85,15 @@ class HomeViewModel(
 
     /** The appearance area: theme, font, colors, glass, icons, sheet handle, corners and header offset. */
     val appearanceState: StateFlow<AppearanceUiState> = store.appearanceState
+
+    /** The wallpaper area: the background photo and its fit and adjustments. */
+    val wallpaperState: StateFlow<WallpaperUiState> = store.wallpaperState
+
+    /** The apps drawer area: open state, search, alphabet scrubber, list buttons and the gestures that open it. */
+    val drawerState: StateFlow<DrawerUiState> = store.drawerState
+
+    /** The system area: in-app update, release notes, hand mode and app version. */
+    val systemState: StateFlow<SystemUiState> = store.systemState
 
     /** Every area as it is now. */
     internal val areas: HomeAreas
@@ -162,7 +176,9 @@ class HomeViewModel(
             val savedFolders = folderRepository.getFolders()
             store.updateRaw { areas ->
                 areas.copy(
-                    main = areas.main.withSettings(settingsRepository),
+                    wallpaper = areas.wallpaper.withWallpaperSettings(settingsRepository),
+                    drawer = areas.drawer.withDrawerSettings(settingsRepository),
+                    system = areas.system.withSystemSettings(settingsRepository),
                     groups = areas.groups.withGroupSettings(settingsRepository, containerFavsMap, savedFolders),
                     appearance = areas.appearance.withAppearanceSettings(settingsRepository),
                     clock = areas.clock.withClockSettings(settingsRepository),
@@ -173,10 +189,10 @@ class HomeViewModel(
     }
 
     fun setShowUpdateAvailableDialog(visible: Boolean) {
-        store.updateRaw { it.copy(main = it.main.copy(showUpdateAvailableDialog = visible)) }
+        store.updateRaw { it.copy(system = it.system.copy(showUpdateAvailableDialog = visible)) }
     }
 
     fun setShowUpdateDownloadedDialog(visible: Boolean) {
-        store.updateRaw { it.copy(main = it.main.copy(showUpdateDownloadedDialog = visible)) }
+        store.updateRaw { it.copy(system = it.system.copy(showUpdateDownloadedDialog = visible)) }
     }
 }

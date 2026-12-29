@@ -5,19 +5,23 @@ import dev.mnascimentos.aureole.core.data.repository.SettingsRepository
 import dev.mnascimentos.aureole.core.data.repository.isAllAppsShownWhileScrubbing
 import dev.mnascimentos.aureole.core.data.repository.isContainerTipsSeen
 import dev.mnascimentos.aureole.core.designsystem.model.glassLevelOf
+import dev.mnascimentos.aureole.feature.home.components.appsdrawer.model.DrawerUiState
 import dev.mnascimentos.aureole.feature.home.components.containers.model.GroupsUiState
 import dev.mnascimentos.aureole.feature.home.model.AppearanceUiState
-import dev.mnascimentos.aureole.feature.home.model.MainUiState
+import dev.mnascimentos.aureole.feature.home.model.SystemUiState
+import dev.mnascimentos.aureole.feature.home.model.WallpaperUiState
 
-/** The main state with what the settings hold for it. */
-internal fun MainUiState.withSettings(settingsRepository: SettingsRepository): MainUiState = copy(
-    isLeftHandedMode = settingsRepository.isLeftHandedMode,
-    homeButtonOpensAllApps = settingsRepository.homeButtonOpensAllApps,
+/** The wallpaper area with what the settings hold for it. */
+internal fun WallpaperUiState.withWallpaperSettings(settingsRepository: SettingsRepository): WallpaperUiState = copy(
     isCustomWallpaperSet = settingsRepository.isCustomWallpaperSet,
     customWallpaperPath = settingsRepository.customWallpaperPath,
     wallpaperScaleType = settingsRepository.wallpaperScaleType,
-    wallpaperAdjustments = settingsRepository.wallpaperAdjustments,
-    isInAppUpdateEnabled = settingsRepository.isInAppUpdateEnabled,
+    wallpaperAdjustments = settingsRepository.wallpaperAdjustments
+)
+
+/** The apps drawer area with what the settings hold for it. */
+internal fun DrawerUiState.withDrawerSettings(settingsRepository: SettingsRepository): DrawerUiState = copy(
+    homeButtonOpensAllApps = settingsRepository.homeButtonOpensAllApps,
     isAlphabetScrubberDisabled = settingsRepository.isAlphabetScrubberDisabled,
     isAllAppsShownWhileScrubbing = settingsRepository.isAllAppsShownWhileScrubbing,
     isSwipeDownNotificationsEnabled = settingsRepository.isSwipeDownNotificationsEnabled,
@@ -26,6 +30,12 @@ internal fun MainUiState.withSettings(settingsRepository: SettingsRepository): M
     settingsButtonPosition = settingsRepository.settingsButtonPosition,
     showSearchBarInAllApps = settingsRepository.showSearchBarInAllApps,
     searchIconPosition = settingsRepository.searchIconPosition
+)
+
+/** The system area with what the settings hold for it. */
+internal fun SystemUiState.withSystemSettings(settingsRepository: SettingsRepository): SystemUiState = copy(
+    isLeftHandedMode = settingsRepository.isLeftHandedMode,
+    isInAppUpdateEnabled = settingsRepository.isInAppUpdateEnabled
 )
 
 /** The groups area with what the settings hold for it, plus the favorites and folders read at start. */

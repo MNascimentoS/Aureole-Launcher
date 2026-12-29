@@ -45,6 +45,7 @@ import dev.mnascimentos.aureole.feature.home.components.widgets.model.getWidgetI
 import dev.mnascimentos.aureole.feature.home.components.widgets.model.isWidgetDotsEnabled
 import dev.mnascimentos.aureole.feature.home.model.LocalHomeActions
 import dev.mnascimentos.aureole.feature.home.model.MainUiState
+import dev.mnascimentos.aureole.feature.home.model.SystemUiState
 
 @Composable
 fun StackedWidgetSection(
@@ -199,7 +200,7 @@ private fun StackedWidgetSectionPreview() {
     AureoleLauncherTheme {
         CompositionLocalProvider(
             LocalHomeUiState provides mockUiState,
-            LocalLeftHanded provides mockUiState.isLeftHandedMode
+            LocalLeftHanded provides SystemUiState().isLeftHandedMode
         ) {
             StackedWidgetSection(
                 config = StackedWidgetConfig(

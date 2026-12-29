@@ -88,12 +88,12 @@ private fun MainUiState.hostParams(areas: HomeAreas, hazeState: HazeState?, isTo
             hazeOpacity = areas.appearance.hazeOpacity
         ),
         coachConfig = GestureCoachConfig(
-            isAlphabetScrubberDisabled = isAlphabetScrubberDisabled,
-            isLeftHandedMode = isLeftHandedMode,
+            isAlphabetScrubberDisabled = areas.drawer.isAlphabetScrubberDisabled,
+            isLeftHandedMode = areas.system.isLeftHandedMode,
             isTouchExplorationEnabled = isTouchExplorationEnabled,
             isLandscape = isLandscape,
-            isAlphabetLoading = alphabet.isEmpty(),
-            isAllAppsOpen = isAllAppsDrawerOpen
+            isAlphabetLoading = areas.drawer.alphabet.isEmpty(),
+            isAllAppsOpen = areas.drawer.isAllAppsDrawerOpen
         ),
         selection = AppearanceSelection(
             paletteName = areas.appearance.selectedThemeName,
@@ -110,7 +110,7 @@ private fun MainUiState.hostParams(areas: HomeAreas, hazeState: HazeState?, isTo
         ),
         canUsePreset = canTakeLayoutPreset(portraitGridItems, landscapeGridItems),
         undoSnackbar = undoSnackbar.takeIf { onboarding.stage != OnboardingStage.COMPLETED },
-        isLeftHanded = isLeftHandedMode
+        isLeftHanded = areas.system.isLeftHandedMode
     )
 
 /**
@@ -125,10 +125,10 @@ internal fun MainUiState.editHintItems(): List<LauncherItemState> {
 }
 
 /** The faint alphabet shows only while the coach teaches the scrub step. */
-val MainUiState.isScrubberHintVisible: Boolean
-    get() = onboarding.stage == OnboardingStage.GESTURES &&
-        onboarding.succeededStep == null &&
-        onboarding.currentGestureStep(
-            isAlphabetScrubberDisabled,
-            isLandscape
+val HomeAreas.isScrubberHintVisible: Boolean
+    get() = main.onboarding.stage == OnboardingStage.GESTURES &&
+        main.onboarding.succeededStep == null &&
+        main.onboarding.currentGestureStep(
+            drawer.isAlphabetScrubberDisabled,
+            main.isLandscape
         ) == GestureCoachStep.ALPHABET_SCRUB

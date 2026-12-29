@@ -19,7 +19,6 @@ import dev.mnascimentos.aureole.composable.ProvideHomeAreaStates
 import dev.mnascimentos.aureole.core.data.model.AppFolder
 import dev.mnascimentos.aureole.core.data.model.AppInfo
 import dev.mnascimentos.aureole.core.designsystem.components.AureoleOverlayBackdrop
-import dev.mnascimentos.aureole.core.designsystem.model.LocalLeftHanded
 import dev.mnascimentos.aureole.core.designsystem.palette.allPalettes
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleDimens
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleLauncherTheme
@@ -27,6 +26,7 @@ import dev.mnascimentos.aureole.core.designsystem.theme.AureoleThemeConfig
 import dev.mnascimentos.aureole.core.designsystem.utils.LocalHazeState
 import dev.mnascimentos.aureole.core.designsystem.utils.previewBlurSource
 import dev.mnascimentos.aureole.feature.home.HomeScreen
+import dev.mnascimentos.aureole.feature.home.components.appsdrawer.model.DrawerUiState
 import dev.mnascimentos.aureole.feature.home.components.containers.model.GroupsUiState
 import dev.mnascimentos.aureole.feature.home.grid.GridDefaults
 import dev.mnascimentos.aureole.feature.home.model.AppearanceUiState
@@ -43,11 +43,12 @@ internal data class SampleHomeData(
     val uiState: MainUiState,
     val actions: HomeScreenActions,
     val groups: GroupsUiState = GroupsUiState(),
-    val appearance: AppearanceUiState = AppearanceUiState()
+    val appearance: AppearanceUiState = AppearanceUiState(),
+    val drawer: DrawerUiState = DrawerUiState()
 ) {
     /** As áreas destes dados, para os casos da home. */
     val areas: HomeFixtureAreas
-        get() = HomeFixtureAreas(groups = groups, appearance = appearance)
+        get() = HomeFixtureAreas(groups = groups, appearance = appearance, drawer = drawer)
 }
 
 /** Tema de um screenshot: paleta de `allPalettes` e fonte de `AvailableFonts`, pelo nome. */
@@ -122,7 +123,6 @@ internal fun createSampleHomeData(): SampleHomeData {
     val uiState = MainUiState(
         apps = apps,
         gridItems = GridDefaults.getDefaultGridItems(),
-        alphabet = listOf('B', 'C', 'M', 'P', 'S'),
         isLoading = false
     )
     val groups = GroupsUiState(
@@ -138,7 +138,8 @@ internal fun createSampleHomeData(): SampleHomeData {
         uiState = uiState,
         actions = createDefaultHomeScreenActions(),
         groups = groups,
-        appearance = SampleAppearance
+        appearance = SampleAppearance,
+        drawer = DrawerUiState(alphabet = listOf('B', 'C', 'M', 'P', 'S'))
     )
 }
 
@@ -160,8 +161,8 @@ internal fun HomeCase(
 }
 
 /**
- * Os locals da home (estado, áreas de grupos e aparência, mão e ações), com o estado de paisagem na prévia
- * deitada. Relógio e widgets ficam os de fora.
+ * Os locals da home (estado, áreas de grupos, aparência, papel de parede, gaveta e sistema, mão e ações), com o
+ * estado de paisagem na prévia deitada. Relógio e widgets ficam os de fora.
  */
 @Composable
 internal fun HomeLocals(
@@ -169,17 +170,20 @@ internal fun HomeLocals(
     areas: HomeFixtureAreas = HomeFixtureAreas(),
     content: @Composable () -> Unit
 ) {
-    val state = if (isPreviewLandscape()) uiState.inLandscape() else uiState
+    val isLeftHanded = areas.system.isLeftHandedMode
+    val state = if (isPreviewLandscape()) uiState.inLandscape(isLeftHanded) else uiState
     val outer = LocalHomeAreaStates.current
-    ProvideHomeAreaStates(
-        clock = outer.clock,
-        widgets = outer.widgets,
-        groups = rememberUpdatedState(areas.groups),
-        appearance = rememberUpdatedState(areas.appearance)
-    ) {
+    val groups = rememberUpdatedState(areas.groups)
+    val appearance = rememberUpdatedState(areas.appearance)
+    val wallpaper = rememberUpdatedState(areas.wallpaper)
+    val drawer = rememberUpdatedState(areas.drawer)
+    val system = rememberUpdatedState(areas.system)
+    val states = remember(outer, groups, appearance, wallpaper, drawer, system) {
+        outer.copy(groups = groups, appearance = appearance, wallpaper = wallpaper, drawer = drawer, system = system)
+    }
+    ProvideHomeAreaStates(states) {
         CompositionLocalProvider(
             LocalHomeUiState provides state,
-            LocalLeftHanded provides state.isLeftHandedMode,
             LocalHomeActions provides createDefaultHomeScreenActions(),
             content = content
         )
@@ -207,11 +211,15 @@ internal fun HomeScreenContent(drawerDrag: DrawerDragState? = null) {
 /** A home de exemplo inteira, no [theme]; deitada na prévia de paisagem. */
 @Composable
 internal fun ExampleHomeCase(isLeftHanded: Boolean = false, theme: PreviewTheme = DefaultPreviewTheme) =
-    HomeScreenCase(exampleHomeState(isPreviewLandscape(), isLeftHanded), theme = theme, areas = exampleHomeAreas())
+    HomeScreenCase(
+        exampleHomeState(isPreviewLandscape(), isLeftHanded),
+        theme = theme,
+        areas = exampleHomeAreas().withLeftHanded(isLeftHanded)
+    )
 
 /**
  * [content] (sheet ou dialog da home) aberto sobre a home de exemplo borrada, com um só scrim entre as duas,
- * como os ajustes fazem (`BlurredBehindCase`). A home de trás segue a mão de [uiState] e a
+ * como os ajustes fazem (`BlurredBehindCase`). A home de trás segue a mão de [areas] e a
  * orientação da prévia; [content] lê os locals de [uiState]. O `HazeState` dado às sheets faz o fundo delas virar
  * Haze, que nada desenha no screenshot: o scrim daqui é o único.
  */
@@ -226,7 +234,11 @@ internal fun HomeBehindCase(
     AureoleLauncherTheme(previewThemeConfig(theme, dimens)) {
         Box(modifier = Modifier.fillMaxSize()) {
             Box(modifier = Modifier.fillMaxSize().previewBlurSource()) {
-                HomeLocals(exampleHomeState(isPreviewLandscape(), uiState.isLeftHandedMode), exampleHomeAreas()) {
+                val isLeftHanded = areas.system.isLeftHandedMode
+                HomeLocals(
+                    exampleHomeState(isPreviewLandscape(), isLeftHanded),
+                    exampleHomeAreas().withLeftHanded(isLeftHanded)
+                ) {
                     HomeScreenContent()
                 }
             }

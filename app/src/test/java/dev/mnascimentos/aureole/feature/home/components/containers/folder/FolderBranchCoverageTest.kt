@@ -48,6 +48,7 @@ import dev.mnascimentos.aureole.feature.home.model.AppearanceUiState
 import dev.mnascimentos.aureole.feature.home.model.HomeAreas
 import dev.mnascimentos.aureole.feature.home.model.LocalHomeActions
 import dev.mnascimentos.aureole.feature.home.model.MainUiState
+import dev.mnascimentos.aureole.feature.home.model.SystemUiState
 import dev.mnascimentos.aureole.feature.home.model.WidgetStackBottomSheetState
 import dev.mnascimentos.aureole.feature.home.model.createDefaultHomeScreenActions
 import dev.mnascimentos.aureole.feature.home.model.homeAreaStatesOf
@@ -110,7 +111,7 @@ class FolderBranchCoverageTest {
         composeTestRule.setContent {
             CompositionLocalProvider(
                 LocalHomeUiState provides MainUiState(apps = listOf(app1)),
-                LocalLeftHanded provides (MainUiState(apps = listOf(app1))).isLeftHandedMode
+                LocalLeftHanded provides SystemUiState().isLeftHandedMode
             ) {
                 AureoleLauncherTheme {
                     ContainerFolderItem(
@@ -141,7 +142,7 @@ class FolderBranchCoverageTest {
         composeTestRule.setContent {
             CompositionLocalProvider(
                 LocalHomeUiState provides MainUiState(apps = emptyList()),
-                LocalLeftHanded provides (MainUiState(apps = emptyList())).isLeftHandedMode
+                LocalLeftHanded provides SystemUiState().isLeftHandedMode
             ) {
                 AureoleLauncherTheme {
                     ContainerFolderButton(
@@ -174,7 +175,7 @@ class FolderBranchCoverageTest {
                 LocalHomeAreaStates provides homeAreaStatesOf(
                     appearance = AppearanceUiState(isThemedAppIconsEnabled = true)
                 ),
-                LocalLeftHanded provides MainUiState().isLeftHandedMode
+                LocalLeftHanded provides SystemUiState().isLeftHandedMode
             ) {
                 AureoleLauncherTheme {
                     ContainerAppItem(
@@ -687,14 +688,15 @@ class FolderBranchCoverageTest {
                 displayAsGrid = true,
                 appPackageNames = listOf(app1.packageName)
             )
-        val uiState = MainUiState(apps = listOf(app1), isLeftHandedMode = true)
+        val uiState = MainUiState(apps = listOf(app1))
+        val system = SystemUiState(isLeftHandedMode = true)
         val groups = GroupsUiState(activeFolder = gridFolder, activeFolderTopYPx = 200f)
 
         composeTestRule.setContent {
             CompositionLocalProvider(
                 LocalHomeUiState provides uiState,
-                LocalHomeAreaStates provides homeAreaStatesOf(groups = groups),
-                LocalLeftHanded provides uiState.isLeftHandedMode,
+                LocalHomeAreaStates provides homeAreaStatesOf(groups = groups, system = system),
+                LocalLeftHanded provides system.isLeftHandedMode,
                 LocalHomeActions provides actions
             ) {
                 AureoleLauncherTheme {

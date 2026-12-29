@@ -62,9 +62,11 @@ import dev.mnascimentos.aureole.feature.home.grid.EditGridItemDialog
 import dev.mnascimentos.aureole.feature.home.model.MainUiState
 import dev.mnascimentos.aureole.fixtures.HomeBehindCase
 import dev.mnascimentos.aureole.fixtures.HomeCase
+import dev.mnascimentos.aureole.fixtures.HomeFixtureAreas
 import dev.mnascimentos.aureole.fixtures.HomeScreenCase
 import dev.mnascimentos.aureole.fixtures.createSampleHomeData
 import dev.mnascimentos.aureole.fixtures.sampleApp
+import dev.mnascimentos.aureole.fixtures.withLeftHanded
 
 private const val PANEL_APPS = 3
 private const val PANEL_ID = "panel_1"
@@ -439,7 +441,7 @@ private fun PickerGridCase(
         name = "Media",
         appPackageNames = GRID_APPS.filter { it.label in markedLabels }.map { it.packageName }
     )
-    HomeBehindCase(MainUiState(isLeftHandedMode = isLeftHanded)) {
+    HomeBehindCase(MainUiState(), areas = HomeFixtureAreas().withLeftHanded(isLeftHanded)) {
         FolderSheet(
             params = FolderSheetParams(
                 allApps = GRID_APPS,

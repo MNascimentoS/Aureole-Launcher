@@ -4,13 +4,16 @@ import dev.chrisbanes.haze.HazeState
 import dev.mnascimentos.aureole.core.data.model.GestureCoachStep
 import dev.mnascimentos.aureole.core.data.model.OnboardingStage
 import dev.mnascimentos.aureole.core.data.model.OnboardingTask
+import dev.mnascimentos.aureole.feature.home.components.appsdrawer.model.DrawerUiState
 import dev.mnascimentos.aureole.feature.home.components.clock.model.ClockUiState
 import dev.mnascimentos.aureole.feature.home.components.onboarding.model.AppearancePicker
 import dev.mnascimentos.aureole.feature.home.components.onboarding.model.ChecklistMorph
 import dev.mnascimentos.aureole.feature.home.components.onboarding.model.OnboardingSurface
 import dev.mnascimentos.aureole.feature.home.components.onboarding.model.OnboardingUiState
 import dev.mnascimentos.aureole.feature.home.model.AppearanceUiState
+import dev.mnascimentos.aureole.feature.home.model.HomeAreas
 import dev.mnascimentos.aureole.feature.home.model.MainUiState
+import dev.mnascimentos.aureole.feature.home.model.SystemUiState
 import dev.mnascimentos.aureole.feature.home.model.withAreas
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -64,12 +67,9 @@ class OnboardingHostExtTest {
     @Test
     fun `host params should carry the home settings the onboarding reads`() {
         val hazeState = HazeState()
-        val uiState = MainUiState(
-            onboarding = OnboardingUiState(stage = OnboardingStage.GESTURES),
-            isAlphabetScrubberDisabled = true,
-            isLeftHandedMode = true,
-            isAllAppsDrawerOpen = true
-        )
+        val uiState = MainUiState(onboarding = OnboardingUiState(stage = OnboardingStage.GESTURES))
+        val drawer = DrawerUiState(isAlphabetScrubberDisabled = true, isAllAppsDrawerOpen = true)
+        val system = SystemUiState(isLeftHandedMode = true)
         val appearance = AppearanceUiState(
             isHazeEnabled = false,
             hazeOpacity = 0.3f,
@@ -77,7 +77,7 @@ class OnboardingHostExtTest {
             selectedFontName = "Inter"
         )
 
-        val params = uiState.withAreas(appearance = appearance)
+        val params = HomeAreas(uiState, appearance = appearance, drawer = drawer, system = system)
             .toOnboardingHostParams(hazeState = hazeState, isTouchExplorationEnabled = true)
 
         assertEquals(OnboardingStage.GESTURES, params.onboarding.stage)

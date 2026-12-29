@@ -99,12 +99,12 @@ fun HomeViewModel.updateGridItemsOrientation(maxCols: Int, maxRows: Int) {
 
     // Disk is read here, outside the state lambda, and only for a layout that is not in memory yet.
     val portraitFallback = if (current.portraitGridItems.isEmpty()) {
-        getGridRepository().getGridItems(isLandscape = false, isLeftHanded = current.isLeftHandedMode)
+        getGridRepository().getGridItems(isLandscape = false, isLeftHanded = systemState.value.isLeftHandedMode)
     } else {
         emptyList()
     }
     val landscapeFallback = if (current.landscapeGridItems.isEmpty()) {
-        getGridRepository().getGridItems(isLandscape = true, isLeftHanded = current.isLeftHandedMode)
+        getGridRepository().getGridItems(isLandscape = true, isLeftHanded = systemState.value.isLeftHandedMode)
     } else {
         emptyList()
     }

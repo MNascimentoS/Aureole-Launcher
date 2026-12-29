@@ -13,6 +13,7 @@ import dev.mnascimentos.aureole.core.designsystem.theme.AureoleLauncherTheme
 import dev.mnascimentos.aureole.feature.home.grid.GridEngineUtils
 import dev.mnascimentos.aureole.feature.home.model.LocalHomeActions
 import dev.mnascimentos.aureole.feature.home.model.MainUiState
+import dev.mnascimentos.aureole.feature.home.model.SystemUiState
 import dev.mnascimentos.aureole.feature.home.model.createDefaultHomeScreenActions
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -81,7 +82,7 @@ class HomeScreenContentTest {
             AureoleLauncherTheme {
                 CompositionLocalProvider(
                     LocalHomeUiState provides uiState,
-                    LocalLeftHanded provides uiState.isLeftHandedMode,
+                    LocalLeftHanded provides SystemUiState().isLeftHandedMode,
                     LocalHomeActions provides createDefaultHomeScreenActions()
                 ) {
                     MainHomeLayout(

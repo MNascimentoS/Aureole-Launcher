@@ -40,7 +40,9 @@ import dev.chrisbanes.haze.hazeSource
 import dev.chrisbanes.haze.rememberHazeState
 import dev.mnascimentos.aureole.composable.LocalHomeUiState
 import dev.mnascimentos.aureole.composable.homeAppearanceState
+import dev.mnascimentos.aureole.composable.homeDrawerState
 import dev.mnascimentos.aureole.composable.homeGroupsState
+import dev.mnascimentos.aureole.composable.homeSystemState
 import dev.mnascimentos.aureole.composable.homeWidgetsState
 import dev.mnascimentos.aureole.composable.rememberFromHomeAreas
 import dev.mnascimentos.aureole.composable.undo.AureoleUndoSnackbar
@@ -58,7 +60,7 @@ import dev.mnascimentos.aureole.core.designsystem.utils.LocalSharedTransitionSco
 import dev.mnascimentos.aureole.core.designsystem.utils.previewBlurSource
 import dev.mnascimentos.aureole.feature.home.components.common.HomeHoldRingLayer
 import dev.mnascimentos.aureole.feature.home.components.common.HomeScreenFolderOverlays
-import dev.mnascimentos.aureole.feature.home.components.common.WallpaperBackground
+import dev.mnascimentos.aureole.feature.home.components.common.HomeWallpaper
 import dev.mnascimentos.aureole.feature.home.components.common.customizeRecede
 import dev.mnascimentos.aureole.feature.home.components.common.rememberHomeHoldController
 import dev.mnascimentos.aureole.feature.home.components.containers.EditContainerScreen
@@ -196,14 +198,15 @@ private fun Modifier.homeDragModifier(
     val up = rememberSwipeUpNested(uiState, actions)
     // A swipe that is off installs nothing: the home and what is on it keep every touch.
     val nested = this.then(down.modifier).then(up.modifier)
+    val drawer = homeDrawerState()
     return nested.homeDragGestures(
         HomeDragParams(
-            isLeftHandedMode = uiState.isLeftHandedMode,
+            isLeftHandedMode = homeSystemState().isLeftHandedMode,
             // No alphabet in landscape, so no edge scrub there either.
-            isAlphabetScrubberDisabled = uiState.isAlphabetScrubberDisabled || isLandscape,
+            isAlphabetScrubberDisabled = drawer.isAlphabetScrubberDisabled || isLandscape,
             screenHeightPx = screenHeightPx,
             screenWidthPx = screenWidthPx,
-            isAllAppsDrawerOpen = uiState.isAllAppsDrawerOpen,
+            isAllAppsDrawerOpen = drawer.isAllAppsDrawerOpen,
             density = density,
             scrubberBottomPadding = homeScrubberBottomPadding(
                 WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
@@ -240,7 +243,7 @@ private fun BoxScope.HomeUndoSnackbar(uiState: MainUiState, actions: HomeScreenA
     AureoleUndoSnackbar(
         // During the onboarding its layer draws the offer above itself (the preset's undo).
         state = uiState.undoSnackbar.takeIf { uiState.onboarding.stage == OnboardingStage.COMPLETED },
-        isLeftHanded = uiState.isLeftHandedMode,
+        isLeftHanded = homeSystemState().isLeftHandedMode,
         onUndo = actions.onUndo,
         onTimeout = actions.onUndoExpired,
         modifier = Modifier
@@ -263,7 +266,7 @@ private fun BoxScope.HomeScreenBody(
     val isLandscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
     val holdController = rememberHomeHoldController(
         onCustomize = config.actions.onOpenCustomizeBottomSheet,
-        isTutorial = config.uiState.isHoldTutorial(isLandscape),
+        isTutorial = config.uiState.isHoldTutorial(isLandscape, homeDrawerState().isAlphabetScrubberDisabled),
         isDemo = config.uiState.isHoldDemo
     )
     val customizeMotion = remember(holdController) { HomeCustomizeMotion(holdController.ring) }
@@ -278,12 +281,7 @@ private fun BoxScope.HomeScreenBody(
             .drawerPullDim(config.drawerDrag)
             .then(homeContentHazeModifier)
     ) {
-        WallpaperBackground(
-            customWallpaperPath = config.uiState.customWallpaperPath.takeIf { config.uiState.isCustomWallpaperSet },
-            wallpaperScaleType = config.uiState.wallpaperScaleType,
-            adjustments = config.uiState.wallpaperAdjustments,
-            hazeState = config.hazeState
-        )
+        HomeWallpaper(hazeState = config.hazeState)
 
         // No global spinner: the grid comes from preferences at once, and app lists show their own
         // skeleton until the first app sync lands (FUE-24).
@@ -331,7 +329,6 @@ private fun HomeOverlaysDialogsAndErrors(config: HomeOverlaysConfig) {
     val groups = homeGroupsState()
     if (config.uiState.showCustomizeBottomSheet) {
         CustomizeBottomSheet(
-            uiState = config.uiState,
             actions = config.actions,
             onDismissRequest = config.actions.onCloseCustomizeBottomSheet,
             options = CustomizeSheetOptions(isShowcase = config.uiState.isCustomizeShowcase)

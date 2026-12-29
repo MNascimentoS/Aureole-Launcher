@@ -12,6 +12,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import dev.mnascimentos.aureole.R
+import dev.mnascimentos.aureole.composable.homeSystemState
 import dev.mnascimentos.aureole.composable.sheets.SheetPageSwitch
 import dev.mnascimentos.aureole.core.designsystem.components.AureoleEditOverlay
 import dev.mnascimentos.aureole.core.designsystem.components.AureoleLogoRing
@@ -29,7 +30,6 @@ import dev.mnascimentos.aureole.feature.home.components.overlays.extensions.reme
 import dev.mnascimentos.aureole.feature.home.components.overlays.extensions.rememberPageRestFraction
 import dev.mnascimentos.aureole.feature.home.components.overlays.model.CustomizeOverlayParams
 import dev.mnascimentos.aureole.feature.home.model.HomeScreenActions
-import dev.mnascimentos.aureole.feature.home.model.MainUiState
 import dev.mnascimentos.aureole.feature.settings.components.AppearanceDraftTheme
 import dev.mnascimentos.aureole.feature.settings.model.AppearanceDraft
 
@@ -42,7 +42,6 @@ private const val CUSTOMIZE_HEIGHT_FRACTION = 0.9f
  */
 @Composable
 internal fun CustomizeOverlay(
-    uiState: MainUiState,
     actions: HomeScreenActions,
     params: CustomizeOverlayParams,
     state: AureoleEditOverlayState
@@ -62,7 +61,7 @@ internal fun CustomizeOverlay(
                 fallback = pageConfig.restHeightFraction
             )
         )
-    } ?: customizeRowsConfig(uiState, params) { rowsHeight[0] = it }
+    } ?: customizeRowsConfig(params) { rowsHeight[0] = it }
     val contentKey = rememberPageContentKey(front = page?.let { it.area to it.inner })
     AppearanceDraftTheme(draft = page?.draft ?: AppearanceDraft()) {
         AureoleEditOverlay(
@@ -74,7 +73,7 @@ internal fun CustomizeOverlay(
                 sheetContent = {
                     SheetPageSwitch(page = page?.area, isOnTabs = { it == null }) { shown ->
                         if (shown == null) {
-                            CustomizeRowsPage(uiState, actions, params, rowsScroll, cascades.value)
+                            CustomizeRowsPage(actions, params, rowsScroll, cascades.value)
                         } else {
                             (page ?: params.frame.lastPage)?.let { it.content(it.inner) }
                         }
@@ -87,7 +86,6 @@ internal fun CustomizeOverlay(
 
 @Composable
 private fun customizeRowsConfig(
-    uiState: MainUiState,
     params: CustomizeOverlayParams,
     onRestHeight: (Float) -> Unit
 ): AureoleEditOverlayConfig {
@@ -96,7 +94,7 @@ private fun customizeRowsConfig(
     return AureoleEditOverlayConfig(
         title = stringResource(R.string.home_customize_title),
         isVisible = params.isVisible,
-        isLeftHanded = uiState.isLeftHandedMode,
+        isLeftHanded = homeSystemState().isLeftHandedMode,
         // No logo on the title line: Settings is the last row. Only the showcase keeps its slot, for the
         // countdown ring.
         showHeaderAction = isShowcase,
@@ -118,7 +116,6 @@ private fun customizeRowsConfig(
 
 @Composable
 private fun CustomizeRowsPage(
-    uiState: MainUiState,
     actions: HomeScreenActions,
     params: CustomizeOverlayParams,
     scrollState: ScrollState,
@@ -141,7 +138,7 @@ private fun CustomizeRowsPage(
                     onOpenSettings = params.onOpenSettings
                 )
             },
-            isLeftHanded = uiState.isLeftHandedMode,
+            isLeftHanded = homeSystemState().isLeftHandedMode,
             cascades = cascades
         )
     }

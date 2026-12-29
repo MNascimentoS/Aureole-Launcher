@@ -26,10 +26,10 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.core.graphics.drawable.toDrawable
 import dev.mnascimentos.aureole.R
-import dev.mnascimentos.aureole.composable.LocalHomeUiState
 import dev.mnascimentos.aureole.composable.appitem.AureoleAppIcon
 import dev.mnascimentos.aureole.composable.appitem.model.AureoleAppIconParams
 import dev.mnascimentos.aureole.composable.homeAppearanceState
+import dev.mnascimentos.aureole.composable.homeSystemState
 import dev.mnascimentos.aureole.core.data.model.AppInfo
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleDS
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleLauncherTheme
@@ -72,7 +72,7 @@ fun OpenedFolderAppList(
             ) { app ->
                 OpenedFolderAppItemRow(
                     app = app,
-                    isLeftHandedMode = LocalHomeUiState.current.isLeftHandedMode,
+                    isLeftHandedMode = homeSystemState().isLeftHandedMode,
                     onClick = { onAppClick(app) },
                     onLongClick = { onAppLongClick?.invoke(app) }
                 )

@@ -39,6 +39,7 @@ import dev.mnascimentos.aureole.composable.clock.model.clockTextSpan
 import dev.mnascimentos.aureole.composable.clock.rememberClockTextWidthDp
 import dev.mnascimentos.aureole.composable.clock.scaledLayout
 import dev.mnascimentos.aureole.composable.homeAppearanceState
+import dev.mnascimentos.aureole.composable.homeSystemState
 import dev.mnascimentos.aureole.composable.preview.model.previewFitScale
 import dev.mnascimentos.aureole.composable.sheets.isTabBarDrawn
 import dev.mnascimentos.aureole.composable.sheets.rememberSheetTabBarState
@@ -134,7 +135,7 @@ internal fun EditClockOverlay(
             onDismissRequest = { isVisible = false },
             state = options.overlayState,
             params = AureoleEditOverlayParams(
-                config = clockOverlayConfig(uiState, actions, effectiveHazeState, isVisible).copy(
+                config = clockOverlayConfig(actions, effectiveHazeState, isVisible).copy(
                     // The tab the sheet follows and its height (or the page open): it bounces when it fits at rest;
                     // an expanded sheet starts back to rest as the tab is tapped, with the page.
                     contentKey = page ?: clockSheetContentKey(rememberClockFrontPage(pagerState), pageHeights),
@@ -169,7 +170,6 @@ internal fun EditClockOverlay(
 
 @Composable
 private fun clockOverlayConfig(
-    uiState: MainUiState,
     actions: HomeScreenActions,
     hazeState: HazeState?,
     isVisible: Boolean
@@ -179,7 +179,7 @@ private fun clockOverlayConfig(
     showHeaderAction = showsHomeSheetLogo(),
     hazeState = hazeState,
     isVisible = isVisible,
-    isLeftHanded = uiState.isLeftHandedMode,
+    isLeftHanded = homeSystemState().isLeftHandedMode,
     edgeToEdgeContent = true,
     hasTabBottomBar = true,
     // No save button: the sheet closes by dragging, so the handle shows when a release would close it.

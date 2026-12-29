@@ -93,6 +93,6 @@ class MainLifecycleObserverTest {
         observer.onResume(dummyOwner)
 
         assertEquals(OnboardingStage.WELCOME, viewModel.uiState.value.onboarding.stage)
-        assertFalse(viewModel.uiState.value.showReleaseNotesBottomSheet)
+        assertFalse(viewModel.systemState.value.showReleaseNotesBottomSheet)
     }
 }

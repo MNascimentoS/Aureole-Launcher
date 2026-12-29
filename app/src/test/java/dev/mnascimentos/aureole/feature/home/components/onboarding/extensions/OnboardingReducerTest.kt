@@ -5,9 +5,11 @@ import dev.mnascimentos.aureole.core.data.model.LauncherItemState
 import dev.mnascimentos.aureole.core.data.model.LauncherItemType
 import dev.mnascimentos.aureole.core.data.model.OnboardingStage
 import dev.mnascimentos.aureole.core.data.model.OnboardingTask
+import dev.mnascimentos.aureole.feature.home.components.appsdrawer.model.DrawerUiState
 import dev.mnascimentos.aureole.feature.home.components.onboarding.model.AppearancePicker
 import dev.mnascimentos.aureole.feature.home.components.onboarding.model.OnboardingSignal
 import dev.mnascimentos.aureole.feature.home.components.onboarding.model.OnboardingUiState
+import dev.mnascimentos.aureole.feature.home.model.HomeAreas
 import dev.mnascimentos.aureole.feature.home.model.MainUiState
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -26,6 +28,12 @@ class OnboardingReducerTest {
     private fun MainUiState.withOnboarding(transform: OnboardingUiState.() -> OnboardingUiState) =
         copy(onboarding = onboarding.transform())
 
+    /** [this] main state with the drawer open ([isOpen]) and the alphabet scrubber off or on. */
+    private fun MainUiState.withDrawer(isOpen: Boolean = true, isScrubberDisabled: Boolean = false) = HomeAreas(
+        this,
+        drawer = DrawerUiState(isAllAppsDrawerOpen = isOpen, isAlphabetScrubberDisabled = isScrubberDisabled)
+    )
+
     private val allTasksButVisual = OnboardingTask.entries.toSet() - OnboardingTask.CHOOSE_VISUAL
     private val homeTasksButFavorites = OnboardingTask.entries.filterNot { it.isExtra }.toSet() -
         OnboardingTask.ADD_FAVORITE_APPS
@@ -36,9 +44,8 @@ class OnboardingReducerTest {
     fun `when the stage is not gestures or checklist, should return next untouched`() {
         listOf(OnboardingStage.COMPLETED, OnboardingStage.WELCOME, OnboardingStage.DEFAULT_HOME).forEach { stage ->
             val previous = stateAt(stage)
-            val next = previous.copy(isAllAppsDrawerOpen = true)
 
-            assertSame(next, OnboardingReducer.reduce(previous, next))
+            assertSame(previous, OnboardingReducer.reduce(previous.withDrawer(isOpen = false), previous.withDrawer()))
         }
     }
 
@@ -47,11 +54,10 @@ class OnboardingReducerTest {
         val gestures = stateAt(OnboardingStage.GESTURES)
         val checklist = stateAt(OnboardingStage.CHECKLIST)
 
-        val nextGestures = gestures.copy(searchQuery = "a")
-        val nextChecklist = checklist.copy(searchQuery = "a")
+        val searching = HomeAreas(drawer = DrawerUiState(searchQuery = "a"))
 
-        assertSame(nextGestures, OnboardingReducer.reduce(gestures, nextGestures))
-        assertSame(nextChecklist, OnboardingReducer.reduce(checklist, nextChecklist))
+        assertSame(gestures, OnboardingReducer.reduce(HomeAreas(gestures), searching.copy(main = gestures)))
+        assertSame(checklist, OnboardingReducer.reduce(HomeAreas(checklist), searching.copy(main = checklist)))
     }
 
     @Test
@@ -65,7 +71,8 @@ class OnboardingReducerTest {
             )
         )
 
-        assertEquals("clock", OnboardingReducer.reduce(demo, demo.copy(searchQuery = "a")).onboarding.holdDemoItemId)
+        val searching = HomeAreas(demo, drawer = DrawerUiState(searchQuery = "a"))
+        assertEquals("clock", OnboardingReducer.reduce(HomeAreas(demo), searching).onboarding.holdDemoItemId)
         assertNull(OnboardingReducer.reduce(demo, demo, isAreaEditorOpen = true).onboarding.holdDemoItemId)
         val gone = demo.copy(onboarding = demo.onboarding.copy(pendingTask = null))
         assertNull(OnboardingReducer.reduce(demo, gone).onboarding.holdDemoItemId)
@@ -79,7 +86,7 @@ class OnboardingReducerTest {
     fun `when the drawer opens, should complete open apps and show success`() {
         val previous = stateAt(OnboardingStage.GESTURES)
 
-        val result = OnboardingReducer.reduce(previous, previous.copy(isAllAppsDrawerOpen = true)).onboarding
+        val result = OnboardingReducer.reduce(previous.withDrawer(isOpen = false), previous.withDrawer()).onboarding
 
         assertEquals(setOf(GestureCoachStep.OPEN_APPS), result.completedSteps)
         assertEquals(GestureCoachStep.OPEN_APPS, result.succeededStep)
@@ -102,9 +109,7 @@ class OnboardingReducerTest {
             OnboardingStage.GESTURES,
             OnboardingUiState(completedSteps = setOf(GestureCoachStep.OPEN_APPS))
         )
-        val next = previous.copy(isAllAppsDrawerOpen = true)
-
-        assertSame(next, OnboardingReducer.reduce(previous, next))
+        assertSame(previous, OnboardingReducer.reduce(previous.withDrawer(isOpen = false), previous.withDrawer()))
     }
 
     @Test
@@ -115,9 +120,9 @@ class OnboardingReducerTest {
                 completedSteps = setOf(GestureCoachStep.OPEN_APPS),
                 succeededStep = GestureCoachStep.OPEN_APPS
             )
-        ).copy(isAllAppsDrawerOpen = true)
+        )
 
-        val result = OnboardingReducer.reduce(previous, previous.copy(isAllAppsDrawerOpen = false)).onboarding
+        val result = OnboardingReducer.reduce(previous.withDrawer(), previous.withDrawer(isOpen = false)).onboarding
 
         assertNull(result.succeededStep)
         assertEquals(OnboardingStage.GESTURES, result.stage)
@@ -140,10 +145,9 @@ class OnboardingReducerTest {
 
     @Test
     fun `when a surface closes without a success, should return next untouched`() {
-        val previous = stateAt(OnboardingStage.GESTURES).copy(isAllAppsDrawerOpen = true)
-        val next = previous.copy(isAllAppsDrawerOpen = false)
+        val previous = stateAt(OnboardingStage.GESTURES)
 
-        assertSame(next, OnboardingReducer.reduce(previous, next))
+        assertSame(previous, OnboardingReducer.reduce(previous.withDrawer(), previous.withDrawer(isOpen = false)))
     }
 
     @Test
@@ -177,9 +181,12 @@ class OnboardingReducerTest {
                 ),
                 succeededStep = GestureCoachStep.CUSTOMIZE
             )
-        ).copy(showCustomizeBottomSheet = true, isAlphabetScrubberDisabled = true)
+        ).copy(showCustomizeBottomSheet = true)
 
-        val result = OnboardingReducer.reduce(previous, previous.copy(showCustomizeBottomSheet = false))
+        val result = OnboardingReducer.reduce(
+            previous.withDrawer(isOpen = false, isScrubberDisabled = true),
+            previous.copy(showCustomizeBottomSheet = false).withDrawer(isOpen = false, isScrubberDisabled = true)
+        )
 
         assertEquals(OnboardingStage.CHECKLIST, result.onboarding.stage)
     }

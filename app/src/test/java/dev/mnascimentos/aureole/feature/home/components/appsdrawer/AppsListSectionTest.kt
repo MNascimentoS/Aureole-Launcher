@@ -14,11 +14,14 @@ import dev.mnascimentos.aureole.composable.LocalHomeUiState
 import dev.mnascimentos.aureole.core.data.model.AppInfo
 import dev.mnascimentos.aureole.core.designsystem.model.LocalLeftHanded
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleLauncherTheme
+import dev.mnascimentos.aureole.feature.home.components.appsdrawer.model.DrawerUiState
 import dev.mnascimentos.aureole.feature.home.model.AppearanceUiState
+import dev.mnascimentos.aureole.feature.home.model.HomeAreas
 import dev.mnascimentos.aureole.feature.home.model.HomeScreenActions
 import dev.mnascimentos.aureole.feature.home.model.LocalHomeActions
 import dev.mnascimentos.aureole.feature.home.model.MainUiState
-import dev.mnascimentos.aureole.feature.home.model.homeAreaStatesOf
+import dev.mnascimentos.aureole.feature.home.model.SystemUiState
+import dev.mnascimentos.aureole.feature.home.model.toAreaStates
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -56,11 +59,11 @@ class AppsListSectionTest {
 
     @Test
     fun `when rendering AppsListDrawer in right-handed mode, should display list items`() {
-        val uiState = MainUiState(
-            apps = listOf(sampleApp),
-            filteredApps = listOf(sampleApp),
-            isLeftHandedMode = false,
-            showSearchBarInAllApps = false
+        val uiState = MainUiState(apps = listOf(sampleApp))
+        val uiStateAreas = HomeAreas(
+            uiState,
+            drawer = DrawerUiState(filteredApps = listOf(sampleApp), showSearchBarInAllApps = false),
+            system = SystemUiState(isLeftHandedMode = false)
         )
         val actions = createDefaultActions()
 
@@ -68,7 +71,8 @@ class AppsListSectionTest {
             AureoleLauncherTheme {
                 CompositionLocalProvider(
                     LocalHomeUiState provides uiState,
-                    LocalLeftHanded provides uiState.isLeftHandedMode,
+                    LocalHomeAreaStates provides uiStateAreas.toAreaStates(),
+                    LocalLeftHanded provides uiStateAreas.system.isLeftHandedMode,
                     LocalHomeActions provides actions
                 ) {
                     AppsListDrawer(
@@ -83,11 +87,11 @@ class AppsListSectionTest {
 
     @Test
     fun `when rendering AppsListDrawer in left-handed mode, should display list items`() {
-        val uiState = MainUiState(
-            apps = listOf(sampleApp),
-            filteredApps = listOf(sampleApp),
-            isLeftHandedMode = true,
-            showSearchBarInAllApps = false
+        val uiState = MainUiState(apps = listOf(sampleApp))
+        val uiStateAreas = HomeAreas(
+            uiState,
+            drawer = DrawerUiState(filteredApps = listOf(sampleApp), showSearchBarInAllApps = false),
+            system = SystemUiState(isLeftHandedMode = true)
         )
         val actions = createDefaultActions()
 
@@ -95,7 +99,8 @@ class AppsListSectionTest {
             AureoleLauncherTheme {
                 CompositionLocalProvider(
                     LocalHomeUiState provides uiState,
-                    LocalLeftHanded provides uiState.isLeftHandedMode,
+                    LocalHomeAreaStates provides uiStateAreas.toAreaStates(),
+                    LocalLeftHanded provides uiStateAreas.system.isLeftHandedMode,
                     LocalHomeActions provides actions
                 ) {
                     AppsListDrawer(
@@ -111,10 +116,10 @@ class AppsListSectionTest {
     @Test
     fun `when rendering AppsListDrawer with haze enabled, should render with haze modifier`() {
         val hazeState = HazeState()
-        val uiState = MainUiState(
-            apps = listOf(sampleApp),
-            filteredApps = listOf(sampleApp),
-            showSearchBarInAllApps = false
+        val uiState = MainUiState(apps = listOf(sampleApp))
+        val uiStateAreas = HomeAreas(
+            uiState,
+            drawer = DrawerUiState(filteredApps = listOf(sampleApp), showSearchBarInAllApps = false)
         )
         val appearance = AppearanceUiState(isHazeEnabled = true, hazeOpacity = 0.5f)
         val actions = createDefaultActions()
@@ -123,8 +128,8 @@ class AppsListSectionTest {
             AureoleLauncherTheme {
                 CompositionLocalProvider(
                     LocalHomeUiState provides uiState,
-                    LocalHomeAreaStates provides homeAreaStatesOf(appearance = appearance),
-                    LocalLeftHanded provides uiState.isLeftHandedMode,
+                    LocalHomeAreaStates provides uiStateAreas.copy(appearance = appearance).toAreaStates(),
+                    LocalLeftHanded provides uiStateAreas.system.isLeftHandedMode,
                     LocalHomeActions provides actions
                 ) {
                     AppsListDrawer(
@@ -140,11 +145,14 @@ class AppsListSectionTest {
 
     @Test
     fun `when showSearchBarInAllApps is true and collapsed, should render CollapsedSearchBubble and drawer content`() {
-        val uiState = MainUiState(
-            apps = listOf(sampleApp),
-            filteredApps = listOf(sampleApp),
-            showSearchBarInAllApps = true,
-            searchQuery = ""
+        val uiState = MainUiState(apps = listOf(sampleApp))
+        val uiStateAreas = HomeAreas(
+            uiState,
+            drawer = DrawerUiState(
+                filteredApps = listOf(sampleApp),
+                showSearchBarInAllApps = true,
+                searchQuery = ""
+            )
         )
         val actions = createDefaultActions()
 
@@ -152,7 +160,8 @@ class AppsListSectionTest {
             AureoleLauncherTheme {
                 CompositionLocalProvider(
                     LocalHomeUiState provides uiState,
-                    LocalLeftHanded provides uiState.isLeftHandedMode,
+                    LocalHomeAreaStates provides uiStateAreas.toAreaStates(),
+                    LocalLeftHanded provides uiStateAreas.system.isLeftHandedMode,
                     LocalHomeActions provides actions
                 ) {
                     AppsListDrawer(
@@ -167,11 +176,14 @@ class AppsListSectionTest {
 
     @Test
     fun `when searchQuery is not empty, search bar should be expanded and aligned top`() {
-        val uiState = MainUiState(
-            apps = listOf(sampleApp),
-            filteredApps = listOf(sampleApp),
-            showSearchBarInAllApps = true,
-            searchQuery = "Drawer"
+        val uiState = MainUiState(apps = listOf(sampleApp))
+        val uiStateAreas = HomeAreas(
+            uiState,
+            drawer = DrawerUiState(
+                filteredApps = listOf(sampleApp),
+                showSearchBarInAllApps = true,
+                searchQuery = "Drawer"
+            )
         )
         val actions = createDefaultActions()
 
@@ -179,7 +191,8 @@ class AppsListSectionTest {
             AureoleLauncherTheme {
                 CompositionLocalProvider(
                     LocalHomeUiState provides uiState,
-                    LocalLeftHanded provides uiState.isLeftHandedMode,
+                    LocalHomeAreaStates provides uiStateAreas.toAreaStates(),
+                    LocalLeftHanded provides uiStateAreas.system.isLeftHandedMode,
                     LocalHomeActions provides actions
                 ) {
                     AppsListDrawer(

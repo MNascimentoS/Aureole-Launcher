@@ -18,14 +18,13 @@ private val EXAMPLE_FAVORITES = listOf("com.example.phone", "com.example.message
  * A home de exemplo dos screenshots, perto da do aparelho: relógio, "Add widget", 3
  * favoritos, Browser e Settings em "All apps" e, à direita, o grupo de atalhos com Browser, Camera, o botão de
  * adicionar e a pasta "Work". A grade é a padrão (`GridDefaults`) da orientação e da mão pedidas; favoritos,
- * pastas e o grupo vêm de [exampleHomeAreas].
+ * pastas, o grupo e a mão vêm de [exampleHomeAreas] (`withLeftHanded`).
  */
 internal fun exampleHomeState(isLandscape: Boolean = false, isLeftHanded: Boolean = false): MainUiState {
     val base = createSampleHomeData().uiState
     val items = GridDefaults.getDefaultGridItems(isLandscape = isLandscape, isLeftHanded = isLeftHanded)
     return base.copy(
         isLandscape = isLandscape,
-        isLeftHandedMode = isLeftHanded,
         gridItems = items,
         landscapeGridItems = if (isLandscape) items else base.landscapeGridItems
     )
@@ -40,7 +39,7 @@ internal fun exampleHomeAreas(): HomeFixtureAreas {
         favoriteAppPackages = favorites.map { it.packageName },
         containers = mapOf(GridDefaults.CONTAINER_ITEM_ID to exampleShortcuts(sample.groups))
     )
-    return HomeFixtureAreas(groups = groups, appearance = sample.appearance)
+    return HomeFixtureAreas(groups = groups, appearance = sample.appearance, drawer = sample.drawer)
 }
 
 /** O grupo de atalhos à direita: 2 apps, o botão de adicionar e uma pasta, sem fundo (como no aparelho). */

@@ -116,13 +116,10 @@ private fun ReducedHome(frame: HomeMiniatureFrame) {
     }
     val uiState = LocalHomeUiState.current
     val areaStates = LocalHomeAreaStates.current
-    val groups = remember(areaStates) { derivedStateOf { areaStates.groups.value.miniatureGroups() } }
-    ProvideHomeAreaStates(
-        clock = areaStates.clock,
-        widgets = areaStates.widgets,
-        groups = groups,
-        appearance = areaStates.appearance
-    ) {
+    val states = remember(areaStates) {
+        areaStates.copy(groups = derivedStateOf { areaStates.groups.value.miniatureGroups() })
+    }
+    ProvideHomeAreaStates(states) {
         ReducedHomeContent(frame, turned, uiState)
     }
 }

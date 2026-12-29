@@ -5,11 +5,15 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.test.junit4.createComposeRule
+import dev.mnascimentos.aureole.feature.home.components.appsdrawer.model.DrawerUiState
 import dev.mnascimentos.aureole.feature.home.components.clock.model.ClockUiState
 import dev.mnascimentos.aureole.feature.home.components.containers.model.GroupsUiState
 import dev.mnascimentos.aureole.feature.home.components.widgets.model.WidgetsUiState
 import dev.mnascimentos.aureole.feature.home.model.AppearanceUiState
+import dev.mnascimentos.aureole.feature.home.model.HomeAreaStates
 import dev.mnascimentos.aureole.feature.home.model.MainUiState
+import dev.mnascimentos.aureole.feature.home.model.SystemUiState
+import dev.mnascimentos.aureole.feature.home.model.WallpaperUiState
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -30,6 +34,9 @@ class HomeAreaRecompositionTest {
     private val widgets = mutableStateOf(WidgetsUiState())
     private val groups = mutableStateOf(GroupsUiState())
     private val appearance = mutableStateOf(AppearanceUiState())
+    private val wallpaper = mutableStateOf(WallpaperUiState())
+    private val drawer = mutableStateOf(DrawerUiState())
+    private val system = mutableStateOf(SystemUiState())
     private val counts = mutableMapOf<String, Int>()
     private var lastFont: String? = null
 
@@ -65,6 +72,24 @@ class HomeAreaRecompositionTest {
     }
 
     @Composable
+    private fun WallpaperReader() {
+        homeWallpaperState().isCustomWallpaperSet
+        SideEffect { count("wallpaper") }
+    }
+
+    @Composable
+    private fun DrawerReader() {
+        homeDrawerState().isAllAppsDrawerOpen
+        SideEffect { count("drawer") }
+    }
+
+    @Composable
+    private fun SystemReader() {
+        homeSystemState().showReleaseNotesBottomSheet
+        SideEffect { count("system") }
+    }
+
+    @Composable
     private fun MainReader() {
         LocalHomeUiState.current.isLandscape
         SideEffect { count("main") }
@@ -79,12 +104,15 @@ class HomeAreaRecompositionTest {
     private fun setContent() {
         composeTestRule.setContent {
             SideEffect { count("root") }
-            ProvideHomeAreaStates(clock = clock, widgets = widgets, groups = groups, appearance = appearance) {
+            ProvideHomeAreaStates(HomeAreaStates(clock, widgets, groups, appearance, wallpaper, drawer, system)) {
                 Column {
                     ClockReader()
                     WidgetsReader()
                     GroupsReader()
                     AppearanceReader()
+                    WallpaperReader()
+                    DrawerReader()
+                    SystemReader()
                     MainReader()
                     EditorFlagReader()
                 }
@@ -159,6 +187,50 @@ class HomeAreaRecompositionTest {
         assertEquals(2, counts["appearance"])
         assertEquals(1, counts["clock"])
         assertEquals(1, counts["groups"])
+        assertEquals(1, counts["main"])
+        assertEquals(1, counts["root"])
+    }
+
+    @Test
+    fun `opening the drawer redraws only the drawer views`() {
+        setContent()
+
+        drawer.value = drawer.value.copy(isAllAppsDrawerOpen = true)
+        composeTestRule.waitForIdle()
+
+        assertEquals(2, counts["drawer"])
+        assertEquals(1, counts["clock"])
+        assertEquals(1, counts["wallpaper"])
+        assertEquals(1, counts["system"])
+        assertEquals(1, counts["main"])
+        assertEquals(1, counts["root"])
+    }
+
+    @Test
+    fun `changing the wallpaper redraws only the wallpaper views`() {
+        setContent()
+
+        wallpaper.value = wallpaper.value.copy(isCustomWallpaperSet = true)
+        composeTestRule.waitForIdle()
+
+        assertEquals(2, counts["wallpaper"])
+        assertEquals(1, counts["drawer"])
+        assertEquals(1, counts["system"])
+        assertEquals(1, counts["main"])
+        assertEquals(1, counts["root"])
+    }
+
+    @Test
+    fun `showing the release notes redraws only the system views`() {
+        setContent()
+
+        system.value = system.value.copy(showReleaseNotesBottomSheet = true)
+        composeTestRule.waitForIdle()
+
+        assertEquals(2, counts["system"])
+        assertEquals(1, counts["drawer"])
+        assertEquals(1, counts["wallpaper"])
+        assertEquals(1, counts["clock"])
         assertEquals(1, counts["main"])
         assertEquals(1, counts["root"])
     }

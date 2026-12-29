@@ -115,19 +115,23 @@ class MainActivity : ComponentActivity() {
     private fun setupContent() {
         setContent(parent = motionCompositionContext()) {
             val mainState = viewModel.uiState.collectAsState()
-            // The main, clock, widget and groups areas are read only through the exclusion: a change of them alone
-            // does not compose the root again; the appearance makes the theme.
+            // The main, clock, widget, groups, drawer and system areas are read only through the exclusion: a change
+            // of them alone does not compose the root again; the appearance makes the theme.
             val clockState = viewModel.clockState.collectAsState()
             val widgetsState = viewModel.widgetsState.collectAsState()
             val groupsState = viewModel.groupsState.collectAsState()
+            val drawerState = viewModel.drawerState.collectAsState()
+            val systemState = viewModel.systemState.collectAsState()
             val appearance by viewModel.appearanceState.collectAsState()
-            val exclusion by remember(mainState, clockState, widgetsState, groupsState) {
+            val exclusion by remember(mainState, clockState, widgetsState, groupsState, drawerState, systemState) {
                 derivedStateOf {
                     HomeAreas(
                         main = mainState.value,
                         clock = clockState.value,
                         widgets = widgetsState.value,
-                        groups = groupsState.value
+                        groups = groupsState.value,
+                        drawer = drawerState.value,
+                        system = systemState.value
                     ).gestureExclusion()
                 }
             }
@@ -177,13 +181,14 @@ class MainActivity : ComponentActivity() {
         super.onNewIntent(intent)
         if (intent.action == Intent.ACTION_MAIN && intent.hasCategory(Intent.CATEGORY_HOME)) {
             val state = viewModel.uiState.value
+            val drawer = viewModel.drawerState.value
             if (wasInBackground) {
                 viewModel.setAllAppsDrawerOpen(false)
                 wasInBackground = false
             } else if (state.onboarding.isBlocking) {
                 return
-            } else if (state.homeButtonOpensAllApps) {
-                viewModel.setAllAppsDrawerOpen(!state.isAllAppsDrawerOpen)
+            } else if (drawer.homeButtonOpensAllApps) {
+                viewModel.setAllAppsDrawerOpen(!drawer.isAllAppsDrawerOpen)
             } else {
                 viewModel.setAllAppsDrawerOpen(false)
             }

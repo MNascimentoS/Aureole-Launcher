@@ -5,49 +5,19 @@ import dev.mnascimentos.aureole.core.data.model.AppFolder
 import dev.mnascimentos.aureole.core.data.model.AppInfo
 import dev.mnascimentos.aureole.core.data.model.LauncherItemState
 import dev.mnascimentos.aureole.core.data.model.QuickButtonModel
-import dev.mnascimentos.aureole.core.data.model.WallpaperAdjustments
 import dev.mnascimentos.aureole.core.designsystem.model.TextResource
 import dev.mnascimentos.aureole.feature.home.components.onboarding.model.OnboardingUiState
 import dev.mnascimentos.aureole.feature.home.grid.model.GridLimits
 
+/**
+ * The main state of the home: the apps, the grid, the quick button and the onboarding, with the undo offer and
+ * the settings dialog. Every other area has a flow of its own (see [HomeAreas]).
+ */
 data class MainUiState(
     val apps: List<AppInfo> = emptyList(),
-    val filteredApps: List<AppInfo> = emptyList(),
-    val alphabet: List<Char> = emptyList(),
-    val letterIndexMap: Map<Char, Int> = emptyMap(),
     val isLoading: Boolean = true,
-
-    // Settings
-    val isLeftHandedMode: Boolean = false,
     val undoSnackbar: UndoSnackbarState? = null,
-    val homeButtonOpensAllApps: Boolean = true,
-    val isCustomWallpaperSet: Boolean = false,
-    val customWallpaperPath: String? = null,
-    val wallpaperScaleType: String = "Crop",
-    val wallpaperAdjustments: WallpaperAdjustments = WallpaperAdjustments.DEFAULT,
-    val isInAppUpdateEnabled: Boolean = true,
-    val isAlphabetScrubberDisabled: Boolean = false,
-    /** With a finger on the alphabet the apps list keeps every app; off shows only the letter under it. */
-    val isAllAppsShownWhileScrubbing: Boolean = false,
-    val isSwipeDownNotificationsEnabled: Boolean = false,
-    val isSwipeUpAllAppsEnabled: Boolean = false,
-    val showSettingsButtonInAllApps: Boolean = true,
-    val settingsButtonPosition: String = "Right",
-    val showSearchBarInAllApps: Boolean = true,
-    val searchIconPosition: String = "Left",
-    val showUpdateAvailableDialog: Boolean = false,
-    val showUpdateDownloadedDialog: Boolean = false,
-    val showReleaseNotesBottomSheet: Boolean = false,
-    val currentVersionName: String = "0.3.13",
-
-    // UI State for Dialogs/Drawer & Folders
-    val searchQuery: String = "",
-    /** The query `filteredApps` was computed for: it trails `searchQuery` by the debounce. */
-    val appliedSearchQuery: String = "",
     val showSettingsDialog: Boolean = false,
-    val isAllAppsDrawerOpen: Boolean = false,
-    /** The shortcut that opened the apps list; kept while it closes so it leaves the same way. */
-    val allAppsOpenSource: AllAppsOpenSource = AllAppsOpenSource.BOTTOM,
 
     // Dynamic Grid Engine
     val gridItems: List<LauncherItemState> = emptyList(),

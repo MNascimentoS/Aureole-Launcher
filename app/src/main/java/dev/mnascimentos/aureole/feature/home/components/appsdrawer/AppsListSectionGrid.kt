@@ -41,6 +41,7 @@ import dev.mnascimentos.aureole.core.designsystem.theme.AureoleLauncherTheme
 import dev.mnascimentos.aureole.core.designsystem.utils.AureolePreview
 import dev.mnascimentos.aureole.feature.home.components.appsdrawer.appitem.HomeAppItemRow
 import dev.mnascimentos.aureole.feature.home.components.appsdrawer.model.AppsListMetrics
+import dev.mnascimentos.aureole.feature.home.components.appsdrawer.model.DrawerUiState
 import dev.mnascimentos.aureole.feature.home.components.appsdrawer.model.isShownWhileScrubbing
 import dev.mnascimentos.aureole.feature.home.model.AppearanceUiState
 import dev.mnascimentos.aureole.feature.home.model.HomeAreas
@@ -49,12 +50,12 @@ import dev.mnascimentos.aureole.feature.home.model.LocalHomeActions
 import dev.mnascimentos.aureole.feature.home.model.MainUiState
 
 fun LazyListScope.appsListItems(
-    uiState: MainUiState,
+    drawer: DrawerUiState,
     actions: HomeScreenActions,
     scrubLetter: () -> Char? = { null },
 ) {
-    val filteredApps = uiState.filteredApps
-    val isSearchQueryBlank = uiState.appliedSearchQuery.isBlank()
+    val filteredApps = drawer.filteredApps
+    val isSearchQueryBlank = drawer.appliedSearchQuery.isBlank()
 
     itemsIndexed(
         items = filteredApps,
@@ -174,10 +175,7 @@ private fun AppsListDrawerPreview() {
         componentName = ComponentName("com.example.gallery", "MainActivity"),
         icon = 0xFF1B65C0.toInt().toDrawable()
     )
-    val mockUiState = MainUiState(
-        apps = listOf(mockApp),
-        filteredApps = listOf(mockApp)
-    )
+    val mockUiState = MainUiState(apps = listOf(mockApp))
     val mockActions = HomeScreenActions(
         onWidgetRowHeightChanged = {},
         onAddWidgetClick = {},
@@ -194,7 +192,13 @@ private fun AppsListDrawerPreview() {
     )
 
     AureoleLauncherTheme {
-        ProvideHomeUiState(HomeAreas(mockUiState, appearance = AppearanceUiState(isHazeEnabled = false))) {
+        ProvideHomeUiState(
+            HomeAreas(
+                mockUiState,
+                appearance = AppearanceUiState(isHazeEnabled = false),
+                drawer = DrawerUiState(filteredApps = listOf(mockApp))
+            )
+        ) {
             CompositionLocalProvider(LocalHomeActions provides mockActions) {
                 AppsListDrawer(
                     listState = rememberLazyListState()

@@ -29,7 +29,7 @@ private fun handleHomeBackNavigation(areas: HomeAreas, viewModel: HomeViewModel)
     val uiState = areas.main
     val widgets = areas.widgets
     val groups = areas.groups
-    if (uiState.showReleaseNotesBottomSheet) {
+    if (areas.system.showReleaseNotesBottomSheet) {
         viewModel.dismissReleaseNotes()
     } else if (widgets.showWidgetPicker) {
         viewModel.setShowWidgetPicker(show = false)
@@ -37,9 +37,9 @@ private fun handleHomeBackNavigation(areas: HomeAreas, viewModel: HomeViewModel)
         return
     } else if (handleFolderBackNavigation(groups, viewModel)) {
         return
-    } else if (uiState.isAllAppsDrawerOpen) {
+    } else if (areas.drawer.isAllAppsDrawerOpen) {
         viewModel.setAllAppsDrawerOpen(open = false)
-    } else if (uiState.searchQuery.isNotEmpty()) {
+    } else if (areas.drawer.searchQuery.isNotEmpty()) {
         viewModel.onSearchQueryChanged("")
     } else if (widgets.activeWidgetStackBottomSheet != null) {
         viewModel.closeWidgetStackBottomSheet()

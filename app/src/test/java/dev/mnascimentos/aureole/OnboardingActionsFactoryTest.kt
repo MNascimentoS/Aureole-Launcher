@@ -329,7 +329,7 @@ class OnboardingActionsFactoryTest {
 
         actions().onShowMeGesture()
 
-        assertTrue(viewModel.uiState.value.isAllAppsDrawerOpen)
+        assertTrue(viewModel.drawerState.value.isAllAppsDrawerOpen)
     }
 
     @Test

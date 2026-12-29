@@ -3,6 +3,7 @@ package dev.mnascimentos.aureole.feature.home.model
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.unit.dp
+import dev.mnascimentos.aureole.feature.home.components.appsdrawer.model.DrawerUiState
 
 /** Width, in dp, of the strip at each side of the screen that belongs to the system back gesture. */
 const val SYSTEM_GESTURE_EDGE_DP = 20
@@ -16,7 +17,7 @@ data class ActiveHomeGestures(val isSwipeDownOn: Boolean, val isSwipeUpOn: Boole
     val isAnyOn: Boolean get() = isSwipeDownOn || isSwipeUpOn
 }
 
-fun MainUiState.activeHomeGestures() = ActiveHomeGestures(
+fun DrawerUiState.activeHomeGestures() = ActiveHomeGestures(
     isSwipeDownOn = isSwipeDownNotificationsEnabled,
     isSwipeUpOn = isSwipeUpAllAppsEnabled
 )

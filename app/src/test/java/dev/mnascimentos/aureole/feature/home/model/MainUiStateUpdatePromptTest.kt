@@ -5,6 +5,7 @@ import android.graphics.drawable.ColorDrawable
 import dev.mnascimentos.aureole.core.data.model.AppFolder
 import dev.mnascimentos.aureole.core.data.model.AppInfo
 import dev.mnascimentos.aureole.core.data.model.OnboardingStage
+import dev.mnascimentos.aureole.feature.home.components.appsdrawer.model.DrawerUiState
 import dev.mnascimentos.aureole.feature.home.components.onboarding.model.OnboardingUiState
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -25,13 +26,13 @@ class MainUiStateUpdatePromptTest {
     @Test
     fun `when the drawer or any sheet, dialog or folder is in front, should hold the update prompt`() {
         val inFront = mapOf<String, (HomeAreas) -> HomeAreas>(
-            "all apps drawer" to mainChange { it.copy(isAllAppsDrawerOpen = true) },
+            "all apps drawer" to drawerChange { it.copy(isAllAppsDrawerOpen = true) },
             "grid edit mode" to mainChange { it.copy(isGridEditMode = true) },
             "widget picker" to widgetsChange { it.copy(showWidgetPicker = true) },
             "customize sheet" to mainChange { it.copy(showCustomizeBottomSheet = true) },
-            "release notes sheet" to mainChange { it.copy(showReleaseNotesBottomSheet = true) },
+            "release notes sheet" to systemChange { it.copy(showReleaseNotesBottomSheet = true) },
             "edit clock sheet" to clockChange { it.copy(showEditClockBottomSheet = true) },
-            "search query" to mainChange { it.copy(searchQuery = "ma") },
+            "search query" to drawerChange { it.copy(searchQuery = "ma") },
             "opened folder" to groupsChange { it.copy(activeFolder = AppFolder(id = "f", name = "Trabalho")) },
             "favorite picker" to groupsChange { it.copy(showFavoritePickerDialog = true) },
             "settings dialog" to mainChange { it.copy(showSettingsDialog = true) },
@@ -52,11 +53,12 @@ class MainUiStateUpdatePromptTest {
 
     @Test
     fun `when the prompt is held, should keep the pending flag so it shows back on the home`() {
-        val pending = MainUiState(showUpdateAvailableDialog = true, isAllAppsDrawerOpen = true)
-        assertFalse(pending.withAreas().canShowUpdatePrompt)
+        val system = SystemUiState(showUpdateAvailableDialog = true)
+        val pending = HomeAreas(system = system, drawer = DrawerUiState(isAllAppsDrawerOpen = true))
+        assertFalse(pending.canShowUpdatePrompt)
         assertTrue(
-            pending.copy(isAllAppsDrawerOpen = false).let {
-                it.showUpdateAvailableDialog && it.withAreas().canShowUpdatePrompt
+            pending.copy(drawer = DrawerUiState(isAllAppsDrawerOpen = false)).let {
+                it.system.showUpdateAvailableDialog && it.canShowUpdatePrompt
             }
         )
     }

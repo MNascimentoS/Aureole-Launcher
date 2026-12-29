@@ -1,5 +1,6 @@
 package dev.mnascimentos.aureole.feature.home.model
 
+import dev.mnascimentos.aureole.feature.home.components.appsdrawer.model.DrawerUiState
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -21,7 +22,7 @@ class AllAppsOpenSourceTest {
 
     @Test
     fun `when swipe up, home button or quick button open the list, should record the bottom`() {
-        val edgeBefore = MainUiState(allAppsOpenSource = AllAppsOpenSource.EDGE)
+        val edgeBefore = DrawerUiState(allAppsOpenSource = AllAppsOpenSource.EDGE)
 
         val opened = edgeBefore.withAllAppsDrawer(open = true)
 
@@ -31,14 +32,14 @@ class AllAppsOpenSourceTest {
 
     @Test
     fun `when the edge scrub opens the list, should record the edge`() {
-        val opened = MainUiState().withAllAppsDrawer(open = true, source = AllAppsOpenSource.EDGE)
+        val opened = DrawerUiState().withAllAppsDrawer(open = true, source = AllAppsOpenSource.EDGE)
 
         assertEquals(AllAppsOpenSource.EDGE, opened.allAppsOpenSource)
     }
 
     @Test
     fun `when the list closes, should keep the source so it leaves the same way`() {
-        val open = MainUiState().withAllAppsDrawer(open = true, source = AllAppsOpenSource.EDGE)
+        val open = DrawerUiState().withAllAppsDrawer(open = true, source = AllAppsOpenSource.EDGE)
 
         val closed = open.withAllAppsDrawer(open = false)
 
@@ -48,7 +49,7 @@ class AllAppsOpenSourceTest {
 
     @Test
     fun `when already open, a second open should not change the source`() {
-        val open = MainUiState().withAllAppsDrawer(open = true, source = AllAppsOpenSource.EDGE)
+        val open = DrawerUiState().withAllAppsDrawer(open = true, source = AllAppsOpenSource.EDGE)
 
         val again = open.withAllAppsDrawer(open = true, source = AllAppsOpenSource.BOTTOM)
 
@@ -57,24 +58,24 @@ class AllAppsOpenSourceTest {
 
     @Test
     fun `when nothing opened the list yet, should default to the bottom`() {
-        assertEquals(AllAppsOpenSource.BOTTOM, MainUiState().allAppsOpenSource)
+        assertEquals(AllAppsOpenSource.BOTTOM, DrawerUiState().allAppsOpenSource)
     }
 
     @Test
     fun `when the list closes, should drop the search so the home is plain again`() {
-        val searching = MainUiState(isAllAppsDrawerOpen = true, searchQuery = "cam")
+        val searching = DrawerUiState(isAllAppsDrawerOpen = true, searchQuery = "cam")
 
         val closed = searching.withAllAppsDrawer(open = false)
 
         assertEquals("", closed.searchQuery)
         // Nothing left in front: the alphabet edge, the swipes and the full-screen exclusion come back at once.
-        assertFalse(closed.withAreas().isOverlayActive)
-        assertEquals(GestureExclusion.FULL_SCREEN, closed.withAreas().gestureExclusion())
+        assertFalse(HomeAreas(drawer = closed).isOverlayActive)
+        assertEquals(GestureExclusion.FULL_SCREEN, HomeAreas(drawer = closed).gestureExclusion())
     }
 
     @Test
     fun `when the list opens again, should keep what it holds until the open clears it`() {
-        val opened = MainUiState(searchQuery = "cam").withAllAppsDrawer(open = true)
+        val opened = DrawerUiState(searchQuery = "cam").withAllAppsDrawer(open = true)
 
         assertTrue(opened.isAllAppsDrawerOpen)
         assertEquals("cam", opened.searchQuery)

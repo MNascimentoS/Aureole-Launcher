@@ -135,10 +135,10 @@ class HomeActionsFactoryTest {
         val actions = actions()
 
         actions.onAllAppsDrawerOpen()
-        assertTrue(viewModel.uiState.value.isAllAppsDrawerOpen)
+        assertTrue(viewModel.drawerState.value.isAllAppsDrawerOpen)
 
         actions.onAllAppsDrawerClose()
-        assertFalse(viewModel.uiState.value.isAllAppsDrawerOpen)
+        assertFalse(viewModel.drawerState.value.isAllAppsDrawerOpen)
     }
 
     @Test
@@ -234,8 +234,8 @@ class HomeActionsFactoryTest {
         actions().onDismissUpdateDialog()
 
         assertTrue(viewModel.isUpdateInProgressOrDismissed)
-        assertFalse(viewModel.uiState.value.showUpdateAvailableDialog)
-        assertFalse(viewModel.uiState.value.showUpdateDownloadedDialog)
+        assertFalse(viewModel.systemState.value.showUpdateAvailableDialog)
+        assertFalse(viewModel.systemState.value.showUpdateDownloadedDialog)
     }
 
     @Test
@@ -245,7 +245,7 @@ class HomeActionsFactoryTest {
         actions().onStartInAppUpdate()
 
         assertTrue(viewModel.isUpdateInProgressOrDismissed)
-        assertFalse(viewModel.uiState.value.showUpdateAvailableDialog)
+        assertFalse(viewModel.systemState.value.showUpdateAvailableDialog)
         assertFalse(appUpdateManager.isConfirmationDialogVisible)
     }
 
@@ -266,7 +266,7 @@ class HomeActionsFactoryTest {
 
         actions().onCompleteInAppUpdate()
 
-        assertFalse(viewModel.uiState.value.showUpdateDownloadedDialog)
+        assertFalse(viewModel.systemState.value.showUpdateDownloadedDialog)
     }
 
     private fun actions(

@@ -11,12 +11,17 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.unit.dp
 import androidx.core.graphics.drawable.toDrawable
+import dev.mnascimentos.aureole.composable.LocalHomeAreaStates
 import dev.mnascimentos.aureole.composable.LocalHomeUiState
 import dev.mnascimentos.aureole.core.data.model.AppInfo
+import dev.mnascimentos.aureole.core.designsystem.model.LocalLeftHanded
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleLauncherTheme
 import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.FOLDER_PICKER_SCRUBBER_TEST_TAG
 import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.FolderAppPickerBodyParams
+import dev.mnascimentos.aureole.feature.home.model.HomeAreas
 import dev.mnascimentos.aureole.feature.home.model.MainUiState
+import dev.mnascimentos.aureole.feature.home.model.SystemUiState
+import dev.mnascimentos.aureole.feature.home.model.toAreaStates
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -49,9 +54,14 @@ class FolderPickerScrubberTest {
     private fun apps(letters: Int) = ('A' until 'A' + letters).map { app("${it}pp") }
 
     private fun setGrid(letters: Int, gridHeightDp: Int, isLeftHanded: Boolean = false) {
-        val state = MainUiState(isLeftHandedMode = isLeftHanded)
+        val state = MainUiState()
+        val stateAreas = HomeAreas(state, system = SystemUiState(isLeftHandedMode = isLeftHanded))
         composeTestRule.setContent {
-            CompositionLocalProvider(LocalHomeUiState provides state) {
+            CompositionLocalProvider(
+                LocalHomeUiState provides state,
+                LocalHomeAreaStates provides stateAreas.toAreaStates(),
+                LocalLeftHanded provides stateAreas.system.isLeftHandedMode
+            ) {
                 AureoleLauncherTheme {
                     Box(modifier = Modifier.fillMaxWidth().height(gridHeightDp.dp)) {
                         FolderAppPickerBrowseGrid(

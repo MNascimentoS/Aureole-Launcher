@@ -1,6 +1,7 @@
 package dev.mnascimentos.aureole.feature.home.model
 
 import androidx.compose.runtime.mutableStateOf
+import dev.mnascimentos.aureole.feature.home.components.appsdrawer.model.DrawerUiState
 import dev.mnascimentos.aureole.feature.home.components.clock.model.ClockUiState
 import dev.mnascimentos.aureole.feature.home.components.containers.model.GroupsUiState
 import dev.mnascimentos.aureole.feature.home.components.widgets.model.WidgetsUiState
@@ -29,8 +30,34 @@ internal fun widgetsChange(change: (WidgetsUiState) -> WidgetsUiState): (HomeAre
 internal fun groupsChange(change: (GroupsUiState) -> GroupsUiState): (HomeAreas) -> HomeAreas =
     { it.copy(groups = change(it.groups)) }
 
-/** The area states a test hands down next to its main state: the [groups] and [appearance] areas as given. */
+/** A change of the apps drawer area alone. */
+internal fun drawerChange(change: (DrawerUiState) -> DrawerUiState): (HomeAreas) -> HomeAreas =
+    { it.copy(drawer = change(it.drawer)) }
+
+/** A change of the system area alone. */
+internal fun systemChange(change: (SystemUiState) -> SystemUiState): (HomeAreas) -> HomeAreas =
+    { it.copy(system = change(it.system)) }
+
+/** The area states a test hands down next to its main state: the areas given, the rest by default. */
 internal fun homeAreaStatesOf(
     groups: GroupsUiState = GroupsUiState(),
-    appearance: AppearanceUiState = AppearanceUiState()
-): HomeAreaStates = HomeAreaStates(groups = mutableStateOf(groups), appearance = mutableStateOf(appearance))
+    appearance: AppearanceUiState = AppearanceUiState(),
+    drawer: DrawerUiState = DrawerUiState(),
+    system: SystemUiState = SystemUiState()
+): HomeAreaStates = HomeAreaStates(
+    groups = mutableStateOf(groups),
+    appearance = mutableStateOf(appearance),
+    drawer = mutableStateOf(drawer),
+    system = mutableStateOf(system)
+)
+
+/** Every area of [this] as the states a test hands down through `LocalHomeAreaStates`. */
+internal fun HomeAreas.toAreaStates(): HomeAreaStates = HomeAreaStates(
+    clock = mutableStateOf(clock),
+    widgets = mutableStateOf(widgets),
+    groups = mutableStateOf(groups),
+    appearance = mutableStateOf(appearance),
+    wallpaper = mutableStateOf(wallpaper),
+    drawer = mutableStateOf(drawer),
+    system = mutableStateOf(system)
+)

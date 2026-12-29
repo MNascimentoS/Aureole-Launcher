@@ -11,7 +11,7 @@ enum class GestureExclusion { NONE, FULL_SCREEN, RIGHT_EDGE, LEFT_EDGE }
  * nothing for any other overlay, so the back gesture closes it.
  */
 fun HomeAreas.gestureExclusion(): GestureExclusion = when {
-    isScrubberEdgeActive -> if (main.isLeftHandedMode) GestureExclusion.LEFT_EDGE else GestureExclusion.RIGHT_EDGE
+    isScrubberEdgeActive -> if (system.isLeftHandedMode) GestureExclusion.LEFT_EDGE else GestureExclusion.RIGHT_EDGE
     isOverlayActive -> GestureExclusion.NONE
     else -> GestureExclusion.FULL_SCREEN
 }

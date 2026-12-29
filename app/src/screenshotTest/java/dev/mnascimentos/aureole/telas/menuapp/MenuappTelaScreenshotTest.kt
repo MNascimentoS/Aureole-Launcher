@@ -19,6 +19,7 @@ import dev.mnascimentos.aureole.core.designsystem.utils.AureolePreview
 import dev.mnascimentos.aureole.fixtures.HomeBehindCase
 import dev.mnascimentos.aureole.fixtures.createSampleHomeData
 import dev.mnascimentos.aureole.fixtures.sampleApp
+import dev.mnascimentos.aureole.fixtures.withLeftHanded
 import dev.mnascimentos.aureole.util.AureoleShortcutItem
 
 @Composable
@@ -38,8 +39,8 @@ private fun sampleShortcuts(): List<AureoleShortcutItem> {
 @Composable
 private fun AppMenuCase(isLeftHanded: Boolean) =
     HomeBehindCase(
-        createSampleHomeData().uiState.copy(isLeftHandedMode = isLeftHanded),
-        areas = createSampleHomeData().areas
+        createSampleHomeData().uiState,
+        areas = createSampleHomeData().areas.withLeftHanded(isLeftHanded)
     ) {
         AppItemBottomSheet(
             params = AppItemBottomSheetParams(

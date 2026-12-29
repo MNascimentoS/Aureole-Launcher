@@ -33,6 +33,7 @@ import dev.mnascimentos.aureole.feature.home.model.FolderAppBottomSheetState
 import dev.mnascimentos.aureole.feature.home.model.HomeAreas
 import dev.mnascimentos.aureole.feature.home.model.LocalHomeActions
 import dev.mnascimentos.aureole.feature.home.model.MainUiState
+import dev.mnascimentos.aureole.feature.home.model.SystemUiState
 import dev.mnascimentos.aureole.feature.home.model.createDefaultHomeScreenActions
 import dev.mnascimentos.aureole.feature.home.model.homeAreaStatesOf
 import dev.mnascimentos.aureole.testing.closeOverlayWithBack
@@ -272,7 +273,7 @@ class HomeScreenFolderOverlaysTest {
             CompositionLocalProvider(
                 LocalHomeUiState provides uiStateFolderSheet,
                 LocalHomeAreaStates provides homeAreaStatesOf(groups = uiStateFolderSheetGroups),
-                LocalLeftHanded provides uiStateFolderSheet.isLeftHandedMode,
+                LocalLeftHanded provides SystemUiState().isLeftHandedMode,
                 LocalHomeActions provides actions
             ) {
                 AureoleLauncherTheme {
@@ -307,7 +308,7 @@ class HomeScreenFolderOverlaysTest {
             CompositionLocalProvider(
                 LocalHomeUiState provides uiStateFolderAppSheet,
                 LocalHomeAreaStates provides homeAreaStatesOf(groups = uiStateFolderAppSheetGroups),
-                LocalLeftHanded provides uiStateFolderAppSheet.isLeftHandedMode,
+                LocalLeftHanded provides SystemUiState().isLeftHandedMode,
                 LocalHomeActions provides actions
             ) {
                 AureoleLauncherTheme {
@@ -343,7 +344,7 @@ class HomeScreenFolderOverlaysTest {
             CompositionLocalProvider(
                 LocalHomeUiState provides uiStateContainerAppSheet,
                 LocalHomeAreaStates provides homeAreaStatesOf(groups = uiStateContainerAppSheetGroups),
-                LocalLeftHanded provides uiStateContainerAppSheet.isLeftHandedMode,
+                LocalLeftHanded provides SystemUiState().isLeftHandedMode,
                 LocalHomeActions provides actions
             ) {
                 AureoleLauncherTheme {

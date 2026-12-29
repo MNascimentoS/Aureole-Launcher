@@ -72,8 +72,11 @@ fun demoHoldStage(elapsedMs: Long, longPressMs: Long): HomeHoldStage =
 val MainUiState.isHoldDemo: Boolean
     get() = onboarding.holdDemoItemId != null
 
-/** True while the onboarding teaches "Touch and hold": every hold on the home opens the Customize. */
-fun MainUiState.isHoldTutorial(isLandscape: Boolean): Boolean =
+/**
+ * True while the onboarding teaches "Touch and hold": every hold on the home opens the Customize.
+ * [isAlphabetScrubberDisabled] comes from the drawer area: without the scrubber its step is not taught.
+ */
+fun MainUiState.isHoldTutorial(isLandscape: Boolean, isAlphabetScrubberDisabled: Boolean): Boolean =
     onboarding.stage == OnboardingStage.GESTURES &&
         onboarding.currentGestureStep(isAlphabetScrubberDisabled, isLandscape) == GestureCoachStep.CUSTOMIZE
 

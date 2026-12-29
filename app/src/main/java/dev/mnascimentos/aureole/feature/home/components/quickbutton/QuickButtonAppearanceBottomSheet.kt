@@ -19,6 +19,7 @@ import dev.mnascimentos.aureole.R
 import dev.mnascimentos.aureole.composable.ProvideHomeUiState
 import dev.mnascimentos.aureole.composable.dialogs.FolderNamePill
 import dev.mnascimentos.aureole.composable.homeAppearanceState
+import dev.mnascimentos.aureole.composable.homeSystemState
 import dev.mnascimentos.aureole.composable.sheets.AureoleAutoSaveOverlay
 import dev.mnascimentos.aureole.composable.sheets.model.AutoSaveOverlayParams
 import dev.mnascimentos.aureole.core.data.model.AppInfo
@@ -75,7 +76,7 @@ fun QuickButtonAppearanceBottomSheet(
             isChanged = { draft.normalized() != activeModel.appearance },
             onCommit = { actions.onUpdateQuickButtonAppearance(draft.normalized()) },
             onDismissRequest = onDismissRequest,
-            isLeftHanded = uiState.isLeftHandedMode,
+            isLeftHanded = homeSystemState().isLeftHandedMode,
             // Item editors have no logo on the title line.
             hazeState = if (appearance.isHazeEnabled) hazeState else null
         ),

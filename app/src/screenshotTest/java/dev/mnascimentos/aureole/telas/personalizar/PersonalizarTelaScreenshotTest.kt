@@ -8,28 +8,28 @@
  */
 package dev.mnascimentos.aureole.telas.personalizar
 
-import dev.mnascimentos.aureole.core.designsystem.utils.LocalHazeState
 import android.content.res.Configuration
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
-import dev.mnascimentos.aureole.core.designsystem.theme.AureoleDimens
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
 import com.android.tools.screenshot.PreviewTest
 import dev.mnascimentos.aureole.core.designsystem.components.AureoleOverlayBackdrop
 import dev.mnascimentos.aureole.core.designsystem.model.rememberAureoleEditOverlayState
+import dev.mnascimentos.aureole.core.designsystem.theme.AureoleDimens
 import dev.mnascimentos.aureole.core.designsystem.utils.AureoleLandscapePreview
 import dev.mnascimentos.aureole.core.designsystem.utils.AureolePreview
+import dev.mnascimentos.aureole.core.designsystem.utils.LocalHazeState
 import dev.mnascimentos.aureole.feature.home.components.overlays.CustomizeBottomSheet
 import dev.mnascimentos.aureole.feature.home.components.overlays.CustomizeOverlay
 import dev.mnascimentos.aureole.feature.home.components.overlays.model.AddWidgetsOptions
 import dev.mnascimentos.aureole.feature.home.components.overlays.model.CustomizeAddItem
-import dev.mnascimentos.aureole.feature.home.components.overlays.model.HubGlass
 import dev.mnascimentos.aureole.feature.home.components.overlays.model.CustomizeOverlayParams
 import dev.mnascimentos.aureole.feature.home.components.overlays.model.CustomizePage
 import dev.mnascimentos.aureole.feature.home.components.overlays.model.CustomizeSheetOptions
+import dev.mnascimentos.aureole.feature.home.components.overlays.model.HubGlass
 import dev.mnascimentos.aureole.feature.settings.components.SettingsAreaOverlay
 import dev.mnascimentos.aureole.feature.settings.model.AreaSheetFrame
 import dev.mnascimentos.aureole.feature.settings.model.SettingsArea
@@ -38,6 +38,7 @@ import dev.mnascimentos.aureole.feature.settings.model.SettingsScreenActions
 import dev.mnascimentos.aureole.feature.settings.model.SettingsUiState
 import dev.mnascimentos.aureole.fixtures.HomeBehindCase
 import dev.mnascimentos.aureole.fixtures.createSampleHomeData
+import dev.mnascimentos.aureole.fixtures.withLeftHanded
 
 /** O Customize aberto em [page]: as linhas ou o Hub de widgets. */
 @Composable
@@ -47,10 +48,9 @@ private fun CustomizeCase(
     addItem: CustomizeAddItem? = null
 ) {
     val sampleData = createSampleHomeData()
-    val uiState = sampleData.uiState.copy(isLeftHandedMode = isLeftHanded)
-    HomeBehindCase(uiState, areas = sampleData.areas) {
+    val uiState = sampleData.uiState
+    HomeBehindCase(uiState, areas = sampleData.areas.withLeftHanded(isLeftHanded)) {
         CustomizeBottomSheet(
-            uiState = uiState,
             actions = sampleData.actions,
             onDismissRequest = {},
             options = CustomizeSheetOptions(initialPage = page, initialAddItem = addItem)
@@ -66,10 +66,9 @@ private fun HubCase(
     dimens: AureoleDimens? = null
 ) {
     val sampleData = createSampleHomeData()
-    val uiState = sampleData.uiState.copy(isLeftHandedMode = isLeftHanded)
-    HomeBehindCase(uiState, dimens = dimens, areas = sampleData.areas) {
+    val uiState = sampleData.uiState
+    HomeBehindCase(uiState, dimens = dimens, areas = sampleData.areas.withLeftHanded(isLeftHanded)) {
         CustomizeBottomSheet(
-            uiState = uiState,
             actions = sampleData.actions,
             onDismissRequest = {},
             options = CustomizeSheetOptions(initialPage = CustomizePage.ADD_WIDGETS, addWidgets = hub)
@@ -139,7 +138,6 @@ private fun CustomizeAreaCase(area: SettingsArea) {
             actions = SettingsScreenActions()
         )
         CustomizeOverlay(
-            uiState = sampleData.uiState,
             actions = sampleData.actions,
             params = CustomizeOverlayParams(isVisible = true, onHide = {}, onOpenPage = {}, frame = frame),
             state = state

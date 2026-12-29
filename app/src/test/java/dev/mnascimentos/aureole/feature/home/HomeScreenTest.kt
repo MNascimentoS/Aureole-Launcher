@@ -16,6 +16,7 @@ import dev.mnascimentos.aureole.feature.home.components.containers.model.GroupsU
 import dev.mnascimentos.aureole.feature.home.model.HomeAreas
 import dev.mnascimentos.aureole.feature.home.model.LocalHomeActions
 import dev.mnascimentos.aureole.feature.home.model.MainUiState
+import dev.mnascimentos.aureole.feature.home.model.SystemUiState
 import dev.mnascimentos.aureole.feature.home.model.createDefaultHomeScreenActions
 import dev.mnascimentos.aureole.feature.home.model.homeAreaStatesOf
 import org.junit.Assert.assertTrue
@@ -38,7 +39,7 @@ class HomeScreenTest {
             AureoleLauncherTheme {
                 CompositionLocalProvider(
                     LocalHomeUiState provides uiState,
-                    LocalLeftHanded provides uiState.isLeftHandedMode,
+                    LocalLeftHanded provides SystemUiState().isLeftHandedMode,
                     LocalHomeActions provides createDefaultHomeScreenActions()
                 ) {
                     HomeScreen(appWidgetHost = null)
@@ -55,7 +56,7 @@ class HomeScreenTest {
             AureoleLauncherTheme {
                 CompositionLocalProvider(
                     LocalHomeUiState provides uiState,
-                    LocalLeftHanded provides uiState.isLeftHandedMode,
+                    LocalLeftHanded provides SystemUiState().isLeftHandedMode,
                     LocalHomeActions provides createDefaultHomeScreenActions()
                 ) {
                     HomeScreen(appWidgetHost = null)
@@ -72,7 +73,7 @@ class HomeScreenTest {
             AureoleLauncherTheme {
                 CompositionLocalProvider(
                     LocalHomeUiState provides uiState,
-                    LocalLeftHanded provides uiState.isLeftHandedMode,
+                    LocalLeftHanded provides SystemUiState().isLeftHandedMode,
                     LocalHomeActions provides createDefaultHomeScreenActions()
                 ) {
                     HomeScreen(appWidgetHost = null)
@@ -104,7 +105,7 @@ class HomeScreenTest {
             AureoleLauncherTheme {
                 CompositionLocalProvider(
                     LocalHomeUiState provides uiState,
-                    LocalLeftHanded provides uiState.isLeftHandedMode,
+                    LocalLeftHanded provides SystemUiState().isLeftHandedMode,
                     LocalHomeActions provides createDefaultHomeScreenActions()
                 ) {
                     HomeScreen(appWidgetHost = null)
@@ -122,7 +123,7 @@ class HomeScreenTest {
             AureoleLauncherTheme {
                 CompositionLocalProvider(
                     LocalHomeUiState provides uiState,
-                    LocalLeftHanded provides uiState.isLeftHandedMode,
+                    LocalLeftHanded provides SystemUiState().isLeftHandedMode,
                     LocalHomeActions provides createDefaultHomeScreenActions()
                 ) {
                     HomeScreen(appWidgetHost = null)
@@ -140,7 +141,7 @@ class HomeScreenTest {
             AureoleLauncherTheme {
                 CompositionLocalProvider(
                     LocalHomeUiState provides uiState,
-                    LocalLeftHanded provides uiState.isLeftHandedMode,
+                    LocalLeftHanded provides SystemUiState().isLeftHandedMode,
                     LocalHomeActions provides createDefaultHomeScreenActions()
                 ) {
                     HomeScreen(appWidgetHost = null)
@@ -164,7 +165,7 @@ class HomeScreenTest {
                 CompositionLocalProvider(
                     LocalHomeUiState provides uiState,
                     LocalHomeAreaStates provides homeAreaStatesOf(groups = groups),
-                    LocalLeftHanded provides uiState.isLeftHandedMode,
+                    LocalLeftHanded provides SystemUiState().isLeftHandedMode,
                     LocalHomeActions provides createDefaultHomeScreenActions()
                 ) {
                     HomeScreen(appWidgetHost = null)
@@ -185,7 +186,7 @@ class HomeScreenTest {
             AureoleLauncherTheme {
                 CompositionLocalProvider(
                     LocalHomeUiState provides uiState,
-                    LocalLeftHanded provides uiState.isLeftHandedMode,
+                    LocalLeftHanded provides SystemUiState().isLeftHandedMode,
                     LocalHomeActions provides actions
                 ) {
                     HomeScreen(appWidgetHost = null)

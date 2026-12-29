@@ -21,7 +21,6 @@ import com.google.android.play.core.appupdate.AppUpdateManager
 import dev.mnascimentos.aureole.HomeActionsFactory
 import dev.mnascimentos.aureole.composable.LocalHomeUiState
 import dev.mnascimentos.aureole.composable.ProvideHomeAreaStates
-import dev.mnascimentos.aureole.core.designsystem.model.LocalLeftHanded
 import dev.mnascimentos.aureole.feature.home.components.containers.folder.extensions.onWidgetIdsReleased
 import dev.mnascimentos.aureole.feature.home.components.onboarding.extensions.refreshDefaultLauncherStatus
 import dev.mnascimentos.aureole.feature.home.components.widgets.WidgetHostManager
@@ -29,9 +28,10 @@ import dev.mnascimentos.aureole.feature.home.components.widgets.extensions.cance
 import dev.mnascimentos.aureole.feature.home.components.widgets.extensions.setPendingWidgetId
 import dev.mnascimentos.aureole.feature.home.components.widgets.model.WidgetsUiState
 import dev.mnascimentos.aureole.feature.home.extensions.handleBackNavigation
-import dev.mnascimentos.aureole.feature.home.model.HomeAreas
+import dev.mnascimentos.aureole.feature.home.model.HomeAreaStates
 import dev.mnascimentos.aureole.feature.home.model.HomeScreenActions
 import dev.mnascimentos.aureole.feature.home.model.LocalHomeActions
+import dev.mnascimentos.aureole.feature.home.model.areasWith
 import dev.mnascimentos.aureole.feature.home.model.isOverlayActive
 import timber.log.Timber
 
@@ -46,20 +46,9 @@ fun MainRoute(
     val context = LocalContext.current
     val mainState = viewModel.uiState.collectAsState()
     val uiState by mainState
-    // Read here as states, not values: a change of one area does not redraw the whole home.
-    val clockState = viewModel.clockState.collectAsState()
-    val widgetsState = viewModel.widgetsState.collectAsState()
-    val groupsState = viewModel.groupsState.collectAsState()
-    val appearanceState = viewModel.appearanceState.collectAsState()
-    val isOverlayActive by remember(mainState, clockState, widgetsState, groupsState) {
-        derivedStateOf {
-            HomeAreas(
-                main = mainState.value,
-                clock = clockState.value,
-                widgets = widgetsState.value,
-                groups = groupsState.value
-            ).isOverlayActive
-        }
+    val areaStates = collectHomeAreaStates(viewModel)
+    val isOverlayActive by remember(mainState, areaStates) {
+        derivedStateOf { areaStates.areasWith(mainState.value).isOverlayActive }
     }
 
     BackHandler(enabled = isOverlayActive) {
@@ -72,7 +61,7 @@ fun MainRoute(
         appWidgetManager = appWidgetManager
     )
 
-    ReleaseWidgetIds(widgetsState = widgetsState, appWidgetHost = appWidgetHost, viewModel = viewModel)
+    ReleaseWidgetIds(widgetsState = areaStates.widgets, appWidgetHost = appWidgetHost, viewModel = viewModel)
 
     val baseActions = rememberHomeActions(
         context = context,
@@ -89,20 +78,29 @@ fun MainRoute(
 
     CompositionLocalProvider(
         LocalHomeUiState provides uiState,
-        LocalLeftHanded provides uiState.isLeftHandedMode,
         LocalHomeActions provides homeActions
     ) {
-        ProvideHomeAreaStates(
-            clock = clockState,
-            widgets = widgetsState,
-            groups = groupsState,
-            appearance = appearanceState
-        ) {
+        ProvideHomeAreaStates(areaStates) {
             MainScaffold(
                 appWidgetHost = appWidgetHost,
                 onWidgetSelected = { widgetHostManager.handleWidgetSelected(it) }
             )
         }
+    }
+}
+
+/** Every area flow of [viewModel] as a state, read here as states, not values: one area does not redraw the home. */
+@Composable
+private fun collectHomeAreaStates(viewModel: HomeViewModel): HomeAreaStates {
+    val clock = viewModel.clockState.collectAsState()
+    val widgets = viewModel.widgetsState.collectAsState()
+    val groups = viewModel.groupsState.collectAsState()
+    val appearance = viewModel.appearanceState.collectAsState()
+    val wallpaper = viewModel.wallpaperState.collectAsState()
+    val drawer = viewModel.drawerState.collectAsState()
+    val system = viewModel.systemState.collectAsState()
+    return remember(clock, widgets, groups, appearance, wallpaper, drawer, system) {
+        HomeAreaStates(clock, widgets, groups, appearance, wallpaper, drawer, system)
     }
 }
 

@@ -18,6 +18,7 @@ import dev.mnascimentos.aureole.composable.favorites.model.ShowAllAppsParams
 import dev.mnascimentos.aureole.composable.favorites.model.ShowLabelsParams
 import dev.mnascimentos.aureole.composable.homeAppearanceState
 import dev.mnascimentos.aureole.composable.homeGroupsState
+import dev.mnascimentos.aureole.composable.homeSystemState
 import dev.mnascimentos.aureole.composable.homeWidgetsState
 import dev.mnascimentos.aureole.composable.rememberFromHomeAreas
 import dev.mnascimentos.aureole.composable.sheets.ReleaseNotesBottomSheet
@@ -71,10 +72,7 @@ fun MainScaffold(
             actions = actions
         )
 
-        ReleaseNotesOverlay(
-            uiState = uiState,
-            onDismiss = actions.onDismissReleaseNotes
-        )
+        ReleaseNotesOverlay(onDismiss = actions.onDismissReleaseNotes)
 
         // Last layer: the onboarding sits above every home surface, but only blocks touches when it must.
         val hazeState = LocalHazeState.current
@@ -130,7 +128,7 @@ private fun FavoritePickerOverlay(
                 isLoading = uiState.isAppsLoading,
                 rowConfig = AppItemRowConfig(
                     isThemedAppIconsEnabled = appearance.isThemedAppIconsEnabled,
-                    isLeftHandedMode = uiState.isLeftHandedMode
+                    isLeftHandedMode = homeSystemState().isLeftHandedMode
                 ),
                 showAllApps = appsList?.let { list ->
                     ShowAllAppsParams(
@@ -160,15 +158,16 @@ private fun InAppUpdateOverlay(
     uiState: MainUiState,
     actions: HomeScreenActions
 ) {
+    val system = homeSystemState()
     val canShow = rememberFromHomeAreas(uiState) { it.canShowUpdatePrompt }
-    if (uiState.showUpdateAvailableDialog && canShow) {
+    if (system.showUpdateAvailableDialog && canShow) {
         UpdateAvailableDialog(
             onConfirmUpdate = actions.onStartInAppUpdate,
             onDismiss = actions.onDismissUpdateDialog
         )
     }
 
-    if (uiState.showUpdateDownloadedDialog && canShow) {
+    if (system.showUpdateDownloadedDialog && canShow) {
         UpdateDownloadedDialog(
             onConfirmRestart = actions.onCompleteInAppUpdate,
             onDismiss = actions.onDismissUpdateDialog
@@ -177,11 +176,8 @@ private fun InAppUpdateOverlay(
 }
 
 @Composable
-private fun ReleaseNotesOverlay(
-    uiState: MainUiState,
-    onDismiss: () -> Unit
-) {
-    if (uiState.showReleaseNotesBottomSheet) {
+private fun ReleaseNotesOverlay(onDismiss: () -> Unit) {
+    if (homeSystemState().showReleaseNotesBottomSheet) {
         ReleaseNotesBottomSheet(
             onDismissRequest = onDismiss
         )

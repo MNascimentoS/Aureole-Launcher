@@ -17,6 +17,7 @@ import dev.mnascimentos.aureole.feature.home.model.AppearanceUiState
 import dev.mnascimentos.aureole.feature.home.model.HomeScreenActions
 import dev.mnascimentos.aureole.feature.home.model.LocalHomeActions
 import dev.mnascimentos.aureole.feature.home.model.MainUiState
+import dev.mnascimentos.aureole.feature.home.model.SystemUiState
 import dev.mnascimentos.aureole.feature.home.model.homeAreaStatesOf
 import org.junit.Rule
 import org.junit.Test
@@ -188,7 +189,7 @@ class ContainerTest {
                 CompositionLocalProvider(
                     LocalHomeUiState provides uiState,
                     LocalHomeAreaStates provides homeAreaStatesOf(appearance = appearance),
-                    LocalLeftHanded provides uiState.isLeftHandedMode,
+                    LocalLeftHanded provides SystemUiState().isLeftHandedMode,
                     LocalHomeActions provides mockActions()
                 ) {
                     Container(
@@ -227,7 +228,7 @@ class ContainerTest {
             AureoleLauncherTheme {
                 CompositionLocalProvider(
                     LocalHomeUiState provides MainUiState(apps = listOf(sampleApp)),
-                    LocalLeftHanded provides (MainUiState(apps = listOf(sampleApp))).isLeftHandedMode,
+                    LocalLeftHanded provides SystemUiState().isLeftHandedMode,
                     LocalHomeActions provides mockActions()
                 ) {
                     Container(

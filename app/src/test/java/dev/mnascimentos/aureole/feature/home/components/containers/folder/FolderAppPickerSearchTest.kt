@@ -17,7 +17,9 @@ import dev.mnascimentos.aureole.core.data.model.AppInfo
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleLauncherTheme
 import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.FolderSheetActions
 import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.FolderSheetParams
+import dev.mnascimentos.aureole.feature.home.model.HomeAreas
 import dev.mnascimentos.aureole.feature.home.model.MainUiState
+import dev.mnascimentos.aureole.feature.home.model.SystemUiState
 import dev.mnascimentos.aureole.testing.closeOverlayWithBack
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -48,7 +50,7 @@ class FolderAppPickerSearchTest {
 
     private fun setPicker(selected: List<String>, onSave: (List<String>) -> Unit, isLeftHanded: Boolean = false) {
         composeTestRule.setContent {
-            ProvideHomeUiState(MainUiState(isLeftHandedMode = isLeftHanded)) {
+            ProvideHomeUiState(HomeAreas(MainUiState(), system = SystemUiState(isLeftHandedMode = isLeftHanded))) {
                 AureoleLauncherTheme {
                     FolderSheet(
                         params = FolderSheetParams(

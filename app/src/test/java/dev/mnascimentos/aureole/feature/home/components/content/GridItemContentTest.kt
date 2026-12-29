@@ -22,6 +22,7 @@ import dev.mnascimentos.aureole.feature.home.model.GridItemContentParams
 import dev.mnascimentos.aureole.feature.home.model.HomeScreenActions
 import dev.mnascimentos.aureole.feature.home.model.LocalHomeActions
 import dev.mnascimentos.aureole.feature.home.model.MainUiState
+import dev.mnascimentos.aureole.feature.home.model.SystemUiState
 import dev.mnascimentos.aureole.feature.home.model.homeAreaStatesOf
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -83,7 +84,7 @@ class GridItemContentTest {
             AureoleLauncherTheme {
                 CompositionLocalProvider(
                     LocalHomeUiState provides MainUiState(),
-                    LocalLeftHanded provides (MainUiState()).isLeftHandedMode,
+                    LocalLeftHanded provides SystemUiState().isLeftHandedMode,
                     LocalHomeActions provides createDefaultActions()
                 ) {
                     GridItemContent(params = params)
@@ -99,7 +100,7 @@ class GridItemContentTest {
             AureoleLauncherTheme {
                 CompositionLocalProvider(
                     LocalHomeUiState provides MainUiState(),
-                    LocalLeftHanded provides (MainUiState()).isLeftHandedMode,
+                    LocalLeftHanded provides SystemUiState().isLeftHandedMode,
                     LocalHomeActions provides createDefaultActions()
                 ) {
                     GridItemContent(params = params)
@@ -115,7 +116,7 @@ class GridItemContentTest {
             AureoleLauncherTheme {
                 CompositionLocalProvider(
                     LocalHomeUiState provides MainUiState(),
-                    LocalLeftHanded provides (MainUiState()).isLeftHandedMode,
+                    LocalLeftHanded provides SystemUiState().isLeftHandedMode,
                     LocalHomeActions provides createDefaultActions()
                 ) {
                     GridItemContent(params = params)
@@ -131,7 +132,7 @@ class GridItemContentTest {
             AureoleLauncherTheme {
                 CompositionLocalProvider(
                     LocalHomeUiState provides MainUiState(),
-                    LocalLeftHanded provides (MainUiState()).isLeftHandedMode,
+                    LocalLeftHanded provides SystemUiState().isLeftHandedMode,
                     LocalHomeActions provides createDefaultActions()
                 ) {
                     GridItemContent(params = params)
@@ -147,7 +148,7 @@ class GridItemContentTest {
             AureoleLauncherTheme {
                 CompositionLocalProvider(
                     LocalHomeUiState provides MainUiState(),
-                    LocalLeftHanded provides (MainUiState()).isLeftHandedMode,
+                    LocalLeftHanded provides SystemUiState().isLeftHandedMode,
                     LocalHomeActions provides createDefaultActions()
                 ) {
                     GridItemContent(params = params)
@@ -163,7 +164,7 @@ class GridItemContentTest {
             AureoleLauncherTheme {
                 CompositionLocalProvider(
                     LocalHomeUiState provides MainUiState(),
-                    LocalLeftHanded provides (MainUiState()).isLeftHandedMode,
+                    LocalLeftHanded provides SystemUiState().isLeftHandedMode,
                     LocalHomeActions provides createDefaultActions()
                 ) {
                     GridItemContent(params = params)
@@ -179,7 +180,7 @@ class GridItemContentTest {
             AureoleLauncherTheme {
                 CompositionLocalProvider(
                     LocalHomeUiState provides MainUiState(),
-                    LocalLeftHanded provides (MainUiState()).isLeftHandedMode,
+                    LocalLeftHanded provides SystemUiState().isLeftHandedMode,
                     LocalHomeActions provides createDefaultActions()
                 ) {
                     GridItemContent(params = params)
@@ -195,7 +196,7 @@ class GridItemContentTest {
             AureoleLauncherTheme {
                 CompositionLocalProvider(
                     LocalHomeUiState provides MainUiState(),
-                    LocalLeftHanded provides (MainUiState()).isLeftHandedMode,
+                    LocalLeftHanded provides SystemUiState().isLeftHandedMode,
                     LocalHomeActions provides createDefaultActions()
                 ) {
                     GridItemContent(params = params)
@@ -221,7 +222,7 @@ class GridItemContentTest {
                 CompositionLocalProvider(
                     LocalHomeUiState provides uiState,
                     LocalHomeAreaStates provides homeAreaStatesOf(groups = groups),
-                    LocalLeftHanded provides uiState.isLeftHandedMode,
+                    LocalLeftHanded provides SystemUiState().isLeftHandedMode,
                     LocalHomeActions provides actions
                 ) {
                     GridContainerContent(
@@ -254,7 +255,7 @@ class GridItemContentTest {
                 CompositionLocalProvider(
                     LocalHomeUiState provides uiState,
                     LocalHomeAreaStates provides homeAreaStatesOf(groups = groups),
-                    LocalLeftHanded provides uiState.isLeftHandedMode,
+                    LocalLeftHanded provides SystemUiState().isLeftHandedMode,
                     LocalHomeActions provides actions
                 ) {
                     GridContainerContent(

@@ -25,6 +25,7 @@ import dev.mnascimentos.aureole.feature.home.components.favorites.model.Favorite
 import dev.mnascimentos.aureole.feature.home.model.HomeScreenActions
 import dev.mnascimentos.aureole.feature.home.model.LocalHomeActions
 import dev.mnascimentos.aureole.feature.home.model.MainUiState
+import dev.mnascimentos.aureole.feature.home.model.SystemUiState
 import dev.mnascimentos.aureole.feature.home.model.createDefaultHomeScreenActions
 import dev.mnascimentos.aureole.feature.home.model.homeAreaStatesOf
 import org.junit.Assert.assertEquals
@@ -54,14 +55,15 @@ class AppsListTest {
         uiState: MainUiState,
         options: FavoritesListOptions,
         actions: HomeScreenActions = createDefaultHomeScreenActions(),
-        groups: GroupsUiState = GroupsUiState()
+        groups: GroupsUiState = GroupsUiState(),
+        system: SystemUiState = SystemUiState()
     ) {
         composeTestRule.setContent {
             AureoleLauncherTheme {
                 CompositionLocalProvider(
                     LocalHomeUiState provides uiState,
-                    LocalHomeAreaStates provides homeAreaStatesOf(groups = groups),
-                    LocalLeftHanded provides uiState.isLeftHandedMode,
+                    LocalHomeAreaStates provides homeAreaStatesOf(groups = groups, system = system),
+                    LocalLeftHanded provides system.isLeftHandedMode,
                     LocalHomeActions provides actions
                 ) {
                     AppsList(
@@ -180,9 +182,10 @@ class AppsListTest {
     }
 
     private fun renderLeftHanded(isInsideScrollView: Boolean) {
-        val uiState = MainUiState(apps = listOf(favoriteApp), isLeftHandedMode = true)
+        val uiState = MainUiState(apps = listOf(favoriteApp))
         val groups = GroupsUiState(favoriteAppPackages = listOf(favoriteApp.packageName))
-        render(uiState, FavoritesListOptions(isInsideScrollView = isInsideScrollView), groups = groups)
+        val system = SystemUiState(isLeftHandedMode = true)
+        render(uiState, FavoritesListOptions(isInsideScrollView = isInsideScrollView), groups = groups, system = system)
     }
 
     private fun assertIconAfterLabel() {

@@ -31,7 +31,8 @@ import dev.mnascimentos.aureole.core.designsystem.components.AureoleTextFormatPa
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleDS
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleLauncherTheme
 import dev.mnascimentos.aureole.core.designsystem.utils.AureolePreview
-import dev.mnascimentos.aureole.feature.home.model.MainUiState
+import dev.mnascimentos.aureole.feature.home.model.HomeAreas
+import dev.mnascimentos.aureole.feature.home.model.SystemUiState
 import dev.mnascimentos.aureole.feature.settings.components.LicenseDetailBottomSheet
 import dev.mnascimentos.aureole.feature.settings.model.OpenSourceEntries
 import dev.mnascimentos.aureole.feature.settings.model.OssEntry
@@ -98,7 +99,7 @@ fun SettingsLicensesScreen(
         }
 
         selected?.let { entry ->
-            ProvideHomeUiState(MainUiState(isLeftHandedMode = uiState.isLeftHandedMode)) {
+            ProvideHomeUiState(HomeAreas(system = SystemUiState(isLeftHandedMode = uiState.isLeftHandedMode))) {
                 LicenseDetailBottomSheet(entry = entry, onDismiss = { selected = null })
             }
         }

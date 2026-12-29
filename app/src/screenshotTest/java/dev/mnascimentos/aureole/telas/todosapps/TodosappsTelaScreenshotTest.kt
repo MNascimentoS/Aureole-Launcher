@@ -22,6 +22,7 @@ import dev.mnascimentos.aureole.core.designsystem.theme.AureoleDimens
 import dev.mnascimentos.aureole.core.designsystem.utils.AureoleLandscapePreview
 import dev.mnascimentos.aureole.core.designsystem.utils.AureolePreview
 import dev.mnascimentos.aureole.feature.home.components.appsdrawer.AppsListDrawer
+import dev.mnascimentos.aureole.feature.home.components.appsdrawer.model.DrawerUiState
 import dev.mnascimentos.aureole.feature.home.components.overlays.HomeOverlaysContent
 import dev.mnascimentos.aureole.feature.home.components.scrubber.model.letterCenterY
 import dev.mnascimentos.aureole.feature.home.components.scrubber.model.scrubberBoundsFor
@@ -52,8 +53,8 @@ private val DRAWER_APPS = listOf(
 private val NoGlass = HomeFixtureAreas(appearance = SampleAppearance)
 
 @Composable
-private fun DrawerCase(uiState: MainUiState, dimens: AureoleDimens? = null) =
-    HomeCase(uiState, dimens, areas = NoGlass) {
+private fun DrawerCase(uiState: MainUiState, drawer: DrawerUiState, dimens: AureoleDimens? = null) =
+    HomeCase(uiState, dimens, areas = NoGlass.copy(drawer = drawer)) {
         AppsListDrawer(listState = rememberLazyListState())
     }
 
@@ -65,15 +66,14 @@ private fun DrawerHeldOnLetter(letter: Char) {
     }
     val alphabet = APP_LABELS.map { it.first() }
     val letterIndex = alphabet.indexOf(letter)
-    val uiState = MainUiState(
-        apps = apps,
+    val uiState = MainUiState(apps = apps, isLoading = false)
+    val drawer = DrawerUiState(
         filteredApps = apps,
         alphabet = alphabet,
         letterIndexMap = alphabet.withIndex().associate { (index, char) -> char to index },
-        isAllAppsDrawerOpen = true,
-        isLoading = false
+        isAllAppsDrawerOpen = true
     )
-    HomeCase(uiState, areas = NoGlass) {
+    HomeCase(uiState, areas = NoGlass.copy(drawer = drawer)) {
         BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
             val heightPx = constraints.maxHeight.toFloat()
             val bounds = scrubberBoundsFor(heightPx, LocalDensity.current)
@@ -103,12 +103,8 @@ private fun DrawerHeldOnLetter(letter: Char) {
 @AureoleLandscapePreview
 @Composable
 private fun PadraoScreenshotTest() = DrawerCase(
-    MainUiState(
-        apps = DRAWER_APPS,
-        filteredApps = DRAWER_APPS,
-        alphabet = listOf('C', 'G', 'S'),
-        isLoading = false
-    )
+    MainUiState(apps = DRAWER_APPS, isLoading = false),
+    DrawerUiState(filteredApps = DRAWER_APPS, alphabet = listOf('C', 'G', 'S'))
 )
 
 /**
@@ -122,12 +118,8 @@ private fun PadraoScreenshotTest() = DrawerCase(
 @AureolePreview
 @Composable
 private fun CantosRetosScreenshotTest() = DrawerCase(
-    MainUiState(
-        apps = DRAWER_APPS,
-        filteredApps = DRAWER_APPS,
-        alphabet = listOf('C', 'G', 'S'),
-        isLoading = false
-    ),
+    MainUiState(apps = DRAWER_APPS, isLoading = false),
+    DrawerUiState(filteredApps = DRAWER_APPS, alphabet = listOf('C', 'G', 'S')),
     AureoleDimens.forCornerRadius(STRAIGHT_RADIUS_DP)
 )
 
@@ -140,13 +132,12 @@ private fun CantosRetosScreenshotTest() = DrawerCase(
 @AureolePreview
 @Composable
 private fun BuscaScreenshotTest() = DrawerCase(
-    MainUiState(
-        apps = DRAWER_APPS.take(1),
+    MainUiState(apps = DRAWER_APPS.take(1), isLoading = false),
+    DrawerUiState(
         filteredApps = DRAWER_APPS.take(1),
         searchQuery = "Cam",
         appliedSearchQuery = "Cam",
-        alphabet = listOf('C'),
-        isLoading = false
+        alphabet = listOf('C')
     )
 )
 
@@ -171,15 +162,15 @@ private fun AlfabetoScreenshotTest() = DrawerHeldOnLetter(letter = 'P')
 @AureolePreview
 @Composable
 private fun GavetaPuxadaScreenshotTest() = HomeScreenCase(
-    uiState = MainUiState(
-        apps = DRAWER_APPS,
-        filteredApps = DRAWER_APPS,
-        alphabet = listOf('C', 'G', 'S'),
-        isLoading = false,
-        isSwipeUpAllAppsEnabled = true
-    ),
+    uiState = MainUiState(apps = DRAWER_APPS, isLoading = false),
     drawerDrag = DrawerDragState(isAnimated = false, initialProgress = PULLED_PROGRESS),
-    areas = NoGlass
+    areas = NoGlass.copy(
+        drawer = DrawerUiState(
+            filteredApps = DRAWER_APPS,
+            alphabet = listOf('C', 'G', 'S'),
+            isSwipeUpAllAppsEnabled = true
+        )
+    )
 )
 
 private const val PULLED_PROGRESS = 0.5f

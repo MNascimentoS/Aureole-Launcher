@@ -6,6 +6,7 @@ import dev.mnascimentos.aureole.core.data.model.AppFolder
 import dev.mnascimentos.aureole.core.data.model.AppInfo
 import dev.mnascimentos.aureole.core.data.model.LauncherItemState
 import dev.mnascimentos.aureole.core.data.model.OnboardingStage
+import dev.mnascimentos.aureole.feature.home.components.appsdrawer.model.DrawerUiState
 import dev.mnascimentos.aureole.feature.home.components.onboarding.model.OnboardingUiState
 import dev.mnascimentos.aureole.feature.home.components.widgets.model.WidgetsUiState
 import dev.mnascimentos.aureole.feature.home.components.widgets.model.getWidgetIdsForStack
@@ -50,14 +51,14 @@ class MainUiStateOverlayTest {
             "folder app sheet" to groupsChange {
                 it.copy(activeFolderAppBottomSheet = FolderAppBottomSheetState(app, folder))
             },
-            "release notes" to mainChange { it.copy(showReleaseNotesBottomSheet = true) },
+            "release notes" to systemChange { it.copy(showReleaseNotesBottomSheet = true) },
             "customize" to mainChange { it.copy(showCustomizeBottomSheet = true) },
             "edit clock" to clockChange { it.copy(showEditClockBottomSheet = true) },
             "quick button settings" to mainChange { it.copy(showQuickButtonSettingsBottomSheet = true) },
             "quick button appearance" to mainChange { it.copy(showQuickButtonAppearanceBottomSheet = true) },
             "shortcut selection" to mainChange { it.copy(showShortcutSelectionBottomSheet = true) },
-            "all apps drawer" to mainChange { it.copy(isAllAppsDrawerOpen = true) },
-            "search query" to mainChange { it.copy(searchQuery = "ma") },
+            "all apps drawer" to drawerChange { it.copy(isAllAppsDrawerOpen = true) },
+            "search query" to drawerChange { it.copy(searchQuery = "ma") },
             "opened folder" to groupsChange { it.copy(activeFolder = folder) },
             "create folder" to groupsChange { it.copy(isCreateFolderDialogVisible = true) },
             "add app to folder" to groupsChange { it.copy(isAddAppToFolderDialogVisible = true) },
@@ -74,7 +75,7 @@ class MainUiStateOverlayTest {
         val leaving = MainUiState(showCustomizeBottomSheet = true, isCustomizeLeaving = true)
 
         assertFalse(leaving.withAreas().isOverlayActive)
-        assertTrue(leaving.copy(isAllAppsDrawerOpen = true).withAreas().isOverlayActive)
+        assertTrue(HomeAreas(leaving, drawer = DrawerUiState(isAllAppsDrawerOpen = true)).isOverlayActive)
     }
 
     @Test

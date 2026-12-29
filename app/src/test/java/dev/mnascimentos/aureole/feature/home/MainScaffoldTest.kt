@@ -10,10 +10,13 @@ import dev.mnascimentos.aureole.core.designsystem.theme.AureoleLauncherTheme
 import dev.mnascimentos.aureole.feature.home.components.containers.model.GroupsUiState
 import dev.mnascimentos.aureole.feature.home.components.widgets.model.WidgetsUiState
 import dev.mnascimentos.aureole.feature.home.model.HomeAreaStates
+import dev.mnascimentos.aureole.feature.home.model.HomeAreas
 import dev.mnascimentos.aureole.feature.home.model.LocalHomeActions
 import dev.mnascimentos.aureole.feature.home.model.MainUiState
+import dev.mnascimentos.aureole.feature.home.model.SystemUiState
 import dev.mnascimentos.aureole.feature.home.model.createDefaultHomeScreenActions
 import dev.mnascimentos.aureole.feature.home.model.homeAreaStatesOf
+import dev.mnascimentos.aureole.feature.home.model.toAreaStates
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -33,7 +36,7 @@ class MainScaffoldTest {
             AureoleLauncherTheme {
                 CompositionLocalProvider(
                     LocalHomeUiState provides uiState,
-                    LocalLeftHanded provides uiState.isLeftHandedMode,
+                    LocalLeftHanded provides SystemUiState().isLeftHandedMode,
                     LocalHomeActions provides createDefaultHomeScreenActions()
                 ) {
                     MainScaffold(
@@ -74,7 +77,7 @@ class MainScaffoldTest {
                 CompositionLocalProvider(
                     LocalHomeUiState provides uiState,
                     LocalHomeAreaStates provides homeAreaStatesOf(groups = groups),
-                    LocalLeftHanded provides uiState.isLeftHandedMode,
+                    LocalLeftHanded provides SystemUiState().isLeftHandedMode,
                     LocalHomeActions provides createDefaultHomeScreenActions()
                 ) {
                     MainScaffold(
@@ -88,13 +91,15 @@ class MainScaffoldTest {
 
     @Test
     fun `when showUpdateAvailableDialog is true, should render update available overlay`() {
-        val uiState = MainUiState(showUpdateAvailableDialog = true)
+        val uiState = MainUiState()
+        val uiStateAreas = HomeAreas(uiState, system = SystemUiState(showUpdateAvailableDialog = true))
 
         composeTestRule.setContent {
             AureoleLauncherTheme {
                 CompositionLocalProvider(
                     LocalHomeUiState provides uiState,
-                    LocalLeftHanded provides uiState.isLeftHandedMode,
+                    LocalHomeAreaStates provides uiStateAreas.toAreaStates(),
+                    LocalLeftHanded provides uiStateAreas.system.isLeftHandedMode,
                     LocalHomeActions provides createDefaultHomeScreenActions()
                 ) {
                     MainScaffold(
@@ -108,13 +113,15 @@ class MainScaffoldTest {
 
     @Test
     fun `when showUpdateDownloadedDialog is true, should render update downloaded overlay`() {
-        val uiState = MainUiState(showUpdateDownloadedDialog = true)
+        val uiState = MainUiState()
+        val uiStateAreas = HomeAreas(uiState, system = SystemUiState(showUpdateDownloadedDialog = true))
 
         composeTestRule.setContent {
             AureoleLauncherTheme {
                 CompositionLocalProvider(
                     LocalHomeUiState provides uiState,
-                    LocalLeftHanded provides uiState.isLeftHandedMode,
+                    LocalHomeAreaStates provides uiStateAreas.toAreaStates(),
+                    LocalLeftHanded provides uiStateAreas.system.isLeftHandedMode,
                     LocalHomeActions provides createDefaultHomeScreenActions()
                 ) {
                     MainScaffold(
@@ -128,13 +135,15 @@ class MainScaffoldTest {
 
     @Test
     fun `when showReleaseNotesBottomSheet is true, should render release notes overlay`() {
-        val uiState = MainUiState(showReleaseNotesBottomSheet = true)
+        val uiState = MainUiState()
+        val uiStateAreas = HomeAreas(uiState, system = SystemUiState(showReleaseNotesBottomSheet = true))
 
         composeTestRule.setContent {
             AureoleLauncherTheme {
                 CompositionLocalProvider(
                     LocalHomeUiState provides uiState,
-                    LocalLeftHanded provides uiState.isLeftHandedMode,
+                    LocalHomeAreaStates provides uiStateAreas.toAreaStates(),
+                    LocalLeftHanded provides uiStateAreas.system.isLeftHandedMode,
                     LocalHomeActions provides createDefaultHomeScreenActions()
                 ) {
                     MainScaffold(

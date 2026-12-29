@@ -4,6 +4,7 @@ import dev.mnascimentos.aureole.core.data.model.LauncherItemState
 import dev.mnascimentos.aureole.core.data.model.LauncherItemType
 import dev.mnascimentos.aureole.core.data.model.OnboardingStage
 import dev.mnascimentos.aureole.core.data.model.OnboardingTask
+import dev.mnascimentos.aureole.feature.home.components.appsdrawer.model.DrawerUiState
 import dev.mnascimentos.aureole.feature.home.components.clock.model.ClockUiState
 import dev.mnascimentos.aureole.feature.home.components.onboarding.extensions.OnboardingReducer
 import dev.mnascimentos.aureole.feature.home.components.onboarding.extensions.isAreaTaskEditorOpen
@@ -53,10 +54,8 @@ class CrossAreaHelpersParityTest {
 
     private fun home(flag: AreaFlag, isDrawerOpen: Boolean, isBlocked: Boolean): HomeAreas = flag.apply(
         HomeAreas(
-            MainUiState(
-                isAllAppsDrawerOpen = isDrawerOpen,
-                onboarding = if (isBlocked) blocking else OnboardingUiState()
-            )
+            MainUiState(onboarding = if (isBlocked) blocking else OnboardingUiState()),
+            drawer = DrawerUiState(isAllAppsDrawerOpen = isDrawerOpen)
         )
     )
 

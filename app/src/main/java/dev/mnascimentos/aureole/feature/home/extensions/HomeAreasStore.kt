@@ -1,11 +1,14 @@
 package dev.mnascimentos.aureole.feature.home.extensions
 
+import dev.mnascimentos.aureole.feature.home.components.appsdrawer.model.DrawerUiState
 import dev.mnascimentos.aureole.feature.home.components.clock.model.ClockUiState
 import dev.mnascimentos.aureole.feature.home.components.containers.model.GroupsUiState
 import dev.mnascimentos.aureole.feature.home.components.widgets.model.WidgetsUiState
 import dev.mnascimentos.aureole.feature.home.model.AppearanceUiState
 import dev.mnascimentos.aureole.feature.home.model.HomeAreas
 import dev.mnascimentos.aureole.feature.home.model.MainUiState
+import dev.mnascimentos.aureole.feature.home.model.SystemUiState
+import dev.mnascimentos.aureole.feature.home.model.WallpaperUiState
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -25,16 +28,31 @@ class HomeAreasStore(
     private val widgets = MutableStateFlow(WidgetsUiState())
     private val groups = MutableStateFlow(GroupsUiState())
     private val appearance = MutableStateFlow(AppearanceUiState())
+    private val wallpaper = MutableStateFlow(WallpaperUiState())
+    private val drawer = MutableStateFlow(DrawerUiState())
+    private val system = MutableStateFlow(SystemUiState())
 
     val mainState: StateFlow<MainUiState> = main.asStateFlow()
     val clockState: StateFlow<ClockUiState> = clock.asStateFlow()
     val widgetsState: StateFlow<WidgetsUiState> = widgets.asStateFlow()
     val groupsState: StateFlow<GroupsUiState> = groups.asStateFlow()
     val appearanceState: StateFlow<AppearanceUiState> = appearance.asStateFlow()
+    val wallpaperState: StateFlow<WallpaperUiState> = wallpaper.asStateFlow()
+    val drawerState: StateFlow<DrawerUiState> = drawer.asStateFlow()
+    val systemState: StateFlow<SystemUiState> = system.asStateFlow()
 
     /** Every area as it is now. */
     val value: HomeAreas
-        get() = HomeAreas(main.value, clock.value, widgets.value, groups.value, appearance.value)
+        get() = HomeAreas(
+            main = main.value,
+            clock = clock.value,
+            widgets = widgets.value,
+            groups = groups.value,
+            appearance = appearance.value,
+            wallpaper = wallpaper.value,
+            drawer = drawer.value,
+            system = system.value
+        )
 
     /** Applies [transform] to all the areas at once, through [reduceMain]; returns the areas before it. */
     fun update(transform: (HomeAreas) -> HomeAreas): HomeAreas = synchronized(lock) {
@@ -60,5 +78,8 @@ class HomeAreasStore(
         widgets.value = next.widgets
         groups.value = next.groups
         appearance.value = next.appearance
+        wallpaper.value = next.wallpaper
+        drawer.value = next.drawer
+        system.value = next.system
     }
 }

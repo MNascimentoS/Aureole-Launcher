@@ -3,92 +3,72 @@ package dev.mnascimentos.aureole.composable
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.ReadOnlyComposable
-import androidx.compose.runtime.State
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.staticCompositionLocalOf
 import dev.mnascimentos.aureole.core.designsystem.model.LocalLeftHanded
-import dev.mnascimentos.aureole.feature.home.components.clock.model.ClockUiState
-import dev.mnascimentos.aureole.feature.home.components.containers.model.GroupsUiState
 import dev.mnascimentos.aureole.feature.home.components.onboarding.extensions.showsSheetLogo
-import dev.mnascimentos.aureole.feature.home.components.widgets.model.WidgetsUiState
-import dev.mnascimentos.aureole.feature.home.model.AppearanceUiState
 import dev.mnascimentos.aureole.feature.home.model.HomeAreaStates
 import dev.mnascimentos.aureole.feature.home.model.HomeAreas
 import dev.mnascimentos.aureole.feature.home.model.MainUiState
+import dev.mnascimentos.aureole.feature.home.model.areasWith
 
 val LocalHomeUiState = staticCompositionLocalOf { MainUiState() }
 
 /** The area states of the home; the holder never changes, the views read the area they need from it. */
 val LocalHomeAreaStates = staticCompositionLocalOf { HomeAreaStates() }
 
-/** Provides [uiState] with the default areas and the hand mode that the design system and `composable/` read. */
+/** Provides [uiState] with the default areas, right-handed. */
 @Composable
 fun ProvideHomeUiState(uiState: MainUiState, content: @Composable () -> Unit) {
     ProvideHomeUiState(HomeAreas(main = uiState), content)
 }
 
 /**
- * Provides every area of [areas]: the main state with its hand mode, and the clock, widgets, groups and appearance
- * areas, each one as a state of its own.
+ * Provides every area of [areas], each one as a state of its own, and the hand mode of its system area that the
+ * design system and `composable/` read.
  */
 @Composable
 fun ProvideHomeUiState(areas: HomeAreas, content: @Composable () -> Unit) {
-    ProvideHomeAreaStates(
-        clock = rememberUpdatedState(areas.clock),
-        widgets = rememberUpdatedState(areas.widgets),
-        groups = rememberUpdatedState(areas.groups),
-        appearance = rememberUpdatedState(areas.appearance)
-    ) {
+    ProvideHomeAreaStates(rememberHomeAreaStates(areas)) {
         ProvideHomeMainState(areas.main, content)
     }
 }
 
-/** Provides another main state, [uiState], with its hand mode; the areas stay the ones of the home. */
+/** Provides another main state, [uiState]; the areas and the hand mode stay the ones of the home. */
 @Composable
 fun ProvideHomeMainState(uiState: MainUiState, content: @Composable () -> Unit) {
+    CompositionLocalProvider(LocalHomeUiState provides uiState, content = content)
+}
+
+/**
+ * Hands the area [states] down without reading them, so a change of one area redraws only the views that read it.
+ * Only the hand mode is read here, from the system area, for the design system and `composable/`.
+ */
+@Composable
+fun ProvideHomeAreaStates(states: HomeAreaStates, content: @Composable () -> Unit) {
     CompositionLocalProvider(
-        LocalHomeUiState provides uiState,
-        LocalLeftHanded provides uiState.isLeftHandedMode,
+        LocalHomeAreaStates provides states,
+        LocalLeftHanded provides states.system.value.isLeftHandedMode,
         content = content
     )
 }
 
-/** Hands the area states down without reading them, so a change of one area redraws only the views that read it. */
+/** Every area of [areas] (but the main state) as a state that follows it, in a holder that stays the same. */
 @Composable
-fun ProvideHomeAreaStates(
-    clock: State<ClockUiState>,
-    widgets: State<WidgetsUiState>,
-    groups: State<GroupsUiState>,
-    appearance: State<AppearanceUiState>,
-    content: @Composable () -> Unit
-) {
-    val states = remember(clock, widgets, groups, appearance) {
-        HomeAreaStates(clock = clock, widgets = widgets, groups = groups, appearance = appearance)
+fun rememberHomeAreaStates(areas: HomeAreas): HomeAreaStates {
+    val clock = rememberUpdatedState(areas.clock)
+    val widgets = rememberUpdatedState(areas.widgets)
+    val groups = rememberUpdatedState(areas.groups)
+    val appearance = rememberUpdatedState(areas.appearance)
+    val wallpaper = rememberUpdatedState(areas.wallpaper)
+    val drawer = rememberUpdatedState(areas.drawer)
+    val system = rememberUpdatedState(areas.system)
+    return remember(clock, widgets, groups, appearance, wallpaper, drawer, system) {
+        HomeAreaStates(clock, widgets, groups, appearance, wallpaper, drawer, system)
     }
-    CompositionLocalProvider(LocalHomeAreaStates provides states, content = content)
 }
-
-/** The clock area of the home; reading it redraws the caller when the clock changes. */
-@Composable
-@ReadOnlyComposable
-fun homeClockState(): ClockUiState = LocalHomeAreaStates.current.clock.value
-
-/** The widget area of the home; reading it redraws the caller when the widgets change. */
-@Composable
-@ReadOnlyComposable
-fun homeWidgetsState(): WidgetsUiState = LocalHomeAreaStates.current.widgets.value
-
-/** The groups area of the home; reading it redraws the caller when the groups, favorites or folders change. */
-@Composable
-@ReadOnlyComposable
-fun homeGroupsState(): GroupsUiState = LocalHomeAreaStates.current.groups.value
-
-/** The appearance area of the home; reading it redraws the caller when the appearance changes. */
-@Composable
-@ReadOnlyComposable
-fun homeAppearanceState(): AppearanceUiState = LocalHomeAreaStates.current.appearance.value
 
 /**
  * [read] of every area of the home, with [main] as the main state: the caller redraws only when the result
@@ -100,17 +80,7 @@ fun <T> rememberFromHomeAreas(main: MainUiState, read: (HomeAreas) -> T): T {
     val currentMain = rememberUpdatedState(main)
     val currentRead = rememberUpdatedState(read)
     val derived = remember(states) {
-        derivedStateOf {
-            currentRead.value(
-                HomeAreas(
-                    main = currentMain.value,
-                    clock = states.clock.value,
-                    widgets = states.widgets.value,
-                    groups = states.groups.value,
-                    appearance = states.appearance.value
-                )
-            )
-        }
+        derivedStateOf { currentRead.value(states.areasWith(currentMain.value)) }
     }
     return derived.value
 }

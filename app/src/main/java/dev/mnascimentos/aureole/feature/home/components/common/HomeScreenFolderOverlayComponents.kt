@@ -28,6 +28,7 @@ import dev.mnascimentos.aureole.composable.ProvideHomeMainState
 import dev.mnascimentos.aureole.composable.ProvideHomeUiState
 import dev.mnascimentos.aureole.composable.homeAppearanceState
 import dev.mnascimentos.aureole.composable.homeGroupsState
+import dev.mnascimentos.aureole.composable.homeSystemState
 import dev.mnascimentos.aureole.composable.homeWidgetsState
 import dev.mnascimentos.aureole.core.data.model.AppFolder
 import dev.mnascimentos.aureole.core.data.model.LauncherItemState
@@ -187,7 +188,7 @@ internal fun CreateFolderOverlay(
             params = FolderSheetParams(
                 allApps = uiState.apps,
                 widgetRow = widgetRow,
-                isLeftHanded = uiState.isLeftHandedMode
+                isLeftHanded = homeSystemState().isLeftHandedMode
             ),
             actions = FolderSheetActions(
                 onDismiss = { actions.onFolderIntent(FolderViewIntent.CloseFolder) },
@@ -258,7 +259,7 @@ private fun OpenedFolderOverlayContent(
         val popupPadding = with(OpenedFolderOverlayUtils) {
             Modifier.popupPadding(
                 isGridFolderEnabled = isGridFolderEnabled,
-                isLeftHandedMode = uiState.isLeftHandedMode,
+                isLeftHandedMode = homeSystemState().isLeftHandedMode,
                 hasWidgets = folderToDisplay.widgetIds.isNotEmpty()
             )
         }
@@ -266,7 +267,7 @@ private fun OpenedFolderOverlayContent(
         OpenedFolderPlacementLayout(
             anchorTopPx = anchorTopPx,
             isGridFolder = isGridFolderEnabled,
-            isLeftHanded = uiState.isLeftHandedMode
+            isLeftHanded = homeSystemState().isLeftHandedMode
         ) {
             OpenedFolderPopup(
                 config = OpenedFolderPopupConfig(
@@ -356,7 +357,7 @@ internal fun EditFolderOverlay(
                     folder = folder,
                     initialTab = initialTab,
                     widgetRow = widgetRow,
-                    isLeftHanded = uiState.isLeftHandedMode,
+                    isLeftHanded = homeSystemState().isLeftHandedMode,
                     // "Edit folder items" opens with the tray of the folder's apps open, to reorder or take out.
                     isTrayInitiallyOpen = initialTab == FolderSheetTab.APPS
                 ),

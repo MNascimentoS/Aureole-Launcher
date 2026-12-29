@@ -22,6 +22,7 @@ import androidx.compose.runtime.withFrameMillis
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import dev.mnascimentos.aureole.composable.homeAppearanceState
+import dev.mnascimentos.aureole.composable.homeSystemState
 import dev.mnascimentos.aureole.core.designsystem.components.AureoleOverlayBackdrop
 import dev.mnascimentos.aureole.core.designsystem.model.LocalLeftHanded
 import dev.mnascimentos.aureole.core.designsystem.model.rememberAureoleEditOverlayState
@@ -45,7 +46,6 @@ import dev.mnascimentos.aureole.feature.home.components.overlays.model.hubGlassF
 import dev.mnascimentos.aureole.feature.home.model.AppearanceUiState
 import dev.mnascimentos.aureole.feature.home.model.HomeHoldRing
 import dev.mnascimentos.aureole.feature.home.model.HomeScreenActions
-import dev.mnascimentos.aureole.feature.home.model.MainUiState
 import dev.mnascimentos.aureole.feature.settings.model.AreaSheetFrame
 import dev.mnascimentos.aureole.feature.settings.model.SettingsArea
 import kotlinx.coroutines.delay
@@ -68,7 +68,6 @@ private const val BACKDROP_FADE_MS = 300
  */
 @Composable
 fun CustomizeBottomSheet(
-    uiState: MainUiState,
     actions: HomeScreenActions,
     onDismissRequest: () -> Unit,
     modifier: Modifier = Modifier,
@@ -92,11 +91,10 @@ fun CustomizeBottomSheet(
     ShareHome(actions = actions, isReceded = isVisible, isCovered = isUp)
     val isFlooding = rememberCustomizeFlood(ring = motion?.ring, isVisible = isVisible)
 
-    CompositionLocalProvider(LocalLeftHanded provides uiState.isLeftHandedMode) {
+    CompositionLocalProvider(LocalLeftHanded provides homeSystemState().isLeftHandedMode) {
         Box(modifier = modifier.fillMaxSize()) {
             CustomizeBackdrop(isUp, isFlooding, motion?.ring)
             CustomizeOverlay(
-                uiState = uiState,
                 actions = actions,
                 params = CustomizeOverlayParams(
                     isVisible = isVisible && page != CustomizePage.ADD_WIDGETS,
@@ -272,7 +270,6 @@ private fun CustomizeBottomSheetPreview() {
     )
     AureoleLauncherTheme {
         CustomizeBottomSheet(
-            uiState = MainUiState(),
             actions = actions,
             onDismissRequest = {}
         )

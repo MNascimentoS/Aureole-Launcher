@@ -14,7 +14,7 @@ fun checkAppUpdate(
     viewModel: HomeViewModel,
     onAppUpdateInfoRetrieved: (AppUpdateInfo) -> Unit,
 ) {
-    if (!viewModel.uiState.value.isInAppUpdateEnabled) return
+    if (!viewModel.systemState.value.isInAppUpdateEnabled) return
     // Asked on a later resume, so it never competes with the first-run welcome.
     if (viewModel.uiState.value.onboarding.isBlocking) return
 

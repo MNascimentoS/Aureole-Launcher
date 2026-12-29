@@ -14,14 +14,17 @@ import dev.mnascimentos.aureole.core.data.repository.GridRepository
 import dev.mnascimentos.aureole.core.data.repository.SettingsRepository
 import dev.mnascimentos.aureole.core.data.repository.WidgetRepository
 import dev.mnascimentos.aureole.feature.home.HomeViewModel
+import dev.mnascimentos.aureole.feature.home.components.appsdrawer.model.DrawerUiState
 import dev.mnascimentos.aureole.feature.home.components.onboarding.model.OnboardingUiState
 import dev.mnascimentos.aureole.feature.home.model.HomeAreas
 import dev.mnascimentos.aureole.feature.home.model.HomeRepositories
 import dev.mnascimentos.aureole.feature.home.model.MainUiState
 import dev.mnascimentos.aureole.feature.home.model.WidgetStackBottomSheetState
+import dev.mnascimentos.aureole.feature.home.model.drawerChange
 import dev.mnascimentos.aureole.feature.home.model.groupsChange
 import dev.mnascimentos.aureole.feature.home.model.isOverlayActive
 import dev.mnascimentos.aureole.feature.home.model.mainChange
+import dev.mnascimentos.aureole.feature.home.model.systemChange
 import dev.mnascimentos.aureole.feature.home.model.widgetsChange
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -83,8 +86,8 @@ class MainActivityNavExtTest {
     @Test
     fun `when back is pressed, should close only the topmost overlay`() {
         val cases = listOf(
-            BackCase("release notes", mainChange { it.copy(showReleaseNotesBottomSheet = true) }) {
-                !it.main.showReleaseNotesBottomSheet
+            BackCase("release notes", systemChange { it.copy(showReleaseNotesBottomSheet = true) }) {
+                !it.system.showReleaseNotesBottomSheet
             },
             BackCase("widget picker", widgetsChange { it.copy(showWidgetPicker = true) }) {
                 !it.widgets.showWidgetPicker
@@ -107,10 +110,10 @@ class MainActivityNavExtTest {
             BackCase("rename folder", groupsChange { it.copy(isRenameFolderDialogVisible = true) }) {
                 !it.groups.isRenameFolderDialogVisible
             },
-            BackCase("all apps drawer", mainChange { it.copy(isAllAppsDrawerOpen = true) }) {
-                !it.main.isAllAppsDrawerOpen
+            BackCase("all apps drawer", drawerChange { it.copy(isAllAppsDrawerOpen = true) }) {
+                !it.drawer.isAllAppsDrawerOpen
             },
-            BackCase("search", mainChange { it.copy(searchQuery = "mail") }) { it.main.searchQuery.isEmpty() },
+            BackCase("search", drawerChange { it.copy(searchQuery = "mail") }) { it.drawer.searchQuery.isEmpty() },
             BackCase(
                 "widget stack sheet",
                 widgetsChange {
@@ -143,12 +146,13 @@ class MainActivityNavExtTest {
 
     @Test
     fun `when release notes and the drawer are both open, should close release notes first`() {
-        viewModel.updateUiState { it.copy(showReleaseNotesBottomSheet = true, isAllAppsDrawerOpen = true) }
+        viewModel.updateSystemState { it.copy(showReleaseNotesBottomSheet = true) }
+        viewModel.updateDrawerState { it.copy(isAllAppsDrawerOpen = true) }
 
         handleBackNavigation(viewModel.areas, viewModel)
 
-        assertEquals(false, viewModel.uiState.value.showReleaseNotesBottomSheet)
-        assertEquals(true, viewModel.uiState.value.isAllAppsDrawerOpen)
+        assertEquals(false, viewModel.systemState.value.showReleaseNotesBottomSheet)
+        assertEquals(true, viewModel.drawerState.value.isAllAppsDrawerOpen)
     }
 
     @Test
@@ -184,12 +188,15 @@ class MainActivityNavExtTest {
 
     @Test
     fun `when the onboarding does not handle back, should fall through to the home`() {
-        viewModel.updateUiState {
-            MainUiState(isAllAppsDrawerOpen = true, onboarding = OnboardingUiState(stage = OnboardingStage.GESTURES))
+        viewModel.updateAreas {
+            HomeAreas(
+                MainUiState(onboarding = OnboardingUiState(stage = OnboardingStage.GESTURES)),
+                drawer = DrawerUiState(isAllAppsDrawerOpen = true)
+            )
         }
 
         handleBackNavigation(viewModel.areas, viewModel)
 
-        assertFalse(viewModel.uiState.value.isAllAppsDrawerOpen)
+        assertFalse(viewModel.drawerState.value.isAllAppsDrawerOpen)
     }
 }

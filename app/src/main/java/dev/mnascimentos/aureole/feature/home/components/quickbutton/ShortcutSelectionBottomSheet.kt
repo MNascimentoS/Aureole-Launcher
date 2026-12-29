@@ -16,6 +16,7 @@ import androidx.compose.ui.res.stringResource
 import dev.chrisbanes.haze.HazeState
 import dev.mnascimentos.aureole.R
 import dev.mnascimentos.aureole.composable.homeAppearanceState
+import dev.mnascimentos.aureole.composable.homeSystemState
 import dev.mnascimentos.aureole.composable.search.AureoleSearchField
 import dev.mnascimentos.aureole.core.data.model.AppInfo
 import dev.mnascimentos.aureole.core.data.model.QuickButtonModel
@@ -182,7 +183,7 @@ private fun ShortcutSelectionOverlay(
         shortcutGestureLabelRes(params.editingType),
         shortcutLabel(params.currentAction, params.uiState.apps) { it.localizedName(resources) }
     )
-    CompositionLocalProvider(LocalLeftHanded provides params.uiState.isLeftHandedMode) {
+    CompositionLocalProvider(LocalLeftHanded provides homeSystemState().isLeftHandedMode) {
         AureoleEditOverlay(
             onDismissRequest = callbacks.onDismiss,
             modifier = modifier,
@@ -192,7 +193,7 @@ private fun ShortcutSelectionOverlay(
                     hazeState = if (appearance.isHazeEnabled) hazeState else null,
                     isVisible = params.isVisible,
                     animated = true,
-                    isLeftHanded = params.uiState.isLeftHandedMode,
+                    isLeftHanded = homeSystemState().isLeftHandedMode,
                     onSettingsClick = callbacks.onSettingsClick,
                     // Part of the quick button editor: no logo on the title line.
                     showHeaderAction = false

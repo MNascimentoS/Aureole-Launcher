@@ -3,7 +3,9 @@ package dev.mnascimentos.aureole.feature.home.components.appsdrawer.extensions
 import androidx.lifecycle.viewModelScope
 import dev.mnascimentos.aureole.core.data.model.AppInfo
 import dev.mnascimentos.aureole.feature.home.HomeViewModel
+import dev.mnascimentos.aureole.feature.home.components.appsdrawer.model.DrawerUiState
 import dev.mnascimentos.aureole.feature.home.components.containers.model.GroupsUiState
+import dev.mnascimentos.aureole.feature.home.extensions.updateDrawerState
 import dev.mnascimentos.aureole.feature.home.model.MainUiState
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -16,7 +18,7 @@ import java.text.Normalizer
 private const val SEARCH_DEBOUNCE_MS = 100L
 
 fun HomeViewModel.onSearchQueryChanged(query: String) {
-    updateUiState { it.copy(searchQuery = query) }
+    updateDrawerState { it.copy(searchQuery = query) }
     searchJob?.cancel()
     searchJob = viewModelScope.launch {
         delay(SEARCH_DEBOUNCE_MS)
@@ -76,7 +78,7 @@ internal fun searchResultFor(allApps: List<AppInfo>, query: String): AppsSearchR
 
 internal fun HomeViewModel.applySearchFilter(query: String) {
     val result = searchResultFor(uiState.value.apps, query)
-    updateUiState {
+    updateDrawerState {
         it.copy(
             appliedSearchQuery = result.appliedQuery,
             filteredApps = result.filteredApps,
@@ -111,7 +113,13 @@ private fun filterAppsByQuery(allApps: List<AppInfo>, query: String): List<AppIn
 }
 
 fun HomeViewModel.updateAppsState(apps: List<AppInfo>) {
-    updateAreas { it.copy(main = it.main.withAppsList(apps), groups = it.groups.withFavoriteAppsOf(apps)) }
+    updateAreas {
+        it.copy(
+            main = it.main.withAppsList(apps),
+            drawer = it.drawer.withSearchOf(apps),
+            groups = it.groups.withFavoriteAppsOf(apps)
+        )
+    }
 }
 
 /** [this] groups area with the favorites taken from the new list of [apps], in the order they were favorited. */
@@ -120,20 +128,22 @@ internal fun GroupsUiState.withFavoriteAppsOf(apps: List<AppInfo>): GroupsUiStat
         .sortedBy { favoriteAppPackages.indexOf(it.packageName) }
 )
 
+/** [this] state with a new list of [apps] (a sync, a new icon, an app installed or updated). */
+internal fun MainUiState.withAppsList(apps: List<AppInfo>): MainUiState =
+    copy(apps = apps, isLoading = apps.isEmpty() && isLoading)
+
 /**
- * [this] state with a new list of [apps] (a sync, a new icon, an app installed or updated): the list keeps the
- * search typed in it ([MainUiState.searchQuery]). Showing every app again here dropped the results under a query
- * that was still in the field, so the person had to search again.
+ * [this] drawer with the results of a new list of [apps]: the list keeps the search typed in it
+ * ([DrawerUiState.searchQuery]). Showing every app again here dropped the results under a query that was still in
+ * the field, so the person had to search again.
  */
-internal fun MainUiState.withAppsList(apps: List<AppInfo>): MainUiState {
+internal fun DrawerUiState.withSearchOf(apps: List<AppInfo>): DrawerUiState {
     val search = searchResultFor(apps, searchQuery)
     return copy(
-        apps = apps,
         filteredApps = search.filteredApps,
         appliedSearchQuery = search.appliedQuery,
         alphabet = search.alphabet,
-        letterIndexMap = search.letterIndexMap,
-        isLoading = apps.isEmpty() && isLoading,
+        letterIndexMap = search.letterIndexMap
     )
 }
 
