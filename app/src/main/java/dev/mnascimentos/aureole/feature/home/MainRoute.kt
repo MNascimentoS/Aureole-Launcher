@@ -19,8 +19,9 @@ import androidx.compose.ui.platform.LocalContext
 import com.google.android.play.core.appupdate.AppUpdateInfo
 import com.google.android.play.core.appupdate.AppUpdateManager
 import dev.mnascimentos.aureole.HomeActionsFactory
+import dev.mnascimentos.aureole.composable.LocalHomeAreaStates
 import dev.mnascimentos.aureole.composable.LocalHomeUiState
-import dev.mnascimentos.aureole.composable.ProvideHomeAreaStates
+import dev.mnascimentos.aureole.composable.ProvideHomeHandMode
 import dev.mnascimentos.aureole.feature.home.components.containers.folder.extensions.onWidgetIdsReleased
 import dev.mnascimentos.aureole.feature.home.components.onboarding.extensions.refreshDefaultLauncherStatus
 import dev.mnascimentos.aureole.feature.home.components.widgets.WidgetHostManager
@@ -46,7 +47,17 @@ fun MainRoute(
     val context = LocalContext.current
     val mainState = viewModel.uiState.collectAsState()
     val uiState by mainState
-    val areaStates = collectHomeAreaStates(viewModel)
+    // Read as states, not values: one area does not redraw the home.
+    val clock = viewModel.clockState.collectAsState()
+    val widgets = viewModel.widgetsState.collectAsState()
+    val groups = viewModel.groupsState.collectAsState()
+    val appearance = viewModel.appearanceState.collectAsState()
+    val wallpaper = viewModel.wallpaperState.collectAsState()
+    val drawer = viewModel.drawerState.collectAsState()
+    val system = viewModel.systemState.collectAsState()
+    val areaStates = remember(clock, widgets, groups, appearance, wallpaper, drawer, system) {
+        HomeAreaStates(clock, widgets, groups, appearance, wallpaper, drawer, system)
+    }
     val isOverlayActive by remember(mainState, areaStates) {
         derivedStateOf { areaStates.areasWith(mainState.value).isOverlayActive }
     }
@@ -61,7 +72,11 @@ fun MainRoute(
         appWidgetManager = appWidgetManager
     )
 
-    ReleaseWidgetIds(widgetsState = areaStates.widgets, appWidgetHost = appWidgetHost, viewModel = viewModel)
+    ReleaseWidgetIds(
+        widgetsState = areaStates.widgets,
+        appWidgetHost = appWidgetHost,
+        onReleased = viewModel::onWidgetIdsReleased
+    )
 
     val baseActions = rememberHomeActions(
         context = context,
@@ -78,9 +93,10 @@ fun MainRoute(
 
     CompositionLocalProvider(
         LocalHomeUiState provides uiState,
+        LocalHomeAreaStates provides areaStates,
         LocalHomeActions provides homeActions
     ) {
-        ProvideHomeAreaStates(areaStates) {
+        ProvideHomeHandMode {
             MainScaffold(
                 appWidgetHost = appWidgetHost,
                 onWidgetSelected = { widgetHostManager.handleWidgetSelected(it) }
@@ -89,33 +105,18 @@ fun MainRoute(
     }
 }
 
-/** Every area flow of [viewModel] as a state, read here as states, not values: one area does not redraw the home. */
-@Composable
-private fun collectHomeAreaStates(viewModel: HomeViewModel): HomeAreaStates {
-    val clock = viewModel.clockState.collectAsState()
-    val widgets = viewModel.widgetsState.collectAsState()
-    val groups = viewModel.groupsState.collectAsState()
-    val appearance = viewModel.appearanceState.collectAsState()
-    val wallpaper = viewModel.wallpaperState.collectAsState()
-    val drawer = viewModel.drawerState.collectAsState()
-    val system = viewModel.systemState.collectAsState()
-    return remember(clock, widgets, groups, appearance, wallpaper, drawer, system) {
-        HomeAreaStates(clock, widgets, groups, appearance, wallpaper, drawer, system)
-    }
-}
-
 /** Folders let go of widgets in the view model; the host, which lives here, deletes their ids. */
 @Composable
 private fun ReleaseWidgetIds(
     widgetsState: State<WidgetsUiState>,
     appWidgetHost: AppWidgetHost,
-    viewModel: HomeViewModel
+    onReleased: (List<Int>) -> Unit
 ) {
     val ids = widgetsState.value.widgetIdsToRelease
     LaunchedEffect(ids) {
         if (ids.isEmpty()) return@LaunchedEffect
         ids.forEach { appWidgetHost.deleteAppWidgetId(it) }
-        viewModel.onWidgetIdsReleased(ids)
+        onReleased(ids)
     }
 }
 

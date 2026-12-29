@@ -48,11 +48,16 @@ fun ProvideHomeMainState(uiState: MainUiState, content: @Composable () -> Unit) 
  */
 @Composable
 fun ProvideHomeAreaStates(states: HomeAreaStates, content: @Composable () -> Unit) {
-    CompositionLocalProvider(
-        LocalHomeAreaStates provides states,
-        LocalLeftHanded provides states.system.value.isLeftHandedMode,
-        content = content
-    )
+    CompositionLocalProvider(LocalHomeAreaStates provides states) {
+        ProvideHomeHandMode(content)
+    }
+}
+
+/** Provides the hand mode of the system area of [LocalHomeAreaStates] to the design system and `composable/`. */
+@Composable
+fun ProvideHomeHandMode(content: @Composable () -> Unit) {
+    val system = LocalHomeAreaStates.current.system
+    CompositionLocalProvider(LocalLeftHanded provides system.value.isLeftHandedMode, content = content)
 }
 
 /** Every area of [areas] (but the main state) as a state that follows it, in a holder that stays the same. */

@@ -2,6 +2,7 @@ package dev.mnascimentos.aureole.feature.home
 
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import dev.mnascimentos.aureole.composable.LocalHomeAreaStates
 import dev.mnascimentos.aureole.composable.LocalHomeUiState
@@ -55,7 +56,7 @@ class MainScaffoldTest {
         composeTestRule.setContent {
             AureoleLauncherTheme {
                 CompositionLocalProvider(
-                    LocalHomeAreaStates provides HomeAreaStates(widgets = mutableStateOf(widgets)),
+                    LocalHomeAreaStates provides HomeAreaStates(widgets = remember { mutableStateOf(widgets) }),
                     LocalHomeActions provides createDefaultHomeScreenActions()
                 ) {
                     MainScaffold(
