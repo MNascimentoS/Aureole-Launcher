@@ -6,3 +6,13 @@ package dev.mnascimentos.aureole.composable.dialogs.model
  */
 fun FolderFormDraft.isChangedFrom(initial: FolderFormDraft, placeholder: String): Boolean =
     toDetails(placeholder) != initial.toDetails(placeholder) || appPackageNames != initial.appPackageNames
+
+/** A folder being created is made on closing only when it holds something: an app or a widget. */
+fun FolderFormDraft.holdsSomething(): Boolean = appPackageNames.isNotEmpty() || widgetIds.isNotEmpty()
+
+/**
+ * What closing the folder sheet does: a saved folder ([isEditing]) saves when something changed; a new one is
+ * created when it holds an app or a widget, and otherwise the draft is just dropped.
+ */
+fun FolderFormDraft.savesOnClose(initial: FolderFormDraft, placeholder: String, isEditing: Boolean): Boolean =
+    if (isEditing) isChangedFrom(initial, placeholder) else holdsSomething()

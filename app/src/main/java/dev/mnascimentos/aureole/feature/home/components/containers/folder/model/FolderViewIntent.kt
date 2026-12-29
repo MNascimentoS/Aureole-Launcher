@@ -5,7 +5,10 @@ import dev.mnascimentos.aureole.core.data.model.FolderDetails
 sealed interface FolderViewIntent {
     data class OpenCreateFolderDialog(val panelId: String? = null) : FolderViewIntent
 
-    /** "Create" of the folder sheet: the folder with its name and look, [apps] in order and [widgetIds] picked. */
+    /**
+     * The folder sheet of a new folder closed holding something: the folder with its name and look, [apps] in order
+     * and [widgetIds] picked.
+     */
     data class SubmitFolderName(
         val details: FolderDetails,
         val apps: List<String> = emptyList(),

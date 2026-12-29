@@ -37,10 +37,13 @@ class GroupSheetNav(initialTab: GroupTab = GroupTab.ITEMS) {
         page = GroupSheetPage.Tabs
     }
 
-    /** Opens [target]; a new folder starts with the group's look and opening ([isGroupGridFolder]). */
+    /**
+     * Opens [target]; a new folder looks closed as the group's do ([isGroupGridFolder]) and, like every new folder,
+     * opens Expanded.
+     */
     fun open(target: GroupSheetPage, isGroupGridFolder: Boolean = true) {
         if (target == GroupSheetPage.NewFolder) {
-            startFolder(initialFolderDraft(null, isGroupGridFolder).copy(displayAsGrid = isGroupGridFolder))
+            startFolder(initialFolderDraft(null).copy(displayAsGrid = isGroupGridFolder))
         }
         page = target
     }

@@ -54,7 +54,6 @@
         <item quantity="many">%1$d widgets</item>
         <item quantity="other">%1$d widgets</item>
     </plurals>
-    <string name="home_folder_picker_widget_add">Adicionar</string>
     <string name="home_folder_picker_widget_remove">Tirar %1$s da pasta</string>
 
     <!-- Quick Buttons -->
@@ -617,13 +616,9 @@
     <string name="home_folder_type_icon">Ícone</string>
     <string name="home_folder_type_letter">Letra</string>
     <string name="home_folder_type_emoji">Emoji</string>
-    <string name="home_folder_all_icons">Todos os ícones</string>
-    <plurals name="home_folder_all_icons_count">
-        <item quantity="one">%1$d ícone em %2$s categorias</item>
-        <item quantity="many">%1$d ícones em %2$s categorias</item>
-        <item quantity="other">%1$d ícones em %2$s categorias</item>
-    </plurals>
-    <string name="home_folder_all_icons_back">Voltar para a pasta</string>
+    <string name="home_folder_icon">Ícone da pasta</string>
+    <string name="home_folder_icon_subtitle">%1$s · %2$s</string>
+    <string name="home_folder_icon_suggested">Sugeridos para “%1$s”</string>
     <string name="home_folder_letter_note">A primeira letra do nome, na fonte do tema. Muda junto com o nome.</string>
     <string name="home_folder_emoji_more">Outro emoji</string>
     <string name="home_folder_emoji_hint">Digite um emoji</string>

@@ -2,11 +2,11 @@ package dev.mnascimentos.aureole.feature.home.components.containers.folder.model
 
 import androidx.annotation.StringRes
 import dev.mnascimentos.aureole.R
+import dev.mnascimentos.aureole.composable.dialogs.model.FolderFormDraft
 import dev.mnascimentos.aureole.composable.dialogs.model.FolderFormMode
 import dev.mnascimentos.aureole.core.data.model.AppFolder
 import dev.mnascimentos.aureole.core.data.model.AppInfo
 import dev.mnascimentos.aureole.core.data.model.FolderDetails
-import dev.mnascimentos.aureole.feature.home.model.MainUiState
 
 /** The two tabs of the folder sheet: what is in the folder (widgets and apps) and how it looks. */
 enum class FolderSheetTab(@param:StringRes val labelRes: Int) {
@@ -21,8 +21,9 @@ enum class FolderSheetTab(@param:StringRes val labelRes: Int) {
 const val NEW_FOLDER_DRAFT_ID = "new_folder_draft"
 
 /**
- * What the folder sheet opens with. [folder] null creates a folder ("Create" at the foot); a folder edits it
- * (closing saves). [widgetRow] is the "Add widget" row of the Apps tab; null hides it (a folder outside a group).
+ * What the folder sheet opens with. [folder] null creates a folder (made on closing when it holds an app or a
+ * widget); a folder edits it (closing saves). [widgetRow] is the "Add widget" row of the Apps tab; null hides it
+ * (a folder outside a group).
  */
 data class FolderSheetParams(
     val allApps: List<AppInfo>,
@@ -35,14 +36,13 @@ data class FolderSheetParams(
     /** The tray of the chosen apps starts open ("Edit folder items"); otherwise it starts as the pill. */
     val isTrayInitiallyOpen: Boolean = false,
     /** The Apps tab opens with this search done (screenshots); empty when the sheet opens. */
-    val initialSearch: String = "",
-    /** A new folder opens as its group asks; expanded when the group says nothing. */
-    val newFolderOpensExpanded: Boolean = true
+    val initialSearch: String = ""
 )
 
 /**
- * What the folder sheet does. [onSave] gets the name and look and the apps, in order: on "Create" for a new folder,
- * on closing with changes for a saved one. [onDelete] adds "Delete folder" at the end of the Look tab (editing only).
+ * What the folder sheet does. [onSave] gets the name and look and the apps, in order, on closing: for a new folder
+ * when it holds an app or a widget, for a saved one when something changed. [onDelete] adds "Delete folder" at the
+ * end of the Look tab (editing only).
  */
 data class FolderSheetActions(
     val onDismiss: () -> Unit,
@@ -57,6 +57,6 @@ data class FolderSheetActions(
 fun folderSheetTabFor(isEditingLook: Boolean, isEditingItems: Boolean): FolderSheetTab =
     if (isEditingLook && !isEditingItems) FolderSheetTab.LOOK else FolderSheetTab.APPS
 
-/** How a folder made now opens: as its group asks for grid folders, expanded outside a group or for an unknown one. */
-fun MainUiState.newFolderOpensExpanded(): Boolean =
-    targetPanelIdForFolder?.let { containers[it]?.isGridFolderEnabled } ?: true
+/** The draft with what the sheet holds now: the apps marked, in order, and the widgets of [widgetRow]. */
+fun FolderFormDraft.holding(apps: List<String>, widgetRow: FolderWidgetRowParams?): FolderFormDraft =
+    copy(appPackageNames = apps, widgetIds = widgetRow?.widgets?.map { it.widgetId }.orEmpty())

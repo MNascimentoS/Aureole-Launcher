@@ -51,7 +51,6 @@ import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.
 import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.OpenedFolderPopupConfig
 import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.canHoldWidgets
 import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.folderSheetTabFor
-import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.newFolderOpensExpanded
 import dev.mnascimentos.aureole.feature.home.components.quickbutton.HomeScreenQuickButtonOverlays
 import dev.mnascimentos.aureole.feature.home.components.widgets.EditWidgetGroupScreen
 import dev.mnascimentos.aureole.feature.home.components.widgets.model.EditWidgetGroupActions
@@ -154,8 +153,9 @@ private fun WidgetStackOverlay(
 }
 
 /**
- * The folder sheet creating a folder: "Create" saves it with its name, look, apps and the widgets picked meanwhile
- * (only in a group, where a folder can have widgets); closing without it lets those widgets go.
+ * The folder sheet creating a folder: closing it makes the folder with its name, look, apps and the widgets picked
+ * meanwhile (only in a group, where a folder can have widgets) when it holds an app or a widget; an empty draft is
+ * dropped.
  */
 @Composable
 internal fun CreateFolderOverlay(
@@ -180,8 +180,7 @@ internal fun CreateFolderOverlay(
             params = FolderSheetParams(
                 allApps = uiState.apps,
                 widgetRow = widgetRow,
-                isLeftHanded = uiState.isLeftHandedMode,
-                newFolderOpensExpanded = uiState.newFolderOpensExpanded()
+                isLeftHanded = uiState.isLeftHandedMode
             ),
             actions = FolderSheetActions(
                 onDismiss = { actions.onFolderIntent(FolderViewIntent.CloseFolder) },

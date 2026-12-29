@@ -1,5 +1,9 @@
 package dev.mnascimentos.aureole.feature.home.components.containers.folder
 
+import androidx.compose.animation.core.TweenSpec
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -14,6 +18,7 @@ import androidx.compose.foundation.layout.isImeVisible
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
@@ -24,6 +29,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -37,6 +43,7 @@ import dev.mnascimentos.aureole.composable.reorder.ReorderableRow
 import dev.mnascimentos.aureole.composable.reorder.model.ReorderableActions
 import dev.mnascimentos.aureole.composable.reorder.model.ReorderableParams
 import dev.mnascimentos.aureole.composable.search.AureoleSearchPill
+import dev.mnascimentos.aureole.composable.sheets.sheetPageTween
 import dev.mnascimentos.aureole.core.data.model.AppInfo
 import dev.mnascimentos.aureole.core.designsystem.components.AureoleText
 import dev.mnascimentos.aureole.core.designsystem.components.AureoleTextFormatParams
@@ -47,6 +54,9 @@ import dev.mnascimentos.aureole.core.designsystem.utils.AureolePreview
 import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.FolderAppPickerFooterActions
 import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.FolderAppPickerFooterParams
 import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.FolderPickerMetrics
+import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.TRAY_FADE_IN_DELAY_MS
+import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.TRAY_FADE_IN_MS
+import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.TRAY_FADE_OUT_MS
 
 /**
  * Footer of the folder picker, glued by the overlay to the keyboard. From top to bottom: the pill of the chosen apps
@@ -85,8 +95,10 @@ internal fun FolderAppPickerFooter(
 
 /**
  * The apps of the folder as a pill ("3 in the folder · Reorder"); a tap opens the tray, a card where holding one and
- * dragging it sideways reorders, ✕ takes it out and "Done" closes it. The order reads left to right in both hand
- * modes, since it is the order the folder shows them in. Empty, the tray is just the hint about marking several apps.
+ * dragging it sideways reorders, ✕ takes it out and "Done" closes it. The card grows from the pill: the base stays
+ * put, the background goes from 40 to 120 dp (so the A-Z strip above rises with it), the pill fades out and the card
+ * fades in; "Done" does the reverse. The order reads left to right in both hand modes, since it is the order the
+ * folder shows them in. Empty, the tray is just the hint about marking several apps.
  */
 @Composable
 private fun FolderAppPickerTray(
@@ -103,12 +115,57 @@ private fun FolderAppPickerTray(
             modifier = modifier.padding(vertical = AureoleDS.dimens.small),
             format = AureoleTextFormatParams(style = AureoleDS.typography.bodySmall)
         )
-    } else if (isOpen) {
-        FolderAppPickerTrayCard(apps = apps, actions = actions, onDone = { isOpen = false }, modifier = modifier)
-    } else {
-        FolderAppPickerPill(apps = apps, onClick = { isOpen = true }, modifier = modifier)
+        return
+    }
+    val height by animateDpAsState(
+        targetValue = if (isOpen) FolderPickerMetrics.TrayCardHeight else FolderPickerMetrics.PillHeight,
+        animationSpec = sheetPageTween(),
+        label = "trayHeight"
+    )
+    val pillAlpha by animateFloatAsState(
+        targetValue = if (isOpen) 0f else 1f,
+        animationSpec = trayFade(isArriving = !isOpen),
+        label = "pillAlpha"
+    )
+    val cardAlpha by animateFloatAsState(
+        targetValue = if (isOpen) 1f else 0f,
+        animationSpec = trayFade(isArriving = isOpen),
+        label = "cardAlpha"
+    )
+    Box(
+        modifier = modifier
+            .fillMaxWidth()
+            .height(height)
+            .clip(RoundedCornerShape(AureoleDS.dimens.radiusMediumLarge))
+            .background(AureoleDS.colors.surfaceVariant)
+    ) {
+        if (cardAlpha > 0f) {
+            FolderAppPickerTrayCard(
+                apps = apps,
+                actions = actions,
+                onDone = { isOpen = false },
+                modifier = Modifier
+                    .align(Alignment.BottomStart)
+                    .wrapContentHeight(align = Alignment.Bottom, unbounded = true)
+                    .height(FolderPickerMetrics.TrayCardHeight)
+                    .graphicsLayer { alpha = cardAlpha }
+            )
+        }
+        if (pillAlpha > 0f) {
+            FolderAppPickerPill(
+                apps = apps,
+                onClick = { isOpen = true },
+                modifier = Modifier
+                    .align(Alignment.BottomStart)
+                    .graphicsLayer { alpha = pillAlpha }
+            )
+        }
     }
 }
+
+/** The fade of a layer of the tray: arriving, after a short wait; leaving, at once and quicker. */
+private fun trayFade(isArriving: Boolean): TweenSpec<Float> =
+    if (isArriving) tween(TRAY_FADE_IN_MS, delayMillis = TRAY_FADE_IN_DELAY_MS) else tween(TRAY_FADE_OUT_MS)
 
 /** The open tray: "In the folder" with the count, how to reorder, "Done", and the reorderable apps. */
 @Composable
@@ -122,8 +179,6 @@ private fun FolderAppPickerTrayCard(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(dimens.radiusMediumLarge))
-            .background(AureoleDS.colors.surfaceVariant)
             .padding(horizontal = dimens.small, vertical = dimens.xSmall),
         verticalArrangement = Arrangement.spacedBy(dimens.xxSmall)
     ) {
@@ -204,7 +259,6 @@ private fun FolderAppPickerPill(
             .fillMaxWidth()
             .height(FolderPickerMetrics.PillHeight)
             .clip(RoundedCornerShape(FolderPickerMetrics.PillHeight / 2))
-            .background(AureoleDS.colors.surfaceVariant)
             .clickable(role = Role.Button, onClick = onClick)
             .padding(horizontal = dimens.small),
         verticalAlignment = Alignment.CenterVertically,

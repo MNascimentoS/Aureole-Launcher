@@ -68,7 +68,7 @@ private fun HomeViewModel.openFolder(intent: FolderViewIntent.OpenFolder) {
 
 private fun HomeViewModel.closeFolder() {
     updateUiState {
-        // A folder sheet closed without "Create" lets the widgets picked for it go.
+        // A new folder's sheet closed empty lets the widgets picked for it go (a created one already took them).
         it.discardingNewFolderWidgets().copy(
             openedFolderId = null,
             activeFolder = null,

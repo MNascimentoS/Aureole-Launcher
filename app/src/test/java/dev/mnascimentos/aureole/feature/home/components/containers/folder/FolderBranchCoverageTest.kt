@@ -37,6 +37,8 @@ import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.
 import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.FolderSheetActions
 import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.FolderSheetParams
 import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.FolderSheetTab
+import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.FolderWidgetRowParams
+import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.FolderWidgetThumb
 import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.GridFolderPopupParams
 import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.OpenedFolderPopupConfig
 import dev.mnascimentos.aureole.feature.home.model.LocalHomeActions
@@ -230,45 +232,49 @@ class FolderBranchCoverageTest {
     // --- 3. FolderFormDialog & Create/Edit FolderDialog Branches ---
 
     @Test
-    fun `when FolderFormDialog receives empty input and submit, should default name to New Folder`() {
-        var savedName = ""
+    fun `when a new folder is closed empty, should drop it without saving`() {
+        var saved = false
+        var dismissed = false
 
         composeTestRule.setContent {
             AureoleLauncherTheme {
                 FolderSheet(
                     params = FolderSheetParams(allApps = emptyList(), initialTab = FolderSheetTab.LOOK),
-                    actions = FolderSheetActions(
-                        onDismiss = {},
-                        onSave = { details, _ -> savedName = details.name }
-                    )
-                )
-            }
-        }
-
-        // Create without typing anything
-        composeTestRule.onNodeWithText("Create").performSemanticsAction(SemanticsActions.OnClick)
-        assertEquals("New folder", savedName)
-    }
-
-    @Test
-    fun `when CreateFolderDialog does not open the app picker, should label the button Create`() {
-        var nameSubmitted = ""
-
-        composeTestRule.setContent {
-            AureoleLauncherTheme {
-                FolderSheet(
-                    params = FolderSheetParams(allApps = emptyList(), initialTab = FolderSheetTab.LOOK),
-                    actions = FolderSheetActions(
-                        onDismiss = {},
-                        onSave = { details, _ -> nameSubmitted = details.name }
-                    )
+                    actions = FolderSheetActions(onDismiss = { dismissed = true }, onSave = { _, _ -> saved = true })
                 )
             }
         }
 
         composeTestRule.onNode(hasSetTextAction()).performTextInput("Shortcuts")
-        composeTestRule.onNodeWithText("Create").performSemanticsAction(SemanticsActions.OnClick)
-        assertEquals("Shortcuts", nameSubmitted)
+        composeTestRule.closeOverlayWithBack()
+
+        assertEquals(false, saved)
+        assertTrue(dismissed)
+    }
+
+    @Test
+    fun `when a new folder only has a widget, closing creates it with the placeholder name`() {
+        var savedName = ""
+
+        composeTestRule.setContent {
+            AureoleLauncherTheme {
+                FolderSheet(
+                    params = FolderSheetParams(
+                        allApps = emptyList(),
+                        initialTab = FolderSheetTab.LOOK,
+                        widgetRow = FolderWidgetRowParams(
+                            widgets = listOf(FolderWidgetThumb(widgetId = 7, label = "Clock")),
+                            onAdd = {},
+                            onRemove = {}
+                        )
+                    ),
+                    actions = FolderSheetActions(onDismiss = {}, onSave = { details, _ -> savedName = details.name })
+                )
+            }
+        }
+
+        composeTestRule.closeOverlayWithBack()
+        assertEquals("New folder", savedName)
     }
 
     private val iconTile = SemanticsMatcher.keyIsDefined(SemanticsProperties.Selected) and
@@ -283,7 +289,7 @@ class FolderBranchCoverageTest {
                 FolderSheet(
                     params = FolderSheetParams(
                         allApps = emptyList(),
-                        folder = AppFolder(id = "f1", name = "Tools", icon = "settings"),
+                        folder = AppFolder(id = "f1", name = "Tools", icon = "settings", opensExpanded = false),
                         initialTab = FolderSheetTab.LOOK
                     ),
                     actions = FolderSheetActions(
@@ -295,10 +301,13 @@ class FolderBranchCoverageTest {
             }
         }
 
-        // "settings" is among the suggestions for "Tools", which start with "build". On a small test window a touch
-        // lands on the scrim and closes the overlay, so the tile is pressed through its semantics.
+        // "settings" is among the suggestions for "Tools", which start with "build" and open the page of icons. On a
+        // small test window a touch lands on the scrim and closes the overlay, so the tile is pressed through its
+        // semantics. Back first leaves the page of icons, then closes the sheet.
+        composeTestRule.onNodeWithText("Folder icon").performSemanticsAction(SemanticsActions.OnClick)
         composeTestRule.onAllNodes(iconTile)[0].performSemanticsAction(SemanticsActions.OnClick)
 
+        composeTestRule.closeOverlayWithBack()
         composeTestRule.closeOverlayWithBack()
         assertEquals("build", selectedIconResult)
     }
@@ -570,7 +579,7 @@ class FolderBranchCoverageTest {
     }
 
     @Test
-    fun `when opening All icons from the form, should pick from the catalog grid`() {
+    fun `when opening Folder icon from the form, should pick from the catalog grid`() {
         var selectedIconResult: String? = null
 
         composeTestRule.setContent {
@@ -578,7 +587,7 @@ class FolderBranchCoverageTest {
                 FolderSheet(
                     params = FolderSheetParams(
                         allApps = emptyList(),
-                        folder = AppFolder(id = "f1", name = "Work", icon = "work"),
+                        folder = AppFolder(id = "f1", name = "Work", icon = "work", opensExpanded = false),
                         initialTab = FolderSheetTab.LOOK
                     ),
                     actions = FolderSheetActions(
@@ -589,10 +598,10 @@ class FolderBranchCoverageTest {
             }
         }
 
-        composeTestRule.onNodeWithText("All icons").performSemanticsAction(SemanticsActions.OnClick)
-        // The grid opens on Work, the category of the saved icon: its first tile is "work" itself, the second the
-        // next icon of the category.
+        composeTestRule.onNodeWithText("Folder icon").performSemanticsAction(SemanticsActions.OnClick)
+        // The grid opens on the icons suggested for "Work": the first is "work" itself, the second "business_center".
         composeTestRule.onAllNodes(iconTile)[1].performSemanticsAction(SemanticsActions.OnClick)
+        composeTestRule.closeOverlayWithBack()
         composeTestRule.closeOverlayWithBack()
 
         assertEquals("business_center", selectedIconResult)

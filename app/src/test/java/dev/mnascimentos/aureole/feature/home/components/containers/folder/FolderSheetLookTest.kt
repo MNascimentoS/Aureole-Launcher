@@ -6,6 +6,7 @@ import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.SemanticsNodeInteraction
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasSetTextAction
@@ -22,13 +23,14 @@ import dev.mnascimentos.aureole.core.data.model.AppFolder
 import dev.mnascimentos.aureole.core.data.model.AppInfo
 import dev.mnascimentos.aureole.core.data.model.FolderDetails
 import dev.mnascimentos.aureole.core.data.model.FolderIconType
-import dev.mnascimentos.aureole.core.designsystem.icons.AureoleIconCatalog
 import dev.mnascimentos.aureole.core.designsystem.palette.ThemeColorRef
 import dev.mnascimentos.aureole.core.designsystem.palette.ThemeColorRole
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleLauncherTheme
 import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.FolderSheetActions
 import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.FolderSheetParams
 import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.FolderSheetTab
+import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.FolderWidgetRowParams
+import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.FolderWidgetThumb
 import dev.mnascimentos.aureole.testing.closeOverlayWithBack
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -52,16 +54,25 @@ private fun emojiTile(emoji: String) = hasText(emoji) and SemanticsMatcher.keyIs
 /** Pressed through the semantics: on the small test window a touch can land on the scrim and close the sheet. */
 private fun SemanticsNodeInteraction.tap() = performSemanticsAction(SemanticsActions.OnClick)
 
-/** The Look tab of the folder sheet: what the folder shows, its color, "Create" and "Delete folder". */
+/** The Look tab of the folder sheet: how it opens, "Folder icon" and its page, the color and "Delete folder". */
 @RunWith(RobolectricTestRunner::class)
 class FolderSheetLookTest {
 
     @get:Rule
     val composeTestRule = createComposeRule()
 
+    private val camera = AppInfo(
+        label = "Camera",
+        packageName = "com.camera",
+        componentName = ComponentName("com.camera", "Main"),
+        icon = ColorDrawable()
+    )
+
     private fun setForm(
         folder: AppFolder? = null,
         onDelete: (() -> Unit)? = null,
+        widgetRow: FolderWidgetRowParams? = null,
+        onDismiss: () -> Unit = {},
         onSave: (FolderDetails) -> Unit = {}
     ) {
         composeTestRule.setContent {
@@ -70,10 +81,11 @@ class FolderSheetLookTest {
                     params = FolderSheetParams(
                         allApps = emptyList(),
                         folder = folder,
-                        initialTab = FolderSheetTab.LOOK
+                        initialTab = FolderSheetTab.LOOK,
+                        widgetRow = widgetRow
                     ),
                     actions = FolderSheetActions(
-                        onDismiss = {},
+                        onDismiss = onDismiss,
                         onSave = { details, _ -> onSave(details) },
                         onDelete = onDelete
                     )
@@ -82,84 +94,182 @@ class FolderSheetLookTest {
         }
     }
 
+    /** A saved folder that opens as the small list, so Look shows the "Folder icon" line. */
+    private fun popupFolder(name: String = "Bank", icon: String? = "account_balance") =
+        AppFolder(id = "1", name = name, icon = icon, opensExpanded = false)
+
+    /** Leaves the page of icons, then closes the sheet. */
+    private fun closeFromIconPage() {
+        composeTestRule.closeOverlayWithBack()
+        composeTestRule.closeOverlayWithBack()
+    }
+
     @Test
-    fun `a new folder shows the empty name pill and the suggestions without a label`() {
+    fun `a new folder opens on How the folder opens, Expanded, without the icon line or a Create button`() {
         setForm()
 
         composeTestRule.onNodeWithText("New folder").assertIsDisplayed()
         composeTestRule.onNodeWithText("Name it").assertIsDisplayed()
+        composeTestRule.onNodeWithText("How the folder opens").assertExists()
+        composeTestRule.onNodeWithText("Expanded").assertIsSelected()
+        composeTestRule.onNodeWithText("Folder icon").assertDoesNotExist()
+        composeTestRule.onNodeWithText("Folder color").assertExists()
         composeTestRule.onNodeWithText("SUGGESTED").assertDoesNotExist()
-
-        composeTestRule.onNode(hasSetTextAction()).performTextInput("Banco")
-
-        composeTestRule.onNodeWithText("SUGGESTED FOR “BANCO”").assertDoesNotExist()
-        composeTestRule.onNodeWithText("All icons").assertExists()
-    }
-
-    @Test
-    fun `creating with a blank name saves the placeholder and the first suggestion`() {
-        var saved: FolderDetails? = null
-        setForm(onSave = { saved = it })
-
-        composeTestRule.onNodeWithText("Create").tap()
-
-        assertEquals(FolderDetails(name = "New folder", icon = "folder", opensExpanded = true), saved)
-    }
-
-    @Test
-    fun `creating a named folder saves the icon suggested for the name`() {
-        var saved: FolderDetails? = null
-        setForm(onSave = { saved = it })
-
-        composeTestRule.onNode(hasSetTextAction()).performTextInput("Bank")
-        composeTestRule.onNodeWithText("Create").tap()
-
-        assertEquals(FolderDetails(name = "Bank", icon = "account_balance", opensExpanded = true), saved)
-    }
-
-    @Test
-    fun `picking another suggestion saves it`() {
-        var saved: FolderDetails? = null
-        setForm(onSave = { saved = it })
-
-        composeTestRule.onNode(hasSetTextAction()).performTextInput("Bank")
-        composeTestRule.onAllNodes(iconTile)[2].tap()
-        composeTestRule.onAllNodes(iconTile)[2].assertIsSelected()
-        composeTestRule.onNodeWithText("Create").tap()
-
-        assertEquals("credit_card", saved?.icon)
-    }
-
-    @Test
-    fun `the only button of a new folder is Create`() {
-        setForm()
-
-        composeTestRule.onNodeWithText("Create").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Create").assertDoesNotExist()
         composeTestRule.onNodeWithText("Create and pick apps").assertDoesNotExist()
     }
 
     @Test
-    fun `Letter saves a letter folder`() {
-        var saved: FolderDetails? = null
-        setForm(onSave = { saved = it })
+    fun `Popup shows the Folder icon line with what the folder shows, and Expanded hides it again`() {
+        setForm()
 
+        composeTestRule.onNodeWithText("Popup").tap()
+        composeTestRule.onNodeWithText("Folder icon").assertExists()
+        composeTestRule.onNodeWithText("Icon · Folder").assertExists()
+
+        composeTestRule.onNodeWithText("Expanded").tap()
+        composeTestRule.onNodeWithText("Folder icon").assertDoesNotExist()
+    }
+
+    @Test
+    fun `closing a new folder with nothing in it drops the draft`() {
+        var saved: FolderDetails? = null
+        var dismissed = false
+        setForm(onDismiss = { dismissed = true }, onSave = { saved = it })
+
+        composeTestRule.onNode(hasSetTextAction()).performTextInput("Bank")
+        composeTestRule.closeOverlayWithBack()
+
+        assertNull(saved)
+        assertTrue(dismissed)
+    }
+
+    @Test
+    fun `closing a new folder with a widget creates it with the placeholder name and the first suggestion`() {
+        var saved: FolderDetails? = null
+        val widgets = FolderWidgetRowParams(widgets = listOf(FolderWidgetThumb(7, "Clock")), onAdd = {}, onRemove = {})
+        setForm(widgetRow = widgets, onSave = { saved = it })
+
+        composeTestRule.closeOverlayWithBack()
+
+        assertEquals(FolderDetails(name = "New folder", icon = "folder", opensExpanded = true), saved)
+    }
+
+    @Config(qualifiers = TALL_WINDOW)
+    @Test
+    fun `apps picked on Apps stay when switching to Look and closing creates the folder with them`() {
+        var saved: FolderDetails? = null
+        var savedApps: List<String>? = null
+        composeTestRule.setContent {
+            AureoleLauncherTheme {
+                FolderSheet(
+                    params = FolderSheetParams(allApps = listOf(camera)),
+                    actions = FolderSheetActions(
+                        onDismiss = {},
+                        onSave = { details, apps ->
+                            saved = details
+                            savedApps = apps
+                        }
+                    )
+                )
+            }
+        }
+        composeTestRule.mainClock.advanceTimeBy(SHEET_ENTER_MS)
+
+        // Creating, the Apps tab has no search.
+        composeTestRule.onNodeWithText("Search apps").assertDoesNotExist()
+        composeTestRule.onNode(hasSetTextAction()).performTextInput("Bank")
+        composeTestRule.onNodeWithText("Camera").tap()
+        composeTestRule.onNodeWithText("Look").tap()
+        composeTestRule.onNodeWithText("Folder color").assertExists()
+        composeTestRule.closeOverlayWithBack()
+
+        assertEquals(listOf("com.camera"), savedApps)
+        assertEquals("account_balance", saved?.icon)
+    }
+
+    @Config(qualifiers = TALL_WINDOW)
+    @Test
+    fun `Folder icon opens the page with the kinds on top and the suggestions as the first category`() {
+        setForm(folder = popupFolder())
+
+        composeTestRule.onNodeWithText("Folder icon").tap()
+
+        // "Apps" is both the tab and the first kind of the page.
+        composeTestRule.onAllNodesWithText("Apps").assertCountEquals(2)
+        composeTestRule.onNodeWithText("Icon").assertIsSelected()
+        val suggested = composeTestRule.onAllNodesWithText("Suggested for “Bank”").fetchSemanticsNodes()
+        assertTrue(suggested.isNotEmpty())
+        composeTestRule.onNodeWithText("Back to the folder").assertDoesNotExist()
+        composeTestRule.onNodeWithText("Folder color").assertDoesNotExist()
+    }
+
+    @Config(qualifiers = TALL_WINDOW)
+    @Test
+    fun `picking a suggested icon stays on the page and saves it on close`() {
+        val saved = mutableListOf<FolderDetails>()
+        setForm(folder = popupFolder(), onSave = { saved += it })
+
+        composeTestRule.onNodeWithText("Folder icon").tap()
+        // The suggestions for "Bank" with "account_balance" marked: account_balance, payments, credit_card...
+        composeTestRule.onAllNodes(iconTile)[2].tap()
+        composeTestRule.onAllNodes(iconTile)[2].assertIsSelected()
+        composeTestRule.onNodeWithText("Icon").assertExists()
+        closeFromIconPage()
+
+        assertEquals(listOf("credit_card"), saved.map { it.icon })
+    }
+
+    @Test
+    fun `back from the page of icons returns to Look without closing`() {
+        var saved: FolderDetails? = null
+        setForm(folder = popupFolder(), onSave = { saved = it })
+
+        composeTestRule.onNodeWithText("Folder icon").tap()
+        composeTestRule.closeOverlayWithBack()
+
+        composeTestRule.onNodeWithText("Edit folder").assertIsDisplayed()
+        composeTestRule.onNodeWithText("How the folder opens").assertExists()
+        assertNull(saved)
+    }
+
+    @Test
+    fun `Letter on the page saves a letter folder`() {
+        var saved: FolderDetails? = null
+        setForm(folder = popupFolder(), onSave = { saved = it })
+
+        composeTestRule.onNodeWithText("Folder icon").tap()
         composeTestRule.onNodeWithText("Letter").tap()
         composeTestRule.onNodeWithText("The first letter of the name, in the theme font. It changes with the name.")
             .assertExists()
-        composeTestRule.onNodeWithText("Create").tap()
+        closeFromIconPage()
 
         assertEquals(FolderIconType.LETTER, saved?.iconType)
     }
 
     @Test
+    fun `Apps on the page saves a folder that shows its apps closed`() {
+        var saved: FolderDetails? = null
+        setForm(folder = popupFolder(), onSave = { saved = it })
+
+        composeTestRule.onNodeWithText("Folder icon").tap()
+        // The tab comes first, then the kind "Apps" of the page.
+        composeTestRule.onAllNodesWithText("Apps")[1].tap()
+        closeFromIconPage()
+
+        assertEquals(true, saved?.displayAsGrid)
+    }
+
+    @Test
     fun `Emoji marks the first common emoji and saves the one picked`() {
         var saved: FolderDetails? = null
-        setForm(onSave = { saved = it })
+        setForm(folder = popupFolder(), onSave = { saved = it })
 
+        composeTestRule.onNodeWithText("Folder icon").tap()
         composeTestRule.onNodeWithText("Emoji").tap()
         composeTestRule.onNode(emojiTile(FOLDER_EMOJIS.first())).assertIsSelected()
         composeTestRule.onNode(emojiTile(FOLDER_EMOJIS[4])).tap()
-        composeTestRule.onNodeWithText("Create").tap()
+        closeFromIconPage()
 
         assertEquals(FolderIconType.EMOJI, saved?.iconType)
         assertEquals(FOLDER_EMOJIS[4], saved?.emoji)
@@ -168,50 +278,35 @@ class FolderSheetLookTest {
     @Test
     fun `the plus tile takes any emoji typed on the keyboard`() {
         var saved: FolderDetails? = null
-        setForm(onSave = { saved = it })
+        setForm(folder = popupFolder(), onSave = { saved = it })
 
+        composeTestRule.onNodeWithText("Folder icon").tap()
         composeTestRule.onNodeWithText("Emoji").tap()
         composeTestRule.onNodeWithContentDescription("Another emoji").tap()
         composeTestRule.onNodeWithContentDescription("Type an emoji").performTextInput("🦄")
-        composeTestRule.onNodeWithText("Create").tap()
+        closeFromIconPage()
 
         assertEquals("🦄", saved?.emoji)
     }
 
-    @Config(qualifiers = TALL_WINDOW)
     @Test
-    fun `All icons swaps the content for the grid and picking one goes back to the form`() {
+    fun `switching to Expanded hides the icon line but keeps the icon chosen`() {
         var saved: FolderDetails? = null
-        setForm(onSave = { saved = it })
+        setForm(folder = popupFolder(), onSave = { saved = it })
 
-        composeTestRule.onNodeWithText("All icons").tap()
-        composeTestRule.onNodeWithText("Back to the folder").assertExists()
-        composeTestRule.onAllNodesWithText("All icons").fetchSemanticsNodes().let { assertEquals(1, it.size) }
-
-        // The sheet opens expanded, so the grid (opened on the category of the marked icon) may show the end of the
-        // catalog: any tile picked is saved as the folder's icon.
-        composeTestRule.onAllNodes(iconTile)[0].tap()
-        composeTestRule.onNodeWithText("Back to the folder").assertDoesNotExist()
-        composeTestRule.onNodeWithText("Create").tap()
-
-        assertTrue(AureoleIconCatalog.entries.any { it.key == saved?.icon })
-        assertEquals(FolderIconType.ICON, saved?.iconType)
-    }
-
-    @Test
-    fun `back from All icons returns to the form without closing`() {
-        var saved: FolderDetails? = null
-        setForm(onSave = { saved = it })
-
-        composeTestRule.onNodeWithText("All icons").tap()
+        composeTestRule.onNodeWithText("Folder icon").tap()
+        composeTestRule.onNodeWithText("Letter").tap()
+        composeTestRule.closeOverlayWithBack()
+        composeTestRule.onNodeWithText("Expanded").tap()
+        composeTestRule.onNodeWithText("Folder icon").assertDoesNotExist()
         composeTestRule.closeOverlayWithBack()
 
-        composeTestRule.onNodeWithText("New folder").assertIsDisplayed()
-        assertNull(saved)
+        assertEquals(FolderIconType.LETTER, saved?.iconType)
+        assertEquals(true, saved?.opensExpanded)
     }
 
     @Test
-    fun `editing shows the name, no Save button and Delete folder at the end`() {
+    fun `editing shows the name, no Save or Create button and Delete folder at the end`() {
         var deleted = false
         setForm(folder = AppFolder(id = "1", name = "Tools", icon = "build"), onDelete = { deleted = true })
 
@@ -248,7 +343,6 @@ class FolderSheetLookTest {
         val saved = mutableListOf<FolderDetails>()
         setForm(folder = AppFolder(id = "1", name = "Tools", icon = "build"), onSave = { saved += it })
 
-        composeTestRule.onNodeWithText("How the folder opens").assertExists()
         composeTestRule.onNodeWithText("Popup").tap()
         composeTestRule.closeOverlayWithBack()
 
@@ -274,35 +368,7 @@ class FolderSheetLookTest {
 
     @Config(qualifiers = TALL_WINDOW)
     @Test
-    fun `apps picked on Apps stay when switching to Look and go with Create`() {
-        val camera = AppInfo(
-            label = "Camera",
-            packageName = "com.camera",
-            componentName = ComponentName("com.camera", "Main"),
-            icon = ColorDrawable()
-        )
-        var savedApps: List<String>? = null
-        composeTestRule.setContent {
-            AureoleLauncherTheme {
-                FolderSheet(
-                    params = FolderSheetParams(allApps = listOf(camera)),
-                    actions = FolderSheetActions(onDismiss = {}, onSave = { _, apps -> savedApps = apps })
-                )
-            }
-        }
-        composeTestRule.mainClock.advanceTimeBy(SHEET_ENTER_MS)
-
-        composeTestRule.onNodeWithText("Camera").tap()
-        composeTestRule.onNodeWithText("Look").tap()
-        composeTestRule.onNodeWithText("Folder color").assertExists()
-        composeTestRule.onNodeWithText("Create").tap()
-
-        assertEquals(listOf("com.camera"), savedApps)
-    }
-
-    @Config(qualifiers = TALL_WINDOW)
-    @Test
-    fun `editing the apps of a folder saves them on close, in order`() {
+    fun `editing the apps of a folder saves them on close, in order, with the search below`() {
         val apps = listOf("Camera", "Gallery").map {
             AppInfo(
                 label = it,
@@ -325,6 +391,7 @@ class FolderSheetLookTest {
         }
         composeTestRule.mainClock.advanceTimeBy(SHEET_ENTER_MS)
 
+        composeTestRule.onNodeWithText("Search apps").assertExists()
         composeTestRule.onNodeWithText("Camera").tap()
         composeTestRule.closeOverlayWithBack()
 

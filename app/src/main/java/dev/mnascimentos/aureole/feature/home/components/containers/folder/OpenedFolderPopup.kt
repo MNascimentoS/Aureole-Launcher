@@ -15,6 +15,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.core.graphics.drawable.toDrawable
 import dev.mnascimentos.aureole.composable.ProvideHomeUiState
+import dev.mnascimentos.aureole.composable.dialogs.folderOwnColor
 import dev.mnascimentos.aureole.core.data.model.AppFolder
 import dev.mnascimentos.aureole.core.data.model.AppInfo
 import dev.mnascimentos.aureole.core.designsystem.components.AureolePopupBox
@@ -87,6 +88,8 @@ private fun ListFolderPopupBox(
 
     AureolePopupBox(
         hazeState = null,
+        // The folder's own color, opaque, fills the list too; without one it stays the theme surface.
+        containerColor = folderOwnColor(config.folder),
         modifier = modifier
             .then(width)
             .heightIn(max = FolderPopupMetrics.HeightMax)

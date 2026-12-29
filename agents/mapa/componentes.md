@@ -27,7 +27,7 @@ Antes de criar um composable, procure aqui. Regras em `agents/aureole_components
 | AureoleSheetTabBar | composable/controls/AureoleSheetTabBar.kt | Barra de abas fixa no rodapé | — | Sheet com abas |
 | AureoleSheetSavedHint | composable/sheets/AureoleSheetSavedHint.kt | Linha "✓ Suas mudanças são salvas automaticamente ao fechar" (`overlay_sheet_saved_hint`) acima das abas; `onClick` opcional | modifier, onClick | Sheet sem botão de salvar (relógio, grupo) |
 | `asSheetPage`, SheetPageBackButton | composable/sheets/AureoleSheetPage.kt | Página dentro de uma sheet com abas: `AureoleEditOverlayConfig.asSheetPage(title, subtitle, onBack, onClose)` põe voltar (`overlay_sheet_page_back`), título e subtítulo e esconde a barra | title, subtitle, onBack, onClose | Página de cor do relógio, páginas do grupo |
-| AureolePopupBox/Header/MenuSection, AureoleHeaderBanner | core/designsystem/components/AureolePopup.kt | Peças de popup | — | Popups |
+| AureolePopupBox/Header/MenuSection, AureoleHeaderBanner | core/designsystem/components/AureolePopup.kt | Peças de popup (`AureolePopupBox(containerColor)` pinta opaco, sem vidro: lista da pasta com cor própria) | — | Popups |
 | AureolePopupMenuItem | core/designsystem/components/AureolePopupItem.kt | Item de popup | AureolePopupMenuItemParams | Item em popup |
 | AppItemPopup | composable/appitem/AppItemPopupComponents.kt | Popup do app | — | Popup do app |
 
@@ -51,7 +51,7 @@ Antes de criar um composable, procure aqui. Regras em `agents/aureole_components
 | AureoleSegmentedControl, AureoleIconSegmentedControl | composable/controls/AureoleSegmentedControl.kt | Controle segmentado; `style = SegmentStyle(itemHeight, role)` (`composable/controls/model/SegmentStyle.kt`; altura padrão 48 dp, papel padrão `Role.Tab`, `Role.RadioButton` para escolha de valor) | Poucas opções exclusivas |
 | GroupSheetPreview, GroupPositionGlyph, GroupPositionBadge | feature/home/components/containers/GroupSheetParts.kt, GroupPositionGlyph.kt (+ `model/GroupPreviewLayout.kt`) | Prévia do "Personalizar grupo": linha em retrato e coluna em paisagem (`groupPreviewOrientation`), qualquer que seja a posição salva, que encolhe inteira para caber e fica presa no topo; selo da posição salva; mini-figura de 3 quadrados (selo e segmento de Position) | state, homeSize / isUpright, square | Sheet do grupo |
 | AureoleCenteredOptionTile | composable/optiontile/AureoleOptionTile.kt (+ `model/OptionTileContent.kt`) | Tile de opção visual com amostra e rótulo centrados (`onClick` nulo = desligado); Layout e Format do relógio | Escolha visual |
-| AureoleIconCatalogGrid | composable/icons/AureoleIconCatalogGrid.kt | Catálogo de ícones | Escolher ícone |
+| AureoleIconCatalogGrid | composable/icons/AureoleIconCatalogGrid.kt | Catálogo de ícones; `suggested` (`IconGridSuggestions`) põe um grupo próprio como primeira categoria (chip e cabeçalho) e abre nele | Escolher ícone |
 | AureoleSearchField, AureoleSearchPill | composable/search/AureoleSearchField.kt | Campo de busca (contorno) e a variante em pílula cheia de 48 dp, sem contorno (tela única da pasta) | Busca em sheet |
 | AureoleFloatingSearchBar | core/designsystem/components/AureoleFloatingSearchBar.kt | Busca flutuante | Busca principal |
 
@@ -60,8 +60,8 @@ Antes de criar um composable, procure aqui. Regras em `agents/aureole_components
 |---|---|---|
 | AureoleDialog (2 overloads), AureoleDialogHeader | core/designsystem/components/AureoleDialog.kt | Dialog base |
 | AureoleConfirmDialog | composable/sheets/AureoleConfirmDialog.kt | Confirmar sim/não |
-| FolderSheet | feature/home/components/containers/folder/FolderSheet.kt (+ `FolderSheetParts.kt`, `model/FolderSheetModels.kt`, `model/FolderSheetPicker.kt`) | Tela única de criar/editar pasta: linha do nome (48 dp), abas Apps / Look no topo; Apps = linha "Add widget", grade, pílula e busca; Look = `FolderFormContent`. Criar tem "Create" fixo; editar salva ao fechar. Home, menu da pasta, menu do app e Ajustes abrem esta sheet; no "Personalizar grupo" as páginas de pasta usam o mesmo topo (`FolderSheetHead`) |
-| FolderFormContent | composable/dialogs/FolderFormContent.kt (+ `FolderFormSections.kt`) | Aba Look da pasta: Icon / Letter / Emoji, sugeridos (sem rótulo), "All icons", como fica fechada, cor e "Delete folder" |
+| FolderSheet | feature/home/components/containers/folder/FolderSheet.kt (+ `FolderSheetParts.kt`, `model/FolderSheetModels.kt`, `model/FolderSheetPicker.kt`) | Tela única de criar/editar pasta: linha do nome (48 dp), abas Apps / Look no topo; Apps = linha "Add widget", grade, pílula e busca; Look = `FolderFormContent`. Sem botão: criando, fechar cria a pasta se tem app ou widget (senão descarta) e a aba Apps não tem busca; editando, fechar salva. Home, menu da pasta, menu do app e Ajustes abrem esta sheet; no "Personalizar grupo" as páginas de pasta usam o mesmo topo (`FolderSheetHead`) |
+| FolderFormContent | composable/dialogs/FolderFormContent.kt (+ `FolderFormSections.kt`) | Aba Look da pasta: "How the folder opens" primeiro; só em Popup a linha "Folder icon ›", que abre a página de ícones (`FolderIconPage`: Apps / Icon / Letter / Emoji no topo, catálogo com "Suggested for …" como primeira categoria; back volta à aba); "Folder color" e "Delete folder" |
 | FolderNameRow, FolderNamePill, FolderGlyph, FolderBadge | composable/dialogs/FolderFormComponents.kt, FolderGlyph.kt | Peças de pasta |
 | FavoriteAppsDialog | composable/favorites/FavoriteAppsDialog.kt | Gerenciar favoritos |
 | UpdateAvailableDialog, UpdateDownloadedDialog | feature/home/components/overlays/InAppUpdateDialog.kt | Update in-app (só home) |

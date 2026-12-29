@@ -14,7 +14,7 @@ import dev.mnascimentos.aureole.R
 import dev.mnascimentos.aureole.composable.dialogs.model.FolderFormMode
 import dev.mnascimentos.aureole.composable.dialogs.model.folderFormTitleRes
 import dev.mnascimentos.aureole.composable.dialogs.model.initialFolderDraft
-import dev.mnascimentos.aureole.composable.dialogs.model.isChangedFrom
+import dev.mnascimentos.aureole.composable.dialogs.model.savesOnClose
 import dev.mnascimentos.aureole.composable.dialogs.model.toDetails
 import dev.mnascimentos.aureole.composable.sheets.AureoleAutoSaveOverlay
 import dev.mnascimentos.aureole.composable.sheets.model.AutoSaveOverlayParams
@@ -26,6 +26,7 @@ import dev.mnascimentos.aureole.core.designsystem.utils.AureolePreview
 import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.FolderSheetActions
 import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.FolderSheetParams
 import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.FolderSheetTab
+import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.holding
 
 /**
  * The folder sheet: creating and editing a folder happen here, opened already expanded. On top, the folder's tile
@@ -33,8 +34,9 @@ import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.
  * with the A-Z strip, and below the sheet the pill of the chosen apps and the search; Look holds what the folder
  * shows, how it looks closed, its color and, when editing, "Delete folder".
  *
- * Creating has a single "Create" button fixed at the foot, on both tabs; closing without it creates nothing.
- * Editing has no button: closing saves what changed (name, look and apps, in order).
+ * There is no button. Creating, closing the sheet (back, a tap outside or a swipe down) makes the folder when it
+ * holds an app or a widget and drops the draft otherwise; the Apps tab has no search then. Editing, closing saves
+ * what changed (name, look and apps, in order).
  */
 @Composable
 fun FolderSheet(
@@ -44,24 +46,20 @@ fun FolderSheet(
 ) {
     val isEditing = params.folder != null
     val placeholder = stringResource(R.string.home_folder_name_placeholder)
-    val initial = remember { initialFolderDraft(params.folder, params.newFolderOpensExpanded) }
+    val initial = remember { initialFolderDraft(params.folder) }
     var draft by remember { mutableStateOf(initial) }
     var tab by remember { mutableStateOf(params.initialTab) }
     var mode by remember { mutableStateOf(params.initialMode) }
     val selected = remember { mutableStateListOf<String>().apply { addAll(initial.appPackageNames) } }
     val picker = rememberFolderSheetPicker(params.allApps, selected, params.initialSearch)
     val overlayState = rememberAureoleEditOverlayState(initialExpanded = true)
-    val current = { draft.copy(appPackageNames = selected.toList()) }
-    val save = {
-        val result = current()
-        actions.onSave(result.toDetails(placeholder), result.appPackageNames)
-    }
+    val current = { draft.holding(selected.toList(), params.widgetRow) }
+    val save = { current().let { actions.onSave(it.toDetails(placeholder), it.appPackageNames) } }
 
     AureoleAutoSaveOverlay(
         params = AutoSaveOverlayParams(
             title = stringResource(folderFormTitleRes(mode, isEditing)),
-            // Only a saved folder saves on closing; a new one is made by "Create".
-            isChanged = { isEditing && current().isChangedFrom(initial, placeholder) },
+            isChanged = { current().savesOnClose(initial, placeholder, isEditing) },
             onCommit = save,
             onDismissRequest = actions.onDismiss,
             isLeftHanded = params.isLeftHanded,
@@ -69,12 +67,13 @@ fun FolderSheet(
         ),
         modifier = modifier,
         bottomExtra = {
-            FolderSheetFoot(
-                picker = picker.takeIf { tab == FolderSheetTab.APPS },
-                isTrayInitiallyOpen = params.isTrayInitiallyOpen,
-                // "Create" saves, then the sheet leaves like any other way of closing.
-                onCreate = if (isEditing) null else ({ save().also { overlayState.internalVisible = false } })
-            )
+            if (tab == FolderSheetTab.APPS) {
+                FolderSheetAppsFooter(
+                    picker = picker,
+                    isTrayInitiallyOpen = params.isTrayInitiallyOpen,
+                    showsSearch = isEditing
+                )
+            }
         }
     ) {
         FolderSheetHead(

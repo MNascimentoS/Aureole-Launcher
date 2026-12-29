@@ -20,9 +20,9 @@ data class FolderWidgetRowParams(
 
 /** Layout restrictions of the widget row that no token covers. */
 object FolderWidgetRowMetrics {
-    /** Badge with the ✕ on the corner of a thumbnail. */
+    /** Badge with the ✕ on the corner of a thumbnail, inside it. */
     val RemoveBadge = 16.dp
 
-    /** How far the badge sits out of the thumbnail's corner. */
-    val RemoveBadgeOffset = 4.dp
+    /** Width of a thumbnail (its height is 40 dp); the widget's preview fits in whole, uncropped. */
+    val ThumbWidth = 72.dp
 }

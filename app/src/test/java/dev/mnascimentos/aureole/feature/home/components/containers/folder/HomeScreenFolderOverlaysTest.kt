@@ -64,7 +64,7 @@ class HomeScreenFolderOverlaysTest {
     )
 
     @Test
-    fun `when CreateFolderOverlay is visible, closing without Create closes the folder flow`() {
+    fun `when CreateFolderOverlay is visible, closing it empty only closes the folder flow`() {
         val intents = mutableListOf<FolderViewIntent>()
         val actions = createDefaultHomeScreenActions().copy(onFolderIntent = { intents += it })
 
@@ -75,14 +75,14 @@ class HomeScreenFolderOverlaysTest {
         }
 
         composeTestRule.onNodeWithText("New folder").assertIsDisplayed()
-        composeTestRule.onNodeWithText("Create").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Create").assertDoesNotExist()
         composeTestRule.closeOverlayWithBack()
         assertEquals(listOf<FolderViewIntent>(FolderViewIntent.CloseFolder), intents)
     }
 
     @Config(qualifiers = TALL_WINDOW)
     @Test
-    fun `Create sends the folder with its apps and the widgets picked for it`() {
+    fun `closing a new folder with an app sends it with its apps and the widgets picked for it`() {
         val intents = mutableListOf<FolderViewIntent>()
         val actions = createDefaultHomeScreenActions().copy(onFolderIntent = { intents += it })
         val uiState = MainUiState(
@@ -96,8 +96,10 @@ class HomeScreenFolderOverlaysTest {
         }
         composeTestRule.mainClock.advanceTimeBy(SHEET_ENTER_MS)
         composeTestRule.onNodeWithText("Camera").performSemanticsAction(SemanticsActions.OnClick)
-        composeTestRule.onNodeWithText("Create").performSemanticsAction(SemanticsActions.OnClick)
+        composeTestRule.closeOverlayWithBack()
 
+        // The folder is made first, then the sheet reports it closed.
+        assertTrue(intents.last() is FolderViewIntent.CloseFolder)
         val submit = intents.filterIsInstance<FolderViewIntent.SubmitFolderName>().single()
         assertEquals(listOf(sampleApp.packageName), submit.apps)
         assertEquals(listOf(7), submit.widgetIds)

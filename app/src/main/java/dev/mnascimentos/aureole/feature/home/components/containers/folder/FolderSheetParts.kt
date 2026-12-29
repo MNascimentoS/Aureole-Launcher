@@ -13,7 +13,6 @@ import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import dev.mnascimentos.aureole.R
-import dev.mnascimentos.aureole.composable.actions.AureolePrimaryActionButton
 import dev.mnascimentos.aureole.composable.controls.AureoleSheetTabBar
 import dev.mnascimentos.aureole.composable.dialogs.FolderFormContent
 import dev.mnascimentos.aureole.composable.dialogs.FolderNameRow
@@ -129,24 +128,6 @@ internal fun FolderSheetAppsFooter(
             onMove = picker::move
         )
     )
-}
-
-/**
- * Under the folder sheet: on the Apps tab ([picker] not null) the pill of the chosen apps and, when editing, the
- * search; for a new folder ([onCreate] not null) "Create", fixed at the foot on both tabs, and no search.
- */
-@Composable
-internal fun FolderSheetFoot(picker: FolderSheetPicker?, isTrayInitiallyOpen: Boolean, onCreate: (() -> Unit)?) {
-    picker?.let {
-        FolderSheetAppsFooter(picker = it, isTrayInitiallyOpen = isTrayInitiallyOpen, showsSearch = onCreate == null)
-    }
-    onCreate?.let { create ->
-        AureolePrimaryActionButton(
-            label = stringResource(R.string.core_common_create),
-            onClick = create,
-            modifier = Modifier.fillMaxWidth()
-        )
-    }
 }
 
 /** The Look tab: what the folder shows, how it looks closed, its color and, when editing, "Delete folder". */

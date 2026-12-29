@@ -16,7 +16,7 @@ object FolderButtonMetrics {
     val GridGap = 18.dp
 }
 
-/** What the sheet of the folder form shows: the form itself or, in its place, the grid of every icon. */
+/** What the Look tab of the folder sheet shows: the form itself or, in its place, the page of icons ("Folder icon"). */
 enum class FolderFormMode { FORM, ALL_ICONS }
 
 /**
@@ -40,11 +40,11 @@ data class FolderFormDraft(
 )
 
 /**
- * Draft the form opens with: the details of [folder], or an empty new folder that opens as its group asks
- * ([newFolderOpensExpanded]; expanded when the group says nothing). A saved folder of the icon kind without an icon
- * shows its letter on the home, so it opens on Letter.
+ * Draft the form opens with: the details of [folder], or an empty new folder, which always opens Expanded (the
+ * folder's choice wins over its group's). A saved folder of the icon kind without an icon shows its letter on the
+ * home, so it opens on Letter.
  */
-fun initialFolderDraft(folder: AppFolder?, newFolderOpensExpanded: Boolean = true): FolderFormDraft =
+fun initialFolderDraft(folder: AppFolder?): FolderFormDraft =
     folder?.details()?.let {
         val type = if (it.iconType == FolderIconType.ICON && it.icon == null) FolderIconType.LETTER else it.iconType
         FolderFormDraft(name = it.name, iconType = type, icon = it.icon, emoji = it.emoji, color = it.color).copy(
@@ -53,7 +53,7 @@ fun initialFolderDraft(folder: AppFolder?, newFolderOpensExpanded: Boolean = tru
             appPackageNames = folder.appPackageNames,
             widgetIds = folder.widgetIds
         )
-    } ?: FolderFormDraft(name = "", opensExpanded = newFolderOpensExpanded)
+    } ?: FolderFormDraft(name = "")
 
 /** Name that is saved and shown in the preview: the typed text, trimmed, or [placeholder] when it is blank. */
 fun resolveFolderName(raw: String, placeholder: String): String = raw.ifBlank { placeholder }.trim()
@@ -80,6 +80,16 @@ fun FolderFormDraft.toDetails(placeholder: String): FolderDetails = FolderDetail
 
 /** First letter of [label] in upper case, or "A" when it is empty. */
 fun folderLetter(label: String): String = label.trim().take(1).uppercase().ifEmpty { "A" }
+
+/**
+ * Name of the icon [key] for the "Folder icon" line ("account_balance" -> "Account balance"): the catalog key it
+ * resolves to, without the `action_` prefix of the quick button icons.
+ */
+fun folderIconDisplayName(key: String): String =
+    (AureoleIconCatalog.resolveKey(key) ?: key)
+        .removePrefix("action_")
+        .replace('_', ' ')
+        .replaceFirstChar { it.uppercase() }
 
 /** Tapping the marked color again clears it (back to the container color); any other color is chosen. */
 fun toggleFolderColor(current: ThemeColorRef?, tapped: ThemeColorRef): ThemeColorRef? =

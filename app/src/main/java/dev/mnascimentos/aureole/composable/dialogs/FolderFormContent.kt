@@ -9,14 +9,12 @@ import dev.mnascimentos.aureole.composable.dialogs.model.FolderFormBodyState
 import dev.mnascimentos.aureole.composable.dialogs.model.FolderFormContentActions
 import dev.mnascimentos.aureole.composable.dialogs.model.FolderFormDraft
 import dev.mnascimentos.aureole.composable.dialogs.model.FolderFormMode
-import dev.mnascimentos.aureole.composable.dialogs.model.effectiveIcon
-import dev.mnascimentos.aureole.core.data.model.FolderIconType
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleLauncherTheme
 import dev.mnascimentos.aureole.core.designsystem.utils.AureolePreview
 
 /**
- * How the folder looks (the Look tab of the folder sheet): the form itself or, in [mode] ALL_ICONS, the grid of every
- * icon, whose back and pick return to the form.
+ * How the folder looks (the Look tab of the folder sheet): the form itself or, in [mode] ALL_ICONS, the page of icons
+ * ("Folder icon"), where picking applies and stays; the system back returns to the form.
  */
 @Composable
 internal fun ColumnScope.FolderFormContent(
@@ -28,14 +26,7 @@ internal fun ColumnScope.FolderFormContent(
     if (mode == FolderFormMode.ALL_ICONS) {
         // Inside the sheet, so it is registered after the overlay's own back handler and wins over it.
         BackHandler { actions.onModeChange(FolderFormMode.FORM) }
-        FolderAllIconsBody(
-            selectedKey = draft.effectiveIcon(),
-            onSelect = {
-                actions.onDraftChange(draft.copy(icon = it, iconType = FolderIconType.ICON))
-                actions.onModeChange(FolderFormMode.FORM)
-            },
-            onBack = { actions.onModeChange(FolderFormMode.FORM) }
-        )
+        FolderIconPage(draft = draft, onDraftChange = actions.onDraftChange)
     } else {
         FolderFormBody(
             state = FolderFormBodyState(draft = draft, showDelete = showDelete),

@@ -16,8 +16,9 @@ fun HomeViewModel.setAddAppToFolderDialogVisible(visible: Boolean) {
 }
 
 /**
- * "Create" of the folder sheet: the folder is saved with its name, look, apps and widgets, then opened. The widgets
- * leave the draft before anything else, so the sheet closing right after does not let them go.
+ * The folder sheet closed on a new folder that holds something: the folder is saved with its name, look, apps and
+ * widgets, then opened. The widgets leave the draft before anything else, so the sheet closing right after does not
+ * let them go.
  */
 internal suspend fun HomeViewModel.createNewFolder(intent: FolderViewIntent.SubmitFolderName) {
     updateUiState { it.newFolderWidgetsTaken(intent.widgetIds) }

@@ -44,7 +44,7 @@ data class FolderAppPickerFooterParams(
     val trayApps: List<AppInfo>,
     val searchQuery: String,
     val isTrayInitiallyOpen: Boolean = false,
-    /** False hides the search (a folder being created, which has "Create" at the foot instead). */
+    /** False hides the search (a folder being created). */
     val showsSearch: Boolean = true
 )
 

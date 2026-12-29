@@ -211,14 +211,21 @@ class FolderComponentsTest {
 
     // --- FolderFormDialog & Create/Edit FolderDialog Tests ---
 
+    @Config(qualifiers = TALL_WINDOW)
     @Test
-    fun `when rendering CreateFolderDialog, should display New Folder title and allow submit`() {
+    fun `when rendering CreateFolderDialog, should display New Folder title and save on close with an app`() {
         var submitted: FolderDetails? = null
+        val app = AppInfo(
+            label = "Notes",
+            packageName = "com.notes",
+            componentName = ComponentName("com.notes", "Main"),
+            icon = 0xFF2E7D32.toInt().toDrawable()
+        )
 
         composeTestRule.setContent {
             AureoleLauncherTheme {
                 FolderSheet(
-                    params = FolderSheetParams(allApps = emptyList(), initialTab = FolderSheetTab.LOOK),
+                    params = FolderSheetParams(allApps = listOf(app)),
                     actions = FolderSheetActions(
                         onDismiss = {},
                         onSave = { details, _ -> submitted = details }
@@ -227,11 +234,13 @@ class FolderComponentsTest {
             }
         }
 
+        composeTestRule.mainClock.advanceTimeBy(SHEET_ENTER_MS)
         composeTestRule.onNodeWithText("New folder").assertIsDisplayed()
 
-        // Type the name in the pill under the preview and create.
+        // Type the name in the pill on top, mark an app and close: the folder is made.
         composeTestRule.onNode(hasSetTextAction()).performTextInput("My New Folder")
-        composeTestRule.onNodeWithText("Create").performSemanticsAction(SemanticsActions.OnClick)
+        composeTestRule.onNodeWithText("Notes").performSemanticsAction(SemanticsActions.OnClick)
+        composeTestRule.closeOverlayWithBack()
 
         assertEquals("My New Folder", submitted?.name)
         // A new folder saves the icon suggested for its name.
