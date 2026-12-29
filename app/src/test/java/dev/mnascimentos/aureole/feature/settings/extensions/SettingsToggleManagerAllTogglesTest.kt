@@ -36,7 +36,7 @@ class SettingsToggleManagerAllTogglesTest {
     @Test
     fun `when any toggle is flipped, should change the state and flipping again should restore it`() {
         SettingToggle.entries
-            .filter { it != SettingToggle.HAZE || settingsRepository.isHazeSupported }
+            .filter { it != SettingToggle.HAZE || settingsRepository.appearance.isHazeSupported }
             .forEach { toggle ->
                 val before = viewModel.uiState.value
 
@@ -58,14 +58,14 @@ class SettingsToggleManagerAllTogglesTest {
         SettingsToggleManager.toggleSetting(viewModel, SettingToggle.THEMED_APP_ICONS)
         SettingsToggleManager.toggleSetting(viewModel, SettingToggle.SHOW_SEARCH_BAR_IN_ALL_APPS)
 
-        assertEquals(!leftHanded, settingsRepository.isLeftHandedMode)
-        assertEquals(!themedIcons, settingsRepository.isThemedAppIconsEnabled)
-        assertEquals(!searchBar, settingsRepository.showSearchBarInAllApps)
+        assertEquals(!leftHanded, settingsRepository.system.isLeftHandedMode)
+        assertEquals(!themedIcons, settingsRepository.appearance.isThemedAppIconsEnabled)
+        assertEquals(!searchBar, settingsRepository.drawer.showSearchBarInAllApps)
     }
 
     @Test
     fun `when haze is not supported, should ignore the haze toggle`() {
-        if (settingsRepository.isHazeSupported) return
+        if (settingsRepository.appearance.isHazeSupported) return
         val before = viewModel.uiState.value
 
         SettingsToggleManager.toggleSetting(viewModel, SettingToggle.HAZE)

@@ -13,7 +13,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 
-/** The one-time move of the clock, group and widget settings out of the old settings file. */
+/** The one-time move of the settings of every area out of the old settings file. */
 @RunWith(RobolectricTestRunner::class)
 class SettingsAreaMigrationTest {
 
@@ -28,7 +28,7 @@ class SettingsAreaMigrationTest {
     fun tearDown() = clearAll()
 
     @Test
-    fun `moves each key to its area file and leaves the other settings in the old one`() {
+    fun `moves each key to its area file and leaves only the onboarding in the old one`() {
         saveOldVersion()
 
         SettingsAreaMigration.migrate(context)
@@ -37,7 +37,12 @@ class SettingsAreaMigrationTest {
         assertEquals(RED, prefs(ClockSettings.PREFS_NAME).getInt("clock_text_color", 0))
         assertEquals("a.b", prefs(GroupSettings.PREFS_NAME).getString("favorite_apps", null))
         assertFalse(prefs(WidgetSettings.PREFS_NAME).getBoolean("widget_row_enabled", true))
-        assertEquals(setOf("left_handed_mode", "selected_theme"), legacy.all.keys)
+        assertEquals("Ember", prefs(AppearanceSettings.PREFS_NAME).getString("selected_theme", null))
+        assertEquals("Fit", prefs(WallpaperSettings.PREFS_NAME).getString("wallpaper_scale_type", null))
+        assertFalse(prefs(DrawerSettings.PREFS_NAME).getBoolean("home_opens_all_apps", true))
+        assertTrue(prefs(SystemSettings.PREFS_NAME).getBoolean("left_handed_mode", false))
+        assertEquals(120, prefs(SecretGameSettings.PREFS_NAME).getInt("secret_game_best_score", 0))
+        assertEquals(setOf("onboarding_stage"), legacy.all.keys)
     }
 
     @Test
@@ -61,7 +66,7 @@ class SettingsAreaMigrationTest {
         SettingsAreaMigration.migrate(context)
 
         assertEquals("TIME_ON_TOP", clock.clockStyle)
-        assertEquals(setOf("left_handed_mode", "selected_theme"), legacy.all.keys)
+        assertEquals(setOf("onboarding_stage"), legacy.all.keys)
     }
 
     @Test
@@ -146,6 +151,10 @@ class SettingsAreaMigrationTest {
             putBoolean("widget_row_enabled", false)
             putBoolean("left_handed_mode", true)
             putString("selected_theme", "Ember")
+            putString("wallpaper_scale_type", "Fit")
+            putBoolean("home_opens_all_apps", false)
+            putInt("secret_game_best_score", 120)
+            putString("onboarding_stage", "COMPLETED")
         }
     }
 

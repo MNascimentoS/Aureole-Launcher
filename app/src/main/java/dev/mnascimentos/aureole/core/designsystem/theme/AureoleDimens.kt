@@ -4,7 +4,7 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import dev.mnascimentos.aureole.core.data.repository.SettingsRepository
+import dev.mnascimentos.aureole.core.data.repository.AppearanceSettings
 
 /**
  * Design system dimension tokens for Aureole Launcher based on Figma rules.
@@ -90,7 +90,7 @@ data class AureoleDimens(
          */
         fun forCornerRadius(userDp: Int): AureoleDimens {
             val base = AureoleDimens()
-            val scale = userDp / SettingsRepository.DEFAULT_CORNER_RADIUS_DP.toFloat()
+            val scale = userDp / AppearanceSettings.DEFAULT_CORNER_RADIUS_DP.toFloat()
             return base.copy(
                 radiusMinimal = base.radiusMinimal * scale,
                 radiusXSmall = base.radiusXSmall * scale,

@@ -32,8 +32,8 @@ fun SettingsViewModel.finishWallpaperEditor(before: WallpaperAdjustments, after:
 }
 
 private fun SettingsViewModel.saveWallpaperAdjustments(adjustments: WallpaperAdjustments, isUndo: Boolean = false) {
-    settingsRepository.wallpaperAdjustments = adjustments
-    updateUiState { it.copy(wallpaperAdjustments = settingsRepository.wallpaperAdjustments) }
-    viewModelScope.launch(Dispatchers.IO) { settingsRepository.prepareBlurredWallpaper() }
+    wallpaperSettings.wallpaperAdjustments = adjustments
+    updateUiState { it.copy(wallpaperAdjustments = wallpaperSettings.wallpaperAdjustments) }
+    viewModelScope.launch(Dispatchers.IO) { wallpaperSettings.prepareBlurredWallpaper() }
     applyLockScreen(undo = isUndo)
 }

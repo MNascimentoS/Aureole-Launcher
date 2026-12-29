@@ -18,7 +18,7 @@ fun SettingsViewModel.checkDefaultLauncher() {
 fun SettingsViewModel.restoreDefaultWallpaper() {
     viewModelScope.launch {
         val previousPath = withContext(Dispatchers.IO) {
-            settingsRepository.wallpaperStash.restoreDefaultKeepingUndo()
+            wallpaperSettings.wallpaperStash.restoreDefaultKeepingUndo()
         }
         updateUiState {
             it.copy(
@@ -38,13 +38,13 @@ fun SettingsViewModel.restoreDefaultWallpaper() {
 
 private fun SettingsViewModel.undoRestoreWallpaper(path: String) {
     viewModelScope.launch {
-        val restored = withContext(Dispatchers.IO) { settingsRepository.wallpaperStash.undo(path) }
+        val restored = withContext(Dispatchers.IO) { wallpaperSettings.wallpaperStash.undo(path) }
         if (restored) {
             updateUiState {
                 it.copy(
                     isCustomWallpaperSet = true,
                     customWallpaperPath = path,
-                    wallpaperAdjustments = settingsRepository.wallpaperAdjustments
+                    wallpaperAdjustments = wallpaperSettings.wallpaperAdjustments
                 )
             }
             applyLockScreen(undo = true)

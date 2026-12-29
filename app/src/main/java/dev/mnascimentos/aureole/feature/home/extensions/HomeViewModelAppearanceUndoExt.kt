@@ -13,8 +13,8 @@ fun HomeViewModel.changePalette(themeName: String) {
     val previousSeed = state.manualSeedColor
     selectPalette(themeName)
     showUndo(TextResource.fromResId(R.string.undo_palette_changed)) {
-        settingsRepository.selectedThemeName = previousName
-        settingsRepository.manualSeedColor = previousSeed
+        appearanceSettings.selectedThemeName = previousName
+        appearanceSettings.manualSeedColor = previousSeed
         updateAppearanceState { it.copy(selectedThemeName = previousName, manualSeedColor = previousSeed) }
     }
 }

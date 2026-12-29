@@ -188,13 +188,13 @@ class ClockConfigMigrationTest {
     @Test
     fun `when the migration fails, should try it again on the next start`() = runBlocking {
         saveGlobals(customized)
-        val settingsPrefs = context.getSharedPreferences("aureole_settings_prefs", Context.MODE_PRIVATE)
+        val systemPrefs = context.getSharedPreferences(SystemSettings.PREFS_NAME, Context.MODE_PRIVATE)
         // A value of the wrong type makes the handedness read throw while the migration reads the layout.
-        settingsPrefs.edit().putString("left_handed_mode", "broken").commit()
+        systemPrefs.edit().putString("left_handed_mode", "broken").commit()
 
         assertTrue(newRepository().getAll().isEmpty())
 
-        settingsPrefs.edit().remove("left_handed_mode").commit()
+        systemPrefs.edit().remove("left_handed_mode").commit()
         assertEquals(customized, newRepository().get(GridDefaults.CLOCK_ITEM_ID))
     }
 

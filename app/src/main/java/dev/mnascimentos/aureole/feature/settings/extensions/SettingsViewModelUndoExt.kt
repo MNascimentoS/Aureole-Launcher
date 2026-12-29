@@ -18,5 +18,5 @@ fun SettingsViewModel.onUndo() {
 fun SettingsViewModel.onUndoExpired(id: Long) {
     undoController.expire(id)
     syncUndoState()
-    if (undoController.state.value == null) settingsRepository.wallpaperStash.discard()
+    if (undoController.state.value == null) wallpaperSettings.wallpaperStash.discard()
 }

@@ -11,16 +11,21 @@ Caminhos relativos a `app/src/main/java/dev/mnascimentos/aureole/` (`M/`). Não 
 | FolderRepository | Pastas no Room; migra o JSON legado das prefs |
 | GridRepository | Layout da grade em JSON por orientação (prefs) |
 | ClockConfigRepository | Config de relógio por item (JSON por `itemId`); `configs` é StateFlow |
-| SettingsRepository | ~50 configurações (`var` com getter/setter), wallpaper custom, reset de fábrica, `updateSecretBestScore`; a chave `animations_disabled` é a extensão `isAnimationsDisabled` (`MotionPreferences.kt`) |
+| SettingsRepository | Fachada: entrega a classe de cada área (`clock`, `groups`, `widgets`, `appearance`, `wallpaper`, `drawer`, `system`, `secretGame`) e o `onboarding`; guarda `checkDefaultLauncher`, o reset de fábrica e o `systemWallpaper` que os testes trocam. Nenhuma preferência é lida dele |
 | ClockSettings | Visual do relógio dos ajustes (o de todo relógio sem config própria e o de um relógio novo), `resetClockSettings`, extensões de `ClockSheetPreferences.kt` (aviso do editor, tamanho, preenchimento do cartão); `SettingsRepository.clock` |
 | GroupSettings | Grupos de apps e pastas: ligados, fundo, célula, botão de pasta, posição, rótulos das pastas, favoritos legados (CSV), `consumeLegacyShowAllApps`, `isContainerTipsSeen` (`ContainerTipsPreferences.kt`); `SettingsRepository.groups` |
 | WidgetSettings | Linha de widgets ligada, `consumeLegacyWidgetDotsOff`, `areSingleWidgetsMigrated`; `SettingsRepository.widgets` |
+| AppearanceSettings | Tema, fonte, cor dinâmica e semente, vidro (`isHazeSupported`/`isHazeEnabled`/opacidade/nível), ícones temáticos, alça das folhas, cantos (`DEFAULT_CORNER_RADIUS_DP`), deslocamento do cabeçalho, `isAnimationsDisabled`, `migrateVividBackground`; `SettingsRepository.appearance` |
+| WallpaperSettings | Foto do fundo (caminho, encaixe, ajustes), tela de bloqueio e aviso, salvar/limpar/restaurar o fundo, `prepareBlurredWallpaper`, `lockScreen` e `wallpaperStash`; `SettingsRepository.wallpaper` |
+| DrawerSettings | Botão Home abre a gaveta, scrubber e "todos os apps ao arrastar", gestos de deslizar, botão de ajustes e barra de busca da gaveta; `SettingsRepository.drawer` |
+| SystemSettings | Canhoto, update in-app, `lastSeenVersionCode`; `SettingsRepository.system` |
+| SecretGameSettings | Recorde (`updateSecretBestScore`), `secretGamePlayed`, `secretSoundOn`; `SettingsRepository.secretGame` |
 | SettingsAreaMigration | Copia uma vez as chaves de cada área de `aureole_settings_prefs` para o arquivo da área, no `AureoleApplication.onCreate`; confere a cópia, marca a área (`migrated_from_settings_prefs`) e só então apaga as chaves do arquivo antigo; idempotente |
 | WidgetRepository | IDs de widgets, altura da linha, dots por stack; `cachedAvailableWidgets` em memória (`preloadAvailableWidgets`), o seletor abre nela e atualiza por trás |
-| OnboardingPreferences | Progresso do onboarding (recebe `prefsProvider`; mesmo arquivo das configurações) |
+| OnboardingPreferences | Progresso do onboarding (recebe `prefsProvider`; fica no arquivo antigo `aureole_settings_prefs`) |
 | ReleaseNotesRepository | `object` com notas de versão (`ReleaseNotesData*.kt`) |
 | WallpaperUndoStash, LockScreenWallpaper, SystemWallpaper | Desfazer de wallpaper, wallpaper da tela de bloqueio, interface sobre `WallpaperManager` |
-- Auxiliares: `AppsListMigration`, `ClockConfigMigration`, `SettingsRepositoryMigrations`, `ContainerItemMapper`.
+- Auxiliares: `AppsListMigration`, `ClockConfigMigration`, `ContainerItemMapper`.
 - Fluxo de preferência: o ViewModel lê o repositório e põe no UiState (não há Flow direto da pref).
 
 ## Room (`core/data/db/`)
@@ -42,12 +47,15 @@ Caminhos relativos a `app/src/main/java/dev/mnascimentos/aureole/` (`M/`). Não 
 ## Preferências (constantes `KEY_*` no `companion object` de cada repositório)
 | Arquivo de prefs | Dono | Chaves (resumo) |
 |---|---|---|
-| aureole_settings_prefs | SettingsRepository | left_handed_mode, home_opens_all_apps, wallpaper (is_custom_wallpaper_set, custom_wallpaper_path, wallpaper_scale_type, wallpaper_adjustments JSON, apply_to_lock_screen, lock_screen_notice_seen), tema (use_wallpaper_colors, manual_seed_color, selected_theme, selected_font), haze_enabled/opacity/blur_level, corner_radius_dp, use_themed_app_icons, hide_sheet_handle, disable_alphabet_scrubber, all_apps_while_scrubbing, animations_disabled, swipe_down_notifications, swipe_up_all_apps (padrão false; quem já salvou mantém o valor; deslizar para baixo abre as notificações, para cima puxa a gaveta), settings_button_position, search_icon_position, show_*_in_all_apps, in_app_update_enabled, header_offset_percent, secret_game_best_score, secret_game_played (padrão: recorde > 0), secret_game_sound_on (padrão true), last_seen_version_code |
+| aureole_appearance_settings_prefs | AppearanceSettings | use_wallpaper_colors, manual_seed_color, selected_theme, selected_font, haze_enabled/opacity/blur_level, corner_radius_dp, use_themed_app_icons, hide_sheet_handle, header_offset_percent, animations_disabled, vivid_background_migrated, migrated_from_settings_prefs |
+| aureole_wallpaper_settings_prefs | WallpaperSettings | is_custom_wallpaper_set, custom_wallpaper_path, wallpaper_scale_type, wallpaper_adjustments (JSON), apply_to_lock_screen, lock_screen_notice_seen, migrated_from_settings_prefs |
+| aureole_drawer_settings_prefs | DrawerSettings | home_opens_all_apps, disable_alphabet_scrubber, all_apps_while_scrubbing, swipe_down_notifications, swipe_up_all_apps (padrão false; quem já salvou mantém o valor; deslizar para baixo abre as notificações, para cima puxa a gaveta), show_settings_button_in_all_apps, settings_button_position, show_search_bar_in_all_apps, search_icon_position, migrated_from_settings_prefs |
+| aureole_system_settings_prefs | SystemSettings | left_handed_mode, in_app_update_enabled, last_seen_version_code, migrated_from_settings_prefs |
+| aureole_secret_game_settings_prefs | SecretGameSettings | secret_game_best_score, secret_game_played (padrão: recorde > 0), secret_game_sound_on (padrão true), migrated_from_settings_prefs |
 | aureole_clock_settings_prefs | ClockSettings | clock_* (style = chave de `ClockLayout`, message, custom_greeting, alignment, font_family (chave do catálogo ou `Launcher`; antiga migra na leitura), font_bold, text_size, card_fill, time/date_format, text_color, text_color_ref, background_color, background_color_ref; sem cartão = ref nula; `clock_background_enabled` só é lido uma vez por `migrateClockCard` e apagado), clock_save_hint_dismissed ("Entendi" do aviso da sheet do relógio), migrated_from_settings_prefs |
 | aureole_group_settings_prefs | GroupSettings | container_enabled, container_background_enabled, container_expand_cell, show_container_add_folder_button, container_position, show_folder_labels, favorite_apps (CSV), show_all_apps_on_home (legado, apagado ao ler), container_tips_seen (dicas do primeiro grupo vistas/puladas; `GroupsUiState.isContainerTipsSeen`), migrated_from_settings_prefs |
 | aureole_widget_settings_prefs | WidgetSettings | widget_row_enabled, show_widget_dots (legado, apagado ao ler), single_widgets_migrated (widget de um item vira grupo "Widgets" uma vez), migrated_from_settings_prefs |
 | aureole_settings_prefs | OnboardingPreferences | onboarding_stage, onboarding_completed_steps/tasks, onboarding_skipped_tasks (CSV), onboarding_checklist_collapsed, onboarding_applied_preset (nome do `LayoutPreset`, ausente = nenhum). `CHOOSE_PALETTE`/`CHOOSE_FONT` antigos viram `CHOOSE_VISUAL` na leitura (`migrateOnboardingTasks`, `core/data/model/OnboardingTaskMigration.kt`) |
-| aureole_settings_prefs | migrações | vivid_background_migrated |
 | aureole_grid_prefs | GridRepository | grid_items_json (legado), grid_items_portrait_json, grid_items_landscape_json |
 | aureole_prefs | WidgetRepository | top_widget_ids_list, widget_ids_stack_<id>, widget_row_height, widget_dots_stack_<key> |
 | aureole_clock_prefs | ClockConfigRepository | clock_config_<itemId> (JSON; `style` = chave de `ClockLayout`, `message`; estilo antigo lido por `withMigratedLayout`; `fontFamily` + `isFontBold`, fonte antiga lida por `withMigratedFont`; `textSize` (chave de `ClockTextSize`, sem o campo ou desconhecida = MEDIUM); `isBackgroundEnabled` antigo vira `backgroundColorRef` por `withMigratedCard` (`core/data/model/ClockCardMigration.kt`) e não é mais escrito), migrated_from_globals |

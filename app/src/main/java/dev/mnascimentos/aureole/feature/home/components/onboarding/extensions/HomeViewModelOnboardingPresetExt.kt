@@ -55,7 +55,7 @@ fun HomeViewModel.applyPreset(preset: LayoutPreset) {
     val isOpen = onboarding.stage == OnboardingStage.WELCOME &&
         canTakeLayoutPreset(state.portraitGridItems, state.landscapeGridItems)
     if (plan == null || !isOpen) return
-    val isLeftHanded = settingsRepository.isLeftHandedMode
+    val isLeftHanded = systemSettings.isLeftHandedMode
     val portrait = presetPortraitItems(plan, isLeftHanded)
     gridRepository.saveGridItems(portrait, isLandscape = false)
     gridRepository.saveGridItems(onboardingLandscapeLayout(portrait, isLeftHanded), isLandscape = true)

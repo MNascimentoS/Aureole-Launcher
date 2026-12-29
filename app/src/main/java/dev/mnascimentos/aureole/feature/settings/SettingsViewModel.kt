@@ -5,15 +5,17 @@ import androidx.lifecycle.viewModelScope
 import dev.mnascimentos.aureole.R
 import dev.mnascimentos.aureole.composable.color.model.RecommendedColors
 import dev.mnascimentos.aureole.core.data.repository.AppRepository
+import dev.mnascimentos.aureole.core.data.repository.AppearanceSettings
 import dev.mnascimentos.aureole.core.data.repository.ClockSettings
+import dev.mnascimentos.aureole.core.data.repository.DrawerSettings
 import dev.mnascimentos.aureole.core.data.repository.FolderRepository
 import dev.mnascimentos.aureole.core.data.repository.GridRepository
 import dev.mnascimentos.aureole.core.data.repository.GroupSettings
+import dev.mnascimentos.aureole.core.data.repository.SecretGameSettings
 import dev.mnascimentos.aureole.core.data.repository.SettingsRepository
+import dev.mnascimentos.aureole.core.data.repository.SystemSettings
+import dev.mnascimentos.aureole.core.data.repository.WallpaperSettings
 import dev.mnascimentos.aureole.core.data.repository.WidgetSettings
-import dev.mnascimentos.aureole.core.data.repository.isAllAppsShownWhileScrubbing
-import dev.mnascimentos.aureole.core.data.repository.isAnimationsDisabled
-import dev.mnascimentos.aureole.core.data.repository.migrateVividBackground
 import dev.mnascimentos.aureole.core.designsystem.model.TextResource
 import dev.mnascimentos.aureole.core.designsystem.model.glassLevelOf
 import dev.mnascimentos.aureole.core.undo.UndoController
@@ -45,6 +47,11 @@ class SettingsViewModel(
     internal val clockSettings: ClockSettings = settingsRepository.clock
     internal val groupSettings: GroupSettings = settingsRepository.groups
     internal val widgetSettings: WidgetSettings = settingsRepository.widgets
+    internal val appearanceSettings: AppearanceSettings = settingsRepository.appearance
+    internal val wallpaperSettings: WallpaperSettings = settingsRepository.wallpaper
+    internal val drawerSettings: DrawerSettings = settingsRepository.drawer
+    internal val systemSettings: SystemSettings = settingsRepository.system
+    internal val secretGameSettings: SecretGameSettings = settingsRepository.secretGame
 
     private val _uiState = MutableStateFlow(SettingsUiState())
     val uiState: StateFlow<SettingsUiState> = _uiState.asStateFlow()
@@ -72,49 +79,49 @@ class SettingsViewModel(
     }
 
     fun loadSettings() {
-        settingsRepository.migrateVividBackground(RecommendedColors)
+        appearanceSettings.migrateVividBackground(RecommendedColors)
         _uiState.update {
             it.copy(
-                isLeftHandedMode = settingsRepository.isLeftHandedMode,
+                isLeftHandedMode = systemSettings.isLeftHandedMode,
                 isContainerEnabled = groupSettings.isContainerEnabled,
                 isContainerBackgroundEnabled = groupSettings.isContainerBackgroundEnabled,
                 isContainerExpandCell = groupSettings.isContainerExpandCell,
                 isClockBackgroundEnabled = clockSettings.isClockBackgroundEnabled,
                 showContainerAddFolderButton = groupSettings.showContainerAddFolderButton,
                 showFolderLabels = groupSettings.showFolderLabels,
-                homeButtonOpensAllApps = settingsRepository.homeButtonOpensAllApps,
+                homeButtonOpensAllApps = drawerSettings.homeButtonOpensAllApps,
                 isWidgetRowEnabled = widgetSettings.isWidgetRowEnabled,
                 favoriteAppPackages = groupSettings.favoriteAppPackages,
-                isCustomWallpaperSet = settingsRepository.isCustomWallpaperSet,
-                customWallpaperPath = settingsRepository.customWallpaperPath,
-                wallpaperScaleType = settingsRepository.wallpaperScaleType,
-                wallpaperAdjustments = settingsRepository.wallpaperAdjustments,
-                applyToLockScreen = settingsRepository.applyToLockScreen,
-                canSetWallpaper = settingsRepository.lockScreen.canSet(),
-                isLockScreenNoticeSeen = settingsRepository.isLockScreenNoticeSeen,
-                isDynamicWallpaperEnabled = settingsRepository.isDynamicWallpaperEnabled,
-                manualSeedColor = settingsRepository.manualSeedColor,
-                selectedThemeName = settingsRepository.selectedThemeName,
-                selectedFontName = settingsRepository.selectedFontName,
-                isHazeEnabled = settingsRepository.isHazeEnabled,
-                isHazeSupported = settingsRepository.isHazeSupported,
-                hazeOpacity = settingsRepository.hazeOpacity,
-                hazeBlurLevel = glassLevelOf(settingsRepository.hazeBlurLevel),
-                isInAppUpdateEnabled = settingsRepository.isInAppUpdateEnabled,
-                isThemedAppIconsEnabled = settingsRepository.isThemedAppIconsEnabled,
-                isSheetHandleHidden = settingsRepository.isSheetHandleHidden,
-                isAlphabetScrubberDisabled = settingsRepository.isAlphabetScrubberDisabled,
-                isAllAppsShownWhileScrubbing = settingsRepository.isAllAppsShownWhileScrubbing,
-                isSwipeDownNotificationsEnabled = settingsRepository.isSwipeDownNotificationsEnabled,
-                isSwipeUpAllAppsEnabled = settingsRepository.isSwipeUpAllAppsEnabled,
-                isAnimationsDisabled = settingsRepository.isAnimationsDisabled,
-                showSettingsButtonInAllApps = settingsRepository.showSettingsButtonInAllApps,
-                showSearchBarInAllApps = settingsRepository.showSearchBarInAllApps,
-                headerOffsetPercent = settingsRepository.headerOffsetPercent,
-                cornerRadiusDp = settingsRepository.cornerRadiusDp,
-                secretBestScore = settingsRepository.secretBestScore,
-                secretGamePlayed = settingsRepository.secretGamePlayed,
-                secretSoundOn = settingsRepository.secretSoundOn,
+                isCustomWallpaperSet = wallpaperSettings.isCustomWallpaperSet,
+                customWallpaperPath = wallpaperSettings.customWallpaperPath,
+                wallpaperScaleType = wallpaperSettings.wallpaperScaleType,
+                wallpaperAdjustments = wallpaperSettings.wallpaperAdjustments,
+                applyToLockScreen = wallpaperSettings.applyToLockScreen,
+                canSetWallpaper = wallpaperSettings.lockScreen.canSet(),
+                isLockScreenNoticeSeen = wallpaperSettings.isLockScreenNoticeSeen,
+                isDynamicWallpaperEnabled = appearanceSettings.isDynamicWallpaperEnabled,
+                manualSeedColor = appearanceSettings.manualSeedColor,
+                selectedThemeName = appearanceSettings.selectedThemeName,
+                selectedFontName = appearanceSettings.selectedFontName,
+                isHazeEnabled = appearanceSettings.isHazeEnabled,
+                isHazeSupported = appearanceSettings.isHazeSupported,
+                hazeOpacity = appearanceSettings.hazeOpacity,
+                hazeBlurLevel = glassLevelOf(appearanceSettings.hazeBlurLevel),
+                isInAppUpdateEnabled = systemSettings.isInAppUpdateEnabled,
+                isThemedAppIconsEnabled = appearanceSettings.isThemedAppIconsEnabled,
+                isSheetHandleHidden = appearanceSettings.isSheetHandleHidden,
+                isAlphabetScrubberDisabled = drawerSettings.isAlphabetScrubberDisabled,
+                isAllAppsShownWhileScrubbing = drawerSettings.isAllAppsShownWhileScrubbing,
+                isSwipeDownNotificationsEnabled = drawerSettings.isSwipeDownNotificationsEnabled,
+                isSwipeUpAllAppsEnabled = drawerSettings.isSwipeUpAllAppsEnabled,
+                isAnimationsDisabled = appearanceSettings.isAnimationsDisabled,
+                showSettingsButtonInAllApps = drawerSettings.showSettingsButtonInAllApps,
+                showSearchBarInAllApps = drawerSettings.showSearchBarInAllApps,
+                headerOffsetPercent = appearanceSettings.headerOffsetPercent,
+                cornerRadiusDp = appearanceSettings.cornerRadiusDp,
+                secretBestScore = secretGameSettings.secretBestScore,
+                secretGamePlayed = secretGameSettings.secretGamePlayed,
+                secretSoundOn = secretGameSettings.secretSoundOn,
             )
         }
     }
@@ -138,7 +145,7 @@ class SettingsViewModel(
 
     fun setHeaderOffsetPercent(percent: Int) {
         val clamped = percent.coerceIn(0, MAX_HEADER_OFFSET_PERCENT)
-        settingsRepository.headerOffsetPercent = clamped
+        appearanceSettings.headerOffsetPercent = clamped
         _uiState.update { it.copy(headerOffsetPercent = clamped) }
     }
 
@@ -146,8 +153,8 @@ class SettingsViewModel(
         viewModelScope.launch {
             val before = _uiState.value.toSeedSnapshot().customWallpaperPath
             val (success, kept) = withContext(Dispatchers.IO) {
-                val kept = before != null && settingsRepository.wallpaperStash.keepCopy(before)
-                settingsRepository.saveCustomWallpaper(uriString) to kept
+                val kept = before != null && wallpaperSettings.wallpaperStash.keepCopy(before)
+                wallpaperSettings.saveCustomWallpaper(uriString) to kept
             }
 
             if (success) {
@@ -156,8 +163,8 @@ class SettingsViewModel(
                 _uiState.update {
                     it.copy(
                         isCustomWallpaperSet = true,
-                        customWallpaperPath = settingsRepository.customWallpaperPath,
-                        wallpaperAdjustments = settingsRepository.wallpaperAdjustments,
+                        customWallpaperPath = wallpaperSettings.customWallpaperPath,
+                        wallpaperAdjustments = wallpaperSettings.wallpaperAdjustments,
                         isWallpaperEditorRequested = true,
                         errorMessage = null
                     )

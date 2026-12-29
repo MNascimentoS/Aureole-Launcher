@@ -6,15 +6,15 @@ import dev.mnascimentos.aureole.feature.home.extensions.updateSystemState
 
 fun HomeViewModel.checkReleaseNotes(currentVersionCode: Int, versionName: String) {
     activeVersionCode = currentVersionCode
-    val lastSeen = settingsRepository.lastSeenVersionCode
+    val lastSeen = systemSettings.lastSeenVersionCode
     updateSystemState { it.copy(currentVersionName = versionName) }
     if (lastSeen >= currentVersionCode) return
     when {
         // A fresh install has nothing new to read: record the version silently.
-        lastSeen == 0 -> settingsRepository.lastSeenVersionCode = currentVersionCode
+        lastSeen == 0 -> systemSettings.lastSeenVersionCode = currentVersionCode
         uiState.value.onboarding.stage == OnboardingStage.COMPLETED -> {
             updateSystemState { it.copy(showReleaseNotesBottomSheet = true) }
-            settingsRepository.lastSeenVersionCode = currentVersionCode
+            systemSettings.lastSeenVersionCode = currentVersionCode
         }
         // Otherwise the notes wait, unseen, for the first resume after the onboarding.
     }
@@ -22,7 +22,7 @@ fun HomeViewModel.checkReleaseNotes(currentVersionCode: Int, versionName: String
 
 fun HomeViewModel.dismissReleaseNotes(versionCode: Int = activeVersionCode) {
     if (versionCode > 0) {
-        settingsRepository.lastSeenVersionCode = versionCode
+        systemSettings.lastSeenVersionCode = versionCode
     }
     updateSystemState { it.copy(showReleaseNotesBottomSheet = false) }
 }

@@ -1,9 +1,11 @@
 package dev.mnascimentos.aureole.feature.home.extensions
 
 import dev.mnascimentos.aureole.core.data.model.AppFolder
+import dev.mnascimentos.aureole.core.data.repository.AppearanceSettings
+import dev.mnascimentos.aureole.core.data.repository.DrawerSettings
 import dev.mnascimentos.aureole.core.data.repository.GroupSettings
-import dev.mnascimentos.aureole.core.data.repository.SettingsRepository
-import dev.mnascimentos.aureole.core.data.repository.isAllAppsShownWhileScrubbing
+import dev.mnascimentos.aureole.core.data.repository.SystemSettings
+import dev.mnascimentos.aureole.core.data.repository.WallpaperSettings
 import dev.mnascimentos.aureole.core.data.repository.isContainerTipsSeen
 import dev.mnascimentos.aureole.core.designsystem.model.glassLevelOf
 import dev.mnascimentos.aureole.feature.home.components.appsdrawer.model.DrawerUiState
@@ -13,30 +15,30 @@ import dev.mnascimentos.aureole.feature.home.model.SystemUiState
 import dev.mnascimentos.aureole.feature.home.model.WallpaperUiState
 
 /** The wallpaper area with what the settings hold for it. */
-internal fun WallpaperUiState.withWallpaperSettings(settingsRepository: SettingsRepository): WallpaperUiState = copy(
-    isCustomWallpaperSet = settingsRepository.isCustomWallpaperSet,
-    customWallpaperPath = settingsRepository.customWallpaperPath,
-    wallpaperScaleType = settingsRepository.wallpaperScaleType,
-    wallpaperAdjustments = settingsRepository.wallpaperAdjustments
+internal fun WallpaperUiState.withWallpaperSettings(wallpaperSettings: WallpaperSettings): WallpaperUiState = copy(
+    isCustomWallpaperSet = wallpaperSettings.isCustomWallpaperSet,
+    customWallpaperPath = wallpaperSettings.customWallpaperPath,
+    wallpaperScaleType = wallpaperSettings.wallpaperScaleType,
+    wallpaperAdjustments = wallpaperSettings.wallpaperAdjustments
 )
 
 /** The apps drawer area with what the settings hold for it. */
-internal fun DrawerUiState.withDrawerSettings(settingsRepository: SettingsRepository): DrawerUiState = copy(
-    homeButtonOpensAllApps = settingsRepository.homeButtonOpensAllApps,
-    isAlphabetScrubberDisabled = settingsRepository.isAlphabetScrubberDisabled,
-    isAllAppsShownWhileScrubbing = settingsRepository.isAllAppsShownWhileScrubbing,
-    isSwipeDownNotificationsEnabled = settingsRepository.isSwipeDownNotificationsEnabled,
-    isSwipeUpAllAppsEnabled = settingsRepository.isSwipeUpAllAppsEnabled,
-    showSettingsButtonInAllApps = settingsRepository.showSettingsButtonInAllApps,
-    settingsButtonPosition = settingsRepository.settingsButtonPosition,
-    showSearchBarInAllApps = settingsRepository.showSearchBarInAllApps,
-    searchIconPosition = settingsRepository.searchIconPosition
+internal fun DrawerUiState.withDrawerSettings(drawerSettings: DrawerSettings): DrawerUiState = copy(
+    homeButtonOpensAllApps = drawerSettings.homeButtonOpensAllApps,
+    isAlphabetScrubberDisabled = drawerSettings.isAlphabetScrubberDisabled,
+    isAllAppsShownWhileScrubbing = drawerSettings.isAllAppsShownWhileScrubbing,
+    isSwipeDownNotificationsEnabled = drawerSettings.isSwipeDownNotificationsEnabled,
+    isSwipeUpAllAppsEnabled = drawerSettings.isSwipeUpAllAppsEnabled,
+    showSettingsButtonInAllApps = drawerSettings.showSettingsButtonInAllApps,
+    settingsButtonPosition = drawerSettings.settingsButtonPosition,
+    showSearchBarInAllApps = drawerSettings.showSearchBarInAllApps,
+    searchIconPosition = drawerSettings.searchIconPosition
 )
 
 /** The system area with what the settings hold for it. */
-internal fun SystemUiState.withSystemSettings(settingsRepository: SettingsRepository): SystemUiState = copy(
-    isLeftHandedMode = settingsRepository.isLeftHandedMode,
-    isInAppUpdateEnabled = settingsRepository.isInAppUpdateEnabled
+internal fun SystemUiState.withSystemSettings(systemSettings: SystemSettings): SystemUiState = copy(
+    isLeftHandedMode = systemSettings.isLeftHandedMode,
+    isInAppUpdateEnabled = systemSettings.isInAppUpdateEnabled
 )
 
 /** The groups area with what the settings hold for it, plus the favorites and folders read at start. */
@@ -58,18 +60,18 @@ internal fun GroupsUiState.withGroupSettings(
 )
 
 /** The appearance area with what the settings hold for it. */
-internal fun AppearanceUiState.withAppearanceSettings(settingsRepository: SettingsRepository): AppearanceUiState =
+internal fun AppearanceUiState.withAppearanceSettings(appearanceSettings: AppearanceSettings): AppearanceUiState =
     copy(
-        isDynamicWallpaperEnabled = settingsRepository.isDynamicWallpaperEnabled,
-        manualSeedColor = settingsRepository.manualSeedColor,
-        selectedThemeName = settingsRepository.selectedThemeName,
-        selectedFontName = settingsRepository.selectedFontName,
-        isHazeEnabled = settingsRepository.isHazeEnabled,
-        isHazeSupported = settingsRepository.isHazeSupported,
-        hazeOpacity = settingsRepository.hazeOpacity,
-        glassLevel = glassLevelOf(settingsRepository.hazeBlurLevel),
-        isThemedAppIconsEnabled = settingsRepository.isThemedAppIconsEnabled,
-        isSheetHandleHidden = settingsRepository.isSheetHandleHidden,
-        headerOffsetPercent = settingsRepository.headerOffsetPercent,
-        cornerRadiusDp = settingsRepository.cornerRadiusDp
+        isDynamicWallpaperEnabled = appearanceSettings.isDynamicWallpaperEnabled,
+        manualSeedColor = appearanceSettings.manualSeedColor,
+        selectedThemeName = appearanceSettings.selectedThemeName,
+        selectedFontName = appearanceSettings.selectedFontName,
+        isHazeEnabled = appearanceSettings.isHazeEnabled,
+        isHazeSupported = appearanceSettings.isHazeSupported,
+        hazeOpacity = appearanceSettings.hazeOpacity,
+        glassLevel = glassLevelOf(appearanceSettings.hazeBlurLevel),
+        isThemedAppIconsEnabled = appearanceSettings.isThemedAppIconsEnabled,
+        isSheetHandleHidden = appearanceSettings.isSheetHandleHidden,
+        headerOffsetPercent = appearanceSettings.headerOffsetPercent,
+        cornerRadiusDp = appearanceSettings.cornerRadiusDp
     )

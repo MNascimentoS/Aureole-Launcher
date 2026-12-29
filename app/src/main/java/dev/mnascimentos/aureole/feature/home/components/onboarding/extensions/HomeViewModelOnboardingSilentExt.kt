@@ -62,7 +62,7 @@ internal fun HomeViewModel.placeSilently(type: LauncherItemType): String? {
             items = state.gridItems,
             limits = state.gridLimits,
             isLandscape = state.isLandscape,
-            isLeftHanded = settingsRepository.isLeftHandedMode
+            isLeftHanded = systemSettings.isLeftHandedMode
         )
     ) ?: return null
     updateUiState { updateActiveGridItemsInState(it, it.gridItems + item) }

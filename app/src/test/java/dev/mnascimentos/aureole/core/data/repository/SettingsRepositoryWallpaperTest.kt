@@ -30,132 +30,134 @@ class SettingsRepositoryWallpaperTest {
         context = RuntimeEnvironment.getApplication()
         repository = SettingsRepository(context)
         repository.systemWallpaper = system
-        repository.clearCustomWallpaper()
+        repository.wallpaper.clearCustomWallpaper()
     }
 
     @Test
     fun `when a valid image is saved, should store it and mark the custom wallpaper as set`() {
         val source = pngFile("source.png")
 
-        val saved = repository.saveCustomWallpaper(Uri.fromFile(source).toString())
+        val saved = repository.wallpaper.saveCustomWallpaper(Uri.fromFile(source).toString())
 
         assertTrue(saved)
-        assertTrue(repository.isCustomWallpaperSet)
-        assertTrue(File(requireNotNull(repository.customWallpaperPath)).exists())
+        assertTrue(repository.wallpaper.isCustomWallpaperSet)
+        assertTrue(File(requireNotNull(repository.wallpaper.customWallpaperPath)).exists())
     }
 
     @Test
     fun `when the uri cannot be read, should report failure and keep no wallpaper`() {
-        val saved = repository.saveCustomWallpaper(Uri.fromFile(File(context.cacheDir, "missing.png")).toString())
+        val saved = repository.wallpaper.saveCustomWallpaper(
+            Uri.fromFile(File(context.cacheDir, "missing.png")).toString()
+        )
 
         assertFalse(saved)
-        assertFalse(repository.isCustomWallpaperSet)
+        assertFalse(repository.wallpaper.isCustomWallpaperSet)
     }
 
     @Test
     fun `when the flag is set but the file is gone, should not report a custom wallpaper`() {
-        repository.customWallpaperPath = File(context.filesDir, "gone.jpg").absolutePath
-        repository.isCustomWallpaperSet = true
+        repository.wallpaper.customWallpaperPath = File(context.filesDir, "gone.jpg").absolutePath
+        repository.wallpaper.isCustomWallpaperSet = true
 
-        assertFalse(repository.isCustomWallpaperSet)
+        assertFalse(repository.wallpaper.isCustomWallpaperSet)
     }
 
     @Test
     fun `when the flag is set without a path, should not report a custom wallpaper`() {
-        repository.isCustomWallpaperSet = true
+        repository.wallpaper.isCustomWallpaperSet = true
 
-        assertFalse(repository.isCustomWallpaperSet)
+        assertFalse(repository.wallpaper.isCustomWallpaperSet)
     }
 
     @Test
     fun `when clearing the custom wallpaper, should delete the file and the saved path`() {
-        repository.saveCustomWallpaper(Uri.fromFile(pngFile("to_clear.png")).toString())
-        val path = requireNotNull(repository.customWallpaperPath)
+        repository.wallpaper.saveCustomWallpaper(Uri.fromFile(pngFile("to_clear.png")).toString())
+        val path = requireNotNull(repository.wallpaper.customWallpaperPath)
 
-        repository.clearCustomWallpaper()
+        repository.wallpaper.clearCustomWallpaper()
 
         assertFalse(File(path).exists())
-        assertNull(repository.customWallpaperPath)
-        assertFalse(repository.isCustomWallpaperSet)
+        assertNull(repository.wallpaper.customWallpaperPath)
+        assertFalse(repository.wallpaper.isCustomWallpaperSet)
     }
 
     @Test
     fun `when clearing with a path whose file is already gone, should still clear the settings`() {
-        repository.customWallpaperPath = File(context.filesDir, "already_gone.jpg").absolutePath
+        repository.wallpaper.customWallpaperPath = File(context.filesDir, "already_gone.jpg").absolutePath
 
-        repository.clearCustomWallpaper()
+        repository.wallpaper.clearCustomWallpaper()
 
-        assertNull(repository.customWallpaperPath)
+        assertNull(repository.wallpaper.customWallpaperPath)
     }
 
     @Test
     fun `when restoring the default wallpaper, should clear the custom one`() {
-        repository.saveCustomWallpaper(Uri.fromFile(pngFile("restore.png")).toString())
+        repository.wallpaper.saveCustomWallpaper(Uri.fromFile(pngFile("restore.png")).toString())
 
-        repository.restoreDefaultWallpaper()
+        repository.wallpaper.restoreDefaultWallpaper()
 
-        assertFalse(repository.isCustomWallpaperSet)
+        assertFalse(repository.wallpaper.isCustomWallpaperSet)
     }
 
     @Test
     fun `when restoring keeping undo, should keep the file aside and turn the custom wallpaper off`() {
-        repository.saveCustomWallpaper(Uri.fromFile(pngFile("stash.png")).toString())
-        val path = requireNotNull(repository.customWallpaperPath)
+        repository.wallpaper.saveCustomWallpaper(Uri.fromFile(pngFile("stash.png")).toString())
+        val path = requireNotNull(repository.wallpaper.customWallpaperPath)
 
-        val stashed = repository.wallpaperStash.restoreDefaultKeepingUndo()
+        val stashed = repository.wallpaper.wallpaperStash.restoreDefaultKeepingUndo()
 
         assertEquals(path, stashed)
         assertFalse(File(path).exists())
-        assertFalse(repository.isCustomWallpaperSet)
-        assertNull(repository.customWallpaperPath)
-        repository.wallpaperStash.discard()
+        assertFalse(repository.wallpaper.isCustomWallpaperSet)
+        assertNull(repository.wallpaper.customWallpaperPath)
+        repository.wallpaper.wallpaperStash.discard()
     }
 
     @Test
     fun `when undoing, should put the file and the settings back`() {
-        repository.saveCustomWallpaper(Uri.fromFile(pngFile("unstash.png")).toString())
-        val path = requireNotNull(repository.wallpaperStash.restoreDefaultKeepingUndo())
+        repository.wallpaper.saveCustomWallpaper(Uri.fromFile(pngFile("unstash.png")).toString())
+        val path = requireNotNull(repository.wallpaper.wallpaperStash.restoreDefaultKeepingUndo())
 
-        val restored = repository.wallpaperStash.undo(path)
+        val restored = repository.wallpaper.wallpaperStash.undo(path)
 
         assertTrue(restored)
         assertTrue(File(path).exists())
-        assertTrue(repository.isCustomWallpaperSet)
-        assertEquals(path, repository.customWallpaperPath)
+        assertTrue(repository.wallpaper.isCustomWallpaperSet)
+        assertEquals(path, repository.wallpaper.customWallpaperPath)
     }
 
     @Test
     fun `when nothing is stashed, should stash nothing and not undo`() {
-        assertNull(repository.wallpaperStash.restoreDefaultKeepingUndo())
-        assertFalse(repository.wallpaperStash.undo(File(context.filesDir, "nothing.jpg").absolutePath))
+        assertNull(repository.wallpaper.wallpaperStash.restoreDefaultKeepingUndo())
+        assertFalse(repository.wallpaper.wallpaperStash.undo(File(context.filesDir, "nothing.jpg").absolutePath))
     }
 
     @Test
     fun `when the stash is discarded, should not undo anymore`() {
-        repository.saveCustomWallpaper(Uri.fromFile(pngFile("discard.png")).toString())
-        val path = requireNotNull(repository.wallpaperStash.restoreDefaultKeepingUndo())
+        repository.wallpaper.saveCustomWallpaper(Uri.fromFile(pngFile("discard.png")).toString())
+        val path = requireNotNull(repository.wallpaper.wallpaperStash.restoreDefaultKeepingUndo())
 
-        repository.wallpaperStash.discard()
+        repository.wallpaper.wallpaperStash.discard()
 
-        assertFalse(repository.wallpaperStash.undo(path))
+        assertFalse(repository.wallpaper.wallpaperStash.undo(path))
     }
 
     @Test
     fun `when restoring keeping undo, should save then clear the system wallpaper`() {
-        repository.saveCustomWallpaper(Uri.fromFile(pngFile("sys1.png")).toString())
+        repository.wallpaper.saveCustomWallpaper(Uri.fromFile(pngFile("sys1.png")).toString())
 
-        repository.wallpaperStash.restoreDefaultKeepingUndo()
+        repository.wallpaper.wallpaperStash.restoreDefaultKeepingUndo()
 
         assertEquals(listOf("save", "clear"), system.calls)
-        repository.wallpaperStash.discard()
+        repository.wallpaper.wallpaperStash.discard()
     }
 
     @Test
     fun `when undoing, should reapply the saved system wallpaper`() {
-        repository.saveCustomWallpaper(Uri.fromFile(pngFile("sys2.png")).toString())
-        val path = requireNotNull(repository.wallpaperStash.restoreDefaultKeepingUndo())
+        repository.wallpaper.saveCustomWallpaper(Uri.fromFile(pngFile("sys2.png")).toString())
+        val path = requireNotNull(repository.wallpaper.wallpaperStash.restoreDefaultKeepingUndo())
 
-        repository.wallpaperStash.undo(path)
+        repository.wallpaper.wallpaperStash.undo(path)
 
         assertEquals(listOf("save", "clear", "apply"), system.calls)
         assertEquals("system", system.applied)
@@ -165,20 +167,20 @@ class SettingsRepositoryWallpaperTest {
     @Test
     fun `when the system wallpaper could not be saved, should still clear and not reapply on undo`() {
         system.canSave = false
-        repository.saveCustomWallpaper(Uri.fromFile(pngFile("sys3.png")).toString())
-        val path = requireNotNull(repository.wallpaperStash.restoreDefaultKeepingUndo())
+        repository.wallpaper.saveCustomWallpaper(Uri.fromFile(pngFile("sys3.png")).toString())
+        val path = requireNotNull(repository.wallpaper.wallpaperStash.restoreDefaultKeepingUndo())
 
-        assertTrue(repository.wallpaperStash.undo(path))
+        assertTrue(repository.wallpaper.wallpaperStash.undo(path))
 
         assertEquals(listOf("save", "clear"), system.calls)
     }
 
     @Test
     fun `when the undo window expires, should not reapply and should delete the saved files`() {
-        repository.saveCustomWallpaper(Uri.fromFile(pngFile("sys4.png")).toString())
-        repository.wallpaperStash.restoreDefaultKeepingUndo()
+        repository.wallpaper.saveCustomWallpaper(Uri.fromFile(pngFile("sys4.png")).toString())
+        repository.wallpaper.wallpaperStash.restoreDefaultKeepingUndo()
 
-        repository.wallpaperStash.discard()
+        repository.wallpaper.wallpaperStash.discard()
 
         assertEquals(listOf("save", "clear"), system.calls)
         assertFalse(File(context.filesDir, "system_wallpaper_undo.jpg").exists())
@@ -187,7 +189,7 @@ class SettingsRepositoryWallpaperTest {
 
     @Test
     fun `when there is no custom wallpaper, should not touch the system wallpaper`() {
-        repository.wallpaperStash.restoreDefaultKeepingUndo()
+        repository.wallpaper.wallpaperStash.restoreDefaultKeepingUndo()
 
         assertTrue(system.calls.isEmpty())
     }
@@ -217,9 +219,9 @@ class SettingsRepositoryWallpaperTest {
 
     @Test
     fun `when the last seen version is saved, should read it back`() {
-        repository.lastSeenVersionCode = 826
+        repository.system.lastSeenVersionCode = 826
 
-        assertEquals(826, repository.lastSeenVersionCode)
+        assertEquals(826, repository.system.lastSeenVersionCode)
     }
 
     @Test
@@ -231,7 +233,7 @@ class SettingsRepositoryWallpaperTest {
             orientation = ExifInterface.ORIENTATION_ROTATE_90
         )
 
-        assertTrue(repository.saveCustomWallpaper(Uri.fromFile(source).toString()))
+        assertTrue(repository.wallpaper.saveCustomWallpaper(Uri.fromFile(source).toString()))
 
         assertEquals(TALL to WIDE, savedSize())
     }
@@ -240,7 +242,7 @@ class SettingsRepositoryWallpaperTest {
     fun `when a photo has no EXIF rotation, should keep its size`() {
         val source = jpegFile("exif0.jpg", width = WIDE, height = TALL, orientation = ExifInterface.ORIENTATION_NORMAL)
 
-        assertTrue(repository.saveCustomWallpaper(Uri.fromFile(source).toString()))
+        assertTrue(repository.wallpaper.saveCustomWallpaper(Uri.fromFile(source).toString()))
 
         assertEquals(WIDE to TALL, savedSize())
     }
@@ -254,14 +256,14 @@ class SettingsRepositoryWallpaperTest {
             orientation = ExifInterface.ORIENTATION_ROTATE_180
         )
 
-        assertTrue(repository.saveCustomWallpaper(Uri.fromFile(source).toString()))
+        assertTrue(repository.wallpaper.saveCustomWallpaper(Uri.fromFile(source).toString()))
 
         assertEquals(WIDE to TALL, savedSize())
     }
 
     private fun savedSize(): Pair<Int, Int> {
         val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-        BitmapFactory.decodeFile(requireNotNull(repository.customWallpaperPath), bounds)
+        BitmapFactory.decodeFile(requireNotNull(repository.wallpaper.customWallpaperPath), bounds)
         return bounds.outWidth to bounds.outHeight
     }
 

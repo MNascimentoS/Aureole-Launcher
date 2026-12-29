@@ -24,13 +24,14 @@ private const val PNG_QUALITY = 100
 
 /**
  * Puts the home background (without the apps) on the Android lock screen when the user turned
- * [SettingsRepository.applyToLockScreen] on. Bitmaps are drawn in `Dispatchers.Default` and handed to
+ * [WallpaperSettings.applyToLockScreen] on. Bitmaps are drawn in `Dispatchers.Default` and handed to
  * the system in `Dispatchers.IO`; every call is best effort and reports failure with `false`, never by throwing.
  * The last image applied lives in `lock_wallpaper.png`; the one before it is kept in [WallpaperUndoStash] for Undo.
  */
 class LockScreenWallpaper(
     private val context: Context,
-    private val settings: SettingsRepository,
+    private val settings: WallpaperSettings,
+    private val appearance: AppearanceSettings,
     private val systemWallpaper: () -> SystemWallpaper
 ) {
     private val lock = Mutex()
@@ -106,7 +107,11 @@ class LockScreenWallpaper(
     private fun homeBackgroundColor(): Int {
         val night = context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK
         val isDark = night == Configuration.UI_MODE_NIGHT_YES
-        return getPaletteByName(settings.selectedThemeName, isDark, settings.manualSeedColor).colors.background.toArgb()
+        return getPaletteByName(
+            appearance.selectedThemeName,
+            isDark,
+            appearance.manualSeedColor
+        ).colors.background.toArgb()
     }
 }
 

@@ -30,7 +30,7 @@ internal fun HomeViewModel.ensureAppsOnCompletion(previous: MainUiState) {
  */
 internal fun HomeViewModel.ensureAppsComponent() {
     val state = uiState.value
-    val isLeftHanded = settingsRepository.isLeftHandedMode
+    val isLeftHanded = systemSettings.isLeftHandedMode
     val groups = groupsState.value
     val portrait = groups.withAppsComponent(state.portraitGridItems, isLandscape = false, isLeftHanded = isLeftHanded)
     val landscape = groups.withAppsComponent(state.landscapeGridItems, isLandscape = true, isLeftHanded = isLeftHanded)

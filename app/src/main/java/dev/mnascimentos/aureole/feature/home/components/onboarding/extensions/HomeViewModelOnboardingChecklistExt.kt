@@ -51,19 +51,19 @@ fun HomeViewModel.closeVisualSheet(tapped: VisualChoice) {
 /** Applies the palette right away so the whole home re-themes behind the picker. */
 fun HomeViewModel.selectPalette(themeName: String) {
     val seedColor = resolveThemeSeedColor(themeName)
-    settingsRepository.selectedThemeName = themeName
-    settingsRepository.manualSeedColor = seedColor
+    appearanceSettings.selectedThemeName = themeName
+    appearanceSettings.manualSeedColor = seedColor
     updateAppearanceState { it.copy(selectedThemeName = themeName, manualSeedColor = seedColor) }
 }
 
 /** Turns the themed icons on or off, as the "Themed icons" switch of the settings does. */
 fun HomeViewModel.setThemedAppIcons(enabled: Boolean) {
-    settingsRepository.isThemedAppIconsEnabled = enabled
+    appearanceSettings.isThemedAppIconsEnabled = enabled
     updateAppearanceState { it.copy(isThemedAppIconsEnabled = enabled) }
 }
 
 fun HomeViewModel.selectFont(fontName: String) {
-    settingsRepository.selectedFontName = fontName
+    appearanceSettings.selectedFontName = fontName
     updateAppearanceState { it.copy(selectedFontName = fontName) }
 }
 

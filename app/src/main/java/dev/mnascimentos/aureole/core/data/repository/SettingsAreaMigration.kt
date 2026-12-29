@@ -28,7 +28,12 @@ object SettingsAreaMigration {
     internal val areas: List<SettingsArea> = listOf(
         SettingsArea(ClockSettings.PREFS_NAME, ClockSettings.MIGRATED_KEYS),
         SettingsArea(GroupSettings.PREFS_NAME, GroupSettings.MIGRATED_KEYS),
-        SettingsArea(WidgetSettings.PREFS_NAME, WidgetSettings.MIGRATED_KEYS)
+        SettingsArea(WidgetSettings.PREFS_NAME, WidgetSettings.MIGRATED_KEYS),
+        SettingsArea(AppearanceSettings.PREFS_NAME, AppearanceSettings.MIGRATED_KEYS),
+        SettingsArea(WallpaperSettings.PREFS_NAME, WallpaperSettings.MIGRATED_KEYS),
+        SettingsArea(DrawerSettings.PREFS_NAME, DrawerSettings.MIGRATED_KEYS),
+        SettingsArea(SystemSettings.PREFS_NAME, SystemSettings.MIGRATED_KEYS),
+        SettingsArea(SecretGameSettings.PREFS_NAME, SecretGameSettings.MIGRATED_KEYS)
     )
 
     /** The file names of every area, for the factory reset and the backup rules. */

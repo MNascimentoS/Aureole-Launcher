@@ -5,17 +5,20 @@ import androidx.lifecycle.viewModelScope
 import dev.mnascimentos.aureole.composable.color.model.RecommendedColors
 import dev.mnascimentos.aureole.core.coroutines.LatestJobRunner
 import dev.mnascimentos.aureole.core.data.repository.AppRepository
+import dev.mnascimentos.aureole.core.data.repository.AppearanceSettings
 import dev.mnascimentos.aureole.core.data.repository.ClockConfigRepository
 import dev.mnascimentos.aureole.core.data.repository.ClockSettings
 import dev.mnascimentos.aureole.core.data.repository.ContainerRepository
+import dev.mnascimentos.aureole.core.data.repository.DrawerSettings
 import dev.mnascimentos.aureole.core.data.repository.FavoriteContainerRepository
 import dev.mnascimentos.aureole.core.data.repository.FolderRepository
 import dev.mnascimentos.aureole.core.data.repository.GridRepository
 import dev.mnascimentos.aureole.core.data.repository.GroupSettings
 import dev.mnascimentos.aureole.core.data.repository.SettingsRepository
+import dev.mnascimentos.aureole.core.data.repository.SystemSettings
+import dev.mnascimentos.aureole.core.data.repository.WallpaperSettings
 import dev.mnascimentos.aureole.core.data.repository.WidgetRepository
 import dev.mnascimentos.aureole.core.data.repository.WidgetSettings
-import dev.mnascimentos.aureole.core.data.repository.migrateVividBackground
 import dev.mnascimentos.aureole.core.undo.UndoController
 import dev.mnascimentos.aureole.feature.home.components.appsdrawer.extensions.updateAppsState
 import dev.mnascimentos.aureole.feature.home.components.appsdrawer.model.DrawerUiState
@@ -63,6 +66,10 @@ class HomeViewModel(
     internal val clockSettings: ClockSettings = repositories.clockSettings
     internal val groupSettings: GroupSettings = repositories.groupSettings
     internal val widgetSettings: WidgetSettings = repositories.widgetSettings
+    internal val appearanceSettings: AppearanceSettings = repositories.appearanceSettings
+    internal val wallpaperSettings: WallpaperSettings = repositories.wallpaperSettings
+    internal val drawerSettings: DrawerSettings = repositories.drawerSettings
+    internal val systemSettings: SystemSettings = repositories.systemSettings
     internal val folderRepository: FolderRepository = repositories.folderRepository
     internal val favoriteContainerRepository: FavoriteContainerRepository = repositories.favoriteContainerRepository
     internal val containerRepository: ContainerRepository = repositories.containerRepository
@@ -175,18 +182,18 @@ class HomeViewModel(
     }
 
     fun loadSettings() {
-        settingsRepository.migrateVividBackground(RecommendedColors)
+        appearanceSettings.migrateVividBackground(RecommendedColors)
         viewModelScope.launch {
             favoriteContainerRepository.migrateLegacyShowAllApps()
             val containerFavsMap = favoriteContainerRepository.getAllContainerFavorites()
             val savedFolders = folderRepository.getFolders()
             store.updateRaw { areas ->
                 areas.copy(
-                    wallpaper = areas.wallpaper.withWallpaperSettings(settingsRepository),
-                    drawer = areas.drawer.withDrawerSettings(settingsRepository),
-                    system = areas.system.withSystemSettings(settingsRepository),
+                    wallpaper = areas.wallpaper.withWallpaperSettings(wallpaperSettings),
+                    drawer = areas.drawer.withDrawerSettings(drawerSettings),
+                    system = areas.system.withSystemSettings(systemSettings),
                     groups = areas.groups.withGroupSettings(groupSettings, containerFavsMap, savedFolders),
-                    appearance = areas.appearance.withAppearanceSettings(settingsRepository),
+                    appearance = areas.appearance.withAppearanceSettings(appearanceSettings),
                     clock = areas.clock.withClockSettings(clockSettings),
                     widgets = areas.widgets.copy(isWidgetRowEnabled = widgetSettings.isWidgetRowEnabled)
                 )

@@ -64,7 +64,7 @@ class WidgetGroupFlowTest {
     @Before
     fun setUp() {
         Dispatchers.setMain(UnconfinedTestDispatcher())
-        settingsRepository.isLeftHandedMode = false
+        settingsRepository.system.isLeftHandedMode = false
     }
 
     @After

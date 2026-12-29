@@ -4,7 +4,6 @@ import android.app.Application
 import com.google.firebase.crashlytics.FirebaseCrashlytics
 import dev.mnascimentos.aureole.core.data.repository.SettingsAreaMigration
 import dev.mnascimentos.aureole.core.data.repository.SettingsRepository
-import dev.mnascimentos.aureole.core.data.repository.isAnimationsDisabled
 import dev.mnascimentos.aureole.core.designsystem.utils.AppMotion
 import dev.mnascimentos.aureole.di.appModule
 import dev.mnascimentos.aureole.util.WarnLogTree
@@ -34,6 +33,6 @@ class AureoleApplication : Application() {
                 modules(appModule)
             }
         }
-        AppMotion.isDisabled = get<SettingsRepository>().isAnimationsDisabled
+        AppMotion.isDisabled = get<SettingsRepository>().appearance.isAnimationsDisabled
     }
 }

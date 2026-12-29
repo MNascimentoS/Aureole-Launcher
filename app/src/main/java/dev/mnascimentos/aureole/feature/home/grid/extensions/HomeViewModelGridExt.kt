@@ -38,7 +38,7 @@ internal fun HomeViewModel.loadGridItemsNow(isLandscape: Boolean = false) {
 }
 
 private fun HomeViewModel.readGridLayouts(isLandscape: Boolean): LoadedGrid {
-    val isLeftHanded = settingsRepository.isLeftHandedMode
+    val isLeftHanded = systemSettings.isLeftHandedMode
     val portraitItems = getGridRepository().getGridItems(isLandscape = false, isLeftHanded = isLeftHanded)
     val landscapeItems = getGridRepository().getGridItems(isLandscape = true, isLeftHanded = isLeftHanded)
         .let { saved -> if (isLandscape) orFirstLandscapeLayout(saved, portraitItems, isLeftHanded) else saved }

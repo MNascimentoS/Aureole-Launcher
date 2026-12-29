@@ -45,7 +45,7 @@ class SettingsLifecycleObserverTest {
 
     @Test
     fun `when onResume triggered, should reload settings`() {
-        settingsRepository.isLeftHandedMode = true
+        settingsRepository.system.isLeftHandedMode = true
         val dummyOwner = object : LifecycleOwner {
             override val lifecycle: Lifecycle
                 get() = error("Not needed")

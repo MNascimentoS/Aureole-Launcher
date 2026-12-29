@@ -71,7 +71,7 @@ class ClockConfigRepository(
     }
 
     private fun migrateFromGlobals() {
-        val clockIds = gridRepository.currentClockItemIds(settingsRepository.isLeftHandedMode)
+        val clockIds = gridRepository.currentClockItemIds(settingsRepository.system.isLeftHandedMode)
         val globalJson = gson.toJson(defaultConfig())
         prefs.edit(commit = true) {
             clockIds.filterNot { prefs.contains(keyOf(it)) }.forEach { putString(keyOf(it), globalJson) }

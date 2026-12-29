@@ -16,7 +16,7 @@ internal fun HomeViewModel.enableSwipeUpForCoach(previous: MainUiState) {
     val state = uiState.value
     val isSwipeUpOn = drawerState.value.isSwipeUpAllAppsEnabled
     if (!coachNeedsSwipeUp(previous.onboarding.stage, state.onboarding.stage, isSwipeUpOn)) return
-    settingsRepository.isSwipeUpAllAppsEnabled = true
+    drawerSettings.isSwipeUpAllAppsEnabled = true
     updateDrawerState { it.copy(isSwipeUpAllAppsEnabled = true) }
 }
 

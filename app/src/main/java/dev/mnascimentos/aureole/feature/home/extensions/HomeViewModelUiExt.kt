@@ -11,7 +11,7 @@ import dev.mnascimentos.aureole.feature.home.model.withAllAppsDrawer
 
 fun HomeViewModel.toggleLeftHandedMode() {
     val newValue = !systemState.value.isLeftHandedMode
-    settingsRepository.isLeftHandedMode = newValue
+    systemSettings.isLeftHandedMode = newValue
     updateSystemState { it.copy(isLeftHandedMode = newValue) }
 }
 
@@ -28,7 +28,7 @@ fun HomeViewModel.setContainerPosition(position: String) {
 
 fun HomeViewModel.toggleHomeOpensAllApps() {
     val newValue = !drawerState.value.homeButtonOpensAllApps
-    settingsRepository.homeButtonOpensAllApps = newValue
+    drawerSettings.homeButtonOpensAllApps = newValue
     updateDrawerState { it.copy(homeButtonOpensAllApps = newValue) }
 }
 

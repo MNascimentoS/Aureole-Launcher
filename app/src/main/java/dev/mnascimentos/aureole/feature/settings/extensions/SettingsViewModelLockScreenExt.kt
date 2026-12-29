@@ -11,9 +11,9 @@ import kotlinx.coroutines.launch
  * and the home carries on as it is.
  */
 internal fun SettingsViewModel.applyLockScreen(undo: Boolean = false) {
-    if (!settingsRepository.applyToLockScreen) return
+    if (!wallpaperSettings.applyToLockScreen) return
     viewModelScope.launch {
-        val lockScreen = settingsRepository.lockScreen
+        val lockScreen = wallpaperSettings.lockScreen
         val applied = if (undo) lockScreen.applyPrevious() else lockScreen.applyCurrent()
         reportLockScreenResult(applied)
     }
@@ -21,9 +21,9 @@ internal fun SettingsViewModel.applyLockScreen(undo: Boolean = false) {
 
 /** "Also use on lock screen" turned on: remembers the warning was seen and applies the background now. */
 fun SettingsViewModel.turnLockScreenOn() {
-    if (!settingsRepository.lockScreen.canSet()) return
-    settingsRepository.applyToLockScreen = true
-    settingsRepository.isLockScreenNoticeSeen = true
+    if (!wallpaperSettings.lockScreen.canSet()) return
+    wallpaperSettings.applyToLockScreen = true
+    wallpaperSettings.isLockScreenNoticeSeen = true
     updateUiState { it.copy(applyToLockScreen = true, isLockScreenNoticeSeen = true) }
     applyLockScreen()
 }
@@ -32,10 +32,10 @@ fun SettingsViewModel.turnLockScreenOn() {
  * Turned off: the lock screen stays as it is, or goes back to the system wallpaper when [restoreSystem].
  */
 fun SettingsViewModel.turnLockScreenOff(restoreSystem: Boolean) {
-    settingsRepository.applyToLockScreen = false
+    wallpaperSettings.applyToLockScreen = false
     updateUiState { it.copy(applyToLockScreen = false) }
     if (!restoreSystem) return
-    viewModelScope.launch { reportLockScreenResult(settingsRepository.lockScreen.clear()) }
+    viewModelScope.launch { reportLockScreenResult(wallpaperSettings.lockScreen.clear()) }
 }
 
 private fun SettingsViewModel.reportLockScreenResult(applied: Boolean) {

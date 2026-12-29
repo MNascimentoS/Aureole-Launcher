@@ -1,6 +1,6 @@
 package dev.mnascimentos.aureole.feature.home.model
 
-import dev.mnascimentos.aureole.core.data.repository.SettingsRepository
+import dev.mnascimentos.aureole.core.data.repository.AppearanceSettings
 import dev.mnascimentos.aureole.core.designsystem.model.GlassLevel
 
 /**
@@ -9,7 +9,7 @@ import dev.mnascimentos.aureole.core.designsystem.model.GlassLevel
  */
 data class AppearanceUiState(
     val isDynamicWallpaperEnabled: Boolean = false,
-    val manualSeedColor: Int = SettingsRepository.DEFAULT_SEED_COLOR,
+    val manualSeedColor: Int = AppearanceSettings.DEFAULT_SEED_COLOR,
     val selectedThemeName: String = "Frostbite",
     val selectedFontName: String = "Istok Web",
     val isHazeEnabled: Boolean = true,
@@ -19,5 +19,5 @@ data class AppearanceUiState(
     val isThemedAppIconsEnabled: Boolean = false,
     val isSheetHandleHidden: Boolean = false,
     val headerOffsetPercent: Int = 10,
-    val cornerRadiusDp: Int = SettingsRepository.DEFAULT_CORNER_RADIUS_DP
+    val cornerRadiusDp: Int = AppearanceSettings.DEFAULT_CORNER_RADIUS_DP
 )

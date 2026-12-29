@@ -86,7 +86,7 @@ class OnboardingActionsFactoryTest {
     fun setUp() {
         Dispatchers.setMain(UnconfinedTestDispatcher())
         val settingsRepository = SettingsRepository(context)
-        settingsRepository.isLeftHandedMode = false
+        settingsRepository.system.isLeftHandedMode = false
         viewModel = HomeViewModel(
             HomeRepositories(
                 appRepository = AppRepository(context),

@@ -18,8 +18,8 @@ class SettingsRepositoryMethodsTest {
         val repository = SettingsRepository(context)
 
         repository.clock.resetClockSettings()
-        repository.clearCustomWallpaper()
-        repository.restoreDefaultWallpaper()
+        repository.wallpaper.clearCustomWallpaper()
+        repository.wallpaper.restoreDefaultWallpaper()
 
         assertNotNull(repository.clock.clockStyle)
         assertNotNull(repository.clock.clockAlignment)
@@ -27,11 +27,11 @@ class SettingsRepositoryMethodsTest {
         assertNotNull(repository.clock.clockTimeFormat)
         assertNotNull(repository.clock.clockDateFormat)
         assertNotNull(repository.groups.containerPosition)
-        assertNotNull(repository.selectedThemeName)
-        assertNotNull(repository.selectedFontName)
-        assertNotNull(repository.settingsButtonPosition)
-        assertNotNull(repository.searchIconPosition)
-        assertNotNull(repository.wallpaperScaleType)
+        assertNotNull(repository.appearance.selectedThemeName)
+        assertNotNull(repository.appearance.selectedFontName)
+        assertNotNull(repository.drawer.settingsButtonPosition)
+        assertNotNull(repository.drawer.searchIconPosition)
+        assertNotNull(repository.wallpaper.wallpaperScaleType)
 
         repository.checkDefaultLauncher()
     }
@@ -40,25 +40,25 @@ class SettingsRepositoryMethodsTest {
     fun `swipe down for notifications should be off by default and keep what is saved`() {
         val context = ApplicationProvider.getApplicationContext<Context>()
         val repository = SettingsRepository(context)
-        repository.prefs.edit().remove("swipe_down_notifications").commit()
+        repository.drawer.prefs.edit().remove("swipe_down_notifications").commit()
 
-        assertFalse(repository.isSwipeDownNotificationsEnabled)
-        repository.prefs.edit().putBoolean("swipe_down_notifications", true).commit()
-        assertTrue(SettingsRepository(context).isSwipeDownNotificationsEnabled)
+        assertFalse(repository.drawer.isSwipeDownNotificationsEnabled)
+        repository.drawer.prefs.edit().putBoolean("swipe_down_notifications", true).commit()
+        assertTrue(SettingsRepository(context).drawer.isSwipeDownNotificationsEnabled)
 
-        repository.prefs.edit().remove("swipe_down_notifications").commit()
+        repository.drawer.prefs.edit().remove("swipe_down_notifications").commit()
     }
 
     @Test
     fun `swipe up for all apps should be off by default and keep what is saved`() {
         val context = ApplicationProvider.getApplicationContext<Context>()
         val repository = SettingsRepository(context)
-        repository.prefs.edit().remove("swipe_up_all_apps").commit()
+        repository.drawer.prefs.edit().remove("swipe_up_all_apps").commit()
 
-        assertFalse(repository.isSwipeUpAllAppsEnabled)
-        repository.prefs.edit().putBoolean("swipe_up_all_apps", true).commit()
-        assertTrue(SettingsRepository(context).isSwipeUpAllAppsEnabled)
+        assertFalse(repository.drawer.isSwipeUpAllAppsEnabled)
+        repository.drawer.prefs.edit().putBoolean("swipe_up_all_apps", true).commit()
+        assertTrue(SettingsRepository(context).drawer.isSwipeUpAllAppsEnabled)
 
-        repository.prefs.edit().remove("swipe_up_all_apps").commit()
+        repository.drawer.prefs.edit().remove("swipe_up_all_apps").commit()
     }
 }

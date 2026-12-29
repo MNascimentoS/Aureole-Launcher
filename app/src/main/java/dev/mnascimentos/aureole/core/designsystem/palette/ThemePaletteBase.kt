@@ -2,7 +2,7 @@ package dev.mnascimentos.aureole.core.designsystem.palette
 
 import androidx.compose.ui.graphics.Color
 import androidx.core.graphics.ColorUtils
-import dev.mnascimentos.aureole.core.data.repository.SettingsRepository
+import dev.mnascimentos.aureole.core.data.repository.AppearanceSettings
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleColors
 
 private const val HSL_SIZE = 3
@@ -112,7 +112,7 @@ fun getPaletteByName(
     val cleanName = name.removeSuffix(" Light").trim()
     if (cleanName.equals("Custom", ignoreCase = true)) {
         return createPaletteFromSeedColor(
-            seedColor ?: SettingsRepository.DEFAULT_SEED_COLOR,
+            seedColor ?: AppearanceSettings.DEFAULT_SEED_COLOR,
             isDarkTheme
         )
     }

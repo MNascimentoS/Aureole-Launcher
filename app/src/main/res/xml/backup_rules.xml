@@ -11,5 +11,10 @@
     <exclude domain="sharedpref" path="aureole_clock_settings_prefs.xml"/>
     <exclude domain="sharedpref" path="aureole_group_settings_prefs.xml"/>
     <exclude domain="sharedpref" path="aureole_widget_settings_prefs.xml"/>
+    <exclude domain="sharedpref" path="aureole_appearance_settings_prefs.xml"/>
+    <exclude domain="sharedpref" path="aureole_wallpaper_settings_prefs.xml"/>
+    <exclude domain="sharedpref" path="aureole_drawer_settings_prefs.xml"/>
+    <exclude domain="sharedpref" path="aureole_system_settings_prefs.xml"/>
+    <exclude domain="sharedpref" path="aureole_secret_game_settings_prefs.xml"/>
     <exclude domain="sharedpref" path="aureole_prefs.xml"/>
 </full-backup-content>

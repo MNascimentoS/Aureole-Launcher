@@ -1,7 +1,5 @@
 package dev.mnascimentos.aureole.feature.settings.extensions
 
-import dev.mnascimentos.aureole.core.data.repository.isAllAppsShownWhileScrubbing
-import dev.mnascimentos.aureole.core.data.repository.isAnimationsDisabled
 import dev.mnascimentos.aureole.core.designsystem.utils.AppMotion
 import dev.mnascimentos.aureole.feature.settings.SettingsViewModel
 import dev.mnascimentos.aureole.feature.settings.model.SettingToggle
@@ -36,14 +34,14 @@ internal object SettingsToggleManager {
     private fun toggleGroupOne(vm: SettingsViewModel, toggle: SettingToggle) {
         when (toggle) {
             SettingToggle.HAZE -> {
-                if (!vm.settingsRepository.isHazeSupported) return
+                if (!vm.appearanceSettings.isHazeSupported) return
                 val newValue = !vm.uiState.value.isHazeEnabled
-                vm.settingsRepository.isHazeEnabled = newValue
+                vm.appearanceSettings.isHazeEnabled = newValue
                 vm.updateUiState { it.copy(isHazeEnabled = newValue) }
             }
             SettingToggle.LEFT_HANDED_MODE -> {
                 val newValue = !vm.uiState.value.isLeftHandedMode
-                vm.settingsRepository.isLeftHandedMode = newValue
+                vm.systemSettings.isLeftHandedMode = newValue
                 vm.updateUiState { it.copy(isLeftHandedMode = newValue) }
             }
             SettingToggle.CONTAINER_BACKGROUND -> {
@@ -84,7 +82,7 @@ internal object SettingsToggleManager {
             }
             SettingToggle.HOME_OPENS_ALL_APPS -> {
                 val newValue = !vm.uiState.value.homeButtonOpensAllApps
-                vm.settingsRepository.homeButtonOpensAllApps = newValue
+                vm.drawerSettings.homeButtonOpensAllApps = newValue
                 vm.updateUiState { it.copy(homeButtonOpensAllApps = newValue) }
             }
             SettingToggle.WIDGET_ROW -> {
@@ -94,17 +92,17 @@ internal object SettingsToggleManager {
             }
             SettingToggle.DISABLE_ALPHABET_SCRUBBER -> {
                 val newValue = !vm.uiState.value.isAlphabetScrubberDisabled
-                vm.settingsRepository.isAlphabetScrubberDisabled = newValue
+                vm.drawerSettings.isAlphabetScrubberDisabled = newValue
                 vm.updateUiState { it.copy(isAlphabetScrubberDisabled = newValue) }
             }
             SettingToggle.SHOW_SETTINGS_BUTTON_IN_ALL_APPS -> {
                 val newValue = !vm.uiState.value.showSettingsButtonInAllApps
-                vm.settingsRepository.showSettingsButtonInAllApps = newValue
+                vm.drawerSettings.showSettingsButtonInAllApps = newValue
                 vm.updateUiState { it.copy(showSettingsButtonInAllApps = newValue) }
             }
             SettingToggle.SHOW_SEARCH_BAR_IN_ALL_APPS -> {
                 val newValue = !vm.uiState.value.showSearchBarInAllApps
-                vm.settingsRepository.showSearchBarInAllApps = newValue
+                vm.drawerSettings.showSearchBarInAllApps = newValue
                 vm.updateUiState { it.copy(showSearchBarInAllApps = newValue) }
             }
             else -> {}
@@ -114,14 +112,14 @@ internal object SettingsToggleManager {
     /** Every animation of the app follows the switch at once ([AppMotion]), the home's included. */
     private fun toggleAnimations(vm: SettingsViewModel) {
         val newValue = !vm.uiState.value.isAnimationsDisabled
-        vm.settingsRepository.isAnimationsDisabled = newValue
+        vm.appearanceSettings.isAnimationsDisabled = newValue
         AppMotion.isDisabled = newValue
         vm.updateUiState { it.copy(isAnimationsDisabled = newValue) }
     }
 
     private fun toggleAllAppsWhileScrubbing(vm: SettingsViewModel) {
         val newValue = !vm.uiState.value.isAllAppsShownWhileScrubbing
-        vm.settingsRepository.isAllAppsShownWhileScrubbing = newValue
+        vm.drawerSettings.isAllAppsShownWhileScrubbing = newValue
         vm.updateUiState { it.copy(isAllAppsShownWhileScrubbing = newValue) }
     }
 
@@ -129,32 +127,32 @@ internal object SettingsToggleManager {
         when (toggle) {
             SettingToggle.DYNAMIC_WALLPAPER -> {
                 val newValue = !vm.uiState.value.isDynamicWallpaperEnabled
-                vm.settingsRepository.isDynamicWallpaperEnabled = newValue
+                vm.appearanceSettings.isDynamicWallpaperEnabled = newValue
                 vm.updateUiState { it.copy(isDynamicWallpaperEnabled = newValue) }
             }
             SettingToggle.IN_APP_UPDATE -> {
                 val newValue = !vm.uiState.value.isInAppUpdateEnabled
-                vm.settingsRepository.isInAppUpdateEnabled = newValue
+                vm.systemSettings.isInAppUpdateEnabled = newValue
                 vm.updateUiState { it.copy(isInAppUpdateEnabled = newValue) }
             }
             SettingToggle.HIDE_SHEET_HANDLE -> {
                 val newValue = !vm.uiState.value.isSheetHandleHidden
-                vm.settingsRepository.isSheetHandleHidden = newValue
+                vm.appearanceSettings.isSheetHandleHidden = newValue
                 vm.updateUiState { it.copy(isSheetHandleHidden = newValue) }
             }
             SettingToggle.THEMED_APP_ICONS -> {
                 val newValue = !vm.uiState.value.isThemedAppIconsEnabled
-                vm.settingsRepository.isThemedAppIconsEnabled = newValue
+                vm.appearanceSettings.isThemedAppIconsEnabled = newValue
                 vm.updateUiState { it.copy(isThemedAppIconsEnabled = newValue) }
             }
             SettingToggle.SWIPE_DOWN_NOTIFICATIONS -> {
                 val newValue = !vm.uiState.value.isSwipeDownNotificationsEnabled
-                vm.settingsRepository.isSwipeDownNotificationsEnabled = newValue
+                vm.drawerSettings.isSwipeDownNotificationsEnabled = newValue
                 vm.updateUiState { it.copy(isSwipeDownNotificationsEnabled = newValue) }
             }
             SettingToggle.SWIPE_UP_ALL_APPS -> {
                 val newValue = !vm.uiState.value.isSwipeUpAllAppsEnabled
-                vm.settingsRepository.isSwipeUpAllAppsEnabled = newValue
+                vm.drawerSettings.isSwipeUpAllAppsEnabled = newValue
                 vm.updateUiState { it.copy(isSwipeUpAllAppsEnabled = newValue) }
             }
             else -> {}
