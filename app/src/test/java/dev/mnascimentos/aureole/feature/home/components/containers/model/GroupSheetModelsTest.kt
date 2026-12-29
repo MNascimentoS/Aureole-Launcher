@@ -1,11 +1,13 @@
 package dev.mnascimentos.aureole.feature.home.components.containers.model
 
 import dev.mnascimentos.aureole.R
+import dev.mnascimentos.aureole.composable.dialogs.model.FolderFormDraft
 import dev.mnascimentos.aureole.composable.dialogs.model.FolderFormMode
 import dev.mnascimentos.aureole.core.data.model.AppFolder
 import dev.mnascimentos.aureole.core.data.model.ContainerItemEntity
 import dev.mnascimentos.aureole.core.data.model.ContainerItemType
 import dev.mnascimentos.aureole.core.data.model.ContainerModel
+import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.FolderSheetTab
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -96,15 +98,41 @@ class GroupSheetModelsTest {
     }
 
     @Test
-    fun `opening New folder should start an empty draft`() {
+    fun `opening New folder should start an empty draft on the Apps tab`() {
         val nav = GroupSheetNav()
         nav.open(GroupSheetPage.NewFolder)
-        nav.newFolder = NewFolderDraft(name = "Work", apps = listOf("a"))
+        nav.editFolderDraft(FolderFormDraft(name = "Work", appPackageNames = listOf("a")))
+        nav.selectFolderTab(FolderSheetTab.LOOK)
         nav.back()
 
         nav.open(GroupSheetPage.NewFolder)
 
-        assertEquals(NewFolderDraft(), nav.newFolder)
+        // A group with grid folders on (the default) starts the folder previewing its apps and opening expanded.
+        assertEquals(FolderFormDraft(name = "", displayAsGrid = true), nav.folderDraft)
+        assertEquals(FolderSheetTab.APPS, nav.folderTab)
+        assertTrue(nav.isOnFolderPage)
+    }
+
+    @Test
+    fun `opening a folder of the group should start from its apps and look`() {
+        val nav = GroupSheetNav()
+        nav.openFolder(AppFolder(id = "f", name = "Work", icon = "work", appPackageNames = listOf("a", "b")))
+
+        assertEquals(listOf("a", "b"), nav.folderDraft.appPackageNames)
+        assertEquals(FolderSheetTab.APPS, nav.folderTab)
+        assertTrue(nav.isOnFolderPage)
+    }
+
+    @Test
+    fun `picking the Look tab always opens on the form`() {
+        val nav = GroupSheetNav()
+        nav.openFolder(AppFolder(id = "f", name = "Work"))
+        nav.folderMode = FolderFormMode.ALL_ICONS
+
+        nav.selectFolderTab(FolderSheetTab.LOOK)
+
+        assertEquals(FolderFormMode.FORM, nav.folderMode)
+        assertEquals(FolderSheetTab.LOOK, nav.folderTab)
     }
 
     @Test

@@ -13,16 +13,16 @@ import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextInput
 import androidx.core.graphics.drawable.toDrawable
 import dev.chrisbanes.haze.HazeState
+import dev.mnascimentos.aureole.composable.LocalHomeAreaStates
 import dev.mnascimentos.aureole.composable.LocalHomeUiState
 import dev.mnascimentos.aureole.composable.ProvideHomeUiState
-import dev.mnascimentos.aureole.composable.dialogs.CreateFolderDialog
-import dev.mnascimentos.aureole.composable.dialogs.FolderFormDialog
 import dev.mnascimentos.aureole.core.data.model.AppFolder
 import dev.mnascimentos.aureole.core.data.model.AppInfo
 import dev.mnascimentos.aureole.core.designsystem.model.LocalLeftHanded
@@ -35,12 +35,23 @@ import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.
 import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.ContainerFolderConfig
 import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.ContainerFolderItemParams
 import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.FolderPopupActions
+import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.FolderSheetActions
+import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.FolderSheetParams
+import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.FolderSheetTab
+import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.FolderWidgetRowParams
+import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.FolderWidgetThumb
 import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.GridFolderPopupParams
 import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.OpenedFolderPopupConfig
+import dev.mnascimentos.aureole.feature.home.components.containers.model.GroupsUiState
+import dev.mnascimentos.aureole.feature.home.components.widgets.model.WidgetsUiState
+import dev.mnascimentos.aureole.feature.home.model.AppearanceUiState
+import dev.mnascimentos.aureole.feature.home.model.HomeAreas
 import dev.mnascimentos.aureole.feature.home.model.LocalHomeActions
 import dev.mnascimentos.aureole.feature.home.model.MainUiState
+import dev.mnascimentos.aureole.feature.home.model.SystemUiState
 import dev.mnascimentos.aureole.feature.home.model.WidgetStackBottomSheetState
 import dev.mnascimentos.aureole.feature.home.model.createDefaultHomeScreenActions
+import dev.mnascimentos.aureole.feature.home.model.homeAreaStatesOf
 import dev.mnascimentos.aureole.testing.closeOverlayWithBack
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -100,7 +111,7 @@ class FolderBranchCoverageTest {
         composeTestRule.setContent {
             CompositionLocalProvider(
                 LocalHomeUiState provides MainUiState(apps = listOf(app1)),
-                LocalLeftHanded provides (MainUiState(apps = listOf(app1))).isLeftHandedMode
+                LocalLeftHanded provides SystemUiState().isLeftHandedMode
             ) {
                 AureoleLauncherTheme {
                     ContainerFolderItem(
@@ -131,7 +142,7 @@ class FolderBranchCoverageTest {
         composeTestRule.setContent {
             CompositionLocalProvider(
                 LocalHomeUiState provides MainUiState(apps = emptyList()),
-                LocalLeftHanded provides (MainUiState(apps = emptyList())).isLeftHandedMode
+                LocalLeftHanded provides SystemUiState().isLeftHandedMode
             ) {
                 AureoleLauncherTheme {
                     ContainerFolderButton(
@@ -160,8 +171,11 @@ class FolderBranchCoverageTest {
 
         composeTestRule.setContent {
             CompositionLocalProvider(
-                LocalHomeUiState provides MainUiState(isThemedAppIconsEnabled = true),
-                LocalLeftHanded provides (MainUiState(isThemedAppIconsEnabled = true)).isLeftHandedMode
+                LocalHomeUiState provides MainUiState(),
+                LocalHomeAreaStates provides homeAreaStatesOf(
+                    appearance = AppearanceUiState(isThemedAppIconsEnabled = true)
+                ),
+                LocalLeftHanded provides SystemUiState().isLeftHandedMode
             ) {
                 AureoleLauncherTheme {
                     ContainerAppItem(
@@ -228,42 +242,49 @@ class FolderBranchCoverageTest {
     // --- 3. FolderFormDialog & Create/Edit FolderDialog Branches ---
 
     @Test
-    fun `when FolderFormDialog receives empty input and submit, should default name to New Folder`() {
-        var savedName = ""
+    fun `when a new folder is closed empty, should drop it without saving`() {
+        var saved = false
+        var dismissed = false
 
         composeTestRule.setContent {
             AureoleLauncherTheme {
-                FolderFormDialog(
-                    folder = null,
-                    onDismiss = {},
-                    onSave = { savedName = it.name },
-                    onDelete = null
-                )
-            }
-        }
-
-        // Create without typing anything
-        composeTestRule.onNodeWithText("Create and pick apps").performSemanticsAction(SemanticsActions.OnClick)
-        assertEquals("New folder", savedName)
-    }
-
-    @Test
-    fun `when CreateFolderDialog does not open the app picker, should label the button Create`() {
-        var nameSubmitted = ""
-
-        composeTestRule.setContent {
-            AureoleLauncherTheme {
-                CreateFolderDialog(
-                    onDismiss = {},
-                    onSubmit = { nameSubmitted = it.name },
-                    pickApps = false
+                FolderSheet(
+                    params = FolderSheetParams(allApps = emptyList(), initialTab = FolderSheetTab.LOOK),
+                    actions = FolderSheetActions(onDismiss = { dismissed = true }, onSave = { _, _ -> saved = true })
                 )
             }
         }
 
         composeTestRule.onNode(hasSetTextAction()).performTextInput("Shortcuts")
-        composeTestRule.onNodeWithText("Create").performSemanticsAction(SemanticsActions.OnClick)
-        assertEquals("Shortcuts", nameSubmitted)
+        composeTestRule.closeOverlayWithBack()
+
+        assertEquals(false, saved)
+        assertTrue(dismissed)
+    }
+
+    @Test
+    fun `when a new folder only has a widget, closing creates it with the placeholder name`() {
+        var savedName = ""
+
+        composeTestRule.setContent {
+            AureoleLauncherTheme {
+                FolderSheet(
+                    params = FolderSheetParams(
+                        allApps = emptyList(),
+                        initialTab = FolderSheetTab.LOOK,
+                        widgetRow = FolderWidgetRowParams(
+                            widgets = listOf(FolderWidgetThumb(widgetId = 7, label = "Clock")),
+                            onAdd = {},
+                            onRemove = {}
+                        )
+                    ),
+                    actions = FolderSheetActions(onDismiss = {}, onSave = { details, _ -> savedName = details.name })
+                )
+            }
+        }
+
+        composeTestRule.closeOverlayWithBack()
+        assertEquals("New folder", savedName)
     }
 
     private val iconTile = SemanticsMatcher.keyIsDefined(SemanticsProperties.Selected) and
@@ -275,19 +296,28 @@ class FolderBranchCoverageTest {
 
         composeTestRule.setContent {
             AureoleLauncherTheme {
-                FolderFormDialog(
-                    folder = AppFolder(id = "f1", name = "Tools", icon = "settings"),
-                    onDismiss = {},
-                    onSave = { selectedIconResult = it.icon },
-                    onDelete = {}
+                FolderSheet(
+                    params = FolderSheetParams(
+                        allApps = emptyList(),
+                        folder = AppFolder(id = "f1", name = "Tools", icon = "settings", opensExpanded = false),
+                        initialTab = FolderSheetTab.LOOK
+                    ),
+                    actions = FolderSheetActions(
+                        onDismiss = {},
+                        onSave = { details, _ -> selectedIconResult = details.icon },
+                        onDelete = {}
+                    )
                 )
             }
         }
 
-        // "settings" is among the suggestions for "Tools", which start with "build". On a small test window a touch
-        // lands on the scrim and closes the overlay, so the tile is pressed through its semantics.
+        // "settings" is among the suggestions for "Tools", which start with "build" and open the page of icons. On a
+        // small test window a touch lands on the scrim and closes the overlay, so the tile is pressed through its
+        // semantics. Back first leaves the page of icons, then closes the sheet.
+        composeTestRule.onNodeWithText("Folder icon").performSemanticsAction(SemanticsActions.OnClick)
         composeTestRule.onAllNodes(iconTile)[0].performSemanticsAction(SemanticsActions.OnClick)
 
+        composeTestRule.closeOverlayWithBack()
         composeTestRule.closeOverlayWithBack()
         assertEquals("build", selectedIconResult)
     }
@@ -305,18 +335,16 @@ class FolderBranchCoverageTest {
                 LocalInspectionMode provides true
             ) {
                 AureoleLauncherTheme {
-                    FolderAppPickerDialog(
-                        folder = folder,
-                        allApps = listOf(app1, app2),
-                        onDismiss = {},
-                        onSave = {}
+                    FolderSheet(
+                        params = FolderSheetParams(allApps = listOf(app1, app2), folder = folder),
+                        actions = FolderSheetActions(onDismiss = {}, onSave = { _, _ -> })
                     )
                 }
             }
         }
         composeTestRule.mainClock.advanceTimeBy(SHEET_ENTER_MS)
 
-        composeTestRule.onNodeWithText("Apps in Folder: App Picker").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Edit folder").assertIsDisplayed()
     }
 
     // --- 6. OpenedFolderLayouts & OpenedFolderPopup Branches ---
@@ -394,26 +422,27 @@ class FolderBranchCoverageTest {
         val hazeState = HazeState()
         val actions = createDefaultHomeScreenActions()
 
-        val uiStateWidgetStack = MainUiState(
+        val uiStateWidgetStack = MainUiState()
+        val uiStateWidgetStackAppearance = AppearanceUiState(isHazeEnabled = true)
+        val widgetStack = WidgetsUiState(
             activeWidgetStackBottomSheet = WidgetStackBottomSheetState(
                 widgetId = 1,
                 stackId = "stack_1"
-            ),
-            isHazeEnabled = true
+            )
         )
 
         composeTestRule.setContent {
-            CompositionLocalProvider(
-                LocalHomeUiState provides uiStateWidgetStack,
-                LocalLeftHanded provides uiStateWidgetStack.isLeftHandedMode,
-                LocalHomeActions provides actions
-            ) {
+            CompositionLocalProvider(LocalHomeActions provides actions) {
                 AureoleLauncherTheme {
-                    HomeScreenFolderBottomSheetOverlays(
-                        uiState = uiStateWidgetStack,
-                        actions = actions,
-                        hazeState = hazeState
-                    )
+                    ProvideHomeUiState(
+                        HomeAreas(uiStateWidgetStack, widgets = widgetStack, appearance = uiStateWidgetStackAppearance)
+                    ) {
+                        HomeScreenFolderBottomSheetOverlays(
+                            uiState = uiStateWidgetStack,
+                            actions = actions,
+                            hazeState = hazeState
+                        )
+                    }
                 }
             }
         }
@@ -542,10 +571,16 @@ class FolderBranchCoverageTest {
     fun `when FolderFormDialog has empty name, should show placeholder initial in preview and tile`() {
         composeTestRule.setContent {
             AureoleLauncherTheme {
-                FolderFormDialog(
-                    folder = AppFolder(id = "f_empty_name", name = "", icon = null),
-                    onDismiss = {},
-                    onSave = {}
+                FolderSheet(
+                    params = FolderSheetParams(
+                        allApps = emptyList(),
+                        folder = AppFolder(id = "f_empty_name", name = "", icon = null),
+                        initialTab = FolderSheetTab.LOOK
+                    ),
+                    actions = FolderSheetActions(
+                        onDismiss = {},
+                        onSave = { _, _ -> }
+                    )
                 )
             }
         }
@@ -555,23 +590,29 @@ class FolderBranchCoverageTest {
     }
 
     @Test
-    fun `when opening All icons from the form, should pick from the catalog grid`() {
+    fun `when opening Folder icon from the form, should pick from the catalog grid`() {
         var selectedIconResult: String? = null
 
         composeTestRule.setContent {
             AureoleLauncherTheme {
-                FolderFormDialog(
-                    folder = AppFolder(id = "f1", name = "Work", icon = "work"),
-                    onDismiss = {},
-                    onSave = { selectedIconResult = it.icon }
+                FolderSheet(
+                    params = FolderSheetParams(
+                        allApps = emptyList(),
+                        folder = AppFolder(id = "f1", name = "Work", icon = "work", opensExpanded = false),
+                        initialTab = FolderSheetTab.LOOK
+                    ),
+                    actions = FolderSheetActions(
+                        onDismiss = {},
+                        onSave = { details, _ -> selectedIconResult = details.icon }
+                    )
                 )
             }
         }
 
-        composeTestRule.onNodeWithText("All icons").performSemanticsAction(SemanticsActions.OnClick)
-        // The grid opens on Work, the category of the saved icon: its first tile is "work" itself, the second the
-        // next icon of the category.
+        composeTestRule.onNodeWithText("Folder icon").performSemanticsAction(SemanticsActions.OnClick)
+        // The grid opens on the icons suggested for "Work": the first is "work" itself, the second "business_center".
         composeTestRule.onAllNodes(iconTile)[1].performSemanticsAction(SemanticsActions.OnClick)
+        composeTestRule.closeOverlayWithBack()
         composeTestRule.closeOverlayWithBack()
 
         assertEquals("business_center", selectedIconResult)
@@ -590,18 +631,16 @@ class FolderBranchCoverageTest {
 
         composeTestRule.setContent {
             AureoleLauncherTheme {
-                FolderAppPickerDialog(
-                    folder = folder,
-                    allApps = listOf(app1, app2),
-                    onDismiss = {},
-                    onSave = {}
+                FolderSheet(
+                    params = FolderSheetParams(allApps = listOf(app1, app2), folder = folder),
+                    actions = FolderSheetActions(onDismiss = {}, onSave = { _, _ -> })
                 )
             }
         }
         composeTestRule.mainClock.advanceTimeBy(SHEET_ENTER_MS)
 
         // Search for non-matching string
-        composeTestRule.onNode(hasSetTextAction()).performTextInput("XYZ_NO_MATCH")
+        composeTestRule.onAllNodes(hasSetTextAction()).onLast().performTextInput("XYZ_NO_MATCH")
         composeTestRule.mainClock.advanceTimeBy(400L)
         composeTestRule.waitForIdle()
 
@@ -620,11 +659,9 @@ class FolderBranchCoverageTest {
 
         composeTestRule.setContent {
             AureoleLauncherTheme {
-                FolderAppPickerDialog(
-                    folder = folder,
-                    allApps = listOf(app1, app2),
-                    onDismiss = {},
-                    onSave = { savedList = it }
+                FolderSheet(
+                    params = FolderSheetParams(allApps = listOf(app1, app2), folder = folder),
+                    actions = FolderSheetActions(onDismiss = {}, onSave = { _, apps -> savedList = apps })
                 )
             }
         }
@@ -651,17 +688,15 @@ class FolderBranchCoverageTest {
                 displayAsGrid = true,
                 appPackageNames = listOf(app1.packageName)
             )
-        val uiState = MainUiState(
-            activeFolder = gridFolder,
-            apps = listOf(app1),
-            isLeftHandedMode = true,
-            activeFolderTopYPx = 200f
-        )
+        val uiState = MainUiState(apps = listOf(app1))
+        val system = SystemUiState(isLeftHandedMode = true)
+        val groups = GroupsUiState(activeFolder = gridFolder, activeFolderTopYPx = 200f)
 
         composeTestRule.setContent {
             CompositionLocalProvider(
                 LocalHomeUiState provides uiState,
-                LocalLeftHanded provides uiState.isLeftHandedMode,
+                LocalHomeAreaStates provides homeAreaStatesOf(groups = groups, system = system),
+                LocalLeftHanded provides system.isLeftHandedMode,
                 LocalHomeActions provides actions
             ) {
                 AureoleLauncherTheme {

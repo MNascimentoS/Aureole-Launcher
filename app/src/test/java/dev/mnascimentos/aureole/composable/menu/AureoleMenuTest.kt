@@ -24,7 +24,9 @@ import dev.mnascimentos.aureole.composable.menu.model.MenuEntry
 import dev.mnascimentos.aureole.composable.menu.model.MenuRowParams
 import dev.mnascimentos.aureole.composable.menu.model.MenuSheetParams
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleLauncherTheme
+import dev.mnascimentos.aureole.feature.home.model.HomeAreas
 import dev.mnascimentos.aureole.feature.home.model.MainUiState
+import dev.mnascimentos.aureole.feature.home.model.SystemUiState
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -41,7 +43,7 @@ class AureoleMenuTest {
 
     @Composable
     private fun Themed(isLeftHanded: Boolean = false, content: @Composable () -> Unit) {
-        ProvideHomeUiState(MainUiState(isLeftHandedMode = isLeftHanded)) {
+        ProvideHomeUiState(HomeAreas(MainUiState(), system = SystemUiState(isLeftHandedMode = isLeftHanded))) {
             AureoleLauncherTheme { content() }
         }
     }

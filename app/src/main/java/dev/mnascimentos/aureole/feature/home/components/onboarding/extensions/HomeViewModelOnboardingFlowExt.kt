@@ -8,14 +8,16 @@ import dev.mnascimentos.aureole.feature.home.components.onboarding.model.coachNe
 import dev.mnascimentos.aureole.feature.home.components.onboarding.model.currentGestureStep
 import dev.mnascimentos.aureole.feature.home.extensions.setAllAppsDrawerOpen
 import dev.mnascimentos.aureole.feature.home.extensions.setShowCustomizeBottomSheet
+import dev.mnascimentos.aureole.feature.home.extensions.updateDrawerState
 import dev.mnascimentos.aureole.feature.home.model.MainUiState
 
 /** Switches the swipe-up setting on when the tour reaches the gesture coach, so the first gesture it teaches works. */
 internal fun HomeViewModel.enableSwipeUpForCoach(previous: MainUiState) {
     val state = uiState.value
-    if (!coachNeedsSwipeUp(previous.onboarding.stage, state.onboarding.stage, state.isSwipeUpAllAppsEnabled)) return
-    settingsRepository.isSwipeUpAllAppsEnabled = true
-    updateUiState { it.copy(isSwipeUpAllAppsEnabled = true) }
+    val isSwipeUpOn = drawerState.value.isSwipeUpAllAppsEnabled
+    if (!coachNeedsSwipeUp(previous.onboarding.stage, state.onboarding.stage, isSwipeUpOn)) return
+    drawerSettings.isSwipeUpAllAppsEnabled = true
+    updateDrawerState { it.copy(isSwipeUpAllAppsEnabled = true) }
 }
 
 fun HomeViewModel.startOnboarding() {
@@ -52,7 +54,7 @@ fun HomeViewModel.showMeGesture() {
     val state = uiState.value
     if (state.onboarding.stage != OnboardingStage.GESTURES) return
     val step = state.onboarding.currentGestureStep(
-        state.isAlphabetScrubberDisabled,
+        drawerState.value.isAlphabetScrubberDisabled,
         state.isLandscape
     )
     when (step) {

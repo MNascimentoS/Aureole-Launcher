@@ -8,6 +8,7 @@ import dev.mnascimentos.aureole.feature.home.HomeViewModel
 import dev.mnascimentos.aureole.feature.home.components.containers.extensions.dropContainers
 import dev.mnascimentos.aureole.feature.home.components.containers.extensions.ensureContainer
 import dev.mnascimentos.aureole.feature.home.components.containers.extensions.refreshContainerInState
+import dev.mnascimentos.aureole.feature.home.components.containers.folder.extensions.releaseWidgets
 import dev.mnascimentos.aureole.feature.home.grid.GridDefaults
 import kotlinx.coroutines.launch
 import java.util.UUID
@@ -48,7 +49,8 @@ fun HomeViewModel.addChildToScrollView(
     if (type == LauncherItemType.SHORTCUTS_CONTAINER) {
         viewModelScope.launch { refreshContainerInState(ensureContainer(childId)) }
     }
-    updateUiState { state ->
+    updateAreas { areas ->
+        val state = areas.main
         val (defaultSpans, defaultMinSpans) = GridDefaults.getDefaultSpanForType(type)
         val newChild = LauncherItemState(
             id = childId,
@@ -76,12 +78,14 @@ fun HomeViewModel.addChildToScrollView(
         } else {
             state.editingGridItem
         }
-        updateActiveGridItemsInState(state, updatedItems).copy(
-            editingGridItem = updatedEditingItem,
-            showAddContainerDialog = false,
-            targetParentContainerId = null,
-            isAddingWidgetGroup = false,
-            gridErrorMessage = null,
+        areas.copy(
+            main = updateActiveGridItemsInState(state, updatedItems).copy(
+                editingGridItem = updatedEditingItem,
+                showAddContainerDialog = false,
+                targetParentContainerId = null,
+                gridErrorMessage = null,
+            ),
+            widgets = areas.widgets.copy(isAddingWidgetGroup = false)
         )
     }
 }
@@ -135,7 +139,7 @@ fun HomeViewModel.resizeChildInScrollView(
 fun HomeViewModel.removeChildFromScrollView(parentId: String, childId: String) {
     val removed = uiState.value.gridItems.find { it.id == parentId }?.safeChildren?.find { it.id == childId }
     removeChildFromScrollViewState(parentId, childId)
-    if (removed != null) dropContainers(listOf(removed))
+    if (removed != null) releaseWidgets(dropContainers(listOf(removed)).widgetIds)
 }
 
 private fun HomeViewModel.removeChildFromScrollViewState(parentId: String, childId: String) {

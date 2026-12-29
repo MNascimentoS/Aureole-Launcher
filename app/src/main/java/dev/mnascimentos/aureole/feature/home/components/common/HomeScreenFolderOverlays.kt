@@ -9,10 +9,10 @@ import dev.mnascimentos.aureole.composable.LocalHomeUiState
 import dev.mnascimentos.aureole.core.designsystem.model.LocalLeftHanded
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleLauncherTheme
 import dev.mnascimentos.aureole.core.designsystem.utils.AureolePreview
-import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.FolderViewIntent
 import dev.mnascimentos.aureole.feature.home.model.HomeScreenActions
 import dev.mnascimentos.aureole.feature.home.model.LocalHomeActions
 import dev.mnascimentos.aureole.feature.home.model.MainUiState
+import dev.mnascimentos.aureole.feature.home.model.SystemUiState
 
 @Composable
 fun HomeScreenFolderOverlays(
@@ -23,24 +23,18 @@ fun HomeScreenFolderOverlays(
     val actions = LocalHomeActions.current
 
     CreateFolderOverlay(
-        isVisible = uiState.isCreateFolderDialogVisible,
-        onCloseFolder = { actions.onFolderIntent(FolderViewIntent.CloseFolder) },
-        // "Create and pick apps": the new folder opens with its app picker.
-        onSubmit = { details -> actions.onFolderIntent(FolderViewIntent.SubmitFolderName(details, pickApps = true)) }
+        uiState = uiState,
+        actions = actions
     )
 
     OpenedFolderOverlay(
         uiState = uiState,
         hazeState = hazeState,
-        actions = actions
+        actions = actions,
+        appWidgetHost = appWidgetHost
     )
 
-    AddAppToFolderOverlay(
-        uiState = uiState,
-        actions = actions
-    )
-
-    RenameFolderOverlay(
+    EditFolderOverlay(
         uiState = uiState,
         actions = actions
     )
@@ -72,7 +66,7 @@ private fun HomeScreenFolderOverlaysPreview() {
     AureoleLauncherTheme {
         CompositionLocalProvider(
             LocalHomeUiState provides MainUiState(),
-            LocalLeftHanded provides (MainUiState()).isLeftHandedMode,
+            LocalLeftHanded provides SystemUiState().isLeftHandedMode,
             LocalHomeActions provides mockActions
         ) {
             HomeScreenFolderOverlays(hazeState = hazeState)

@@ -22,7 +22,6 @@ import dev.mnascimentos.aureole.core.designsystem.palette.allPalettes
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleLauncherTheme
 import dev.mnascimentos.aureole.core.undo.UndoController
 import dev.mnascimentos.aureole.feature.home.components.overlays.model.CustomizeSheetOptions
-import dev.mnascimentos.aureole.feature.home.model.MainUiState
 import dev.mnascimentos.aureole.feature.home.model.createDefaultHomeScreenActions
 import dev.mnascimentos.aureole.feature.settings.components.SettingsAreaOverlay
 import dev.mnascimentos.aureole.feature.settings.model.SettingsScreenActions
@@ -57,7 +56,6 @@ class CustomizeSettingsPageTest {
         composeTestRule.setContent {
             AureoleLauncherTheme {
                 CustomizeBottomSheet(
-                    uiState = MainUiState(),
                     actions = createDefaultHomeScreenActions(),
                     onDismissRequest = { dismissed++ },
                     options = CustomizeSheetOptions(

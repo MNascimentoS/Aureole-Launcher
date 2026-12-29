@@ -5,8 +5,6 @@ import dev.mnascimentos.aureole.core.data.repository.AppRepository
 import dev.mnascimentos.aureole.core.data.repository.FolderRepository
 import dev.mnascimentos.aureole.core.data.repository.GridRepository
 import dev.mnascimentos.aureole.core.data.repository.SettingsRepository
-import dev.mnascimentos.aureole.core.data.repository.isAllAppsShownWhileScrubbing
-import dev.mnascimentos.aureole.core.data.repository.isAnimationsDisabled
 import dev.mnascimentos.aureole.core.designsystem.utils.AppMotion
 import dev.mnascimentos.aureole.feature.settings.SettingsViewModel
 import dev.mnascimentos.aureole.feature.settings.model.SettingToggle
@@ -38,24 +36,24 @@ class SettingsToggleManagerTest {
 
     @Test
     fun `toggle HAZE when supported should flip isHazeEnabled state`() {
-        if (!settingsRepository.isHazeSupported) {
+        if (!settingsRepository.appearance.isHazeSupported) {
             return
         }
         val initial = viewModel.uiState.value.isHazeEnabled
         SettingsToggleManager.toggleSetting(viewModel, SettingToggle.HAZE)
         assertEquals(!initial, viewModel.uiState.value.isHazeEnabled)
-        assertEquals(!initial, settingsRepository.isHazeEnabled)
+        assertEquals(!initial, settingsRepository.appearance.isHazeEnabled)
     }
 
     @Test
     fun `toggle DISABLE_ANIMATIONS should save it and stop the animations of the app at once`() {
         SettingsToggleManager.toggleSetting(viewModel, SettingToggle.DISABLE_ANIMATIONS)
         assertEquals(true, viewModel.uiState.value.isAnimationsDisabled)
-        assertEquals(true, settingsRepository.isAnimationsDisabled)
+        assertEquals(true, settingsRepository.appearance.isAnimationsDisabled)
         assertEquals(0f, AppMotion.durationScale.scaleFactor)
 
         SettingsToggleManager.toggleSetting(viewModel, SettingToggle.DISABLE_ANIMATIONS)
-        assertEquals(false, settingsRepository.isAnimationsDisabled)
+        assertEquals(false, settingsRepository.appearance.isAnimationsDisabled)
         assertEquals(1f, AppMotion.durationScale.scaleFactor)
     }
 
@@ -64,7 +62,7 @@ class SettingsToggleManagerTest {
         val initial = viewModel.uiState.value.isLeftHandedMode
         SettingsToggleManager.toggleSetting(viewModel, SettingToggle.LEFT_HANDED_MODE)
         assertEquals(!initial, viewModel.uiState.value.isLeftHandedMode)
-        assertEquals(!initial, settingsRepository.isLeftHandedMode)
+        assertEquals(!initial, settingsRepository.system.isLeftHandedMode)
     }
 
     @Test
@@ -72,7 +70,7 @@ class SettingsToggleManagerTest {
         val initial = viewModel.uiState.value.isContainerBackgroundEnabled
         SettingsToggleManager.toggleSetting(viewModel, SettingToggle.CONTAINER_BACKGROUND)
         assertEquals(!initial, viewModel.uiState.value.isContainerBackgroundEnabled)
-        assertEquals(!initial, settingsRepository.isContainerBackgroundEnabled)
+        assertEquals(!initial, settingsRepository.groups.isContainerBackgroundEnabled)
     }
 
     @Test
@@ -80,7 +78,7 @@ class SettingsToggleManagerTest {
         val initial = viewModel.uiState.value.isContainerExpandCell
         SettingsToggleManager.toggleSetting(viewModel, SettingToggle.CONTAINER_EXPAND_CELL)
         assertEquals(!initial, viewModel.uiState.value.isContainerExpandCell)
-        assertEquals(!initial, settingsRepository.isContainerExpandCell)
+        assertEquals(!initial, settingsRepository.groups.isContainerExpandCell)
     }
 
     @Test
@@ -88,7 +86,7 @@ class SettingsToggleManagerTest {
         val initial = viewModel.uiState.value.isClockBackgroundEnabled
         SettingsToggleManager.toggleSetting(viewModel, SettingToggle.CLOCK_BACKGROUND)
         assertEquals(!initial, viewModel.uiState.value.isClockBackgroundEnabled)
-        assertEquals(!initial, settingsRepository.isClockBackgroundEnabled)
+        assertEquals(!initial, settingsRepository.clock.isClockBackgroundEnabled)
     }
 
     @Test
@@ -96,7 +94,7 @@ class SettingsToggleManagerTest {
         val initial = viewModel.uiState.value.isContainerEnabled
         SettingsToggleManager.toggleSetting(viewModel, SettingToggle.CONTAINER)
         assertEquals(!initial, viewModel.uiState.value.isContainerEnabled)
-        assertEquals(!initial, settingsRepository.isContainerEnabled)
+        assertEquals(!initial, settingsRepository.groups.isContainerEnabled)
     }
 
     @Test
@@ -104,7 +102,7 @@ class SettingsToggleManagerTest {
         val initial = viewModel.uiState.value.showContainerAddFolderButton
         SettingsToggleManager.toggleSetting(viewModel, SettingToggle.SHOW_CONTAINER_ADD_FOLDER_BUTTON)
         assertEquals(!initial, viewModel.uiState.value.showContainerAddFolderButton)
-        assertEquals(!initial, settingsRepository.showContainerAddFolderButton)
+        assertEquals(!initial, settingsRepository.groups.showContainerAddFolderButton)
     }
 
     @Test
@@ -112,7 +110,7 @@ class SettingsToggleManagerTest {
         val initial = viewModel.uiState.value.showFolderLabels
         SettingsToggleManager.toggleSetting(viewModel, SettingToggle.SHOW_FOLDER_LABELS)
         assertEquals(!initial, viewModel.uiState.value.showFolderLabels)
-        assertEquals(!initial, settingsRepository.showFolderLabels)
+        assertEquals(!initial, settingsRepository.groups.showFolderLabels)
     }
 
     @Test
@@ -120,7 +118,7 @@ class SettingsToggleManagerTest {
         val initial = viewModel.uiState.value.homeButtonOpensAllApps
         SettingsToggleManager.toggleSetting(viewModel, SettingToggle.HOME_OPENS_ALL_APPS)
         assertEquals(!initial, viewModel.uiState.value.homeButtonOpensAllApps)
-        assertEquals(!initial, settingsRepository.homeButtonOpensAllApps)
+        assertEquals(!initial, settingsRepository.drawer.homeButtonOpensAllApps)
     }
 
     @Test
@@ -128,7 +126,7 @@ class SettingsToggleManagerTest {
         val initial = viewModel.uiState.value.isWidgetRowEnabled
         SettingsToggleManager.toggleSetting(viewModel, SettingToggle.WIDGET_ROW)
         assertEquals(!initial, viewModel.uiState.value.isWidgetRowEnabled)
-        assertEquals(!initial, settingsRepository.isWidgetRowEnabled)
+        assertEquals(!initial, settingsRepository.widgets.isWidgetRowEnabled)
     }
 
     @Test
@@ -136,7 +134,7 @@ class SettingsToggleManagerTest {
         val initial = viewModel.uiState.value.isAlphabetScrubberDisabled
         SettingsToggleManager.toggleSetting(viewModel, SettingToggle.DISABLE_ALPHABET_SCRUBBER)
         assertEquals(!initial, viewModel.uiState.value.isAlphabetScrubberDisabled)
-        assertEquals(!initial, settingsRepository.isAlphabetScrubberDisabled)
+        assertEquals(!initial, settingsRepository.drawer.isAlphabetScrubberDisabled)
     }
 
     @Test
@@ -145,7 +143,7 @@ class SettingsToggleManagerTest {
         assertEquals(false, initial)
         SettingsToggleManager.toggleSetting(viewModel, SettingToggle.HIDE_SHEET_HANDLE)
         assertEquals(!initial, viewModel.uiState.value.isSheetHandleHidden)
-        assertEquals(!initial, settingsRepository.isSheetHandleHidden)
+        assertEquals(!initial, settingsRepository.appearance.isSheetHandleHidden)
     }
 
     @Test
@@ -153,7 +151,7 @@ class SettingsToggleManagerTest {
         val initial = viewModel.uiState.value.isSwipeDownNotificationsEnabled
         SettingsToggleManager.toggleSetting(viewModel, SettingToggle.SWIPE_DOWN_NOTIFICATIONS)
         assertEquals(!initial, viewModel.uiState.value.isSwipeDownNotificationsEnabled)
-        assertEquals(!initial, settingsRepository.isSwipeDownNotificationsEnabled)
+        assertEquals(!initial, settingsRepository.drawer.isSwipeDownNotificationsEnabled)
     }
 
     @Test
@@ -161,9 +159,9 @@ class SettingsToggleManagerTest {
         assertEquals(false, viewModel.uiState.value.isAllAppsShownWhileScrubbing)
         SettingsToggleManager.toggleSetting(viewModel, SettingToggle.ALL_APPS_WHILE_SCRUBBING)
         assertEquals(true, viewModel.uiState.value.isAllAppsShownWhileScrubbing)
-        assertEquals(true, settingsRepository.isAllAppsShownWhileScrubbing)
+        assertEquals(true, settingsRepository.drawer.isAllAppsShownWhileScrubbing)
         SettingsToggleManager.toggleSetting(viewModel, SettingToggle.ALL_APPS_WHILE_SCRUBBING)
-        assertEquals(false, settingsRepository.isAllAppsShownWhileScrubbing)
+        assertEquals(false, settingsRepository.drawer.isAllAppsShownWhileScrubbing)
     }
 
     @Test
@@ -171,7 +169,7 @@ class SettingsToggleManagerTest {
         val initial = viewModel.uiState.value.isSwipeUpAllAppsEnabled
         SettingsToggleManager.toggleSetting(viewModel, SettingToggle.SWIPE_UP_ALL_APPS)
         assertEquals(!initial, viewModel.uiState.value.isSwipeUpAllAppsEnabled)
-        assertEquals(!initial, settingsRepository.isSwipeUpAllAppsEnabled)
+        assertEquals(!initial, settingsRepository.drawer.isSwipeUpAllAppsEnabled)
     }
 
     @Test
@@ -179,7 +177,7 @@ class SettingsToggleManagerTest {
         val initial = viewModel.uiState.value.showSettingsButtonInAllApps
         SettingsToggleManager.toggleSetting(viewModel, SettingToggle.SHOW_SETTINGS_BUTTON_IN_ALL_APPS)
         assertEquals(!initial, viewModel.uiState.value.showSettingsButtonInAllApps)
-        assertEquals(!initial, settingsRepository.showSettingsButtonInAllApps)
+        assertEquals(!initial, settingsRepository.drawer.showSettingsButtonInAllApps)
     }
 
     @Test
@@ -187,7 +185,7 @@ class SettingsToggleManagerTest {
         val initial = viewModel.uiState.value.showSearchBarInAllApps
         SettingsToggleManager.toggleSetting(viewModel, SettingToggle.SHOW_SEARCH_BAR_IN_ALL_APPS)
         assertEquals(!initial, viewModel.uiState.value.showSearchBarInAllApps)
-        assertEquals(!initial, settingsRepository.showSearchBarInAllApps)
+        assertEquals(!initial, settingsRepository.drawer.showSearchBarInAllApps)
     }
 
     @Test
@@ -195,7 +193,7 @@ class SettingsToggleManagerTest {
         val initial = viewModel.uiState.value.isDynamicWallpaperEnabled
         SettingsToggleManager.toggleSetting(viewModel, SettingToggle.DYNAMIC_WALLPAPER)
         assertEquals(!initial, viewModel.uiState.value.isDynamicWallpaperEnabled)
-        assertEquals(!initial, settingsRepository.isDynamicWallpaperEnabled)
+        assertEquals(!initial, settingsRepository.appearance.isDynamicWallpaperEnabled)
     }
 
     @Test
@@ -203,7 +201,7 @@ class SettingsToggleManagerTest {
         val initial = viewModel.uiState.value.isInAppUpdateEnabled
         SettingsToggleManager.toggleSetting(viewModel, SettingToggle.IN_APP_UPDATE)
         assertEquals(!initial, viewModel.uiState.value.isInAppUpdateEnabled)
-        assertEquals(!initial, settingsRepository.isInAppUpdateEnabled)
+        assertEquals(!initial, settingsRepository.system.isInAppUpdateEnabled)
     }
 
     @Test
@@ -211,6 +209,6 @@ class SettingsToggleManagerTest {
         val initial = viewModel.uiState.value.isThemedAppIconsEnabled
         SettingsToggleManager.toggleSetting(viewModel, SettingToggle.THEMED_APP_ICONS)
         assertEquals(!initial, viewModel.uiState.value.isThemedAppIconsEnabled)
-        assertEquals(!initial, settingsRepository.isThemedAppIconsEnabled)
+        assertEquals(!initial, settingsRepository.appearance.isThemedAppIconsEnabled)
     }
 }

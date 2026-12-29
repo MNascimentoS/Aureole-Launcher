@@ -17,7 +17,7 @@ class SecretBestScoreRepositoryTest {
     @Before
     fun setUp() {
         repository = SettingsRepository(RuntimeEnvironment.getApplication())
-        repository.prefs.edit()
+        repository.secretGame.prefs.edit()
             .remove("secret_game_best_score")
             .remove("secret_game_played")
             .remove("secret_game_sound_on")
@@ -26,49 +26,49 @@ class SecretBestScoreRepositoryTest {
 
     @Test
     fun `when nothing was played, best score is zero`() {
-        assertEquals(0, repository.secretBestScore)
+        assertEquals(0, repository.secretGame.secretBestScore)
     }
 
     @Test
     fun `when score is higher, should save it`() {
-        assertTrue(repository.updateSecretBestScore(120))
-        assertEquals(120, repository.secretBestScore)
+        assertTrue(repository.secretGame.updateSecretBestScore(120))
+        assertEquals(120, repository.secretGame.secretBestScore)
     }
 
     @Test
     fun `when score is not higher, should keep the best`() {
-        repository.updateSecretBestScore(120)
+        repository.secretGame.updateSecretBestScore(120)
 
-        assertFalse(repository.updateSecretBestScore(120))
-        assertFalse(repository.updateSecretBestScore(40))
-        assertEquals(120, repository.secretBestScore)
+        assertFalse(repository.secretGame.updateSecretBestScore(120))
+        assertFalse(repository.secretGame.updateSecretBestScore(40))
+        assertEquals(120, repository.secretGame.secretBestScore)
     }
 
     @Test
     fun `when nobody played and there is no record, played is false`() {
-        assertFalse(repository.secretGamePlayed)
+        assertFalse(repository.secretGame.secretGamePlayed)
     }
 
     @Test
     fun `when there is a saved record, played defaults to true`() {
-        repository.updateSecretBestScore(50)
+        repository.secretGame.updateSecretBestScore(50)
 
-        assertTrue(repository.secretGamePlayed)
+        assertTrue(repository.secretGame.secretGamePlayed)
     }
 
     @Test
     fun `when played is saved, should keep it`() {
-        repository.secretGamePlayed = true
+        repository.secretGame.secretGamePlayed = true
 
-        assertTrue(repository.secretGamePlayed)
+        assertTrue(repository.secretGame.secretGamePlayed)
     }
 
     @Test
     fun `when sound was never changed, it is on and can be turned off`() {
-        assertTrue(repository.secretSoundOn)
+        assertTrue(repository.secretGame.secretSoundOn)
 
-        repository.secretSoundOn = false
+        repository.secretGame.secretSoundOn = false
 
-        assertFalse(repository.secretSoundOn)
+        assertFalse(repository.secretGame.secretSoundOn)
     }
 }

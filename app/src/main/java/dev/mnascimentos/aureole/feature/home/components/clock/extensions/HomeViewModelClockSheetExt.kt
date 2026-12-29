@@ -9,10 +9,11 @@ import dev.mnascimentos.aureole.core.designsystem.model.TextResource
 import dev.mnascimentos.aureole.feature.home.HomeViewModel
 import dev.mnascimentos.aureole.feature.home.components.clock.model.clockUndoTarget
 import dev.mnascimentos.aureole.feature.home.extensions.showUndo
+import dev.mnascimentos.aureole.feature.home.extensions.updateClockState
 
 /** Opens the clock editor for the clock [clockId] of the grid; null edits the clock look of the settings. */
 fun HomeViewModel.openEditClockBottomSheet(clockId: String? = null) {
-    updateUiState {
+    updateClockState {
         it.copy(
             showEditClockBottomSheet = true,
             editingClockId = clockId,
@@ -23,10 +24,10 @@ fun HomeViewModel.openEditClockBottomSheet(clockId: String? = null) {
 
 /** Closes the clock editor; when the look changed, offers an "Undo" that puts back the look it opened with. */
 fun HomeViewModel.closeEditClockBottomSheet() {
-    val state = uiState.value
+    val state = clockState.value
     val clockId = state.editingClockId
     val undoTarget = clockUndoTarget(state.editingClockSnapshot, state.clockConfigOf(clockId))
-    updateUiState { it.copy(showEditClockBottomSheet = false, editingClockId = null, editingClockSnapshot = null) }
+    updateClockState { it.copy(showEditClockBottomSheet = false, editingClockId = null, editingClockSnapshot = null) }
     undoTarget?.let { previous ->
         showUndo(TextResource.fromResId(R.string.home_clock_undo_updated)) { saveClockConfig(clockId, previous) }
     }
@@ -34,39 +35,39 @@ fun HomeViewModel.closeEditClockBottomSheet() {
 
 /** Hides the editor's onboarding notice for good: the user tapped "Got it". */
 fun HomeViewModel.dismissClockSaveHint() {
-    settingsRepository.isClockSaveHintDismissed = true
-    updateUiState { it.copy(isClockSaveHintDismissed = true) }
+    clockSettings.isClockSaveHintDismissed = true
+    updateClockState { it.copy(isClockSaveHintDismissed = true) }
 }
 
 /** Puts the factory look back on the clock being edited only; with no clock id, on the settings clock look. */
 fun HomeViewModel.resetClockSettings() {
-    val clockId = uiState.value.editingClockId
+    val clockId = clockState.value.editingClockId
     if (clockId != null) {
         editClock { ClockConfig() }
         return
     }
-    settingsRepository.resetClockSettings()
-    updateUiState {
+    clockSettings.resetClockSettings()
+    updateClockState {
         it.copy(
-            clockStyle = settingsRepository.clockStyle,
-            clockCustomGreeting = settingsRepository.clockCustomGreeting,
-            clockMessage = settingsRepository.clockMessage,
-            clockAlignment = settingsRepository.clockAlignment,
-            clockFontFamily = settingsRepository.clockFontFamily,
-            clockFontBold = settingsRepository.clockFontBold,
-            clockTextSize = settingsRepository.clockTextSize,
-            clockTimeFormat = settingsRepository.clockTimeFormat,
-            clockDateFormat = settingsRepository.clockDateFormat,
-            clockTextColor = settingsRepository.clockTextColor,
-            clockBackgroundColor = settingsRepository.clockBackgroundColor,
-            clockTextColorRef = settingsRepository.clockTextColorRef,
-            clockBackgroundColorRef = settingsRepository.clockBackgroundColorRef
+            clockStyle = clockSettings.clockStyle,
+            clockCustomGreeting = clockSettings.clockCustomGreeting,
+            clockMessage = clockSettings.clockMessage,
+            clockAlignment = clockSettings.clockAlignment,
+            clockFontFamily = clockSettings.clockFontFamily,
+            clockFontBold = clockSettings.clockFontBold,
+            clockTextSize = clockSettings.clockTextSize,
+            clockTimeFormat = clockSettings.clockTimeFormat,
+            clockDateFormat = clockSettings.clockDateFormat,
+            clockTextColor = clockSettings.clockTextColor,
+            clockBackgroundColor = clockSettings.clockBackgroundColor,
+            clockTextColorRef = clockSettings.clockTextColorRef,
+            clockBackgroundColorRef = clockSettings.clockBackgroundColorRef
         )
     }
 }
 
 /** Keeps in memory the size the clock [clockId] has on the home (null: the list header), for the editor preview. */
 fun HomeViewModel.recordClockSize(clockId: String?, size: DpSize) {
-    if (uiState.value.clockSizeOf(clockId) == size) return
-    updateUiState { it.withClockSize(clockId, size) }
+    if (clockState.value.clockSizeOf(clockId) == size) return
+    updateClockState { it.withClockSize(clockId, size) }
 }

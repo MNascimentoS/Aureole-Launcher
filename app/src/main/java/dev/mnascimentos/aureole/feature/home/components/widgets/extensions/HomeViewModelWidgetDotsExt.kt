@@ -3,6 +3,7 @@ package dev.mnascimentos.aureole.feature.home.components.widgets.extensions
 import dev.mnascimentos.aureole.feature.home.HomeViewModel
 import dev.mnascimentos.aureole.feature.home.components.widgets.model.dotsAfterChange
 import dev.mnascimentos.aureole.feature.home.components.widgets.model.widgetDotsKey
+import dev.mnascimentos.aureole.feature.home.extensions.updateWidgetsState
 
 /** Fills both orientations of a group; landscape inherits the portrait value until it is toggled. */
 internal fun HomeViewModel.putDots(dotsMap: MutableMap<String, Boolean>, stackId: String) {
@@ -20,23 +21,23 @@ internal fun HomeViewModel.applyDotsRule(stackId: String, before: Int, after: In
     val portraitKey = widgetDotsKey(stackId, isLandscape = false)
     val updates = listOf(portraitKey, widgetDotsKey(stackId, isLandscape = true)).associateWith { key ->
         val fallback = portraitKey.takeIf { it != key }
-        val current = uiState.value.widgetStackDots[key] ?: widgetRepository.getWidgetDotsState(key, fallback)
+        val current = widgetsState.value.widgetStackDots[key] ?: widgetRepository.getWidgetDotsState(key, fallback)
         dotsAfterChange(before, after, current)
-    }.filter { (key, value) -> uiState.value.widgetStackDots[key] != value }
+    }.filter { (key, value) -> widgetsState.value.widgetStackDots[key] != value }
     if (updates.isEmpty()) return
     updates.forEach { (key, value) -> widgetRepository.setWidgetDotsState(key, value) }
-    updateUiState { it.copy(widgetStackDots = it.widgetStackDots + updates) }
+    updateWidgetsState { it.copy(widgetStackDots = it.widgetStackDots + updates) }
 }
 
 /** The dots of [stackId] in both orientations, as they are now: to put back with [restoreDots]. */
 internal fun HomeViewModel.dotsOf(stackId: String): Map<String, Boolean> {
     val dots = mutableMapOf<String, Boolean>()
     putDots(dots, stackId)
-    return dots + uiState.value.widgetStackDots.filterKeys { it in dots }
+    return dots + widgetsState.value.widgetStackDots.filterKeys { it in dots }
 }
 
 /** Puts back the [dots] read by [dotsOf], e.g. when a removal is undone. */
 internal fun HomeViewModel.restoreDots(dots: Map<String, Boolean>) {
     dots.forEach { (key, value) -> widgetRepository.setWidgetDotsState(key, value) }
-    updateUiState { it.copy(widgetStackDots = it.widgetStackDots + dots) }
+    updateWidgetsState { it.copy(widgetStackDots = it.widgetStackDots + dots) }
 }

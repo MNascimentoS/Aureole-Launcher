@@ -36,7 +36,7 @@ class ClockConfigRepositoryTest {
         context = RuntimeEnvironment.getApplication()
         clockPrefs.edit().clear().commit()
         settingsRepository = SettingsRepository(context)
-        settingsRepository.resetClockSettings()
+        settingsRepository.clock.resetClockSettings()
         gridRepository = GridRepository(context)
         // A home without clocks, so only what each test saves is there.
         gridRepository.saveGridItems(emptyList(), isLandscape = false)
@@ -119,8 +119,8 @@ class ClockConfigRepositoryTest {
 
     @Test
     fun `when a clock has no config, should give the settings look as its default`() = runBlocking {
-        settingsRepository.clockStyle = "TIME_ONLY"
-        settingsRepository.isClockBackgroundEnabled = true
+        settingsRepository.clock.clockStyle = "TIME_ONLY"
+        settingsRepository.clock.isClockBackgroundEnabled = true
 
         val config = repository.getOrDefault(CLOCK_A)
 

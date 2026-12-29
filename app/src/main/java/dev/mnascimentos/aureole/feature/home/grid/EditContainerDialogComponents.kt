@@ -33,6 +33,7 @@ import dev.mnascimentos.aureole.feature.home.grid.model.ScrollViewChildParams
 import dev.mnascimentos.aureole.feature.home.model.HomeScreenActions
 import dev.mnascimentos.aureole.feature.home.model.LocalHomeActions
 import dev.mnascimentos.aureole.feature.home.model.MainUiState
+import dev.mnascimentos.aureole.feature.home.model.SystemUiState
 
 @Composable
 internal fun EditDialogChildrenListSection(
@@ -114,7 +115,7 @@ private fun EditGridItemDialogPreview() {
     AureoleLauncherTheme {
         CompositionLocalProvider(
             LocalHomeUiState provides MainUiState(),
-            LocalLeftHanded provides (MainUiState()).isLeftHandedMode,
+            LocalLeftHanded provides SystemUiState().isLeftHandedMode,
             LocalHomeActions provides HomeScreenActions(
                 onWidgetRowHeightChanged = {},
                 onAddWidgetClick = {},

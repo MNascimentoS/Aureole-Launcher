@@ -42,6 +42,14 @@ val appModule = module {
     single { AppRepository(androidContext(), get<AppInfoDao>(), get<IconCache>()) }
     singleOf(::WidgetRepository)
     single { SettingsRepository(androidContext()) { get<AppDatabase>() } }
+    single { get<SettingsRepository>().clock }
+    single { get<SettingsRepository>().groups }
+    single { get<SettingsRepository>().widgets }
+    single { get<SettingsRepository>().appearance }
+    single { get<SettingsRepository>().wallpaper }
+    single { get<SettingsRepository>().drawer }
+    single { get<SettingsRepository>().system }
+    single { get<SettingsRepository>().secretGame }
     single<FolderRepository> { FolderRepository(get(), androidContext()) }
     single<FavoriteContainerRepository> {
         FavoriteContainerRepository(
@@ -52,7 +60,25 @@ val appModule = module {
     single<ContainerRepository> { ContainerRepository(get<ContainerDao>(), get<FolderDao>()) }
     singleOf(::GridRepository)
     single { ClockConfigRepository(androidContext(), get<GridRepository>(), get<SettingsRepository>()) }
-    factoryOf(::HomeRepositories)
+    factory {
+        HomeRepositories(
+            appRepository = get(),
+            widgetRepository = get(),
+            settingsRepository = get(),
+            folderRepository = get(),
+            favoriteContainerRepository = get(),
+            containerRepository = get(),
+            gridRepository = get(),
+            clockConfigRepository = get(),
+            clockSettings = get(),
+            groupSettings = get(),
+            widgetSettings = get(),
+            appearanceSettings = get(),
+            wallpaperSettings = get(),
+            drawerSettings = get(),
+            systemSettings = get()
+        )
+    }
     factoryOf(::UndoController)
 
     singleOf(::DefaultTelemetryLogger) { bind<TelemetryLogger>() }

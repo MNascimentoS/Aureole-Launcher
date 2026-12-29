@@ -16,8 +16,14 @@ import dev.mnascimentos.aureole.composable.favorites.model.FavoriteAppsDialogAct
 import dev.mnascimentos.aureole.composable.favorites.model.FavoriteAppsDialogConfig
 import dev.mnascimentos.aureole.composable.favorites.model.ShowAllAppsParams
 import dev.mnascimentos.aureole.composable.favorites.model.ShowLabelsParams
+import dev.mnascimentos.aureole.composable.homeAppearanceState
+import dev.mnascimentos.aureole.composable.homeGroupsState
+import dev.mnascimentos.aureole.composable.homeSystemState
+import dev.mnascimentos.aureole.composable.homeWidgetsState
+import dev.mnascimentos.aureole.composable.rememberFromHomeAreas
 import dev.mnascimentos.aureole.composable.sheets.ReleaseNotesBottomSheet
 import dev.mnascimentos.aureole.core.designsystem.utils.LocalHazeState
+import dev.mnascimentos.aureole.feature.home.components.containers.model.favoritesOf
 import dev.mnascimentos.aureole.feature.home.components.favorites.extensions.findAppsList
 import dev.mnascimentos.aureole.feature.home.components.onboarding.OnboardingHostComponent
 import dev.mnascimentos.aureole.feature.home.components.onboarding.extensions.rememberTouchExplorationEnabled
@@ -30,7 +36,6 @@ import dev.mnascimentos.aureole.feature.home.model.HomeScreenActions
 import dev.mnascimentos.aureole.feature.home.model.LocalHomeActions
 import dev.mnascimentos.aureole.feature.home.model.MainUiState
 import dev.mnascimentos.aureole.feature.home.model.canShowUpdatePrompt
-import dev.mnascimentos.aureole.feature.home.model.favoritesOf
 import dev.mnascimentos.aureole.feature.home.model.isAppsLoading
 
 @Composable
@@ -53,7 +58,6 @@ fun MainScaffold(
         )
 
         WidgetPickerOverlay(
-            uiState = uiState,
             onDismiss = actions.onDismissWidgetPicker,
             onWidgetSelected = onWidgetSelected
         )
@@ -68,17 +72,13 @@ fun MainScaffold(
             actions = actions
         )
 
-        ReleaseNotesOverlay(
-            uiState = uiState,
-            onDismiss = actions.onDismissReleaseNotes
-        )
+        ReleaseNotesOverlay(onDismiss = actions.onDismissReleaseNotes)
 
         // Last layer: the onboarding sits above every home surface, but only blocks touches when it must.
+        val hazeState = LocalHazeState.current
+        val isTouchExplorationEnabled = rememberTouchExplorationEnabled()
         OnboardingHostComponent(
-            params = uiState.toOnboardingHostParams(
-                hazeState = LocalHazeState.current,
-                isTouchExplorationEnabled = rememberTouchExplorationEnabled()
-            ),
+            params = rememberFromHomeAreas(uiState) { it.toOnboardingHostParams(hazeState, isTouchExplorationEnabled) },
             actions = actions.onboarding
         )
     }
@@ -86,14 +86,14 @@ fun MainScaffold(
 
 @Composable
 private fun WidgetPickerOverlay(
-    uiState: MainUiState,
     onDismiss: () -> Unit,
     onWidgetSelected: (AppWidgetProviderInfo) -> Unit
 ) {
-    if (uiState.showWidgetPicker) {
+    if (homeWidgetsState().showWidgetPicker) {
+        val appearance = homeAppearanceState()
         WidgetPickerScreen(
             params = WidgetPickerScreenParams(
-                isBlurEnabled = uiState.isHazeEnabled,
+                isBlurEnabled = appearance.isHazeEnabled,
                 hazeState = LocalHazeState.current,
                 // Select first: the onboarding judges its widget task when the picker closes, so the widget
                 // (or its bind screen) must already be there, else the task fails and drops the widget list.
@@ -112,9 +112,11 @@ private fun FavoritePickerOverlay(
     uiState: MainUiState,
     actions: HomeScreenActions
 ) {
-    if (uiState.showFavoritePickerDialog) {
-        val containerId = uiState.activeFavoriteContainerId
-        val favPackages = uiState.favoritesOf(containerId)
+    val groups = homeGroupsState()
+    val appearance = homeAppearanceState()
+    if (groups.showFavoritePickerDialog) {
+        val containerId = groups.activeFavoriteContainerId
+        val favPackages = groups.favoritesOf(containerId)
         // Only a home apps list has the switch; the drawer's favorites (no id) keep the plain menu.
         val appsList = containerId?.let { uiState.gridItems.findAppsList(it) }
 
@@ -125,8 +127,8 @@ private fun FavoritePickerOverlay(
                 containerId = containerId,
                 isLoading = uiState.isAppsLoading,
                 rowConfig = AppItemRowConfig(
-                    isThemedAppIconsEnabled = uiState.isThemedAppIconsEnabled,
-                    isLeftHandedMode = uiState.isLeftHandedMode
+                    isThemedAppIconsEnabled = appearance.isThemedAppIconsEnabled,
+                    isLeftHandedMode = homeSystemState().isLeftHandedMode
                 ),
                 showAllApps = appsList?.let { list ->
                     ShowAllAppsParams(
@@ -156,15 +158,16 @@ private fun InAppUpdateOverlay(
     uiState: MainUiState,
     actions: HomeScreenActions
 ) {
-    val canShow = uiState.canShowUpdatePrompt
-    if (uiState.showUpdateAvailableDialog && canShow) {
+    val system = homeSystemState()
+    val canShow = rememberFromHomeAreas(uiState) { it.canShowUpdatePrompt }
+    if (system.showUpdateAvailableDialog && canShow) {
         UpdateAvailableDialog(
             onConfirmUpdate = actions.onStartInAppUpdate,
             onDismiss = actions.onDismissUpdateDialog
         )
     }
 
-    if (uiState.showUpdateDownloadedDialog && canShow) {
+    if (system.showUpdateDownloadedDialog && canShow) {
         UpdateDownloadedDialog(
             onConfirmRestart = actions.onCompleteInAppUpdate,
             onDismiss = actions.onDismissUpdateDialog
@@ -173,11 +176,8 @@ private fun InAppUpdateOverlay(
 }
 
 @Composable
-private fun ReleaseNotesOverlay(
-    uiState: MainUiState,
-    onDismiss: () -> Unit
-) {
-    if (uiState.showReleaseNotesBottomSheet) {
+private fun ReleaseNotesOverlay(onDismiss: () -> Unit) {
+    if (homeSystemState().showReleaseNotesBottomSheet) {
         ReleaseNotesBottomSheet(
             onDismissRequest = onDismiss
         )

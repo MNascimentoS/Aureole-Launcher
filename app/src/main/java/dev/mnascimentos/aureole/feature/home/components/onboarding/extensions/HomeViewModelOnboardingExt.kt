@@ -56,7 +56,7 @@ internal fun HomeViewModel.updateOnboarding(
 
 private fun HomeViewModel.resolveFirstProgress(): OnboardingProgress {
     // Existing users already built their home; only fresh installs see the tour.
-    val stage = if (settingsRepository.lastSeenVersionCode == 0) OnboardingStage.WELCOME else OnboardingStage.COMPLETED
+    val stage = if (systemSettings.lastSeenVersionCode == 0) OnboardingStage.WELCOME else OnboardingStage.COMPLETED
     return OnboardingProgress(stage = stage).also { settingsRepository.onboarding.write(it) }
 }
 

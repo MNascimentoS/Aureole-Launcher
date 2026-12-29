@@ -17,6 +17,7 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -31,7 +32,9 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.DpSize
 import dev.chrisbanes.haze.HazeState
+import dev.mnascimentos.aureole.composable.LocalHomeAreaStates
 import dev.mnascimentos.aureole.composable.LocalHomeUiState
+import dev.mnascimentos.aureole.composable.ProvideHomeAreaStates
 import dev.mnascimentos.aureole.composable.minihome.model.MiniHomeBackdrop
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleDS
 import dev.mnascimentos.aureole.core.designsystem.utils.LocalAnimatedVisibilityScope
@@ -39,8 +42,10 @@ import dev.mnascimentos.aureole.core.designsystem.utils.LocalSharedTransitionSco
 import dev.mnascimentos.aureole.feature.home.MainHomeLayout
 import dev.mnascimentos.aureole.feature.home.components.minihome.model.HomeMiniatureFrame
 import dev.mnascimentos.aureole.feature.home.components.minihome.model.homeMiniatureFrame
+import dev.mnascimentos.aureole.feature.home.components.minihome.model.miniatureGroups
 import dev.mnascimentos.aureole.feature.home.components.minihome.model.miniatureState
 import dev.mnascimentos.aureole.feature.home.model.LocalHomeActions
+import dev.mnascimentos.aureole.feature.home.model.MainUiState
 import dev.mnascimentos.aureole.feature.home.model.createDefaultHomeScreenActions
 
 /** Test tag of the miniature of the home. */
@@ -101,7 +106,6 @@ fun HomeMiniature(backdrop: MiniHomeBackdrop, modifier: Modifier = Modifier) {
  */
 @Composable
 private fun ReducedHome(frame: HomeMiniatureFrame) {
-    val density = LocalDensity.current
     val configuration = LocalConfiguration.current
     val turned = remember(configuration, frame) {
         Configuration(configuration).apply {
@@ -111,6 +115,18 @@ private fun ReducedHome(frame: HomeMiniatureFrame) {
         }
     }
     val uiState = LocalHomeUiState.current
+    val areaStates = LocalHomeAreaStates.current
+    val states = remember(areaStates) {
+        areaStates.copy(groups = derivedStateOf { areaStates.groups.value.miniatureGroups() })
+    }
+    ProvideHomeAreaStates(states) {
+        ReducedHomeContent(frame, turned, uiState)
+    }
+}
+
+@Composable
+private fun ReducedHomeContent(frame: HomeMiniatureFrame, turned: Configuration, uiState: MainUiState) {
+    val density = LocalDensity.current
     CompositionLocalProvider(
         LocalConfiguration provides turned,
         LocalHomeUiState provides remember(uiState, frame.isLandscape) { uiState.miniatureState(frame.isLandscape) },

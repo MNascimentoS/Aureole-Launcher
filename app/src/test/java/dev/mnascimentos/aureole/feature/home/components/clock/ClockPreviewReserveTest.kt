@@ -21,6 +21,7 @@ import dev.mnascimentos.aureole.core.designsystem.model.AureoleEditOverlayState
 import dev.mnascimentos.aureole.core.designsystem.model.OVERLAY_PREVIEW_TAG
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleLauncherTheme
 import dev.mnascimentos.aureole.feature.home.components.clock.model.ClockSheetPage
+import dev.mnascimentos.aureole.feature.home.components.clock.model.ClockUiState
 import dev.mnascimentos.aureole.feature.home.components.clock.model.EditClockOverlayOptions
 import dev.mnascimentos.aureole.feature.home.model.MainUiState
 import dev.mnascimentos.aureole.feature.home.model.createDefaultHomeScreenActions
@@ -49,17 +50,18 @@ class ClockPreviewReserveTest {
     val composeTestRule = createComposeRule()
 
     private val overlayState = AureoleEditOverlayState()
-    private var uiState by mutableStateOf(MainUiState())
+    private var clockState by mutableStateOf(ClockUiState())
 
     private fun setSheet() {
         val actions = createDefaultHomeScreenActions().copy(
-            onUpdateClockFontFamily = { uiState = uiState.copy(clockFontFamily = it) },
-            onUpdateClockTextSize = { uiState = uiState.copy(clockTextSize = it) }
+            onUpdateClockFontFamily = { clockState = clockState.copy(clockFontFamily = it) },
+            onUpdateClockTextSize = { clockState = clockState.copy(clockTextSize = it) }
         )
         composeTestRule.setContent {
             AureoleLauncherTheme {
                 EditClockOverlay(
-                    uiState = uiState,
+                    uiState = MainUiState(),
+                    clockState = clockState,
                     actions = actions,
                     onDismissRequest = {},
                     options = EditClockOverlayOptions(overlayState = overlayState, initialPage = ClockSheetPage.Font)

@@ -1,5 +1,7 @@
 package dev.mnascimentos.aureole.feature.home.model
 
+import dev.mnascimentos.aureole.feature.home.components.appsdrawer.model.DrawerUiState
+
 /**
  * Which shortcut opened the apps list, so it closes the way it came in.
  *
@@ -31,7 +33,10 @@ fun shouldResetDrawerScroll(isOpen: Boolean, isStillVisible: Boolean): Boolean =
  * the list: the search lives only there, and a query left behind (search an app, open it, press Home) kept the plain
  * home counted as an overlay, with the alphabet edge and the swipes off until one more Back cleared it.
  */
-fun MainUiState.withAllAppsDrawer(open: Boolean, source: AllAppsOpenSource = AllAppsOpenSource.BOTTOM): MainUiState =
+fun DrawerUiState.withAllAppsDrawer(
+    open: Boolean,
+    source: AllAppsOpenSource = AllAppsOpenSource.BOTTOM
+): DrawerUiState =
     copy(
         isAllAppsDrawerOpen = open,
         allAppsOpenSource = if (open && !isAllAppsDrawerOpen) source else allAppsOpenSource,

@@ -10,6 +10,7 @@ import dev.mnascimentos.aureole.feature.home.components.clock.extensions.giveNew
 import dev.mnascimentos.aureole.feature.home.components.clock.extensions.hasItemOnAnyLayout
 import dev.mnascimentos.aureole.feature.home.components.containers.extensions.dropContainers
 import dev.mnascimentos.aureole.feature.home.components.containers.extensions.openNewContainerEditor
+import dev.mnascimentos.aureole.feature.home.components.containers.folder.extensions.releaseWidgets
 import dev.mnascimentos.aureole.feature.home.components.favorites.extensions.dropFavoritesList
 import dev.mnascimentos.aureole.feature.home.extensions.showNotice
 import dev.mnascimentos.aureole.feature.home.extensions.showUndo
@@ -21,10 +22,11 @@ import dev.mnascimentos.aureole.feature.home.model.MainUiState
 import java.util.UUID
 
 fun HomeViewModel.setShowAddContainerDialog(show: Boolean) {
+    val isAddingWidgetGroup = widgetsState.value.isAddingWidgetGroup
     updateUiState {
         it.copy(
             showAddContainerDialog = show,
-            targetParentContainerId = if (show || it.isAddingWidgetGroup) it.targetParentContainerId else null
+            targetParentContainerId = if (show || isAddingWidgetGroup) it.targetParentContainerId else null
         )
     }
 }
@@ -133,6 +135,7 @@ fun HomeViewModel.deleteGridItem(id: String) {
  * Removes the item and offers "Undo", which puts it back in the same cell. A favorites list also loses its saved
  * favorites right away, a clock its config and a container (or the containers of a scroll group) its items,
  * folders and config; the undo writes them back (see [dropFavoritesList], [dropClockConfig] and [dropContainers]).
+ * The widgets of those folders are let go once the undo is gone.
  */
 fun HomeViewModel.removeGridItemWithUndo(id: String) {
     val item = uiState.value.gridItems.find { it.id == id }
@@ -141,12 +144,16 @@ fun HomeViewModel.removeGridItemWithUndo(id: String) {
     if (item == null) return
     // After the delete, so a clock with the same id still in the other layout keeps the shared config.
     val restoreClock = if (item.safeType == LauncherItemType.CLOCK) dropClockConfig(id) else null
-    val restoreContainers = dropContainers(listOf(item))
-    showUndo(TextResource.fromResId(R.string.home_undo_component_removed)) {
+    val droppedContainers = dropContainers(listOf(item))
+    // The widgets of the group's folders keep their host ids while "Undo" can still bring the group back.
+    showUndo(
+        message = TextResource.fromResId(R.string.home_undo_component_removed),
+        onDiscard = { releaseWidgets(droppedContainers.widgetIds) }
+    ) {
         restoreGridItem(item)
         restoreFavorites?.invoke()
         restoreClock?.invoke()
-        restoreContainers()
+        droppedContainers.restore()
     }
 }
 

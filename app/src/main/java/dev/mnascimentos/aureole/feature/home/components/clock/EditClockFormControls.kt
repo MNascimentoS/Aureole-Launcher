@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import dev.mnascimentos.aureole.composable.ProvideHomeUiState
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleLauncherTheme
 import dev.mnascimentos.aureole.core.designsystem.utils.AureolePreview
+import dev.mnascimentos.aureole.feature.home.components.clock.model.ClockUiState
 import dev.mnascimentos.aureole.feature.home.model.HomeScreenActions
 import dev.mnascimentos.aureole.feature.home.model.MainUiState
 
@@ -32,6 +33,7 @@ private fun EditClockBottomSheetPreview() {
         ProvideHomeUiState(uiState) {
             EditClockBottomSheet(
                 uiState = uiState,
+                clockState = ClockUiState(),
                 actions = actions,
                 onDismissRequest = {}
             )

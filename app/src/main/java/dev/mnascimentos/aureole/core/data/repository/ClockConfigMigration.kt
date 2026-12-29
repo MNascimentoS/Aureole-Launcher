@@ -7,10 +7,10 @@ import dev.mnascimentos.aureole.core.data.model.withMigratedFont
 
 /**
  * The clock look saved in the launcher settings: the one clock of 0.9.20 and older, and the look a new clock
- * starts with. An old style reads as its layout and message ([SettingsRepository.clockStyle]); an old font as its
+ * starts with. An old style reads as its layout and message ([ClockSettings.clockStyle]); an old font as its
  * catalog font ([withMigratedFont]).
  */
-fun SettingsRepository.globalClockConfig(): ClockConfig = ClockConfig(
+fun ClockSettings.globalClockConfig(): ClockConfig = ClockConfig(
     style = clockStyle,
     customGreeting = clockCustomGreeting,
     message = clockMessage,

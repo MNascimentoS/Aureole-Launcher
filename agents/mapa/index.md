@@ -26,7 +26,8 @@ Os itens "Resolvidos" já foram alinhados às regras. Os "Aceitos" ficam como es
 | 3 | dp/hex inline fora do DS | Tokens onde havia valor igual; o resto são constantes de `model/*Metrics.kt` e valores de preview (permitidos em `aureole_design_system.md` §1) |
 | 4 | Repositórios criavam DB/`IconCache` por dentro | `AppRepository` e `SettingsRepository` recebem DAO/`IconCache`/banco do Koin. `Container/Favorite/FolderRepository` já faziam isso; os construtores com `Context` ficam só como atalho de testes |
 | 5 | `OverlaySheetHeader` sem `modifier` | Tem `modifier: Modifier = Modifier` |
-| 6 | Nomes com "Preview" | `FolderFormGlyphCard`, `EditWidgetGroupCarousel` |
+| 6 | Nomes com "Preview" | `FolderNameRow`, `EditWidgetGroupCarousel` |
+| 12 | `MainUiState` e `SettingsRepository` concentravam todas as áreas | Um estado e um flow por área na home, uma classe e um arquivo de prefs por área, com migração única das chaves antigas (`SettingsAreaMigration`). `SettingsRepository` virou fachada |
 
 ### Aceitos (não corrigir)
 | # | Regra | O que o código faz | Motivo |

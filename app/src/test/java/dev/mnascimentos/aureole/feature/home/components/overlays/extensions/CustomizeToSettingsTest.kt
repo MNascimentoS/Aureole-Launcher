@@ -14,7 +14,6 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleLauncherTheme
 import dev.mnascimentos.aureole.feature.home.components.overlays.CustomizeBottomSheet
 import dev.mnascimentos.aureole.feature.home.components.overlays.model.CustomizeSheetOptions
-import dev.mnascimentos.aureole.feature.home.model.MainUiState
 import dev.mnascimentos.aureole.feature.home.model.createDefaultHomeScreenActions
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -40,7 +39,6 @@ class CustomizeToSettingsTest {
             CompositionLocalProvider(LocalLifecycleOwner provides home) {
                 AureoleLauncherTheme {
                     CustomizeBottomSheet(
-                        uiState = MainUiState(),
                         actions = createDefaultHomeScreenActions().copy(onSettingsClick = { opened++ }),
                         onDismissRequest = { dismissed.intValue++ },
                         options = CustomizeSheetOptions(settings = {})

@@ -38,7 +38,7 @@ internal fun HomeViewModel.loadGridItemsNow(isLandscape: Boolean = false) {
 }
 
 private fun HomeViewModel.readGridLayouts(isLandscape: Boolean): LoadedGrid {
-    val isLeftHanded = settingsRepository.isLeftHandedMode
+    val isLeftHanded = systemSettings.isLeftHandedMode
     val portraitItems = getGridRepository().getGridItems(isLandscape = false, isLeftHanded = isLeftHanded)
     val landscapeItems = getGridRepository().getGridItems(isLandscape = true, isLeftHanded = isLeftHanded)
         .let { saved -> if (isLandscape) orFirstLandscapeLayout(saved, portraitItems, isLeftHanded) else saved }
@@ -49,7 +49,7 @@ private fun HomeViewModel.applyLoadedGrid(loaded: LoadedGrid, isLandscape: Boole
     updateUiState { it.withLoadedGrid(loaded, isLandscape) }
     // A reset or the default layout can bring a container that has no entity yet.
     val hasMissingContainer = (loaded.portrait + loaded.landscape)
-        .missingContainerIds(uiState.value.containers.keys)
+        .missingContainerIds(groupsState.value.containers.keys)
         .isNotEmpty()
     if (hasMissingContainer) loadContainers()
 }
@@ -99,12 +99,12 @@ fun HomeViewModel.updateGridItemsOrientation(maxCols: Int, maxRows: Int) {
 
     // Disk is read here, outside the state lambda, and only for a layout that is not in memory yet.
     val portraitFallback = if (current.portraitGridItems.isEmpty()) {
-        getGridRepository().getGridItems(isLandscape = false, isLeftHanded = current.isLeftHandedMode)
+        getGridRepository().getGridItems(isLandscape = false, isLeftHanded = systemState.value.isLeftHandedMode)
     } else {
         emptyList()
     }
     val landscapeFallback = if (current.landscapeGridItems.isEmpty()) {
-        getGridRepository().getGridItems(isLandscape = true, isLeftHanded = current.isLeftHandedMode)
+        getGridRepository().getGridItems(isLandscape = true, isLeftHanded = systemState.value.isLeftHandedMode)
     } else {
         emptyList()
     }

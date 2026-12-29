@@ -17,6 +17,7 @@ import androidx.compose.ui.unit.dp
 import dev.chrisbanes.haze.HazeState
 import dev.mnascimentos.aureole.composable.LocalHomeUiState
 import dev.mnascimentos.aureole.composable.dialogs.model.FolderButtonMetrics
+import dev.mnascimentos.aureole.composable.homeAppearanceState
 import dev.mnascimentos.aureole.core.data.model.LauncherItemState
 import dev.mnascimentos.aureole.core.data.model.QuickButtonModel
 import dev.mnascimentos.aureole.core.data.model.ShortcutAction
@@ -40,6 +41,7 @@ fun GridQuickButtonContent(
     modifier: Modifier = Modifier,
     hazeState: HazeState? = null
 ) {
+    val appearance = homeAppearanceState()
     val context = LocalContext.current
     val uiState = LocalHomeUiState.current
     val defaultModel = QuickButtonModel(id = item.id)
@@ -66,7 +68,7 @@ fun GridQuickButtonContent(
                 ),
                 style = QuickButtonGridItemStyle(
                     appInfo = appInfo,
-                    glass = quickButtonGlassOf(hazeState, uiState.isHazeEnabled, uiState.hazeOpacity)
+                    glass = quickButtonGlassOf(hazeState, appearance.isHazeEnabled, appearance.hazeOpacity)
                 )
             )
         }

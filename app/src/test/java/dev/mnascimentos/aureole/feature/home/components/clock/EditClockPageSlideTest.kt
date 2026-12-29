@@ -9,6 +9,7 @@ import dev.mnascimentos.aureole.core.designsystem.model.AureoleEditOverlayState
 import dev.mnascimentos.aureole.core.designsystem.model.SHEET_PAGE_SLIDE_MS
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleLauncherTheme
 import dev.mnascimentos.aureole.feature.home.components.clock.model.ClockTab
+import dev.mnascimentos.aureole.feature.home.components.clock.model.ClockUiState
 import dev.mnascimentos.aureole.feature.home.components.clock.model.EditClockOverlayOptions
 import dev.mnascimentos.aureole.feature.home.model.MainUiState
 import dev.mnascimentos.aureole.feature.home.model.createDefaultHomeScreenActions
@@ -34,6 +35,7 @@ class EditClockPageSlideTest {
             AureoleLauncherTheme {
                 EditClockOverlay(
                     uiState = MainUiState(),
+                    clockState = ClockUiState(),
                     actions = createDefaultHomeScreenActions(),
                     onDismissRequest = {},
                     options = EditClockOverlayOptions(overlayState = overlayState, initialTab = tab)

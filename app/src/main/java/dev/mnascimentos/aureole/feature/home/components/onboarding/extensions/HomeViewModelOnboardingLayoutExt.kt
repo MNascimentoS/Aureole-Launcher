@@ -32,7 +32,7 @@ internal fun HomeViewModel.startWithEmptyHome() {
  */
 internal fun HomeViewModel.applyDefaultLayoutWhereEmpty() {
     val state = uiState.value
-    val isLeftHanded = settingsRepository.isLeftHandedMode
+    val isLeftHanded = systemSettings.isLeftHandedMode
     val portrait = state.portraitGridItems.ifEmpty {
         GridDefaults.getDefaultGridItems(isLandscape = false, isLeftHanded = isLeftHanded)
             .also { gridRepository.saveGridItems(it, isLandscape = false) }
@@ -70,7 +70,7 @@ internal fun HomeViewModel.placeNewGridItem(type: LauncherItemType, alwaysNewId:
 
 private fun HomeViewModel.placeAtDefaultPosition(type: LauncherItemType, alwaysNewId: Boolean): String? {
     val state = uiState.value
-    val default = GridDefaults.getDefaultItem(type, state.isLandscape, settingsRepository.isLeftHandedMode)
+    val default = GridDefaults.getDefaultItem(type, state.isLandscape, systemSettings.isLeftHandedMode)
     // The stable id can already be in use, for example by an item of another type after a reset.
     val item = default?.let { candidate ->
         val isIdTaken = alwaysNewId || state.gridItems.any { it.id == candidate.id }

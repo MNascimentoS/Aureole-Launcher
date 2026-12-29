@@ -109,4 +109,29 @@ class IconCatalogGridModelsTest {
     fun `a chip wider than the row lines up with the start`() {
         assertEquals(10, chipScrollDelta(chipStart = 10, chipEnd = 300, viewportStart = 0, viewportEnd = 100))
     }
+
+    @Test
+    fun `suggested icons come first under their own header, without repeats or unknown keys`() {
+        val withSuggestions = iconGridItems(suggested = listOf("work", "no_such_icon", "work", "savings"))
+
+        assertTrue(iconGridHasSuggestions(withSuggestions))
+        assertEquals(IconGridItem.SuggestedHeader, withSuggestions.first())
+        val top = withSuggestions.drop(1).takeWhile { it is IconGridItem.Icon }.map { it as IconGridItem.Icon }
+        assertEquals(listOf("work", "savings"), top.map { it.entry.key })
+        assertTrue(top.all { it.isSuggested })
+        // The catalog follows untouched.
+        assertEquals(items, withSuggestions.drop(1 + top.size))
+        assertFalse(iconGridHasSuggestions(items))
+        assertFalse(iconGridHasSuggestions(iconGridItems(suggested = listOf("no_such_icon"))))
+    }
+
+    @Test
+    fun `in the suggested group there is no catalog category and the grid opens on top`() {
+        val withSuggestions = iconGridItems(suggested = listOf("work", "savings"))
+
+        assertNull(iconGridCategoryAt(withSuggestions, 0))
+        assertNull(iconGridCategoryAt(withSuggestions, 2))
+        assertEquals(AureoleIconCategory.ACTIONS, iconGridCategoryAt(withSuggestions, 3))
+        assertEquals(0, initialIconGridIndex(withSuggestions, "savings"))
+    }
 }

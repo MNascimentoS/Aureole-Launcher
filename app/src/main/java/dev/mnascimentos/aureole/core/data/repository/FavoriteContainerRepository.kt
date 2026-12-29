@@ -18,7 +18,7 @@ class FavoriteContainerRepository(
     suspend fun getFavoritesForContainer(containerId: String): List<String> = withContext(Dispatchers.IO) {
         val items = favoriteContainerDao.getFavoriteItemsForContainer(containerId)
         if (items.isEmpty()) {
-            val legacyFavorites = settingsRepository.favoriteAppPackages
+            val legacyFavorites = settingsRepository.groups.favoriteAppPackages
             if (legacyFavorites.isNotEmpty()) {
                 favoriteContainerDao.updateContainerItems(containerId, legacyFavorites)
                 return@withContext legacyFavorites
@@ -36,7 +36,7 @@ class FavoriteContainerRepository(
         }
 
         if (result.isEmpty()) {
-            val legacyFavorites = settingsRepository.favoriteAppPackages
+            val legacyFavorites = settingsRepository.groups.favoriteAppPackages
             if (legacyFavorites.isNotEmpty()) {
                 val defaultId = DEFAULT_CONTAINER_ID
                 favoriteContainerDao.updateContainerItems(defaultId, legacyFavorites)
@@ -57,8 +57,8 @@ class FavoriteContainerRepository(
      * favorites (the legacy list and every container's) are cleared once to keep what the user saw.
      */
     suspend fun migrateLegacyShowAllApps() {
-        if (!settingsRepository.consumeLegacyShowAllApps()) return
-        settingsRepository.favoriteAppPackages = emptyList()
+        if (!settingsRepository.groups.consumeLegacyShowAllApps()) return
+        settingsRepository.groups.favoriteAppPackages = emptyList()
         clearAllFavorites()
     }
 

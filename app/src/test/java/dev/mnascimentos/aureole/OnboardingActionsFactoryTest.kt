@@ -86,7 +86,7 @@ class OnboardingActionsFactoryTest {
     fun setUp() {
         Dispatchers.setMain(UnconfinedTestDispatcher())
         val settingsRepository = SettingsRepository(context)
-        settingsRepository.isLeftHandedMode = false
+        settingsRepository.system.isLeftHandedMode = false
         viewModel = HomeViewModel(
             HomeRepositories(
                 appRepository = AppRepository(context),
@@ -203,7 +203,7 @@ class OnboardingActionsFactoryTest {
         assertEquals(LauncherItemType.CLOCK, clock.safeType)
         assertEquals(20, clock.colSpan)
         assertEquals(6, clock.rowSpan)
-        assertTrue(state.clockConfigs.containsKey(clock.id))
+        assertTrue(viewModel.clockState.value.clockConfigs.containsKey(clock.id))
         assertFalse(state.isGridEditMode)
         assertEquals(OnboardingTask.ADD_CLOCK, state.onboarding.pendingTask)
         assertEquals(clock.id, state.onboarding.createdItemId)
@@ -329,7 +329,7 @@ class OnboardingActionsFactoryTest {
 
         actions().onShowMeGesture()
 
-        assertTrue(viewModel.uiState.value.isAllAppsDrawerOpen)
+        assertTrue(viewModel.drawerState.value.isAllAppsDrawerOpen)
     }
 
     @Test
@@ -351,12 +351,12 @@ class OnboardingActionsFactoryTest {
         actions.onTaskClick(OnboardingTask.CHOOSE_VISUAL)
         assertEquals(AppearancePicker.PALETTE, viewModel.uiState.value.onboarding.activePicker)
         // A new install starts with the themed icons off; the switch of the Visual sheet turns them on.
-        assertFalse(viewModel.uiState.value.isThemedAppIconsEnabled)
+        assertFalse(viewModel.appearanceState.value.isThemedAppIconsEnabled)
         actions.onCloseVisual(VisualChoice(paletteName = "Abyss", themedIcons = true))
-        assertEquals("Abyss", viewModel.uiState.value.selectedThemeName)
-        assertTrue(viewModel.uiState.value.isThemedAppIconsEnabled)
+        assertEquals("Abyss", viewModel.appearanceState.value.selectedThemeName)
+        assertTrue(viewModel.appearanceState.value.isThemedAppIconsEnabled)
         // First visit: the untouched font tab gets the default.
-        assertEquals("Istok Web", viewModel.uiState.value.selectedFontName)
+        assertEquals("Istok Web", viewModel.appearanceState.value.selectedFontName)
         assertNull(viewModel.uiState.value.onboarding.activePicker)
         assertTrue(OnboardingTask.CHOOSE_VISUAL in viewModel.uiState.value.onboarding.completedTasks)
 

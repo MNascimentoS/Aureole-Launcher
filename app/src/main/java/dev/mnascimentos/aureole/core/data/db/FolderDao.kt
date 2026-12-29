@@ -10,7 +10,9 @@ import dev.mnascimentos.aureole.core.data.model.AppFolder
 import dev.mnascimentos.aureole.core.data.model.FolderDetailsUpdate
 import dev.mnascimentos.aureole.core.data.model.FolderEntity
 import dev.mnascimentos.aureole.core.data.model.FolderItemEntity
+import dev.mnascimentos.aureole.core.data.model.FolderLayoutUpdate
 import dev.mnascimentos.aureole.core.data.model.FolderWithItems
+import dev.mnascimentos.aureole.core.data.model.encodeWidgetIds
 
 @Dao
 interface FolderDao {
@@ -39,7 +41,9 @@ interface FolderDao {
             icon = appFolder.icon,
             displayAsGrid = appFolder.displayAsGrid,
             iconType = appFolder.iconType,
-            emoji = appFolder.emoji
+            emoji = appFolder.emoji,
+            widgetIds = encodeWidgetIds(appFolder.widgetIds),
+            opensExpanded = appFolder.opensExpanded
         )
         insertFolderEntity(folderEntity)
         deleteFolderItems(appFolder.id)
@@ -57,9 +61,17 @@ interface FolderDao {
     @Update(entity = FolderEntity::class)
     suspend fun updateFolderDetails(details: FolderDetailsUpdate)
 
-    /** Saves whether a closed folder shows a preview of its apps (and opens as a grid) or its icon (a list). */
-    @Query("UPDATE folders SET display_as_grid = :displayAsGrid WHERE id = :folderId")
-    suspend fun updateFolderDisplay(folderId: String, displayAsGrid: Boolean)
+    @Query(
+        "UPDATE folders SET display_as_grid = COALESCE(:displayAsGrid, display_as_grid), " +
+            "opens_expanded = COALESCE(:opensExpanded, opens_expanded), " +
+            "widget_ids = COALESCE(:widgetIds, widget_ids) WHERE id = :folderId"
+    )
+    suspend fun updateFolderLayoutColumns(
+        folderId: String,
+        displayAsGrid: Boolean?,
+        opensExpanded: Boolean?,
+        widgetIds: String?
+    )
 
     @Query("UPDATE folders SET name = :name WHERE id = :folderId")
     suspend fun renameFolder(folderId: String, name: String)
@@ -80,3 +92,10 @@ interface FolderDao {
     @Query("DELETE FROM folders WHERE id = :folderId")
     suspend fun deleteFolder(folderId: String)
 }
+
+/**
+ * Saves how a folder shows apart from its details ([layout]): whether it previews its apps closed, how it opens and
+ * its widgets, as [encodeWidgetIds] writes them. A null leaves it as it is.
+ */
+suspend fun FolderDao.updateFolderLayout(folderId: String, layout: FolderLayoutUpdate) =
+    updateFolderLayoutColumns(folderId, layout.displayAsGrid, layout.opensExpanded, layout.widgetIds)

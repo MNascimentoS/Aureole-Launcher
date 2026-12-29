@@ -48,7 +48,7 @@ class SettingsScreenTest {
             }
         }
 
-        composeTestRule.onNodeWithText("Create").assertExists()
+        composeTestRule.onNodeWithText("New folder").assertExists()
         composeTestRule.closeOverlayWithBack()
         assertTrue(dismissCalled)
     }

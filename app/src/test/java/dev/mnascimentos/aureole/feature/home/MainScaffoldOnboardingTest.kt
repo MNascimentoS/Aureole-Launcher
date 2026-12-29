@@ -6,15 +6,19 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeUp
+import dev.mnascimentos.aureole.composable.LocalHomeAreaStates
 import dev.mnascimentos.aureole.composable.LocalHomeUiState
 import dev.mnascimentos.aureole.core.data.model.OnboardingStage
 import dev.mnascimentos.aureole.core.designsystem.model.LocalLeftHanded
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleLauncherTheme
+import dev.mnascimentos.aureole.feature.home.components.appsdrawer.model.DrawerUiState
 import dev.mnascimentos.aureole.feature.home.components.onboarding.model.OnboardingUiState
+import dev.mnascimentos.aureole.feature.home.model.HomeAreas
 import dev.mnascimentos.aureole.feature.home.model.HomeScreenActions
 import dev.mnascimentos.aureole.feature.home.model.LocalHomeActions
 import dev.mnascimentos.aureole.feature.home.model.MainUiState
 import dev.mnascimentos.aureole.feature.home.model.createDefaultHomeScreenActions
+import dev.mnascimentos.aureole.feature.home.model.toAreaStates
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -28,16 +32,14 @@ class MainScaffoldOnboardingTest {
     val composeTestRule = createComposeRule()
 
     private fun render(stage: OnboardingStage, actions: HomeScreenActions = createDefaultHomeScreenActions()) {
-        val uiState = MainUiState(
-            isLoading = false,
-            isSwipeUpAllAppsEnabled = true,
-            onboarding = OnboardingUiState(stage = stage)
-        )
+        val uiState = MainUiState(isLoading = false, onboarding = OnboardingUiState(stage = stage))
+        val uiStateAreas = HomeAreas(uiState, drawer = DrawerUiState(isSwipeUpAllAppsEnabled = true))
         composeTestRule.setContent {
             AureoleLauncherTheme {
                 CompositionLocalProvider(
                     LocalHomeUiState provides uiState,
-                    LocalLeftHanded provides uiState.isLeftHandedMode,
+                    LocalHomeAreaStates provides uiStateAreas.toAreaStates(),
+                    LocalLeftHanded provides uiStateAreas.system.isLeftHandedMode,
                     LocalHomeActions provides actions
                 ) {
                     MainScaffold(appWidgetHost = null, onWidgetSelected = {})

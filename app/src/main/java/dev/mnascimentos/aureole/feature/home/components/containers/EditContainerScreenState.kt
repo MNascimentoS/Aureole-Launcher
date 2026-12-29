@@ -63,11 +63,11 @@ internal fun groupBaseConfig(
     )
 }
 
-/** The pages made of a long list (the folder's app picker) need the room: the sheet opens expanded on them. */
+/** The folder pages (the folder's app picker) need the room: the sheet opens expanded on them. */
 @Composable
 internal fun rememberGroupOverlayState(nav: GroupSheetNav, initialPage: GroupSheetPage): AureoleEditOverlayState {
     val state = rememberAureoleEditOverlayState(initialExpanded = initialPage == GroupSheetPage.NewFolder)
-    val needsRoom = nav.page == GroupSheetPage.NewFolder
+    val needsRoom = nav.isOnFolderPage
     LaunchedEffect(needsRoom) { state.isExpanded = needsRoom }
     return state
 }

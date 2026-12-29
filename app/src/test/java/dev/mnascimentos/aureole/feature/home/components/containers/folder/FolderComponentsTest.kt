@@ -10,6 +10,7 @@ import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -18,10 +19,9 @@ import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
 import androidx.core.graphics.drawable.toDrawable
 import dev.chrisbanes.haze.HazeState
+import dev.mnascimentos.aureole.composable.LocalHomeAreaStates
 import dev.mnascimentos.aureole.composable.LocalHomeUiState
 import dev.mnascimentos.aureole.composable.ProvideHomeUiState
-import dev.mnascimentos.aureole.composable.dialogs.CreateFolderDialog
-import dev.mnascimentos.aureole.composable.dialogs.FolderFormDialog
 import dev.mnascimentos.aureole.core.data.model.AppFolder
 import dev.mnascimentos.aureole.core.data.model.AppInfo
 import dev.mnascimentos.aureole.core.data.model.FolderDetails
@@ -32,11 +32,18 @@ import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.
 import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.ContainerFolderConfig
 import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.ContainerFolderItemParams
 import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.FolderPopupActions
+import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.FolderSheetActions
+import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.FolderSheetParams
+import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.FolderSheetTab
 import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.GridFolderPopupParams
 import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.OpenedFolderPopupConfig
+import dev.mnascimentos.aureole.feature.home.components.containers.model.GroupsUiState
+import dev.mnascimentos.aureole.feature.home.model.HomeAreas
 import dev.mnascimentos.aureole.feature.home.model.LocalHomeActions
 import dev.mnascimentos.aureole.feature.home.model.MainUiState
+import dev.mnascimentos.aureole.feature.home.model.SystemUiState
 import dev.mnascimentos.aureole.feature.home.model.createDefaultHomeScreenActions
+import dev.mnascimentos.aureole.feature.home.model.homeAreaStatesOf
 import dev.mnascimentos.aureole.testing.closeOverlayWithBack
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -209,24 +216,36 @@ class FolderComponentsTest {
 
     // --- FolderFormDialog & Create/Edit FolderDialog Tests ---
 
+    @Config(qualifiers = TALL_WINDOW)
     @Test
-    fun `when rendering CreateFolderDialog, should display New Folder title and allow submit`() {
+    fun `when rendering CreateFolderDialog, should display New Folder title and save on close with an app`() {
         var submitted: FolderDetails? = null
+        val app = AppInfo(
+            label = "Notes",
+            packageName = "com.notes",
+            componentName = ComponentName("com.notes", "Main"),
+            icon = 0xFF2E7D32.toInt().toDrawable()
+        )
 
         composeTestRule.setContent {
             AureoleLauncherTheme {
-                CreateFolderDialog(
-                    onDismiss = {},
-                    onSubmit = { submitted = it }
+                FolderSheet(
+                    params = FolderSheetParams(allApps = listOf(app)),
+                    actions = FolderSheetActions(
+                        onDismiss = {},
+                        onSave = { details, _ -> submitted = details }
+                    )
                 )
             }
         }
 
+        composeTestRule.mainClock.advanceTimeBy(SHEET_ENTER_MS)
         composeTestRule.onNodeWithText("New folder").assertIsDisplayed()
 
-        // Type the name in the pill under the preview and create.
+        // Type the name in the pill on top, mark an app and close: the folder is made.
         composeTestRule.onNode(hasSetTextAction()).performTextInput("My New Folder")
-        composeTestRule.onNodeWithText("Create and pick apps").performSemanticsAction(SemanticsActions.OnClick)
+        composeTestRule.onNodeWithText("Notes").performSemanticsAction(SemanticsActions.OnClick)
+        composeTestRule.closeOverlayWithBack()
 
         assertEquals("My New Folder", submitted?.name)
         // A new folder saves the icon suggested for its name.
@@ -240,11 +259,17 @@ class FolderComponentsTest {
 
         composeTestRule.setContent {
             AureoleLauncherTheme {
-                EditFolderDialog(
-                    folder = sampleFolder,
-                    onDismiss = {},
-                    onSave = { savedName = it.name },
-                    onDelete = { deleted = true }
+                FolderSheet(
+                    params = FolderSheetParams(
+                        allApps = emptyList(),
+                        folder = sampleFolder,
+                        initialTab = FolderSheetTab.LOOK
+                    ),
+                    actions = FolderSheetActions(
+                        onDismiss = {},
+                        onSave = { details, _ -> savedName = details.name },
+                        onDelete = { deleted = true }
+                    )
                 )
             }
         }
@@ -277,19 +302,18 @@ class FolderComponentsTest {
 
         composeTestRule.setContent {
             AureoleLauncherTheme {
-                FolderAppPickerDialog(
-                    folder = sampleFolder,
-                    allApps = listOf(sampleApp, otherApp),
-                    onDismiss = {},
-                    onSave = { savedPackages = it }
+                FolderSheet(
+                    params = FolderSheetParams(allApps = listOf(sampleApp, otherApp), folder = sampleFolder),
+                    actions = FolderSheetActions(onDismiss = {}, onSave = { _, apps -> savedPackages = apps })
                 )
             }
         }
         composeTestRule.mainClock.advanceTimeBy(SHEET_ENTER_MS)
 
-        composeTestRule.onNodeWithText("Apps in Folder: Social").assertIsDisplayed()
-        // The chosen app shows both in the grid (checked) and in the tray.
-        composeTestRule.onAllNodesWithText("Test App").assertCountEquals(2)
+        composeTestRule.onNodeWithText("Edit folder").assertIsDisplayed()
+        // The chosen app shows checked in the grid; the tray is the closed pill with the count.
+        composeTestRule.onAllNodesWithText("Test App").assertCountEquals(1)
+        composeTestRule.onNodeWithText("1 in the folder", substring = true).assertIsDisplayed()
         composeTestRule.onNodeWithText("Browser").assertIsDisplayed()
 
         // Closing saves what changed: the app marked now joins the one already in the folder.
@@ -328,10 +352,9 @@ class FolderComponentsTest {
                 AureoleLauncherTheme {
                     OpenedFolderPopup(
                         config = OpenedFolderPopupConfig(
-                            folder = sampleFolder.copy(appPackageNames = emptyList()),
+                            folder = sampleFolder.copy(appPackageNames = emptyList(), opensExpanded = true),
                             allApps = listOf(sampleApp),
-                            actions = FolderPopupActions(onDismiss = {}, onAppClick = {}),
-                            isGridFolderEnabled = true
+                            actions = FolderPopupActions(onDismiss = {}, onAppClick = {})
                         )
                     )
                 }
@@ -407,10 +430,16 @@ class FolderComponentsTest {
 
         composeTestRule.setContent {
             AureoleLauncherTheme {
-                FolderFormDialog(
-                    folder = folderWithIcon,
-                    onDismiss = { dismissed = true },
-                    onSave = {}
+                FolderSheet(
+                    params = FolderSheetParams(
+                        allApps = emptyList(),
+                        folder = folderWithIcon,
+                        initialTab = FolderSheetTab.LOOK
+                    ),
+                    actions = FolderSheetActions(
+                        onDismiss = { dismissed = true },
+                        onSave = { _, _ -> }
+                    )
                 )
             }
         }
@@ -438,18 +467,16 @@ class FolderComponentsTest {
 
         composeTestRule.setContent {
             AureoleLauncherTheme {
-                FolderAppPickerDialog(
-                    folder = folder,
-                    allApps = listOf(app1, app2),
-                    onDismiss = {},
-                    onSave = {}
+                FolderSheet(
+                    params = FolderSheetParams(allApps = listOf(app1, app2), folder = folder),
+                    actions = FolderSheetActions(onDismiss = {}, onSave = { _, _ -> })
                 )
             }
         }
         composeTestRule.mainClock.advanceTimeBy(SHEET_ENTER_MS)
 
         // Search for "Gall"
-        composeTestRule.onNode(hasSetTextAction()).performTextInput("Gall")
+        composeTestRule.onAllNodes(hasSetTextAction()).onLast().performTextInput("Gall")
         composeTestRule.mainClock.advanceTimeBy(400L)
         composeTestRule.waitForIdle()
 
@@ -463,17 +490,15 @@ class FolderComponentsTest {
 
         composeTestRule.setContent {
             AureoleLauncherTheme {
-                FolderAppPickerDialog(
-                    folder = folder,
-                    allApps = emptyList(),
-                    onDismiss = {},
-                    onSave = {}
+                FolderSheet(
+                    params = FolderSheetParams(allApps = emptyList(), folder = folder),
+                    actions = FolderSheetActions(onDismiss = {}, onSave = { _, _ -> })
                 )
             }
         }
         composeTestRule.mainClock.advanceTimeBy(SHEET_ENTER_MS)
 
-        composeTestRule.onNodeWithText("No apps in the folder.").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Hold an app and slide to mark several").assertIsDisplayed()
         composeTestRule.onNodeWithText("No apps found.").assertIsDisplayed()
     }
 
@@ -482,11 +507,10 @@ class FolderComponentsTest {
         var clickedApp: AppInfo? = null
 
         composeTestRule.setContent {
-            ProvideHomeUiState(MainUiState(isLeftHandedMode = true)) {
+            ProvideHomeUiState(HomeAreas(MainUiState(), system = SystemUiState(isLeftHandedMode = true))) {
                 AureoleLauncherTheme {
                     OpenedFolderAppList(
                         appsInFolder = listOf(sampleApp),
-                        isLeftHandedMode = true,
                         onAppClick = { clickedApp = it }
                     )
                 }
@@ -503,7 +527,6 @@ class FolderComponentsTest {
             AureoleLauncherTheme {
                 OpenedFolderAppList(
                     appsInFolder = emptyList(),
-                    isLeftHandedMode = false,
                     onAppClick = {}
                 )
             }
@@ -545,11 +568,14 @@ class FolderComponentsTest {
 
         composeTestRule.setContent {
             CompositionLocalProvider(
-                LocalHomeUiState provides MainUiState(
-                    isCreateFolderDialogVisible = true,
-                    activeFolder = sampleFolder,
-                    isAddAppToFolderDialogVisible = false,
-                    isRenameFolderDialogVisible = false
+                LocalHomeUiState provides MainUiState(),
+                LocalHomeAreaStates provides homeAreaStatesOf(
+                    groups = GroupsUiState(
+                        isCreateFolderDialogVisible = true,
+                        activeFolder = sampleFolder,
+                        isAddAppToFolderDialogVisible = false,
+                        isRenameFolderDialogVisible = false
+                    )
                 ),
                 LocalHomeActions provides actions
             ) {

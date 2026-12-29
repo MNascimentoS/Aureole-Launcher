@@ -25,7 +25,9 @@ import dev.mnascimentos.aureole.core.designsystem.palette.ThemeColorRef
 import dev.mnascimentos.aureole.core.designsystem.palette.frostbitePalette
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleLauncherTheme
 import dev.mnascimentos.aureole.feature.home.components.clock.model.ClockTab
+import dev.mnascimentos.aureole.feature.home.components.clock.model.ClockUiState
 import dev.mnascimentos.aureole.feature.home.components.clock.model.EditClockOverlayOptions
+import dev.mnascimentos.aureole.feature.home.model.AppearanceUiState
 import dev.mnascimentos.aureole.feature.home.model.HomeScreenActions
 import dev.mnascimentos.aureole.feature.home.model.MainUiState
 import dev.mnascimentos.aureole.feature.home.model.createDefaultHomeScreenActions
@@ -47,11 +49,12 @@ class EditClockColorsTest {
 
     private fun string(id: Int): String = ApplicationProvider.getApplicationContext<Context>().getString(id)
 
-    private fun setSheet(uiState: MainUiState, actions: HomeScreenActions = createDefaultHomeScreenActions()) {
+    private fun setSheet(clockState: ClockUiState, actions: HomeScreenActions = createDefaultHomeScreenActions()) {
         composeTestRule.setContent {
             AureoleLauncherTheme {
                 EditClockOverlay(
-                    uiState = uiState,
+                    uiState = MainUiState(),
+                    clockState = clockState,
                     actions = actions,
                     onDismissRequest = {},
                     options = EditClockOverlayOptions(
@@ -75,7 +78,7 @@ class EditClockColorsTest {
         composeTestRule.setContent {
             AureoleLauncherTheme {
                 EditClockColorsSection(
-                    uiState = MainUiState(clockTextColor = OLD_ARGB),
+                    clockState = ClockUiState(clockTextColor = OLD_ARGB),
                     onOpenColorPicker = { opened += it }
                 )
             }
@@ -93,7 +96,9 @@ class EditClockColorsTest {
     fun `when the clock has the theme card, should name it Theme`() {
         composeTestRule.setContent {
             AureoleLauncherTheme {
-                EditClockColorsSection(uiState = MainUiState(clockBackgroundColorRef = CLOCK_CARD_THEME_REF.toJson()))
+                EditClockColorsSection(
+                    clockState = ClockUiState(clockBackgroundColorRef = CLOCK_CARD_THEME_REF.toJson())
+                )
             }
         }
 
@@ -106,11 +111,18 @@ class EditClockColorsTest {
     @Test
     fun `Card background marks what the card is, on the card color page only`() {
         val picked = mutableListOf<String>()
-        var uiState by mutableStateOf(MainUiState(isHazeEnabled = true))
+        val appearance = AppearanceUiState(isHazeEnabled = true)
+        var clockState by mutableStateOf(ClockUiState())
         var role by mutableStateOf(ComponentColorRole.CARD)
         composeTestRule.setContent {
             AureoleLauncherTheme {
-                EditClockColorPage(uiState = uiState, role = role, onFillChange = { picked += it }, onPick = {})
+                EditClockColorPage(
+                    appearance = appearance,
+                    clockState = clockState,
+                    role = role,
+                    onFillChange = { picked += it },
+                    onPick = {}
+                )
             }
         }
         val glass = composeTestRule.onNodeWithText(string(R.string.home_clock_card_fill_glass))
@@ -125,11 +137,11 @@ class EditClockColorsTest {
         assertEquals(1, tiles.map { it.height }.distinct().size)
         assertEquals(tiles, tiles.sortedBy { it.left })
 
-        uiState = uiState.copy(clockBackgroundColorRef = CLOCK_CARD_THEME_REF.toJson())
+        clockState = clockState.copy(clockBackgroundColorRef = CLOCK_CARD_THEME_REF.toJson())
         glass.assertIsSelected()
         none.assertIsNotSelected()
         solid.performClick()
-        uiState = uiState.copy(clockCardFill = "SOLID")
+        clockState = clockState.copy(clockCardFill = "SOLID")
         solid.assertIsSelected()
         glass.performClick()
         assertEquals(listOf("SOLID", "GLASS"), picked)
@@ -143,7 +155,8 @@ class EditClockColorsTest {
         composeTestRule.setContent {
             AureoleLauncherTheme {
                 EditClockColorPage(
-                    uiState = MainUiState(isHazeSupported = false),
+                    appearance = AppearanceUiState(isHazeSupported = false),
+                    clockState = ClockUiState(),
                     role = ComponentColorRole.CARD,
                     onPick = {}
                 )
@@ -158,7 +171,7 @@ class EditClockColorsTest {
     fun `the card page opens in the sheet with None first, hides the tabs and stays open after a pick`() {
         var picked: ThemeColorRef? = null
         val actions = createDefaultHomeScreenActions().copy(onUpdateClockBackgroundColor = { picked = it })
-        setSheet(MainUiState(), actions)
+        setSheet(ClockUiState(), actions)
 
         composeTestRule.onNodeWithText(string(R.string.home_clock_color_card_title)).performClick()
         advance()
@@ -182,7 +195,7 @@ class EditClockColorsTest {
     fun `the card page saves None as null`() {
         var picked: ThemeColorRef? = CLOCK_CARD_THEME_REF
         val actions = createDefaultHomeScreenActions().copy(onUpdateClockBackgroundColor = { picked = it })
-        setSheet(MainUiState(clockBackgroundColorRef = CLOCK_CARD_THEME_REF.toJson()), actions)
+        setSheet(ClockUiState(clockBackgroundColorRef = CLOCK_CARD_THEME_REF.toJson()), actions)
 
         composeTestRule.onNodeWithText(string(R.string.home_clock_color_card_title)).performClick()
         advance()
@@ -195,7 +208,7 @@ class EditClockColorsTest {
     fun `the text page has no back arrow, and the system back keeps the color and returns to the tabs`() {
         var calls = 0
         val actions = createDefaultHomeScreenActions().copy(onUpdateClockTextColor = { calls++ })
-        setSheet(MainUiState(clockTextColor = OLD_ARGB), actions)
+        setSheet(ClockUiState(clockTextColor = OLD_ARGB), actions)
 
         composeTestRule.onNodeWithText(string(R.string.home_clock_color_text_title)).performClick()
         advance()

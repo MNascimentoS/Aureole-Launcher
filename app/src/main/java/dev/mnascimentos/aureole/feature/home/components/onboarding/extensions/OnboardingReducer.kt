@@ -6,6 +6,7 @@ import dev.mnascimentos.aureole.core.data.model.OnboardingTask
 import dev.mnascimentos.aureole.feature.home.components.onboarding.model.OnboardingSignal
 import dev.mnascimentos.aureole.feature.home.components.onboarding.model.isHomeBuilt
 import dev.mnascimentos.aureole.feature.home.components.onboarding.model.visibleGestureSteps
+import dev.mnascimentos.aureole.feature.home.model.HomeAreas
 import dev.mnascimentos.aureole.feature.home.model.MainUiState
 
 /**
@@ -14,16 +15,34 @@ import dev.mnascimentos.aureole.feature.home.model.MainUiState
  */
 internal object OnboardingReducer {
 
-    fun reduce(previous: MainUiState, next: MainUiState): MainUiState = when (next.onboarding.stage) {
+    /**
+     * The main state of [next] after the onboarding rules. The drawer is read from its area; [isAreaEditorOpen]:
+     * a task editor kept outside the main state is open (the clock editor, the widget picker).
+     */
+    fun reduce(
+        previous: HomeAreas,
+        next: HomeAreas,
+        isAreaEditorOpen: Boolean = false
+    ): MainUiState = when (next.main.onboarding.stage) {
         OnboardingStage.GESTURES -> reduceGestures(previous, next)
-        OnboardingStage.CHECKLIST -> reduceChecklist(previous, next.endingHoldDemo())
-        else -> next
+        OnboardingStage.CHECKLIST -> reduceChecklist(previous.main, next.main.endingHoldDemo(isAreaEditorOpen))
+        else -> next.main
     }
 
-    fun reduceGestures(previous: MainUiState, next: MainUiState): MainUiState {
+    /** [reduce] for a change of the main state alone, with every other area as it is by default. */
+    fun reduce(
+        previous: MainUiState,
+        next: MainUiState,
+        isAreaEditorOpen: Boolean = false
+    ): MainUiState = reduce(HomeAreas(previous), HomeAreas(next), isAreaEditorOpen)
+
+    fun reduceGestures(previousAreas: HomeAreas, nextAreas: HomeAreas): MainUiState {
+        val previous = previousAreas.main
+        val next = nextAreas.main
         val onboarding = next.onboarding
-        val openedStep = openedSurfaceStep(previous, next)
-        val closedSurface = (previous.isAllAppsDrawerOpen && !next.isAllAppsDrawerOpen) ||
+        val openedStep = openedSurfaceStep(previousAreas, nextAreas)
+        val wasDrawerOpen = previousAreas.drawer.isAllAppsDrawerOpen
+        val closedSurface = (wasDrawerOpen && !nextAreas.drawer.isAllAppsDrawerOpen) ||
             (previous.showCustomizeBottomSheet && !next.showCustomizeBottomSheet)
         val updated = when {
             openedStep != null -> onboarding.copy(
@@ -34,7 +53,7 @@ internal object OnboardingReducer {
             else -> onboarding
         }
         val visibleSteps = visibleGestureSteps(
-            next.isAlphabetScrubberDisabled,
+            nextAreas.drawer.isAlphabetScrubberDisabled,
             next.isLandscape
         )
         val isFinished = updated.succeededStep == null && updated.completedSteps.containsAll(visibleSteps)
@@ -96,8 +115,9 @@ internal object OnboardingReducer {
      * The "hold the clock" demo is over once the editor it leads to is open, or the step it belongs to is
      * gone or covered by the list.
      */
-    private fun MainUiState.endingHoldDemo(): MainUiState {
-        val isOver = isTaskEditorOpen || onboarding.pendingTask == null || onboarding.isChecklistExpanded
+    private fun MainUiState.endingHoldDemo(isAreaEditorOpen: Boolean): MainUiState {
+        val isOver = isAreaEditorOpen || isGridTaskEditorOpen ||
+            onboarding.pendingTask == null || onboarding.isChecklistExpanded
         return if (onboarding.holdDemoItemId != null && isOver) {
             copy(onboarding = onboarding.copy(holdDemoItemId = null))
         } else {
@@ -105,12 +125,12 @@ internal object OnboardingReducer {
         }
     }
 
-    private fun openedSurfaceStep(previous: MainUiState, next: MainUiState): GestureCoachStep? {
+    private fun openedSurfaceStep(previous: HomeAreas, next: HomeAreas): GestureCoachStep? {
         val step = when {
-            !previous.isAllAppsDrawerOpen && next.isAllAppsDrawerOpen -> GestureCoachStep.OPEN_APPS
-            !previous.showCustomizeBottomSheet && next.showCustomizeBottomSheet -> GestureCoachStep.CUSTOMIZE
+            !previous.drawer.isAllAppsDrawerOpen && next.drawer.isAllAppsDrawerOpen -> GestureCoachStep.OPEN_APPS
+            !previous.main.showCustomizeBottomSheet && next.main.showCustomizeBottomSheet -> GestureCoachStep.CUSTOMIZE
             else -> null
         }
-        return step?.takeUnless { it in next.onboarding.completedSteps }
+        return step?.takeUnless { it in next.main.onboarding.completedSteps }
     }
 }

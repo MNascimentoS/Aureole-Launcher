@@ -1,25 +1,36 @@
 package dev.mnascimentos.aureole.feature.home.components.containers.folder.extensions
 
 import dev.mnascimentos.aureole.core.data.model.AppFolder
-import dev.mnascimentos.aureole.core.data.model.FolderDetails
 import dev.mnascimentos.aureole.core.data.model.details
 import dev.mnascimentos.aureole.core.data.model.withDetails
 import dev.mnascimentos.aureole.feature.home.HomeViewModel
 import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.FolderViewIntent
-import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.afterFolderCreated
+import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.newFolderWidgetsTaken
+import dev.mnascimentos.aureole.feature.home.extensions.updateGroupsState
+import dev.mnascimentos.aureole.feature.home.extensions.updateWidgetsState
 
 fun HomeViewModel.setRenameFolderDialogVisible(visible: Boolean) {
-    updateUiState { it.copy(isRenameFolderDialogVisible = visible) }
+    updateGroupsState { it.copy(isRenameFolderDialogVisible = visible) }
 }
 
 fun HomeViewModel.setAddAppToFolderDialogVisible(visible: Boolean) {
-    updateUiState { it.copy(isAddAppToFolderDialogVisible = visible) }
+    updateGroupsState { it.copy(isAddAppToFolderDialogVisible = visible) }
 }
 
-/** Creates the folder and opens it; [pickApps] also opens its app picker ("Create and pick apps"). */
-internal suspend fun HomeViewModel.createNewFolder(details: FolderDetails, pickApps: Boolean = false) {
-    val targetPanelId = uiState.value.targetPanelIdForFolder
-    val newFolder = AppFolder(name = details.name, panelId = targetPanelId).withDetails(details)
+/**
+ * The folder sheet closed on a new folder that holds something: the folder is saved with its name, look, apps and
+ * widgets, then opened. The widgets leave the draft before anything else, so the sheet closing right after does not
+ * let them go.
+ */
+internal suspend fun HomeViewModel.createNewFolder(intent: FolderViewIntent.SubmitFolderName) {
+    updateWidgetsState { it.newFolderWidgetsTaken(intent.widgetIds) }
+    val targetPanelId = groupsState.value.targetPanelIdForFolder
+    val newFolder = AppFolder(
+        name = intent.details.name,
+        panelId = targetPanelId,
+        appPackageNames = intent.apps,
+        widgetIds = intent.widgetIds
+    ).withDetails(intent.details)
 
     if (targetPanelId != null) {
         containerRepository.addFolderToPanel(targetPanelId, newFolder)
@@ -30,7 +41,7 @@ internal suspend fun HomeViewModel.createNewFolder(details: FolderDetails, pickA
     val updatedPanels = containerRepository.getAllContainers().associateBy { it.id }
     val updatedFolders = folderRepository.getFolders()
 
-    updateUiState {
+    updateGroupsState {
         it.copy(
             containers = updatedPanels,
             folders = updatedFolders,
@@ -40,27 +51,24 @@ internal suspend fun HomeViewModel.createNewFolder(details: FolderDetails, pickA
     }
 
     refreshFoldersAndOpen(newFolder.id)
-    updateUiState { it.afterFolderCreated(pickApps) }
 }
 
-/** Saves the apps of the folder and offers an "Undo" that puts the previous apps back. */
-internal suspend fun HomeViewModel.saveFolderApps(intent: FolderViewIntent.SaveFolderApps) {
-    val before = uiState.value.folders.find { it.id == intent.folderId }
-    folderRepository.updateFolderApps(intent.folderId, intent.selectedPackageNames)
+/**
+ * The folder sheet closed with changes: writes the name and look and the apps that changed, and offers one "Undo"
+ * that puts both back.
+ */
+internal suspend fun HomeViewModel.saveFolder(intent: FolderViewIntent.SaveFolder) {
+    val before = groupsState.value.folders.find { it.id == intent.folderId }
+    val detailsChanged = before?.details() != intent.details
+    val appsChanged = before?.appPackageNames != intent.apps
+    if (detailsChanged) folderRepository.updateFolderDetails(intent.folderId, intent.details)
+    if (appsChanged) folderRepository.updateFolderApps(intent.folderId, intent.apps)
     refreshFoldersAndOpen(intent.folderId)
-    updateUiState { it.copy(isAddAppToFolderDialogVisible = false) }
-    if (before != null && before.appPackageNames != intent.selectedPackageNames) {
-        offerFolderUndo { folderRepository.updateFolderApps(before.id, before.appPackageNames) }
-    }
-}
-
-/** Saves the name and look of the folder and offers an "Undo" that puts the previous ones back. */
-internal suspend fun HomeViewModel.renameFolder(intent: FolderViewIntent.RenameFolder) {
-    val before = uiState.value.folders.find { it.id == intent.folderId }
-    folderRepository.updateFolderDetails(intent.folderId, intent.details)
-    refreshFoldersAndOpen(intent.folderId)
-    updateUiState { it.copy(isRenameFolderDialogVisible = false) }
-    if (before != null && before.details() != intent.details) {
-        offerFolderUndo { folderRepository.updateFolderDetails(before.id, before.details()) }
+    updateGroupsState { it.copy(isAddAppToFolderDialogVisible = false, isRenameFolderDialogVisible = false) }
+    if (before != null && (detailsChanged || appsChanged)) {
+        offerFolderUndo {
+            folderRepository.updateFolderDetails(before.id, before.details())
+            folderRepository.updateFolderApps(before.id, before.appPackageNames)
+        }
     }
 }

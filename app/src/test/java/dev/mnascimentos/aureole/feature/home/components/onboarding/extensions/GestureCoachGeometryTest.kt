@@ -2,8 +2,10 @@ package dev.mnascimentos.aureole.feature.home.components.onboarding.extensions
 
 import dev.mnascimentos.aureole.core.data.model.GestureCoachStep
 import dev.mnascimentos.aureole.core.data.model.OnboardingStage
+import dev.mnascimentos.aureole.feature.home.components.appsdrawer.model.DrawerUiState
 import dev.mnascimentos.aureole.feature.home.components.onboarding.model.OnboardingUiState
 import dev.mnascimentos.aureole.feature.home.components.onboarding.model.visibleGestureSteps
+import dev.mnascimentos.aureole.feature.home.model.HomeAreas
 import dev.mnascimentos.aureole.feature.home.model.MainUiState
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -14,7 +16,7 @@ import org.junit.Test
 class GestureCoachGeometryTest {
 
     private val gestures =
-        MainUiState(isSwipeUpAllAppsEnabled = true, onboarding = OnboardingUiState(stage = OnboardingStage.GESTURES))
+        MainUiState(onboarding = OnboardingUiState(stage = OnboardingStage.GESTURES))
     private val atScrub = gestures.copy(
         onboarding = gestures.onboarding.copy(completedSteps = setOf(GestureCoachStep.OPEN_APPS))
     )
@@ -56,7 +58,7 @@ class GestureCoachGeometryTest {
 
     @Test
     fun `when the coach is on the scrub step, should show the ghost alphabet`() {
-        assertTrue(atScrub.isScrubberHintVisible)
+        assertTrue(HomeAreas(atScrub).isScrubberHintVisible)
     }
 
     @Test
@@ -65,12 +67,12 @@ class GestureCoachGeometryTest {
             onboarding = atScrub.onboarding.copy(succeededStep = GestureCoachStep.OPEN_APPS)
         )
 
-        assertFalse(gestures.isScrubberHintVisible)
-        assertFalse(succeeded.isScrubberHintVisible)
-        assertFalse(atScrub.copy(isLandscape = true).isScrubberHintVisible)
-        assertFalse(
-            atScrub.copy(onboarding = atScrub.onboarding.copy(stage = OnboardingStage.CHECKLIST)).isScrubberHintVisible
-        )
+        assertFalse(HomeAreas(gestures).isScrubberHintVisible)
+        assertFalse(HomeAreas(succeeded).isScrubberHintVisible)
+        assertFalse(HomeAreas(atScrub.copy(isLandscape = true)).isScrubberHintVisible)
+        val checklist = atScrub.copy(onboarding = atScrub.onboarding.copy(stage = OnboardingStage.CHECKLIST))
+        assertFalse(HomeAreas(checklist).isScrubberHintVisible)
+        assertFalse(HomeAreas(atScrub, drawer = DrawerUiState(isAlphabetScrubberDisabled = true)).isScrubberHintVisible)
     }
 
     @Test

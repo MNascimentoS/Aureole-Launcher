@@ -16,7 +16,8 @@ import dev.mnascimentos.aureole.core.designsystem.components.AureoleText
 import dev.mnascimentos.aureole.core.designsystem.components.AureoleTextFormatParams
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleDS
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleLauncherTheme
-import dev.mnascimentos.aureole.feature.home.model.MainUiState
+import dev.mnascimentos.aureole.feature.home.model.HomeAreas
+import dev.mnascimentos.aureole.feature.home.model.SystemUiState
 
 /** Coluna de um grupo do catálogo (`@AureoleCatalogPreview`): as variantes uma embaixo da outra. */
 @Composable
@@ -47,8 +48,8 @@ internal fun CatalogoFrame(height: Dp, content: @Composable () -> Unit) {
     Box(modifier = Modifier.fillMaxWidth().height(height).clipToBounds()) { content() }
 }
 
-/** Variante com a mão do usuário: a peça lê o lado de `LocalHomeUiState`. */
+/** Variante com a mão do usuário: a peça lê o lado da área de sistema da home. */
 @Composable
 internal fun CatalogoHand(isLeftHanded: Boolean, content: @Composable () -> Unit) {
-    ProvideHomeUiState(MainUiState(isLeftHandedMode = isLeftHanded)) { content() }
+    ProvideHomeUiState(HomeAreas(system = SystemUiState(isLeftHandedMode = isLeftHanded))) { content() }
 }

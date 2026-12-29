@@ -13,12 +13,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import dev.mnascimentos.aureole.R
 import dev.mnascimentos.aureole.composable.LocalHomeUiState
-import dev.mnascimentos.aureole.composable.ProvideHomeUiState
+import dev.mnascimentos.aureole.composable.ProvideHomeMainState
+import dev.mnascimentos.aureole.composable.dialogs.model.toDetails
+import dev.mnascimentos.aureole.composable.homeSystemState
 import dev.mnascimentos.aureole.composable.sheets.SheetTabBarVisibility
 import dev.mnascimentos.aureole.composable.sheets.isTabBarDrawn
 import dev.mnascimentos.aureole.composable.sheets.rememberSheetTabBarState
 import dev.mnascimentos.aureole.core.data.model.ContainerModel
-import dev.mnascimentos.aureole.core.data.model.FolderDetails
 import dev.mnascimentos.aureole.core.designsystem.components.AureoleEditOverlay
 import dev.mnascimentos.aureole.core.designsystem.model.AureoleEditOverlayParams
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleLauncherTheme
@@ -62,7 +63,7 @@ fun EditContainerScreen(
     val effectiveUiState =
         if (currentUiState.apps.isEmpty()) currentUiState.copy(apps = params.allApps) else currentUiState
 
-    ProvideHomeUiState(effectiveUiState) {
+    ProvideHomeMainState(effectiveUiState) {
         DismissAfterAnimation(isVisible, params.onDismiss)
         val closer = remember(state) {
             EditContainerCloser(save = { latestParams.onSave(state.toModel()) }, close = { isVisible = false })
@@ -72,7 +73,7 @@ fun EditContainerScreen(
             nav.selectTab(tab)
             tips.onTabSelected(tab)
         }
-        val removal = rememberGroupRemoval(state, effectiveUiState.isLeftHandedMode)
+        val removal = rememberGroupRemoval(state, homeSystemState().isLeftHandedMode)
         // The tab bar shrinks and fades with the tabs when a color page slides in.
         val tabBar = rememberSheetTabBarState(isOnTabs = nav.page !is GroupSheetPage.Color)
         val bar = GroupBottomBarParams(nav, state, removal.bar, tips, tabBar)
@@ -80,7 +81,7 @@ fun EditContainerScreen(
             params = params,
             frame = GroupSheetFrame(
                 isVisible = isVisible,
-                isLeftHanded = effectiveUiState.isLeftHandedMode,
+                isLeftHanded = homeSystemState().isLeftHandedMode,
                 contentKey = Triple(nav.tab, nav.page, state.itemsList.size)
             ),
             onBackPress = goBack,
@@ -103,7 +104,8 @@ fun EditContainerScreen(
                             tips = tips,
                             onRemove = removal.remove,
                             onSelectTab = selectTab
-                        )
+                        ),
+                        isSliding = !tabBar.isIdle
                     )
                 }
             )
@@ -136,12 +138,9 @@ private fun groupBottomBar(
         GroupSheetPage.NewFolder -> {
             {
                 val defaultName = stringResource(R.string.home_container_group_folder_default_name)
-                GroupNewFolderFooter(selectedCount = nav.newFolder.apps.size) {
-                    val draft = nav.newFolder
-                    params.state.addFolder(
-                        FolderDetails(name = draft.name.ifBlank { defaultName }.trim()),
-                        draft.apps
-                    )
+                GroupNewFolderFooter(selectedCount = nav.folderDraft.appPackageNames.size) {
+                    val draft = nav.folderDraft
+                    params.state.addFolder(draft.toDetails(defaultName), draft.appPackageNames)
                     nav.back()
                 }
             }

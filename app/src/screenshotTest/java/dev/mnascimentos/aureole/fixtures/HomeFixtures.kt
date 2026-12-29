@@ -9,14 +9,16 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import dev.chrisbanes.haze.HazeState
+import dev.mnascimentos.aureole.composable.LocalHomeAreaStates
 import dev.mnascimentos.aureole.composable.LocalHomeUiState
+import dev.mnascimentos.aureole.composable.ProvideHomeAreaStates
 import dev.mnascimentos.aureole.core.data.model.AppFolder
 import dev.mnascimentos.aureole.core.data.model.AppInfo
 import dev.mnascimentos.aureole.core.designsystem.components.AureoleOverlayBackdrop
-import dev.mnascimentos.aureole.core.designsystem.model.LocalLeftHanded
 import dev.mnascimentos.aureole.core.designsystem.palette.allPalettes
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleDimens
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleLauncherTheme
@@ -24,7 +26,10 @@ import dev.mnascimentos.aureole.core.designsystem.theme.AureoleThemeConfig
 import dev.mnascimentos.aureole.core.designsystem.utils.LocalHazeState
 import dev.mnascimentos.aureole.core.designsystem.utils.previewBlurSource
 import dev.mnascimentos.aureole.feature.home.HomeScreen
+import dev.mnascimentos.aureole.feature.home.components.appsdrawer.model.DrawerUiState
+import dev.mnascimentos.aureole.feature.home.components.containers.model.GroupsUiState
 import dev.mnascimentos.aureole.feature.home.grid.GridDefaults
+import dev.mnascimentos.aureole.feature.home.model.AppearanceUiState
 import dev.mnascimentos.aureole.feature.home.model.DrawerDragState
 import dev.mnascimentos.aureole.feature.home.model.HomeScreenActions
 import dev.mnascimentos.aureole.feature.home.model.LocalHomeActions
@@ -36,8 +41,15 @@ internal data class SampleHomeData(
     val apps: List<AppInfo>,
     val folders: List<AppFolder>,
     val uiState: MainUiState,
-    val actions: HomeScreenActions
-)
+    val actions: HomeScreenActions,
+    val groups: GroupsUiState = GroupsUiState(),
+    val appearance: AppearanceUiState = AppearanceUiState(),
+    val drawer: DrawerUiState = DrawerUiState()
+) {
+    /** As áreas destes dados, para os casos da home. */
+    val areas: HomeFixtureAreas
+        get() = HomeFixtureAreas(groups = groups, appearance = appearance, drawer = drawer)
+}
 
 /** Tema de um screenshot: paleta de `allPalettes` e fonte de `AvailableFonts`, pelo nome. */
 internal data class PreviewTheme(val palette: String, val font: String)
@@ -110,17 +122,25 @@ internal fun createSampleHomeData(): SampleHomeData {
     )
     val uiState = MainUiState(
         apps = apps,
+        gridItems = GridDefaults.getDefaultGridItems(),
+        isLoading = false
+    )
+    val groups = GroupsUiState(
         favoriteApps = favorites,
         favoriteAppPackages = favorites.map { it.packageName },
         folders = folders,
-        gridItems = GridDefaults.getDefaultGridItems(),
-        alphabet = listOf('B', 'C', 'M', 'P', 'S'),
-        isLoading = false,
-        isHazeEnabled = false,
         isContainerEnabled = true,
         showFolderLabels = true
     )
-    return SampleHomeData(apps, folders, uiState, createDefaultHomeScreenActions())
+    return SampleHomeData(
+        apps = apps,
+        folders = folders,
+        uiState = uiState,
+        actions = createDefaultHomeScreenActions(),
+        groups = groups,
+        appearance = SampleAppearance,
+        drawer = DrawerUiState(alphabet = listOf('B', 'C', 'M', 'P', 'S'))
+    )
 }
 
 /**
@@ -132,23 +152,42 @@ internal fun HomeCase(
     uiState: MainUiState,
     dimens: AureoleDimens? = null,
     theme: PreviewTheme = DefaultPreviewTheme,
+    areas: HomeFixtureAreas = HomeFixtureAreas(),
     content: @Composable () -> Unit
 ) = OrientedCase {
     AureoleLauncherTheme(previewThemeConfig(theme, dimens)) {
-        HomeLocals(uiState, content)
+        HomeLocals(uiState, areas, content)
     }
 }
 
-/** Os locals da home (estado, mão e ações), com o estado de paisagem na prévia deitada. */
+/**
+ * Os locals da home (estado, áreas de grupos, aparência, papel de parede, gaveta e sistema, mão e ações), com o
+ * estado de paisagem na prévia deitada. Relógio e widgets ficam os de fora.
+ */
 @Composable
-internal fun HomeLocals(uiState: MainUiState, content: @Composable () -> Unit) {
-    val state = if (isPreviewLandscape()) uiState.inLandscape() else uiState
-    CompositionLocalProvider(
-        LocalHomeUiState provides state,
-        LocalLeftHanded provides state.isLeftHandedMode,
-        LocalHomeActions provides createDefaultHomeScreenActions(),
-        content = content
-    )
+internal fun HomeLocals(
+    uiState: MainUiState,
+    areas: HomeFixtureAreas = HomeFixtureAreas(),
+    content: @Composable () -> Unit
+) {
+    val isLeftHanded = areas.system.isLeftHandedMode
+    val state = if (isPreviewLandscape()) uiState.inLandscape(isLeftHanded) else uiState
+    val outer = LocalHomeAreaStates.current
+    val groups = rememberUpdatedState(areas.groups)
+    val appearance = rememberUpdatedState(areas.appearance)
+    val wallpaper = rememberUpdatedState(areas.wallpaper)
+    val drawer = rememberUpdatedState(areas.drawer)
+    val system = rememberUpdatedState(areas.system)
+    val states = remember(outer, groups, appearance, wallpaper, drawer, system) {
+        outer.copy(groups = groups, appearance = appearance, wallpaper = wallpaper, drawer = drawer, system = system)
+    }
+    ProvideHomeAreaStates(states) {
+        CompositionLocalProvider(
+            LocalHomeUiState provides state,
+            LocalHomeActions provides createDefaultHomeScreenActions(),
+            content = content
+        )
+    }
 }
 
 /** A home inteira com [uiState]. */
@@ -157,8 +196,9 @@ internal fun HomeScreenCase(
     uiState: MainUiState,
     dimens: AureoleDimens? = null,
     drawerDrag: DrawerDragState? = null,
-    theme: PreviewTheme = DefaultPreviewTheme
-) = HomeCase(uiState, dimens, theme) { HomeScreenContent(drawerDrag) }
+    theme: PreviewTheme = DefaultPreviewTheme,
+    areas: HomeFixtureAreas = HomeFixtureAreas()
+) = HomeCase(uiState, dimens, theme, areas) { HomeScreenContent(drawerDrag) }
 
 /** Só a home, para quem já está dentro do tema e dos locals dela. */
 @Composable
@@ -171,11 +211,15 @@ internal fun HomeScreenContent(drawerDrag: DrawerDragState? = null) {
 /** A home de exemplo inteira, no [theme]; deitada na prévia de paisagem. */
 @Composable
 internal fun ExampleHomeCase(isLeftHanded: Boolean = false, theme: PreviewTheme = DefaultPreviewTheme) =
-    HomeScreenCase(exampleHomeState(isPreviewLandscape(), isLeftHanded), theme = theme)
+    HomeScreenCase(
+        exampleHomeState(isPreviewLandscape(), isLeftHanded),
+        theme = theme,
+        areas = exampleHomeAreas().withLeftHanded(isLeftHanded)
+    )
 
 /**
  * [content] (sheet ou dialog da home) aberto sobre a home de exemplo borrada, com um só scrim entre as duas,
- * como os ajustes fazem (`BlurredBehindCase`). A home de trás segue a mão de [uiState] e a
+ * como os ajustes fazem (`BlurredBehindCase`). A home de trás segue a mão de [areas] e a
  * orientação da prévia; [content] lê os locals de [uiState]. O `HazeState` dado às sheets faz o fundo delas virar
  * Haze, que nada desenha no screenshot: o scrim daqui é o único.
  */
@@ -184,16 +228,23 @@ internal fun HomeBehindCase(
     uiState: MainUiState,
     dimens: AureoleDimens? = null,
     theme: PreviewTheme = DefaultPreviewTheme,
+    areas: HomeFixtureAreas = HomeFixtureAreas(),
     content: @Composable () -> Unit
 ) = OrientedCase {
     AureoleLauncherTheme(previewThemeConfig(theme, dimens)) {
         Box(modifier = Modifier.fillMaxSize()) {
             Box(modifier = Modifier.fillMaxSize().previewBlurSource()) {
-                HomeLocals(exampleHomeState(isPreviewLandscape(), uiState.isLeftHandedMode)) { HomeScreenContent() }
+                val isLeftHanded = areas.system.isLeftHandedMode
+                HomeLocals(
+                    exampleHomeState(isPreviewLandscape(), isLeftHanded),
+                    exampleHomeAreas().withLeftHanded(isLeftHanded)
+                ) {
+                    HomeScreenContent()
+                }
             }
             AureoleOverlayBackdrop(hazeState = null, modifier = Modifier.fillMaxSize(), scrimsPreview = true)
             CompositionLocalProvider(LocalHazeState provides remember { HazeState() }) {
-                HomeLocals(uiState, content)
+                HomeLocals(uiState, areas, content)
             }
         }
     }

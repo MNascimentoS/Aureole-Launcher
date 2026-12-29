@@ -16,6 +16,9 @@ const val SHEET_PAGE_SLIDE_MS = 350
 /** The page going away is gone in the first part of the slide; the new one fades in over the rest of it. */
 const val SHEET_PAGE_FADE_OUT_MS = 120
 
+/** A tab or a page that swaps in without a slide fades in over this time, while the sheet resizes to it. */
+const val SHEET_CONTENT_FADE_MS = 250
+
 /** How far a page slides, as a fraction of the sheet width: a short shift, not the whole width. */
 const val SHEET_PAGE_SLIDE_FRACTION = 0.2f
 

@@ -39,26 +39,26 @@ import dev.mnascimentos.aureole.core.designsystem.theme.model.fontNameRes
 import dev.mnascimentos.aureole.core.designsystem.utils.AureolePreview
 import dev.mnascimentos.aureole.feature.home.components.clock.model.ClockAlignmentOption
 import dev.mnascimentos.aureole.feature.home.components.clock.model.ClockTextSizeOption
+import dev.mnascimentos.aureole.feature.home.components.clock.model.ClockUiState
 import dev.mnascimentos.aureole.feature.home.components.clock.model.EditClockMetrics
 import dev.mnascimentos.aureole.feature.home.model.HomeScreenActions
-import dev.mnascimentos.aureole.feature.home.model.MainUiState
 import dev.mnascimentos.aureole.feature.home.model.createDefaultHomeScreenActions
 
 @Composable
 internal fun EditClockStyleSection(
-    uiState: MainUiState,
+    clockState: ClockUiState,
     actions: HomeScreenActions,
     tempCustomGreeting: String,
     onGreetingChange: (String) -> Unit,
     nowMillis: Long = System.currentTimeMillis()
 ) {
-    val choice = resolveClockLayout(uiState.clockStyle, uiState.clockMessage)
+    val choice = resolveClockLayout(clockState.clockStyle, clockState.clockMessage)
     Column(modifier = Modifier.fillMaxWidth()) {
         EditClockSectionHeader(title = stringResource(R.string.home_clock_layout))
         EditClockStyleCards(
             selectedKey = choice.layout.key,
             onSelect = { actions.onUpdateClockStyle(it.key) },
-            alignment = uiState.clockAlignment
+            alignment = clockState.clockAlignment
         )
         Spacer(modifier = Modifier.height(AureoleDS.dimens.medium))
         EditClockMessageSubsection(
@@ -110,13 +110,13 @@ private fun EditClockMessageSubsection(
 
 @Composable
 internal fun EditClockAlignmentSection(
-    uiState: MainUiState,
+    clockState: ClockUiState,
     actions: HomeScreenActions
 ) {
     EditClockSectionHeader(title = stringResource(R.string.home_clock_alignment))
     AureoleSegmentedControl(
         options = ClockAlignmentOption.entries.map { stringResource(it.labelRes) },
-        selectedIndex = ClockAlignmentOption.indexOfKey(uiState.clockAlignment),
+        selectedIndex = ClockAlignmentOption.indexOfKey(clockState.clockAlignment),
         onSelect = { actions.onUpdateClockAlignment(ClockAlignmentOption.entries[it].key) },
         // A choice of one value, read as "selected, 2 of 3".
         style = SegmentStyle(role = Role.RadioButton)
@@ -128,13 +128,13 @@ internal fun EditClockAlignmentSection(
  * [onOpenFontPicker] opens the "Clock font" page in the sheet.
  */
 @Composable
-internal fun EditClockFontSection(uiState: MainUiState, onOpenFontPicker: () -> Unit) {
+internal fun EditClockFontSection(clockState: ClockUiState, onOpenFontPicker: () -> Unit) {
     AureoleMenuRow(
         MenuRowParams(
             title = stringResource(R.string.settings_appearance_change_font),
             subtitle = clockFontSummary(
-                font = resolveClockFont(uiState.clockFontFamily, uiState.clockFontBold),
-                textSize = ClockTextSize.fromKey(uiState.clockTextSize)
+                font = resolveClockFont(clockState.clockFontFamily, clockState.clockFontBold),
+                textSize = ClockTextSize.fromKey(clockState.clockTextSize)
             ),
             icon = { m, c -> AureoleDS.icons.Text(modifier = m, tint = c) },
             showChevron = true,
@@ -159,7 +159,7 @@ private fun clockFontSummary(font: ClockFontChoice, textSize: ClockTextSize): St
 
 @Composable
 internal fun EditClockFormatSection(
-    uiState: MainUiState,
+    clockState: ClockUiState,
     actions: HomeScreenActions,
     nowMillis: Long = System.currentTimeMillis()
 ) {
@@ -167,14 +167,14 @@ internal fun EditClockFormatSection(
         EditClockSectionHeader(title = stringResource(R.string.home_clock_time_date_format))
         FormatSubtitle(text = stringResource(R.string.home_clock_time_format))
         EditClockTimeTiles(
-            selectedKey = uiState.clockTimeFormat,
+            selectedKey = clockState.clockTimeFormat,
             nowMillis = nowMillis,
             onSelect = { actions.onUpdateClockTimeFormat(it) }
         )
         Spacer(modifier = Modifier.height(AureoleDS.dimens.medium))
         EditClockDateSubsection(
-            showsDate = resolveClockLayout(uiState.clockStyle, uiState.clockMessage).layout.showsDate,
-            selectedKey = uiState.clockDateFormat,
+            showsDate = resolveClockLayout(clockState.clockStyle, clockState.clockMessage).layout.showsDate,
+            selectedKey = clockState.clockDateFormat,
             nowMillis = nowMillis,
             onSelect = { actions.onUpdateClockDateFormat(it) }
         )
@@ -266,7 +266,7 @@ private fun EditClockSectionsPreview() {
                 .padding(AureoleDS.dimens.medium)
         ) {
             EditClockStyleSection(
-                uiState = MainUiState(),
+                clockState = ClockUiState(),
                 actions = createDefaultHomeScreenActions(),
                 tempCustomGreeting = "Bem-vindo",
                 onGreetingChange = {}

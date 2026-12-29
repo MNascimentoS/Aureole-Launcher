@@ -15,6 +15,7 @@ import dev.mnascimentos.aureole.R
 import dev.mnascimentos.aureole.core.designsystem.palette.ThemeColorRef
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleLauncherTheme
 import dev.mnascimentos.aureole.core.designsystem.theme.model.FONT_KEY_LAUNCHER
+import dev.mnascimentos.aureole.feature.home.components.clock.model.ClockUiState
 import dev.mnascimentos.aureole.feature.home.model.HomeScreenActions
 import dev.mnascimentos.aureole.feature.home.model.MainUiState
 import dev.mnascimentos.aureole.feature.home.model.createDefaultHomeScreenActions
@@ -73,6 +74,7 @@ class EditClockBottomSheetTest {
             AureoleLauncherTheme {
                 EditClockBottomSheet(
                     uiState = MainUiState(),
+                    clockState = ClockUiState(),
                     actions = createDefaultActions(),
                     onDismissRequest = {}
                 )
@@ -109,7 +111,8 @@ class EditClockBottomSheetTest {
         composeTestRule.setContent {
             AureoleLauncherTheme {
                 EditClockBottomSheet(
-                    uiState = MainUiState(
+                    uiState = MainUiState(),
+                    clockState = ClockUiState(
                         clockStyle = "CUSTOM_GREETING",
                         clockCustomGreeting = ""
                     ),
@@ -141,7 +144,7 @@ class EditClockBottomSheetTest {
         composeTestRule.setContent {
             AureoleLauncherTheme {
                 EditClockAlignmentSection(
-                    uiState = MainUiState(clockAlignment = "START"),
+                    clockState = ClockUiState(clockAlignment = "START"),
                     actions = actions
                 )
             }
@@ -160,7 +163,7 @@ class EditClockBottomSheetTest {
         composeTestRule.setContent {
             AureoleLauncherTheme {
                 EditClockFontSection(
-                    uiState = MainUiState(clockFontFamily = "Montserrat", clockFontBold = true),
+                    clockState = ClockUiState(clockFontFamily = "Montserrat", clockFontBold = true),
                     onOpenFontPicker = { opened++ }
                 )
             }
@@ -177,7 +180,7 @@ class EditClockBottomSheetTest {
         composeTestRule.setContent {
             AureoleLauncherTheme {
                 EditClockFontSection(
-                    uiState = MainUiState(clockFontFamily = "SANS_SERIF", clockFontBold = false),
+                    clockState = ClockUiState(clockFontFamily = "SANS_SERIF", clockFontBold = false),
                     onOpenFontPicker = {}
                 )
             }
@@ -199,7 +202,7 @@ class EditClockBottomSheetTest {
         composeTestRule.setContent {
             AureoleLauncherTheme {
                 EditClockFontPage(
-                    uiState = MainUiState(clockFontFamily = "Montserrat", clockFontBold = true),
+                    clockState = ClockUiState(clockFontFamily = "Montserrat", clockFontBold = true),
                     actions = actions,
                     nowMillis = PREVIEW_NOW_MILLIS
                 )
@@ -229,7 +232,7 @@ class EditClockBottomSheetTest {
         composeTestRule.setContent {
             AureoleLauncherTheme {
                 EditClockFormatSection(
-                    uiState = MainUiState(clockTimeFormat = "SYSTEM"),
+                    clockState = ClockUiState(clockTimeFormat = "SYSTEM"),
                     actions = actions
                 )
             }
@@ -264,7 +267,7 @@ class EditClockBottomSheetTest {
     @androidx.compose.runtime.Composable
     private fun EditClockStyleSectionHost(actions: HomeScreenActions) {
         EditClockStyleSection(
-            uiState = MainUiState(clockStyle = "DATE_ON_TOP"),
+            clockState = ClockUiState(clockStyle = "DATE_ON_TOP"),
             actions = actions,
             tempCustomGreeting = "",
             onGreetingChange = {}

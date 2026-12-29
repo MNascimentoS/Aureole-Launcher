@@ -25,6 +25,12 @@ data class FolderEntity(
     @ColumnInfo(name = "icon_type", defaultValue = "ICON")
     val iconType: FolderIconType = FolderIconType.ICON,
     val emoji: String? = null,
+    /** Host ids of the folder's widgets, comma separated ([encodeWidgetIds]); empty when it has none. */
+    @ColumnInfo(name = "widget_ids", defaultValue = "''")
+    val widgetIds: String = "",
+    /** The folder opens as the big popup in the middle (true) or as the small list next to it (false). */
+    @ColumnInfo(name = "opens_expanded", defaultValue = "1")
+    val opensExpanded: Boolean = true,
     @ColumnInfo(name = "created_at")
     val createdAt: Long = System.currentTimeMillis()
 )

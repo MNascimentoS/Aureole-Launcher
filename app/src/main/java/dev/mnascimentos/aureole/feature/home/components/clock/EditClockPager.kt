@@ -115,27 +115,27 @@ internal fun rememberClockPageHeights(): SnapshotStateList<Int> =
 @Composable
 private fun ColumnScope.EditClockStylePage(params: EditClockPagerParams) {
     // Alignment first: its effect shows on the layout tiles right below.
-    EditClockAlignmentSection(uiState = params.uiState, actions = params.actions)
+    EditClockAlignmentSection(clockState = params.clockState, actions = params.actions)
     Spacer(modifier = Modifier.height(AureoleDS.dimens.medium))
     EditClockStyleSection(
-        uiState = params.uiState,
+        clockState = params.clockState,
         actions = params.actions,
         tempCustomGreeting = params.greeting.text,
         onGreetingChange = params.greeting.onChange,
         nowMillis = params.nowMillis
     )
     Spacer(modifier = Modifier.height(AureoleDS.dimens.medium))
-    EditClockFontSection(uiState = params.uiState, onOpenFontPicker = params.pickers.onFont)
+    EditClockFontSection(clockState = params.clockState, onOpenFontPicker = params.pickers.onFont)
 }
 
 @Composable
 private fun ColumnScope.EditClockFormatPage(params: EditClockPagerParams) {
-    EditClockFormatSection(uiState = params.uiState, actions = params.actions, nowMillis = params.nowMillis)
+    EditClockFormatSection(clockState = params.clockState, actions = params.actions, nowMillis = params.nowMillis)
 }
 
 @Composable
 private fun ColumnScope.EditClockColorsPage(params: EditClockPagerParams) {
-    EditClockColorsSection(uiState = params.uiState, onOpenColorPicker = params.pickers.onColor)
+    EditClockColorsSection(clockState = params.clockState, onOpenColorPicker = params.pickers.onColor)
 }
 
 /**

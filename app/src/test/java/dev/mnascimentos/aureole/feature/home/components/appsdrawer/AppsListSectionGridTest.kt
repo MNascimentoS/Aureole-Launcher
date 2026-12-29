@@ -9,13 +9,17 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.core.graphics.drawable.toDrawable
+import dev.mnascimentos.aureole.composable.LocalHomeAreaStates
 import dev.mnascimentos.aureole.composable.LocalHomeUiState
 import dev.mnascimentos.aureole.core.data.model.AppInfo
 import dev.mnascimentos.aureole.core.designsystem.model.LocalLeftHanded
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleLauncherTheme
+import dev.mnascimentos.aureole.feature.home.components.appsdrawer.model.DrawerUiState
+import dev.mnascimentos.aureole.feature.home.model.HomeAreas
 import dev.mnascimentos.aureole.feature.home.model.HomeScreenActions
 import dev.mnascimentos.aureole.feature.home.model.LocalHomeActions
 import dev.mnascimentos.aureole.feature.home.model.MainUiState
+import dev.mnascimentos.aureole.feature.home.model.toAreaStates
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -72,10 +76,10 @@ class AppsListSectionGridTest {
 
     @Test
     fun `when searchQuery is blank, should display letter section headers and apps`() {
-        val uiState = MainUiState(
-            apps = listOf(appA1, appA2, appB1),
-            filteredApps = listOf(appA1, appA2, appB1),
-            searchQuery = ""
+        val uiState = MainUiState(apps = listOf(appA1, appA2, appB1))
+        val uiStateAreas = HomeAreas(
+            uiState,
+            drawer = DrawerUiState(filteredApps = listOf(appA1, appA2, appB1), searchQuery = "")
         )
         val actions = createDefaultActions()
 
@@ -83,11 +87,12 @@ class AppsListSectionGridTest {
             AureoleLauncherTheme {
                 CompositionLocalProvider(
                     LocalHomeUiState provides uiState,
-                    LocalLeftHanded provides uiState.isLeftHandedMode,
+                    LocalHomeAreaStates provides uiStateAreas.toAreaStates(),
+                    LocalLeftHanded provides uiStateAreas.system.isLeftHandedMode,
                     LocalHomeActions provides actions
                 ) {
                     LazyColumn {
-                        appsListItems(uiState, actions)
+                        appsListItems(uiStateAreas.drawer, actions)
                     }
                 }
             }
@@ -105,11 +110,14 @@ class AppsListSectionGridTest {
 
     @Test
     fun `when the applied search query is not blank, should hide section headers`() {
-        val uiState = MainUiState(
-            apps = listOf(appA1, appB1),
-            filteredApps = listOf(appA1),
-            searchQuery = "Alph",
-            appliedSearchQuery = "Alph"
+        val uiState = MainUiState(apps = listOf(appA1, appB1))
+        val uiStateAreas = HomeAreas(
+            uiState,
+            drawer = DrawerUiState(
+                filteredApps = listOf(appA1),
+                searchQuery = "Alph",
+                appliedSearchQuery = "Alph"
+            )
         )
         val actions = createDefaultActions()
 
@@ -117,11 +125,12 @@ class AppsListSectionGridTest {
             AureoleLauncherTheme {
                 CompositionLocalProvider(
                     LocalHomeUiState provides uiState,
-                    LocalLeftHanded provides uiState.isLeftHandedMode,
+                    LocalHomeAreaStates provides uiStateAreas.toAreaStates(),
+                    LocalLeftHanded provides uiStateAreas.system.isLeftHandedMode,
                     LocalHomeActions provides actions
                 ) {
                     LazyColumn {
-                        appsListItems(uiState, actions)
+                        appsListItems(uiStateAreas.drawer, actions)
                     }
                 }
             }
@@ -134,10 +143,10 @@ class AppsListSectionGridTest {
 
     @Test
     fun `when still typing before the query is applied, should keep the section headers`() {
-        val uiState = MainUiState(
-            apps = listOf(appA1, appB1),
-            filteredApps = listOf(appA1, appB1),
-            searchQuery = "Alph"
+        val uiState = MainUiState(apps = listOf(appA1, appB1))
+        val uiStateAreas = HomeAreas(
+            uiState,
+            drawer = DrawerUiState(filteredApps = listOf(appA1, appB1), searchQuery = "Alph")
         )
         val actions = createDefaultActions()
 
@@ -145,11 +154,12 @@ class AppsListSectionGridTest {
             AureoleLauncherTheme {
                 CompositionLocalProvider(
                     LocalHomeUiState provides uiState,
-                    LocalLeftHanded provides uiState.isLeftHandedMode,
+                    LocalHomeAreaStates provides uiStateAreas.toAreaStates(),
+                    LocalLeftHanded provides uiStateAreas.system.isLeftHandedMode,
                     LocalHomeActions provides actions
                 ) {
                     LazyColumn {
-                        appsListItems(uiState, actions)
+                        appsListItems(uiStateAreas.drawer, actions)
                     }
                 }
             }
@@ -163,21 +173,20 @@ class AppsListSectionGridTest {
     @Test
     fun `when clicking an app in list, should invoke onAppClick action`() {
         var clickedApp: AppInfo? = null
-        val uiState = MainUiState(
-            apps = listOf(appA1),
-            filteredApps = listOf(appA1)
-        )
+        val uiState = MainUiState(apps = listOf(appA1))
+        val uiStateAreas = HomeAreas(uiState, drawer = DrawerUiState(filteredApps = listOf(appA1)))
         val actions = createDefaultActions(onAppClick = { clickedApp = it })
 
         composeTestRule.setContent {
             AureoleLauncherTheme {
                 CompositionLocalProvider(
                     LocalHomeUiState provides uiState,
-                    LocalLeftHanded provides uiState.isLeftHandedMode,
+                    LocalHomeAreaStates provides uiStateAreas.toAreaStates(),
+                    LocalLeftHanded provides uiStateAreas.system.isLeftHandedMode,
                     LocalHomeActions provides actions
                 ) {
                     LazyColumn {
-                        appsListItems(uiState, actions)
+                        appsListItems(uiStateAreas.drawer, actions)
                     }
                 }
             }
@@ -190,21 +199,20 @@ class AppsListSectionGridTest {
     @Test
     fun `when settings item is rendered, clicking it should invoke onSettingsClick`() {
         var settingsClicked = false
-        val uiState = MainUiState(
-            apps = emptyList(),
-            filteredApps = emptyList()
-        )
+        val uiState = MainUiState(apps = emptyList())
+        val uiStateAreas = HomeAreas(uiState, drawer = DrawerUiState(filteredApps = emptyList()))
         val actions = createDefaultActions(onSettingsClick = { settingsClicked = true })
 
         composeTestRule.setContent {
             AureoleLauncherTheme {
                 CompositionLocalProvider(
                     LocalHomeUiState provides uiState,
-                    LocalLeftHanded provides uiState.isLeftHandedMode,
+                    LocalHomeAreaStates provides uiStateAreas.toAreaStates(),
+                    LocalLeftHanded provides uiStateAreas.system.isLeftHandedMode,
                     LocalHomeActions provides actions
                 ) {
                     LazyColumn {
-                        appsListItems(uiState, actions)
+                        appsListItems(uiStateAreas.drawer, actions)
                     }
                 }
             }
@@ -222,10 +230,8 @@ class AppsListSectionGridTest {
         var appInfoClickedApp: AppInfo? = null
         var uninstalledApp: AppInfo? = null
 
-        val uiState = MainUiState(
-            apps = listOf(appA1),
-            filteredApps = listOf(appA1)
-        )
+        val uiState = MainUiState(apps = listOf(appA1))
+        val uiStateAreas = HomeAreas(uiState, drawer = DrawerUiState(filteredApps = listOf(appA1)))
         val actions = HomeScreenActions(
             onWidgetRowHeightChanged = {},
             onAddWidgetClick = {},
@@ -249,11 +255,12 @@ class AppsListSectionGridTest {
             AureoleLauncherTheme {
                 CompositionLocalProvider(
                     LocalHomeUiState provides uiState,
-                    LocalLeftHanded provides uiState.isLeftHandedMode,
+                    LocalHomeAreaStates provides uiStateAreas.toAreaStates(),
+                    LocalLeftHanded provides uiStateAreas.system.isLeftHandedMode,
                     LocalHomeActions provides actions
                 ) {
                     LazyColumn {
-                        appsListItems(uiState, actions)
+                        appsListItems(uiStateAreas.drawer, actions)
                     }
                 }
             }

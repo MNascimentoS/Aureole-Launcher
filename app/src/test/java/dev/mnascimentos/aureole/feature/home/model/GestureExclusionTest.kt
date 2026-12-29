@@ -6,6 +6,7 @@ import androidx.compose.ui.unit.IntRect
 import dev.mnascimentos.aureole.core.data.model.AppFolder
 import dev.mnascimentos.aureole.core.data.model.AppInfo
 import dev.mnascimentos.aureole.core.data.model.OnboardingStage
+import dev.mnascimentos.aureole.feature.home.components.appsdrawer.model.DrawerUiState
 import dev.mnascimentos.aureole.feature.home.components.onboarding.model.OnboardingUiState
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -17,24 +18,29 @@ class GestureExclusionTest {
 
     private val folder = AppFolder(id = "folder_1", name = "Trabalho")
     private val app = AppInfo("Mail", "com.mail", ComponentName("com.mail", "com.mail.Main"), ColorDrawable())
-    private val drawerOpen = MainUiState(isAllAppsDrawerOpen = true)
+    private val drawerOpen = HomeAreas(drawer = DrawerUiState(isAllAppsDrawerOpen = true))
 
-    private val overlaysOverDrawer = mapOf<String, (MainUiState) -> MainUiState>(
-        "grid edit mode" to { it.copy(isGridEditMode = true) },
-        "customize sheet" to { it.copy(showCustomizeBottomSheet = true) },
-        "search" to { it.copy(searchQuery = "ma") },
-        "opened folder" to { it.copy(activeFolder = folder) },
-        "create folder dialog" to { it.copy(isCreateFolderDialogVisible = true) },
-        "favorite picker dialog" to { it.copy(showFavoritePickerDialog = true) },
-        "widget picker" to { it.copy(showWidgetPicker = true) },
-        "container app sheet" to { it.copy(activeContainerAppBottomSheet = ContainerAppBottomSheetState(app, "p")) },
-        "onboarding" to { it.copy(onboarding = OnboardingUiState(stage = OnboardingStage.WELCOME)) },
+    private val overlaysOverDrawer = mapOf<String, (HomeAreas) -> HomeAreas>(
+        "grid edit mode" to mainChange { it.copy(isGridEditMode = true) },
+        "customize sheet" to mainChange { it.copy(showCustomizeBottomSheet = true) },
+        "search" to drawerChange { it.copy(searchQuery = "ma") },
+        "opened folder" to groupsChange { it.copy(activeFolder = folder) },
+        "create folder dialog" to groupsChange { it.copy(isCreateFolderDialogVisible = true) },
+        "favorite picker dialog" to groupsChange { it.copy(showFavoritePickerDialog = true) },
+        "widget picker" to widgetsChange { it.copy(showWidgetPicker = true) },
+        "container app sheet" to groupsChange {
+            it.copy(activeContainerAppBottomSheet = ContainerAppBottomSheetState(app, "p"))
+        },
+        "onboarding" to mainChange { it.copy(onboarding = OnboardingUiState(stage = OnboardingStage.WELCOME)) },
     )
 
     @Test
     fun `when on the plain home, should exclude the full screen`() {
-        assertEquals(GestureExclusion.FULL_SCREEN, MainUiState().gestureExclusion())
-        assertEquals(GestureExclusion.FULL_SCREEN, MainUiState(isLeftHandedMode = true).gestureExclusion())
+        assertEquals(GestureExclusion.FULL_SCREEN, MainUiState().withAreas().gestureExclusion())
+        assertEquals(
+            GestureExclusion.FULL_SCREEN,
+            HomeAreas(system = SystemUiState(isLeftHandedMode = true)).gestureExclusion()
+        )
     }
 
     @Test
@@ -44,14 +50,17 @@ class GestureExclusionTest {
 
     @Test
     fun `when only the drawer is open left-handed, should exclude only the left edge`() {
-        assertEquals(GestureExclusion.LEFT_EDGE, drawerOpen.copy(isLeftHandedMode = true).gestureExclusion())
+        assertEquals(
+            GestureExclusion.LEFT_EDGE,
+            drawerOpen.copy(system = SystemUiState(isLeftHandedMode = true)).gestureExclusion()
+        )
     }
 
     @Test
     fun `when something is over the drawer, should exclude nothing in both hands`() {
         overlaysOverDrawer.forEach { (name, open) ->
             assertEquals("$name right", GestureExclusion.NONE, open(drawerOpen).gestureExclusion())
-            val left = open(drawerOpen.copy(isLeftHandedMode = true))
+            val left = open(drawerOpen.copy(system = SystemUiState(isLeftHandedMode = true)))
             assertEquals("$name left", GestureExclusion.NONE, left.gestureExclusion())
         }
     }
@@ -59,7 +68,7 @@ class GestureExclusionTest {
     @Test
     fun `when an overlay is open without the drawer, should exclude nothing`() {
         overlaysOverDrawer.forEach { (name, open) ->
-            assertEquals(name, GestureExclusion.NONE, open(MainUiState()).gestureExclusion())
+            assertEquals(name, GestureExclusion.NONE, open(MainUiState().withAreas()).gestureExclusion())
         }
     }
 

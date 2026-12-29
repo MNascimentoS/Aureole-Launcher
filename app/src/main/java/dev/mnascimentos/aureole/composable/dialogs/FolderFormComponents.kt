@@ -5,7 +5,6 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -55,25 +54,31 @@ private const val NAME_PILL_WIDTH_FRACTION = 0.72f
 private const val NAME_PILL_BACKGROUND_ALPHA = 0.5f
 
 /**
- * The folder as it will look on the Home, above the sheet: its tile (own color, icon / letter / emoji with an
- * automatic contrast) and, under it, the name pill where the name is typed. [label] is the name
- * that will be saved (the placeholder when the typed one is blank).
+ * The top line of the folder sheet, 48 dp tall: the folder's tile as on the Home (own color, icon / letter / emoji
+ * with an automatic contrast) and the name pill where the name is typed. [label] is the name that will be saved
+ * (the placeholder when the typed one is blank).
  */
 @Composable
-fun FolderFormGlyphCard(
+fun FolderNameRow(
     draft: FolderFormDraft,
     label: String,
     onNameChange: (String) -> Unit,
     modifier: Modifier = Modifier,
     autoFocus: Boolean = false
 ) {
-    Column(
+    Row(
         modifier = modifier.fillMaxWidth(),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(AureoleDS.dimens.small)
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(AureoleDS.dimens.small)
     ) {
         FolderPreviewTile(draft = draft, label = label)
-        FolderNamePill(value = draft.name, onValueChange = onNameChange, autoFocus = autoFocus)
+        FolderNamePill(
+            value = draft.name,
+            onValueChange = onNameChange,
+            modifier = Modifier.weight(1f),
+            autoFocus = autoFocus,
+            widthFraction = 1f
+        )
     }
 }
 
@@ -89,16 +94,16 @@ private fun FolderPreviewTile(draft: FolderFormDraft, label: String) {
     )
     Box(
         modifier = Modifier
-            .size(AureoleDS.dimens.sizeLarge)
-            .clip(RoundedCornerShape(AureoleDS.dimens.radiusMediumLarge))
+            .size(AureoleDS.dimens.minTouchTarget)
+            .clip(RoundedCornerShape(AureoleDS.dimens.radiusMedium))
             .background(folderOwnColor(folder) ?: AureoleDS.colors.surfaceVariant),
         contentAlignment = Alignment.Center
     ) {
         FolderGlyph(
             folder = folder,
-            size = AureoleDS.dimens.iconXLargeMedium,
+            size = AureoleDS.dimens.iconLarge,
             tint = AureoleDS.colors.onSurfaceHigh,
-            letterStyle = AureoleDS.typography.titleLarge
+            letterStyle = AureoleDS.typography.titleMedium
         )
     }
 }
@@ -106,14 +111,15 @@ private fun FolderPreviewTile(draft: FolderFormDraft, label: String) {
 /**
  * Name field in a pill: light background, thin border and a round pencil button at the end. Focused, the border
  * lights up and the pencil becomes a "×" that clears the name; empty, it shows "Name it". [autoFocus] focuses it
- * and opens the keyboard as soon as it appears (a new folder).
+ * and opens the keyboard as soon as it appears (a new folder). [widthFraction] is the share of the width it takes.
  */
 @Composable
 fun FolderNamePill(
     value: String,
     onValueChange: (String) -> Unit,
     modifier: Modifier = Modifier,
-    autoFocus: Boolean = false
+    autoFocus: Boolean = false,
+    widthFraction: Float = NAME_PILL_WIDTH_FRACTION
 ) {
     val focusRequester = remember { FocusRequester() }
     val focusManager = LocalFocusManager.current
@@ -139,7 +145,7 @@ fun FolderNamePill(
         ),
         keyboardActions = KeyboardActions(onDone = { focusManager.clearFocus() }),
         modifier = modifier
-            .fillMaxWidth(NAME_PILL_WIDTH_FRACTION)
+            .fillMaxWidth(widthFraction)
             .focusRequester(focusRequester)
             .onFocusChanged { isFocused = it.isFocused }
             .semantics { contentDescription = description },
@@ -228,9 +234,9 @@ private fun NamePillButton(isClear: Boolean, onClick: () -> Unit) {
 
 @AureolePreview
 @Composable
-private fun FolderFormPreviewPreview() {
+private fun FolderNameRowPreview() {
     AureoleLauncherTheme {
-        FolderFormGlyphCard(draft = FolderFormDraft(name = "Bank"), label = "Bank", onNameChange = {})
+        FolderNameRow(draft = FolderFormDraft(name = "Bank"), label = "Bank", onNameChange = {})
     }
 }
 

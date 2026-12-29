@@ -22,9 +22,13 @@ import dev.mnascimentos.aureole.composable.clock.model.ClockHeaderConfig
 import dev.mnascimentos.aureole.core.data.model.CLOCK_CARD_THEME_REF
 import dev.mnascimentos.aureole.core.designsystem.model.LocalLeftHanded
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleLauncherTheme
+import dev.mnascimentos.aureole.feature.home.components.clock.model.ClockUiState
+import dev.mnascimentos.aureole.feature.home.model.AppearanceUiState
+import dev.mnascimentos.aureole.feature.home.model.HomeAreas
 import dev.mnascimentos.aureole.feature.home.model.HomeScreenActions
 import dev.mnascimentos.aureole.feature.home.model.LocalHomeActions
 import dev.mnascimentos.aureole.feature.home.model.MainUiState
+import dev.mnascimentos.aureole.feature.home.model.SystemUiState
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -142,12 +146,14 @@ class ClockHeaderTest {
     @Test
     fun `when clock container is rendered with haze config, should display without error`() {
         // Arrange
-        val uiState = MainUiState(clockBackgroundColorRef = CLOCK_CARD_THEME_REF.toJson(), isHazeEnabled = false)
+        val uiState = MainUiState()
+        val appearance = AppearanceUiState(isHazeEnabled = false)
+        val clockState = ClockUiState(clockBackgroundColorRef = CLOCK_CARD_THEME_REF.toJson())
 
         // Act
         composeTestRule.setContent {
             AureoleLauncherTheme {
-                ProvideHomeUiState(uiState) {
+                ProvideHomeUiState(HomeAreas(uiState, clock = clockState, appearance = appearance)) {
                     ClockContainer()
                 }
             }
@@ -179,7 +185,7 @@ class ClockHeaderTest {
             AureoleLauncherTheme {
                 CompositionLocalProvider(
                     LocalHomeUiState provides MainUiState(),
-                    LocalLeftHanded provides (MainUiState()).isLeftHandedMode,
+                    LocalLeftHanded provides SystemUiState().isLeftHandedMode,
                     LocalHomeActions provides actions
                 ) {
                     ClockContainer()

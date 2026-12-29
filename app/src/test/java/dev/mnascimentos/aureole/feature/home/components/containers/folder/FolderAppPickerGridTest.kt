@@ -28,7 +28,10 @@ import dev.mnascimentos.aureole.core.data.model.AppInfo
 import dev.mnascimentos.aureole.core.designsystem.model.LocalLeftHanded
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleLauncherTheme
 import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.FOLDER_PICKER_GRID_TEST_TAG
+import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.FolderSheetActions
+import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.FolderSheetParams
 import dev.mnascimentos.aureole.feature.home.model.MainUiState
+import dev.mnascimentos.aureole.feature.home.model.SystemUiState
 import dev.mnascimentos.aureole.testing.closeOverlayWithBack
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -72,14 +75,15 @@ class FolderAppPickerGridTest {
             CompositionLocalProvider(
                 LocalHapticFeedback provides fakeHaptics,
                 LocalHomeUiState provides MainUiState(),
-                LocalLeftHanded provides (MainUiState()).isLeftHandedMode
+                LocalLeftHanded provides SystemUiState().isLeftHandedMode
             ) {
                 AureoleLauncherTheme {
-                    FolderAppPickerDialog(
-                        folder = AppFolder(id = "f", name = "Media", appPackageNames = selected),
-                        allApps = apps,
-                        onDismiss = {},
-                        onSave = onSave
+                    FolderSheet(
+                        params = FolderSheetParams(
+                            allApps = apps,
+                            folder = AppFolder(id = "f", name = "Media", appPackageNames = selected)
+                        ),
+                        actions = FolderSheetActions(onDismiss = {}, onSave = { _, apps -> onSave(apps) })
                     )
                 }
             }

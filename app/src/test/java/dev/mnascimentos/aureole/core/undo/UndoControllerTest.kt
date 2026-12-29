@@ -113,4 +113,40 @@ class UndoControllerTest {
         assertEquals(false, notice?.hasAction)
         assertEquals(0, count)
     }
+
+    @Test
+    fun `an offer that expires lets go of what it kept, once`() {
+        var discarded = 0
+        controller.show(TextResource.fromString("A"), onDiscard = { discarded++ }) {}
+        val id = requireNotNull(controller.state.value).id
+
+        controller.expire(id)
+        controller.expire(id)
+
+        assertEquals(1, discarded)
+    }
+
+    @Test
+    fun `an offer replaced by another or by a notice lets go of what it kept`() {
+        var discarded = 0
+        controller.show(TextResource.fromString("A"), onDiscard = { discarded++ }) {}
+        controller.show(TextResource.fromString("B"), onDiscard = { discarded++ }) {}
+        assertEquals(1, discarded)
+
+        controller.showNotice(TextResource.fromString("No room"))
+        assertEquals(2, discarded)
+    }
+
+    @Test
+    fun `an offer that is undone keeps what it kept`() {
+        var discarded = false
+        var undone = false
+        controller.show(TextResource.fromString("A"), onDiscard = { discarded = true }) { undone = true }
+
+        controller.undo()
+        controller.showNotice(TextResource.fromString("Later"))
+
+        assertEquals(true, undone)
+        assertEquals(false, discarded)
+    }
 }

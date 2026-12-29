@@ -30,8 +30,10 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.unit.Density
-import dev.mnascimentos.aureole.composable.LocalHomeUiState
+import androidx.compose.ui.unit.isSpecified
 import dev.mnascimentos.aureole.composable.ProvideHomeUiState
+import dev.mnascimentos.aureole.composable.homeDrawerState
+import dev.mnascimentos.aureole.composable.homeSystemState
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleDS
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleDimens
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleLauncherTheme
@@ -58,8 +60,7 @@ fun CurvedAlphabetScrubber(
     modifier: Modifier = Modifier,
     options: ScrubberOptions = ScrubberOptions(),
 ) {
-    val uiState = LocalHomeUiState.current
-    if (uiState.isAlphabetScrubberDisabled) return
+    if (homeDrawerState().isAlphabetScrubberDisabled) return
 
     val configuration = LocalConfiguration.current
     val isLandscape = configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
@@ -81,8 +82,8 @@ private fun ScrubberContainer(
     callbacks: ScrubberCallbacks,
     modifier: Modifier = Modifier
 ) {
-    val uiState = LocalHomeUiState.current
-    val alignment = if (uiState.isLeftHandedMode) Alignment.TopStart else Alignment.TopEnd
+    val isLeftHanded = homeSystemState().isLeftHandedMode
+    val alignment = if (isLeftHanded) Alignment.TopStart else Alignment.TopEnd
 
     var internalTouchYPx by remember { mutableFloatStateOf(-1f) }
     var isInternalDragging by remember { mutableStateOf(false) }
@@ -124,7 +125,7 @@ private fun ScrubberContainer(
 
     val dimens = AureoleDS.dimens
     val pillColor = AureoleDS.colors.surfaceVariant.copy(alpha = PILL_ALPHA)
-    val baseModifier = modifier.scrubberBaseModifier(uiState.isLeftHandedMode, options, dimens, pillColor) { height ->
+    val baseModifier = modifier.scrubberBaseModifier(isLeftHanded, options, dimens, pillColor) { height ->
         lettersHeightPx = height
     }
 
@@ -137,7 +138,13 @@ private fun ScrubberContainer(
             selectedIndex = -1,
             scrubberAlpha = scrubberAlpha,
             alignment = alignment,
-            isProminentSelection = options.isProminentSelection
+            isProminentSelection = options.isProminentSelection,
+            letterFontSize = options.letterFontSize,
+            labelOffset = if (options.columnWidth.isSpecified) {
+                options.columnWidth / 2 - dimens.xxSmall
+            } else {
+                ScrubberDimensions.LabelOffset
+            }
         ),
         onLetterUnderFinger = reportLetter.report,
         modifier = baseModifier.then(gestureModifier)
@@ -226,13 +233,14 @@ private fun Modifier.scrubberBaseModifier(
     pillColor: Color,
     onLettersHeightChanged: (Float) -> Unit
 ): Modifier {
+    val isCompact = options.columnWidth.isSpecified
     return this
         .scrubberBand(options.heightFraction, options.bottomPadding)
         .padding(
-            start = if (isLeftHandedMode) dimens.xSmall else dimens.zero,
-            end = if (isLeftHandedMode) dimens.zero else dimens.xSmall
+            start = if (isLeftHandedMode && !isCompact) dimens.xSmall else dimens.zero,
+            end = if (!isLeftHandedMode && !isCompact) dimens.xSmall else dimens.zero
         )
-        .width(dimens.minTouchTarget)
+        .width(if (isCompact) options.columnWidth else dimens.minTouchTarget)
         .then(
             if (options.hasPillBackground) {
                 Modifier.drawBehind {
@@ -279,13 +287,13 @@ private fun BoxScope.ScrubberContent(
     density: Density,
     params: ScrubberRenderParams
 ) {
-    val uiState = LocalHomeUiState.current
+    val isLeftHanded = homeSystemState().isLeftHandedMode
 
     ScrubberAlphabetItems(
         alphabet = alphabet,
         containerHeightPx = containerHeightPx,
         params = params,
-        isLeftHandedMode = uiState.isLeftHandedMode
+        isLeftHandedMode = isLeftHanded
     )
 
     val selectedChar = alphabet.getOrNull(params.selectedIndex)?.takeIf { params.isDragging }
@@ -295,13 +303,13 @@ private fun BoxScope.ScrubberContent(
             selectedChar = selectedChar,
             touchYPx = letterCenterY(params.selectedIndex, containerHeightPx, alphabet.size),
             alignment = params.alignment,
-            isLeftHandedMode = uiState.isLeftHandedMode
+            isLeftHandedMode = isLeftHanded
         )
     } else if (selectedChar != null) {
         val badgeSizePx = with(density) { AureoleDS.dimens.minTouchTarget.toPx() }
         val badgeMarginPx = with(density) { ScrubberDimensions.BadgeMargin.toPx() }
         val badgeYPx = letterCenterY(params.selectedIndex, containerHeightPx, alphabet.size) - (badgeSizePx / 2f)
-        val badgeXPx = if (uiState.isLeftHandedMode) badgeMarginPx else -badgeMarginPx - badgeSizePx
+        val badgeXPx = if (isLeftHanded) badgeMarginPx else -badgeMarginPx - badgeSizePx
 
         ScrubberSelectedBadge(
             selectedChar = selectedChar,

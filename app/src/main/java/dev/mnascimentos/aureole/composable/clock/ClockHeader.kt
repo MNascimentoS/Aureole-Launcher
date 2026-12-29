@@ -37,7 +37,7 @@ import dev.mnascimentos.aureole.composable.clock.model.resolveClockSizing
 import dev.mnascimentos.aureole.composable.clock.model.topPaddingDp
 import dev.mnascimentos.aureole.core.data.model.ClockMessage
 import dev.mnascimentos.aureole.core.data.model.resolveClockLayout
-import dev.mnascimentos.aureole.core.data.repository.SettingsRepository
+import dev.mnascimentos.aureole.core.data.repository.ClockSettings
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleDS
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleLauncherTheme
 import dev.mnascimentos.aureole.core.designsystem.utils.AureolePreview
@@ -175,12 +175,12 @@ private fun ClockHeaderPreview() {
     AureoleLauncherTheme {
         ClockHeader(
             resolvedConfig = ResolvedClockConfig(
-                style = SettingsRepository.DEFAULT_CLOCK_STYLE,
+                style = ClockSettings.DEFAULT_CLOCK_STYLE,
                 customGreeting = "",
-                alignment = SettingsRepository.DEFAULT_CLOCK_ALIGNMENT,
-                fontFamily = SettingsRepository.DEFAULT_CLOCK_FONT_FAMILY,
-                timeFormat = SettingsRepository.DEFAULT_CLOCK_TIME_FORMAT,
-                dateFormat = SettingsRepository.DEFAULT_CLOCK_DATE_FORMAT,
+                alignment = ClockSettings.DEFAULT_CLOCK_ALIGNMENT,
+                fontFamily = ClockSettings.DEFAULT_CLOCK_FONT_FAMILY,
+                timeFormat = ClockSettings.DEFAULT_CLOCK_TIME_FORMAT,
+                dateFormat = ClockSettings.DEFAULT_CLOCK_DATE_FORMAT,
                 textColor = 0,
                 backgroundColor = 0
             )

@@ -2,6 +2,7 @@ package dev.mnascimentos.aureole.feature.home.components.scrubber.model
 
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 
 object ScrubberDimensions {
@@ -81,7 +82,11 @@ data class ScrubberOptions(
      * The drawer highlight: large badge inward of and above the finger, letters growing around it and a
      * light tick on each letter. Off keeps the small badge on the letter (pickers, which tick on their own).
      */
-    val isProminentSelection: Boolean = false
+    val isProminentSelection: Boolean = false,
+    /** Font size of the letters; unspecified keeps the small label style. */
+    val letterFontSize: TextUnit = TextUnit.Unspecified,
+    /** Width of the column when it must be narrower than a touch target (the folder picker); unspecified keeps it. */
+    val columnWidth: Dp = Dp.Unspecified
 )
 
 data class ScrubberRenderParams(
@@ -90,7 +95,9 @@ data class ScrubberRenderParams(
     val selectedIndex: Int,
     val scrubberAlpha: Float,
     val alignment: Alignment,
-    val isProminentSelection: Boolean = false
+    val isProminentSelection: Boolean = false,
+    val letterFontSize: TextUnit = TextUnit.Unspecified,
+    val labelOffset: Dp = ScrubberDimensions.LabelOffset
 )
 
 /**

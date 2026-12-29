@@ -7,23 +7,27 @@ import dev.mnascimentos.aureole.composable.ProvideHomeUiState
 import dev.mnascimentos.aureole.composable.appitem.AppItemBottomSheet
 import dev.mnascimentos.aureole.composable.appitem.model.AppItemBottomSheetParams
 import dev.mnascimentos.aureole.composable.appitem.model.AppItemRowActions
+import dev.mnascimentos.aureole.composable.homeGroupsState
 import dev.mnascimentos.aureole.core.data.model.AppFolder
 import dev.mnascimentos.aureole.core.data.model.AppInfo
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleLauncherTheme
 import dev.mnascimentos.aureole.core.designsystem.utils.AureolePreview
+import dev.mnascimentos.aureole.feature.home.components.containers.model.GroupsUiState
+import dev.mnascimentos.aureole.feature.home.components.containers.model.favoritesOf
 import dev.mnascimentos.aureole.feature.home.model.ContainerAppBottomSheetState
 import dev.mnascimentos.aureole.feature.home.model.FolderAppBottomSheetState
+import dev.mnascimentos.aureole.feature.home.model.HomeAreas
 import dev.mnascimentos.aureole.feature.home.model.HomeScreenActions
 import dev.mnascimentos.aureole.feature.home.model.MainUiState
-import dev.mnascimentos.aureole.feature.home.model.favoritesOf
 
 @Composable
-internal fun ContainerAppSheetOverlay(uiState: MainUiState, actions: HomeScreenActions) {
-    uiState.activeContainerAppBottomSheet?.let { state ->
+internal fun ContainerAppSheetOverlay(actions: HomeScreenActions) {
+    val groups = homeGroupsState()
+    groups.activeContainerAppBottomSheet?.let { state ->
         AppItemBottomSheet(
             params = AppItemBottomSheetParams(
                 app = state.app,
-                isFavorite = state.app.packageName in uiState.favoritesOf(state.panelId),
+                isFavorite = state.app.packageName in groups.favoritesOf(state.panelId),
                 onRemoveFromContainer = { actions.onRemoveAppFromContainer(state.panelId, state.app.packageName) },
                 onOpenContainerSettings = { actions.onOpenEditContainerDialog(state.panelId) },
                 actions = AppItemRowActions(
@@ -38,12 +42,13 @@ internal fun ContainerAppSheetOverlay(uiState: MainUiState, actions: HomeScreenA
 }
 
 @Composable
-internal fun FolderAppSheetOverlay(uiState: MainUiState, actions: HomeScreenActions) {
-    uiState.activeFolderAppBottomSheet?.let { state ->
+internal fun FolderAppSheetOverlay(actions: HomeScreenActions) {
+    val groups = homeGroupsState()
+    groups.activeFolderAppBottomSheet?.let { state ->
         AppItemBottomSheet(
             params = AppItemBottomSheetParams(
                 app = state.app,
-                isFavorite = state.app.packageName in uiState.favoriteAppPackages,
+                isFavorite = state.app.packageName in groups.favoriteAppPackages,
                 onRemoveFromFolder = { actions.onRemoveAppFromFolder(state.folder.id, state.app.packageName) },
                 onOpenFolderSettings = { actions.onOpenEditFolderForFolder(state.folder) },
                 actions = AppItemRowActions(
@@ -66,13 +71,12 @@ private fun ContainerAppSheetOverlayPreview() {
         componentName = ComponentName("com.example.camera", "MainActivity"),
         icon = 0xFF1B65C0.toInt().toDrawable()
     )
-    val uiState = MainUiState(
+    val groups = GroupsUiState(
         activeContainerAppBottomSheet = ContainerAppBottomSheetState(app = app, panelId = "1")
     )
     AureoleLauncherTheme {
-        ProvideHomeUiState(uiState) {
+        ProvideHomeUiState(HomeAreas(MainUiState(), groups = groups)) {
             ContainerAppSheetOverlay(
-                uiState = uiState,
                 actions = HomeScreenActions(
                     onWidgetRowHeightChanged = {},
                     onAppClick = {},
@@ -100,13 +104,12 @@ private fun FolderAppSheetOverlayPreview() {
         icon = 0xFF1B65C0.toInt().toDrawable()
     )
     val folder = AppFolder(id = "1", name = "Media", appPackageNames = listOf(app.packageName))
-    val uiState = MainUiState(
+    val groups = GroupsUiState(
         activeFolderAppBottomSheet = FolderAppBottomSheetState(app = app, folder = folder)
     )
     AureoleLauncherTheme {
-        ProvideHomeUiState(uiState) {
+        ProvideHomeUiState(HomeAreas(MainUiState(), groups = groups)) {
             FolderAppSheetOverlay(
-                uiState = uiState,
                 actions = HomeScreenActions(
                     onWidgetRowHeightChanged = {},
                     onAppClick = {},

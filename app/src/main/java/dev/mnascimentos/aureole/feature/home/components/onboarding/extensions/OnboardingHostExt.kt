@@ -13,6 +13,7 @@ import dev.mnascimentos.aureole.feature.home.components.onboarding.model.Onboard
 import dev.mnascimentos.aureole.feature.home.components.onboarding.model.OnboardingUiState
 import dev.mnascimentos.aureole.feature.home.components.onboarding.model.currentGestureStep
 import dev.mnascimentos.aureole.feature.home.grid.GridEngineUtils
+import dev.mnascimentos.aureole.feature.home.model.HomeAreas
 import dev.mnascimentos.aureole.feature.home.model.MainUiState
 import dev.mnascimentos.aureole.feature.home.model.isHomeOverlayActive
 
@@ -75,34 +76,41 @@ val OnboardingUiState.isIdle: Boolean
 val OnboardingUiState.successCount: Int
     get() = completedSteps.size + completedTasks.size
 
-fun MainUiState.toOnboardingHostParams(hazeState: HazeState?, isTouchExplorationEnabled: Boolean) =
+fun HomeAreas.toOnboardingHostParams(hazeState: HazeState?, isTouchExplorationEnabled: Boolean) =
+    main.hostParams(this, hazeState, isTouchExplorationEnabled)
+
+private fun MainUiState.hostParams(areas: HomeAreas, hazeState: HazeState?, isTouchExplorationEnabled: Boolean) =
     OnboardingHostParams(
         onboarding = onboarding,
-        glass = OnboardingGlass(hazeState = hazeState, isHazeEnabled = isHazeEnabled, hazeOpacity = hazeOpacity),
+        glass = OnboardingGlass(
+            hazeState = hazeState,
+            isHazeEnabled = areas.appearance.isHazeEnabled,
+            hazeOpacity = areas.appearance.hazeOpacity
+        ),
         coachConfig = GestureCoachConfig(
-            isAlphabetScrubberDisabled = isAlphabetScrubberDisabled,
-            isLeftHandedMode = isLeftHandedMode,
+            isAlphabetScrubberDisabled = areas.drawer.isAlphabetScrubberDisabled,
+            isLeftHandedMode = areas.system.isLeftHandedMode,
             isTouchExplorationEnabled = isTouchExplorationEnabled,
             isLandscape = isLandscape,
-            isAlphabetLoading = alphabet.isEmpty(),
-            isAllAppsOpen = isAllAppsDrawerOpen
+            isAlphabetLoading = areas.drawer.alphabet.isEmpty(),
+            isAllAppsOpen = areas.drawer.isAllAppsDrawerOpen
         ),
         selection = AppearanceSelection(
-            paletteName = selectedThemeName,
-            fontName = selectedFontName,
-            clockTimeFormat = clockTimeFormat,
-            clockDateFormat = clockDateFormat,
-            isThemedIcons = isThemedAppIconsEnabled
+            paletteName = areas.appearance.selectedThemeName,
+            fontName = areas.appearance.selectedFontName,
+            clockTimeFormat = areas.clock.clockTimeFormat,
+            clockDateFormat = areas.clock.clockDateFormat,
+            isThemedIcons = areas.appearance.isThemedAppIconsEnabled
         ),
-        isHomeOverlayActive = isHomeOverlayActive,
-        showEditHint = isGridEditMode && onboarding.pendingTask?.isJudgedOnSave == true && !isTaskEditorOpen,
+        isHomeOverlayActive = areas.isHomeOverlayActive,
+        showEditHint = isGridEditMode && onboarding.pendingTask?.isJudgedOnSave == true && !areas.isTaskEditorOpen,
         editHintGrid = editHintItems().toEditHintGrid(
             maxRows = if (isLandscape) GridEngineUtils.LANDSCAPE_MAX_ROWS else GridEngineUtils.PORTRAIT_MAX_ROWS,
             maxCols = if (isLandscape) GridEngineUtils.LANDSCAPE_MAX_COLS else GridEngineUtils.PORTRAIT_MAX_COLS
         ),
         canUsePreset = canTakeLayoutPreset(portraitGridItems, landscapeGridItems),
         undoSnackbar = undoSnackbar.takeIf { onboarding.stage != OnboardingStage.COMPLETED },
-        isLeftHanded = isLeftHandedMode
+        isLeftHanded = areas.system.isLeftHandedMode
     )
 
 /**
@@ -117,10 +125,10 @@ internal fun MainUiState.editHintItems(): List<LauncherItemState> {
 }
 
 /** The faint alphabet shows only while the coach teaches the scrub step. */
-val MainUiState.isScrubberHintVisible: Boolean
-    get() = onboarding.stage == OnboardingStage.GESTURES &&
-        onboarding.succeededStep == null &&
-        onboarding.currentGestureStep(
-            isAlphabetScrubberDisabled,
-            isLandscape
+val HomeAreas.isScrubberHintVisible: Boolean
+    get() = main.onboarding.stage == OnboardingStage.GESTURES &&
+        main.onboarding.succeededStep == null &&
+        main.onboarding.currentGestureStep(
+            drawer.isAlphabetScrubberDisabled,
+            main.isLandscape
         ) == GestureCoachStep.ALPHABET_SCRUB

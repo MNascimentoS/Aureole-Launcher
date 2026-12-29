@@ -15,7 +15,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import dev.mnascimentos.aureole.composable.ProvideHomeUiState
-import dev.mnascimentos.aureole.composable.dialogs.CreateFolderDialog
 import dev.mnascimentos.aureole.composable.favorites.FavoriteAppsDialog
 import dev.mnascimentos.aureole.composable.favorites.model.FavoriteAppsDialogActions
 import dev.mnascimentos.aureole.composable.favorites.model.FavoriteAppsDialogConfig
@@ -24,7 +23,11 @@ import dev.mnascimentos.aureole.core.designsystem.model.asString
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleDS
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleLauncherTheme
 import dev.mnascimentos.aureole.core.designsystem.utils.AureolePreview
-import dev.mnascimentos.aureole.feature.home.model.MainUiState
+import dev.mnascimentos.aureole.feature.home.components.containers.folder.FolderSheet
+import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.FolderSheetActions
+import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.FolderSheetParams
+import dev.mnascimentos.aureole.feature.home.model.HomeAreas
+import dev.mnascimentos.aureole.feature.home.model.SystemUiState
 import dev.mnascimentos.aureole.feature.settings.SettingsNavGraph
 import dev.mnascimentos.aureole.feature.settings.model.SettingsScreenActions
 import dev.mnascimentos.aureole.feature.settings.model.SettingsUiState
@@ -80,12 +83,14 @@ private fun SettingsDialogsPrimary(
     actions: SettingsScreenActions
 ) {
     if (uiState.showCreateFolderDialog) {
-        ProvideHomeUiState(MainUiState(isLeftHandedMode = uiState.isLeftHandedMode)) {
-            CreateFolderDialog(
-                onDismiss = actions.onDismissCreateFolderDialog,
-                onSubmit = actions.onSubmitCreateFolder,
-                // Settings closes right after creating, so the folder's app picker is not offered here.
-                pickApps = false
+        ProvideHomeUiState(HomeAreas(system = SystemUiState(isLeftHandedMode = uiState.isLeftHandedMode))) {
+            // A folder made here is in no group, so it has no "Add widget" row.
+            FolderSheet(
+                params = FolderSheetParams(allApps = uiState.allApps, isLeftHanded = uiState.isLeftHandedMode),
+                actions = FolderSheetActions(
+                    onDismiss = actions.onDismissCreateFolderDialog,
+                    onSave = actions.onSubmitCreateFolder
+                )
             )
         }
     }

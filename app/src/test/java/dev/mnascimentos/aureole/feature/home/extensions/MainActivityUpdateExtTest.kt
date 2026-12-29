@@ -67,7 +67,7 @@ class MainActivityUpdateExtTest {
                 clockConfigRepository = ClockConfigRepository(context, GridRepository(context), settingsRepository)
             )
         )
-        viewModel.updateUiState { it.copy(isInAppUpdateEnabled = true) }
+        viewModel.updateSystemState { it.copy(isInAppUpdateEnabled = true) }
         manager = FakeAppUpdateManager(context)
         retrieved = null
     }
@@ -95,13 +95,13 @@ class MainActivityUpdateExtTest {
 
     @Test
     fun `when in-app updates are disabled, should not ask the store`() {
-        viewModel.updateUiState { it.copy(isInAppUpdateEnabled = false) }
+        viewModel.updateSystemState { it.copy(isInAppUpdateEnabled = false) }
         manager.setUpdateAvailable(NEW_VERSION, AppUpdateType.FLEXIBLE)
 
         check()
 
         assertNull(retrieved)
-        assertFalse(viewModel.uiState.value.showUpdateAvailableDialog)
+        assertFalse(viewModel.systemState.value.showUpdateAvailableDialog)
     }
 
     @Test
@@ -111,8 +111,8 @@ class MainActivityUpdateExtTest {
         check()
 
         assertNotNull(retrieved)
-        assertFalse(viewModel.uiState.value.showUpdateAvailableDialog)
-        assertFalse(viewModel.uiState.value.showUpdateDownloadedDialog)
+        assertFalse(viewModel.systemState.value.showUpdateAvailableDialog)
+        assertFalse(viewModel.systemState.value.showUpdateDownloadedDialog)
     }
 
     @Test
@@ -121,7 +121,7 @@ class MainActivityUpdateExtTest {
 
         check()
 
-        assertTrue(viewModel.uiState.value.showUpdateAvailableDialog)
+        assertTrue(viewModel.systemState.value.showUpdateAvailableDialog)
     }
 
     @Test
@@ -130,7 +130,7 @@ class MainActivityUpdateExtTest {
 
         check()
 
-        assertTrue(viewModel.uiState.value.showUpdateAvailableDialog)
+        assertTrue(viewModel.systemState.value.showUpdateAvailableDialog)
     }
 
     @Test
@@ -140,7 +140,7 @@ class MainActivityUpdateExtTest {
 
         check()
 
-        assertFalse(viewModel.uiState.value.showUpdateAvailableDialog)
+        assertFalse(viewModel.systemState.value.showUpdateAvailableDialog)
     }
 
     @Test
@@ -151,7 +151,7 @@ class MainActivityUpdateExtTest {
         check()
 
         assertTrue(viewModel.isUpdateInProgressOrDismissed)
-        assertFalse(viewModel.uiState.value.showUpdateAvailableDialog)
+        assertFalse(viewModel.systemState.value.showUpdateAvailableDialog)
     }
 
     @Test
@@ -161,8 +161,8 @@ class MainActivityUpdateExtTest {
 
         check()
 
-        assertTrue(viewModel.uiState.value.showUpdateDownloadedDialog)
-        assertFalse(viewModel.uiState.value.showUpdateAvailableDialog)
+        assertTrue(viewModel.systemState.value.showUpdateDownloadedDialog)
+        assertFalse(viewModel.systemState.value.showUpdateAvailableDialog)
     }
 
     @Test
@@ -173,7 +173,7 @@ class MainActivityUpdateExtTest {
         check()
 
         assertNull(retrieved)
-        assertFalse(viewModel.uiState.value.showUpdateAvailableDialog)
+        assertFalse(viewModel.systemState.value.showUpdateAvailableDialog)
     }
 
     private companion object {

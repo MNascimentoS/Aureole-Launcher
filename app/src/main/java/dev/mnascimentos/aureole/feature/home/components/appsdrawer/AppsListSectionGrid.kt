@@ -26,33 +26,36 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.stringResource
 import androidx.core.graphics.drawable.toDrawable
 import dev.mnascimentos.aureole.R
-import dev.mnascimentos.aureole.composable.LocalHomeUiState
+import dev.mnascimentos.aureole.composable.ProvideHomeUiState
 import dev.mnascimentos.aureole.composable.appitem.model.AppItemRowActions
 import dev.mnascimentos.aureole.composable.appitem.model.AppItemRowConfig
+import dev.mnascimentos.aureole.composable.homeGroupsState
 import dev.mnascimentos.aureole.core.data.model.AppInfo
 import dev.mnascimentos.aureole.core.designsystem.components.AureoleDivider
 import dev.mnascimentos.aureole.core.designsystem.components.AureoleSectionHeader
 import dev.mnascimentos.aureole.core.designsystem.components.AureoleText
 import dev.mnascimentos.aureole.core.designsystem.components.AureoleTextFormatParams
 import dev.mnascimentos.aureole.core.designsystem.icons.Logo
-import dev.mnascimentos.aureole.core.designsystem.model.LocalLeftHanded
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleDS
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleLauncherTheme
 import dev.mnascimentos.aureole.core.designsystem.utils.AureolePreview
 import dev.mnascimentos.aureole.feature.home.components.appsdrawer.appitem.HomeAppItemRow
 import dev.mnascimentos.aureole.feature.home.components.appsdrawer.model.AppsListMetrics
+import dev.mnascimentos.aureole.feature.home.components.appsdrawer.model.DrawerUiState
 import dev.mnascimentos.aureole.feature.home.components.appsdrawer.model.isShownWhileScrubbing
+import dev.mnascimentos.aureole.feature.home.model.AppearanceUiState
+import dev.mnascimentos.aureole.feature.home.model.HomeAreas
 import dev.mnascimentos.aureole.feature.home.model.HomeScreenActions
 import dev.mnascimentos.aureole.feature.home.model.LocalHomeActions
 import dev.mnascimentos.aureole.feature.home.model.MainUiState
 
 fun LazyListScope.appsListItems(
-    uiState: MainUiState,
+    drawer: DrawerUiState,
     actions: HomeScreenActions,
     scrubLetter: () -> Char? = { null },
 ) {
-    val filteredApps = uiState.filteredApps
-    val isSearchQueryBlank = uiState.appliedSearchQuery.isBlank()
+    val filteredApps = drawer.filteredApps
+    val isSearchQueryBlank = drawer.appliedSearchQuery.isBlank()
 
     itemsIndexed(
         items = filteredApps,
@@ -74,7 +77,7 @@ fun LazyListScope.appsListItems(
                 )
             }
 
-            val isFav = uiState.favoriteAppPackages.contains(app.packageName)
+            val isFav = homeGroupsState().favoriteAppPackages.contains(app.packageName)
             HomeAppItemRow(
                 app = app,
                 onClick = { actions.onAppClick(app) },
@@ -172,11 +175,7 @@ private fun AppsListDrawerPreview() {
         componentName = ComponentName("com.example.gallery", "MainActivity"),
         icon = 0xFF1B65C0.toInt().toDrawable()
     )
-    val mockUiState = MainUiState(
-        apps = listOf(mockApp),
-        filteredApps = listOf(mockApp),
-        isHazeEnabled = false
-    )
+    val mockUiState = MainUiState(apps = listOf(mockApp))
     val mockActions = HomeScreenActions(
         onWidgetRowHeightChanged = {},
         onAddWidgetClick = {},
@@ -193,14 +192,18 @@ private fun AppsListDrawerPreview() {
     )
 
     AureoleLauncherTheme {
-        CompositionLocalProvider(
-            LocalHomeUiState provides mockUiState,
-            LocalLeftHanded provides mockUiState.isLeftHandedMode,
-            LocalHomeActions provides mockActions
-        ) {
-            AppsListDrawer(
-                listState = rememberLazyListState()
+        ProvideHomeUiState(
+            HomeAreas(
+                mockUiState,
+                appearance = AppearanceUiState(isHazeEnabled = false),
+                drawer = DrawerUiState(filteredApps = listOf(mockApp))
             )
+        ) {
+            CompositionLocalProvider(LocalHomeActions provides mockActions) {
+                AppsListDrawer(
+                    listState = rememberLazyListState()
+                )
+            }
         }
     }
 }

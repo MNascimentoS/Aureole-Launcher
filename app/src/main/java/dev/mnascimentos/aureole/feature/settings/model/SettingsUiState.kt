@@ -3,7 +3,7 @@ package dev.mnascimentos.aureole.feature.settings.model
 import dev.mnascimentos.aureole.composable.undo.model.UndoSnackbarState
 import dev.mnascimentos.aureole.core.data.model.AppInfo
 import dev.mnascimentos.aureole.core.data.model.WallpaperAdjustments
-import dev.mnascimentos.aureole.core.data.repository.SettingsRepository
+import dev.mnascimentos.aureole.core.data.repository.AppearanceSettings
 import dev.mnascimentos.aureole.core.designsystem.model.GlassLevel
 import dev.mnascimentos.aureole.core.designsystem.model.TextResource
 
@@ -39,7 +39,7 @@ data class SettingsUiState(
     val isLockScreenNoticeSeen: Boolean = false,
     val showCreateFolderDialog: Boolean = false,
     val isDynamicWallpaperEnabled: Boolean = false,
-    val manualSeedColor: Int = SettingsRepository.DEFAULT_SEED_COLOR,
+    val manualSeedColor: Int = AppearanceSettings.DEFAULT_SEED_COLOR,
     val selectedThemeName: String = "Frostbite",
     val selectedFontName: String = "Istok Web",
     val isHazeEnabled: Boolean = true,
@@ -48,7 +48,7 @@ data class SettingsUiState(
     val hazeBlurLevel: GlassLevel = GlassLevel.MEDIUM,
     val isInAppUpdateEnabled: Boolean = true,
     val headerOffsetPercent: Int = 10,
-    val cornerRadiusDp: Int = SettingsRepository.DEFAULT_CORNER_RADIUS_DP,
+    val cornerRadiusDp: Int = AppearanceSettings.DEFAULT_CORNER_RADIUS_DP,
     val isThemedAppIconsEnabled: Boolean = false,
     val isSheetHandleHidden: Boolean = false,
     val isAlphabetScrubberDisabled: Boolean = false,

@@ -32,38 +32,38 @@ class LockScreenWallpaperTest {
         context = RuntimeEnvironment.getApplication()
         repository = SettingsRepository(context)
         repository.systemWallpaper = system
-        repository.clearCustomWallpaper()
-        repository.selectedThemeName = "Custom"
-        repository.manualSeedColor = teal
+        repository.wallpaper.clearCustomWallpaper()
+        repository.appearance.selectedThemeName = "Custom"
+        repository.appearance.manualSeedColor = teal
     }
 
     private fun pickPhoto() {
         val file = File(context.cacheDir, "photo.png")
         val bitmap: Bitmap = createBitmap(40, 20).also { it.eraseColor(Color.MAGENTA) }
         file.outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
-        assertTrue(repository.saveCustomWallpaper(Uri.fromFile(file).toString()))
+        assertTrue(repository.wallpaper.saveCustomWallpaper(Uri.fromFile(file).toString()))
     }
 
     @Test
     fun `when the option is off, should not touch the lock screen`() = runTest {
-        repository.applyToLockScreen = false
+        repository.wallpaper.applyToLockScreen = false
 
-        assertTrue(repository.lockScreen.applyCurrent())
+        assertTrue(repository.wallpaper.lockScreen.applyCurrent())
 
         assertEquals(0, system.applied.size)
     }
 
     @Test
     fun `option is off until the user turns it on`() {
-        assertFalse(repository.applyToLockScreen)
-        assertFalse(repository.isLockScreenNoticeSeen)
+        assertFalse(repository.wallpaper.applyToLockScreen)
+        assertFalse(repository.wallpaper.isLockScreenNoticeSeen)
     }
 
     @Test
     fun `when on with a solid color, should apply a flat bitmap of the screen size in portrait`() = runTest {
-        repository.applyToLockScreen = true
+        repository.wallpaper.applyToLockScreen = true
 
-        assertTrue(repository.lockScreen.applyCurrent())
+        assertTrue(repository.wallpaper.lockScreen.applyCurrent())
 
         val (width, height) = portraitScreenSize(context)
         val bitmap = system.applied.single()
@@ -74,11 +74,11 @@ class LockScreenWallpaperTest {
 
     @Test
     fun `when on with a photo, should apply the photo dimmed by the saved adjustments`() = runTest {
-        repository.applyToLockScreen = true
+        repository.wallpaper.applyToLockScreen = true
         pickPhoto()
-        repository.wallpaperAdjustments = WallpaperAdjustments(dim = 0f)
+        repository.wallpaper.wallpaperAdjustments = WallpaperAdjustments(dim = 0f)
 
-        assertTrue(repository.lockScreen.applyCurrent())
+        assertTrue(repository.wallpaper.lockScreen.applyCurrent())
 
         val pixel = system.applied.single().third
         // The saved photo is a JPEG, so a channel can be off by a little.
@@ -89,11 +89,11 @@ class LockScreenWallpaperTest {
 
     @Test
     fun `when the photo is dimmed, should apply it darker`() = runTest {
-        repository.applyToLockScreen = true
+        repository.wallpaper.applyToLockScreen = true
         pickPhoto()
-        repository.wallpaperAdjustments = WallpaperAdjustments(dim = 0.5f)
+        repository.wallpaper.wallpaperAdjustments = WallpaperAdjustments(dim = 0.5f)
 
-        repository.lockScreen.applyCurrent()
+        repository.wallpaper.lockScreen.applyCurrent()
 
         val pixel = system.applied.single().third
         assertTrue(Color.red(pixel) in 120..135)
@@ -101,24 +101,24 @@ class LockScreenWallpaperTest {
 
     @Test
     fun `when the system refuses, should report failure and keep no image`() = runTest {
-        repository.applyToLockScreen = true
+        repository.wallpaper.applyToLockScreen = true
         system.applyResult = false
 
-        assertFalse(repository.lockScreen.applyCurrent())
+        assertFalse(repository.wallpaper.lockScreen.applyCurrent())
 
         assertFalse(File(context.filesDir, "lock_wallpaper.png").exists())
     }
 
     @Test
     fun `undo brings back the image applied before the last change`() = runTest {
-        repository.applyToLockScreen = true
-        repository.lockScreen.applyCurrent()
-        repository.manualSeedColor = orange
-        repository.lockScreen.applyCurrent()
+        repository.wallpaper.applyToLockScreen = true
+        repository.wallpaper.lockScreen.applyCurrent()
+        repository.appearance.manualSeedColor = orange
+        repository.wallpaper.lockScreen.applyCurrent()
         assertEquals(orange, system.applied.last().third)
 
-        repository.manualSeedColor = teal
-        assertTrue(repository.lockScreen.applyPrevious())
+        repository.appearance.manualSeedColor = teal
+        assertTrue(repository.wallpaper.lockScreen.applyPrevious())
 
         assertEquals(3, system.applied.size)
         assertEquals(teal, system.applied.last().third)
@@ -126,31 +126,31 @@ class LockScreenWallpaperTest {
 
     @Test
     fun `undo without an earlier image draws the restored background again`() = runTest {
-        repository.applyToLockScreen = true
-        repository.manualSeedColor = orange
-        repository.lockScreen.applyCurrent()
+        repository.wallpaper.applyToLockScreen = true
+        repository.appearance.manualSeedColor = orange
+        repository.wallpaper.lockScreen.applyCurrent()
 
-        repository.manualSeedColor = teal
-        assertTrue(repository.lockScreen.applyPrevious())
+        repository.appearance.manualSeedColor = teal
+        assertTrue(repository.wallpaper.lockScreen.applyPrevious())
 
         assertEquals(teal, system.applied.last().third)
     }
 
     @Test
     fun `undo does nothing while the option is off`() = runTest {
-        repository.applyToLockScreen = false
+        repository.wallpaper.applyToLockScreen = false
 
-        assertTrue(repository.lockScreen.applyPrevious())
+        assertTrue(repository.wallpaper.lockScreen.applyPrevious())
 
         assertEquals(0, system.applied.size)
     }
 
     @Test
     fun `back to system wallpaper clears the lock screen and forgets the image`() = runTest {
-        repository.applyToLockScreen = true
-        repository.lockScreen.applyCurrent()
+        repository.wallpaper.applyToLockScreen = true
+        repository.wallpaper.lockScreen.applyCurrent()
 
-        assertTrue(repository.lockScreen.clear())
+        assertTrue(repository.wallpaper.lockScreen.clear())
 
         assertEquals(1, system.clearLockCalls)
         assertFalse(File(context.filesDir, "lock_wallpaper.png").exists())
@@ -158,11 +158,11 @@ class LockScreenWallpaperTest {
 
     @Test
     fun `when clearing fails, should report it and keep the image`() = runTest {
-        repository.applyToLockScreen = true
-        repository.lockScreen.applyCurrent()
+        repository.wallpaper.applyToLockScreen = true
+        repository.wallpaper.lockScreen.applyCurrent()
         system.clearResult = false
 
-        assertFalse(repository.lockScreen.clear())
+        assertFalse(repository.wallpaper.lockScreen.clear())
 
         assertTrue(File(context.filesDir, "lock_wallpaper.png").exists())
     }
@@ -170,15 +170,15 @@ class LockScreenWallpaperTest {
     @Test
     fun `permission to change the wallpaper comes from the system`() {
         system.canSet = false
-        assertFalse(repository.lockScreen.canSet())
+        assertFalse(repository.wallpaper.lockScreen.canSet())
 
         system.canSet = true
-        assertTrue(repository.lockScreen.canSet())
+        assertTrue(repository.wallpaper.lockScreen.canSet())
     }
 
     @Test
     fun `stash gives back only an image that was kept`() {
-        val stash = repository.wallpaperStash
+        val stash = repository.wallpaper.wallpaperStash
         assertNull(stash.takeLockImageBack())
 
         stash.lockImageFile.writeText("a")

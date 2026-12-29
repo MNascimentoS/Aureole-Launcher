@@ -30,13 +30,31 @@
     <!-- Folders -->
     <string name="home_folder_edit_title">Editar pasta</string>
     <string name="home_folder_new_title">Nova pasta</string>
+    <string name="home_folder_tab_apps">Apps</string>
+    <string name="home_folder_tab_look">Aparência</string>
+    <string name="home_folder_tab_bar_description">Abas da pasta</string>
     <string name="home_folder_name_placeholder">Nova pasta</string>
-    <string name="home_folder_apps_in_folder">Apps na Pasta: %1$s</string>
     <string name="core_common_no_apps_found">Nenhum aplicativo encontrado.</string>
     <string name="home_folder_add_apps">Adicionar apps</string>
     <string name="home_folder_picker_empty">Nenhum aplicativo na pasta.</string>
+    <plurals name="home_folder_picker_in_folder">
+        <item quantity="one">%1$d na pasta</item>
+        <item quantity="many">%1$d na pasta</item>
+        <item quantity="other">%1$d na pasta</item>
+    </plurals>
+    <string name="home_folder_picker_reorder">Reordenar</string>
+    <string name="home_folder_picker_tray_title">Na pasta</string>
+    <string name="home_folder_picker_tray_hint">Segure e arraste para reordenar</string>
+    <string name="home_folder_picker_tray_done">Pronto</string>
+    <string name="home_folder_picker_search_placeholder">Buscar apps</string>
     <string name="home_folder_picker_drag_hint">Segure um app e deslize para marcar vários</string>
-    <string name="core_common_search_app_placeholder">Buscar aplicativo&#8230;</string>
+    <string name="home_folder_picker_widget_hint">Aparece acima dos apps</string>
+    <plurals name="home_folder_picker_widget_count">
+        <item quantity="one">%1$d widget</item>
+        <item quantity="many">%1$d widgets</item>
+        <item quantity="other">%1$d widgets</item>
+    </plurals>
+    <string name="home_folder_picker_widget_remove">Tirar %1$s da pasta</string>
 
     <!-- Quick Buttons -->
     <string name="home_quickbutton_settings_title">Botão rápido</string>
@@ -495,7 +513,6 @@
     <string name="home_quickbutton_search_placeholder">Buscar atalho ou app&#8230;</string>
     <string name="core_common_search_best_hint">melhor resultado embaixo &#183; &#8629; escolhe</string>
     <string name="core_common_search_empty">Nada com &#8220;%1$s&#8221;.</string>
-    <string name="home_folder_picker_tray_label">Escolhidos · segure e arraste para ordenar</string>
     <string name="home_clock_tab_style">Estilo</string>
     <string name="home_clock_tab_format">Formato</string>
     <string name="home_clock_tab_colors">Cores</string>
@@ -595,26 +612,20 @@
     <string name="home_folder_name_clear">Limpar nome</string>
     <string name="home_folder_name_edit">Editar nome</string>
     <string name="home_folder_type_label">O que a pasta mostra</string>
+    <string name="home_folder_type_apps">Apps</string>
     <string name="home_folder_type_icon">Ícone</string>
     <string name="home_folder_type_letter">Letra</string>
     <string name="home_folder_type_emoji">Emoji</string>
-    <string name="home_folder_suggested_for">Sugeridos para “%1$s”</string>
-    <string name="home_folder_suggested">Sugeridos</string>
-    <string name="home_folder_all_icons">Todos os ícones</string>
-    <plurals name="home_folder_all_icons_count">
-        <item quantity="one">%1$d ícone em %2$s categorias</item>
-        <item quantity="many">%1$d ícones em %2$s categorias</item>
-        <item quantity="other">%1$d ícones em %2$s categorias</item>
-    </plurals>
-    <string name="home_folder_all_icons_back">Voltar para a pasta</string>
+    <string name="home_folder_icon">Ícone da pasta</string>
+    <string name="home_folder_icon_subtitle">%1$s · %2$s</string>
+    <string name="home_folder_icon_suggested">Sugeridos para “%1$s”</string>
     <string name="home_folder_letter_note">A primeira letra do nome, na fonte do tema. Muda junto com o nome.</string>
     <string name="home_folder_emoji_more">Outro emoji</string>
     <string name="home_folder_emoji_hint">Digite um emoji</string>
-    <string name="home_folder_display_label">Como a pasta aparece fechada</string>
-    <string name="home_folder_display_preview">Prévia dos apps</string>
-    <string name="home_folder_display_icon">Ícone da pasta</string>
+    <string name="home_folder_opens_label">Como a pasta abre</string>
+    <string name="home_folder_opens_expanded">Expandida</string>
+    <string name="home_folder_opens_popup">Popup</string>
     <string name="home_folder_color">Cor da pasta</string>
-    <string name="home_folder_create_pick_apps">Criar e escolher apps</string>
     <string name="home_shortcut_name_all_apps">Todos os apps</string>
     <string name="home_shortcut_name_assistant">Assistente</string>
     <string name="home_shortcut_name_aureole_settings">Ajustes do Aureole</string>
@@ -723,17 +734,13 @@
     <string name="home_container_group_search">Buscar apps</string>
     <string name="home_container_group_new_folder_title">Nova pasta</string>
     <string name="home_container_group_new_folder_subtitle">Escolha pelo menos 2 apps</string>
-    <string name="home_container_group_folder_name_label">NOME DA PASTA</string>
     <string name="home_container_group_folder_default_name">Pasta</string>
     <string name="home_container_group_item_count_empty">vazio</string>
     <string name="home_container_group_type_folder_empty">Pasta · vazia</string>
     <string name="home_container_group_position_label">POSIÇÃO</string>
     <string name="home_container_group_upright">Em pé</string>
-    <string name="home_container_group_upright_line">Na lateral da tela</string>
     <string name="home_container_group_lying">Deitado</string>
-    <string name="home_container_group_lying_line">Uma fileira, como um dock</string>
     <string name="home_container_group_alignment_label">ALINHAMENTO</string>
-    <string name="home_container_group_alignment_help">Onde os itens ficam dentro do espaço do grupo</string>
     <string name="home_container_group_spacing_label">ESPAÇO ENTRE ITENS</string>
     <string name="home_container_group_spacing_tight">Justo</string>
     <string name="home_container_group_spacing_normal">Normal</string>

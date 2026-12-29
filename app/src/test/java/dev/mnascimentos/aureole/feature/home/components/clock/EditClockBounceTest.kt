@@ -11,6 +11,7 @@ import androidx.compose.ui.test.performCustomAccessibilityActionWithLabel
 import dev.mnascimentos.aureole.core.designsystem.model.AureoleEditOverlayState
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleLauncherTheme
 import dev.mnascimentos.aureole.feature.home.components.clock.model.ClockTab
+import dev.mnascimentos.aureole.feature.home.components.clock.model.ClockUiState
 import dev.mnascimentos.aureole.feature.home.components.clock.model.EditClockOverlayOptions
 import dev.mnascimentos.aureole.feature.home.model.MainUiState
 import dev.mnascimentos.aureole.feature.home.model.createDefaultHomeScreenActions
@@ -36,12 +37,13 @@ class EditClockBounceTest {
     private fun setSheet(
         tab: ClockTab,
         state: AureoleEditOverlayState = AureoleEditOverlayState(),
-        uiState: MainUiState = MainUiState()
+        clockState: ClockUiState = ClockUiState()
     ) {
         composeTestRule.setContent {
             AureoleLauncherTheme {
                 EditClockOverlay(
-                    uiState = uiState,
+                    uiState = MainUiState(),
+                    clockState = clockState,
                     actions = createDefaultHomeScreenActions(),
                     onDismissRequest = {},
                     options = EditClockOverlayOptions(overlayState = state, initialTab = tab)
@@ -83,7 +85,7 @@ class EditClockBounceTest {
     fun `expanded on Style, going to Format brings the sheet back to rest by itself`() {
         val state = AureoleEditOverlayState()
         // With a message the Style tab is taller than the rest height of this screen; Format fits.
-        setSheet(ClockTab.STYLE, state, MainUiState(clockStyle = "MSG_TIME_DATE"))
+        setSheet(ClockTab.STYLE, state, ClockUiState(clockStyle = "MSG_TIME_DATE"))
         assertTrue("Style needs room on this screen", canExpand())
         composeTestRule.onNodeWithContentDescription(CLOSE).performCustomAccessibilityActionWithLabel(EXPAND)
         advance()

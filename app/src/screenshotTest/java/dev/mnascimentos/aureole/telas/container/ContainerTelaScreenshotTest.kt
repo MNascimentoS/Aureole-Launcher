@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateListOf
@@ -22,8 +23,6 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import com.android.tools.screenshot.PreviewTest
-import dev.mnascimentos.aureole.composable.dialogs.FolderFormSheet
-import dev.mnascimentos.aureole.composable.dialogs.model.FolderFormParams
 import dev.mnascimentos.aureole.core.data.model.AppFolder
 import dev.mnascimentos.aureole.core.data.model.AppInfo
 import dev.mnascimentos.aureole.core.data.model.ContainerItemEntity
@@ -37,12 +36,15 @@ import dev.mnascimentos.aureole.core.designsystem.palette.ThemeColorRole
 import dev.mnascimentos.aureole.core.designsystem.utils.AureoleLandscapePreview
 import dev.mnascimentos.aureole.core.designsystem.utils.AureolePreview
 import dev.mnascimentos.aureole.feature.home.components.containers.EditContainerScreen
-import dev.mnascimentos.aureole.feature.home.components.containers.folder.FolderAppPickerDialogBody
+import dev.mnascimentos.aureole.feature.home.components.containers.folder.FolderSheet
 import dev.mnascimentos.aureole.feature.home.components.containers.folder.OpenedFolderPlacementLayout
 import dev.mnascimentos.aureole.feature.home.components.containers.folder.OpenedFolderPopup
-import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.FolderAppPickerBodyParams
-import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.FolderAppPickerCallbacks
+import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.FolderSheetActions
+import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.FolderSheetParams
+import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.FolderSheetTab
 import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.FolderPopupActions
+import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.FolderWidgetRowParams
+import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.FolderWidgetThumb
 import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.OpenedFolderPopupConfig
 import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.sortedForPickerGrid
 import dev.mnascimentos.aureole.feature.home.components.containers.model.EditContainerScreenParams
@@ -60,9 +62,11 @@ import dev.mnascimentos.aureole.feature.home.grid.EditGridItemDialog
 import dev.mnascimentos.aureole.feature.home.model.MainUiState
 import dev.mnascimentos.aureole.fixtures.HomeBehindCase
 import dev.mnascimentos.aureole.fixtures.HomeCase
+import dev.mnascimentos.aureole.fixtures.HomeFixtureAreas
 import dev.mnascimentos.aureole.fixtures.HomeScreenCase
 import dev.mnascimentos.aureole.fixtures.createSampleHomeData
 import dev.mnascimentos.aureole.fixtures.sampleApp
+import dev.mnascimentos.aureole.fixtures.withLeftHanded
 
 private const val PANEL_APPS = 3
 private const val PANEL_ID = "panel_1"
@@ -106,7 +110,7 @@ private fun GroupSheetCase(
 ) {
     val sampleData = createSampleHomeData()
     val apps = sampleData.apps.take(PANEL_APPS)
-    HomeBehindCase(sampleData.uiState) {
+    HomeBehindCase(sampleData.uiState, areas = sampleData.areas) {
         EditContainerScreen(
             params = EditContainerScreenParams(
                 panel = sampleGroup(apps.map { it.packageName }),
@@ -222,7 +226,10 @@ private fun group(children: List<LauncherItemState>) = LauncherItemState(
 @AureolePreview
 @AureoleLandscapePreview
 @Composable
-private fun RolavelScreenshotTest() = HomeBehindCase(createSampleHomeData().uiState) {
+private fun RolavelScreenshotTest() = HomeBehindCase(
+    createSampleHomeData().uiState,
+    areas = createSampleHomeData().areas
+) {
     EditGridItemDialog(
         item = group(
             listOf(
@@ -295,7 +302,14 @@ private fun PastaScreenshotTest() {
     val sampleData = createSampleHomeData()
     val folder = sampleData.folders.first().copy(displayAsGrid = false)
     HomeScreenCase(
-        sampleData.uiState.copy(openedFolderId = folder.id, activeFolder = folder, activeFolderTopYPx = FOLDER_TOP_PX)
+        sampleData.uiState,
+        areas = sampleData.areas.copy(
+            groups = sampleData.groups.copy(
+                openedFolderId = folder.id,
+                activeFolder = folder,
+                activeFolderTopYPx = FOLDER_TOP_PX
+            )
+        )
     )
 }
 
@@ -340,19 +354,19 @@ private val SAMPLE_FOLDER = AppFolder(
     color = ThemeColorRef.Role(ThemeColorRole.OUTLINE)
 )
 
+/** A tela única da pasta na aba [tab]: criando ([folder] nulo, com "Criar") ou editando. */
 @Composable
-private fun FolderFormCase(folder: AppFolder?) = HomeBehindCase(MainUiState()) {
-    FolderFormSheet(
-        params = FolderFormParams(folder = folder, onDelete = if (folder != null) ({}) else null),
-        onDismiss = {},
-        onSave = {}
+private fun FolderFormCase(folder: AppFolder?, tab: FolderSheetTab = FolderSheetTab.LOOK) = HomeBehindCase(MainUiState()) {
+    FolderSheet(
+        params = FolderSheetParams(allApps = GRID_APPS, folder = folder, initialTab = tab),
+        actions = FolderSheetActions(onDismiss = {}, onSave = { _, _ -> }, onDelete = {})
     )
 }
 
 /**
  * Formulário de pasta, criar.
  *
- * Pasta nova: nome vazio sob o tile, segmento Ícone com as sugestões, "Criar e escolher apps".
+ * Pasta nova, aba Aparência: nome vazio na linha do topo, segmento Ícone com as sugestões, "Criar" fixo.
  *
  * @en Folder form, create
  */
@@ -365,7 +379,7 @@ private fun PastaCriarScreenshotTest() = FolderFormCase(folder = null)
 /**
  * Formulário de pasta, editar.
  *
- * Editar pasta: cor própria, ícone salvo marcado, "Excluir pasta" no fim, sem botões.
+ * Editar pasta, aba Aparência: cor própria, ícone salvo marcado, "Excluir pasta" no fim, sem botões.
  *
  * @en Folder form, edit
  */
@@ -373,6 +387,32 @@ private fun PastaCriarScreenshotTest() = FolderFormCase(folder = null)
 @AureolePreview
 @Composable
 private fun PastaEditarScreenshotTest() = FolderFormCase(folder = SAMPLE_FOLDER)
+
+/**
+ * Formulário de pasta, criar com apps.
+ *
+ * Pasta nova, aba Apps: linha "Add widget", grade de apps e "Criar" fixo, sem busca.
+ *
+ * @en Folder form, create with apps
+ */
+@PreviewTest
+@AureolePreview
+@Composable
+private fun PastaCriarAppsScreenshotTest() = FolderFormCase(folder = null, tab = FolderSheetTab.APPS)
+
+/**
+ * Formulário de pasta, criar em tela pequena.
+ *
+ * Pasta nova em 360 × 640, aba Apps: a grade continua visível acima do "Criar" fixo.
+ *
+ * @en Folder form, create on a small phone
+ */
+@PreviewTest
+@AureolePreview
+@Composable
+private fun PastaCriarTelaPequenaScreenshotTest() = Box(modifier = Modifier.size(SMALL_PHONE_SIZE)) {
+    FolderFormCase(folder = null, tab = FolderSheetTab.APPS)
+}
 
 private val GRID_COLORS = listOf(0xFF2E7D32, 0xFF1B65C0, 0xFFC62828, 0xFF6A1B9A, 0xFFEF6C00, 0xFF00838F)
 
@@ -382,25 +422,35 @@ private val GRID_APPS: List<AppInfo> = listOf(
 ).mapIndexed { index, label -> sampleApp(label, "pkg.$index", GRID_COLORS[index % GRID_COLORS.size]) }
 
 private val MARKED_LABELS = listOf("Câmera", "Fotos", "Galeria")
+private val FULL_TRAY_LABELS = listOf("Agenda", "Banco", "Câmera", "Chat", "Fotos", "Galeria", "Mapas", "Música")
+private val SMALL_PHONE_SIZE = DpSize(360.dp, 640.dp)
 
-/** Escolher apps da pasta: grade com três apps marcados e a bandeja dos escolhidos. */
+/**
+ * Escolher apps da pasta: linha "Add widget" com [widgets], grade com três apps marcados e a bandeja dos
+ * escolhidos.
+ */
 @Composable
-private fun PickerGridCase(isLeftHanded: Boolean) {
-    val selectedApps = GRID_APPS.filter { it.label in MARKED_LABELS }
-    val selected = remember { mutableStateListOf<String>().apply { addAll(selectedApps.map { it.packageName }) } }
-    HomeBehindCase(MainUiState(isLeftHandedMode = isLeftHanded)) {
-        FolderAppPickerDialogBody(
-            params = FolderAppPickerBodyParams(
-                folderName = "Media",
-                searchQuery = "",
-                gridApps = sortedForPickerGrid(GRID_APPS) { it.label },
-                selectedPackages = selected,
-                trayApps = selectedApps,
-                isLeftHandedMode = isLeftHanded
+private fun PickerGridCase(
+    isLeftHanded: Boolean,
+    widgets: List<FolderWidgetThumb> = emptyList(),
+    markedLabels: List<String> = MARKED_LABELS,
+    isTrayOpen: Boolean = false
+) {
+    val folder = AppFolder(
+        id = "media",
+        name = "Media",
+        appPackageNames = GRID_APPS.filter { it.label in markedLabels }.map { it.packageName }
+    )
+    HomeBehindCase(MainUiState(), areas = HomeFixtureAreas().withLeftHanded(isLeftHanded)) {
+        FolderSheet(
+            params = FolderSheetParams(
+                allApps = GRID_APPS,
+                folder = folder,
+                widgetRow = FolderWidgetRowParams(widgets = widgets, onAdd = {}, onRemove = {}),
+                isLeftHanded = isLeftHanded,
+                isTrayInitiallyOpen = isTrayOpen
             ),
-            onSearchQueryChange = {},
-            onSearch = {},
-            callbacks = FolderAppPickerCallbacks(onDismiss = {}, onSave = {})
+            actions = FolderSheetActions(onDismiss = {}, onSave = { _, _ -> })
         )
     }
 }
@@ -417,6 +467,63 @@ private fun PickerGridCase(isLeftHanded: Boolean) {
 private fun PastaAppsScreenshotTest() = PickerGridCase(isLeftHanded = false)
 
 /**
+ * Apps da pasta, com widget.
+ *
+ * Dois widgets na pasta: miniaturas com ✕ e "2 widgets" na linha acima da grade.
+ *
+ * @en Folder apps, with widget
+ */
+@PreviewTest
+@AureolePreview
+@Composable
+private fun PastaAppsWidgetScreenshotTest() = PickerGridCase(
+    isLeftHanded = false,
+    widgets = listOf(
+        FolderWidgetThumb(widgetId = 1, label = "Weather"),
+        FolderWidgetThumb(widgetId = 2, label = "Calendar")
+    )
+)
+
+/**
+ * Apps da pasta, bandeja cheia.
+ *
+ * Oito apps escolhidos: a pílula "8 in the folder · Reorder" fechada sobre a busca, a grade com vãos de 12 dp.
+ *
+ * @en Folder apps, full tray
+ */
+@PreviewTest
+@AureolePreview
+@Composable
+private fun PastaAppsBandejaCheiaScreenshotTest() = PickerGridCase(isLeftHanded = false, markedLabels = FULL_TRAY_LABELS)
+
+/**
+ * Apps da pasta, bandeja aberta.
+ *
+ * A pílula aberta mostra a bandeja de hoje: ícones reordenáveis com ✕.
+ *
+ * @en Folder apps, tray open
+ */
+@PreviewTest
+@AureolePreview
+@Composable
+private fun PastaAppsBandejaAbertaScreenshotTest() =
+    PickerGridCase(isLeftHanded = false, markedLabels = FULL_TRAY_LABELS, isTrayOpen = true)
+
+/**
+ * Apps da pasta, tela pequena.
+ *
+ * Em 360 × 640 com bandeja cheia a grade ainda mostra duas linhas inteiras.
+ *
+ * @en Folder apps, small phone
+ */
+@PreviewTest
+@AureolePreview
+@Composable
+private fun PastaAppsTelaPequenaScreenshotTest() = Box(modifier = Modifier.size(SMALL_PHONE_SIZE)) {
+    PickerGridCase(isLeftHanded = false, markedLabels = FULL_TRAY_LABELS)
+}
+
+/**
  * Apps da pasta, busca.
  *
  * Buscando "cam": resultados em cima da grade, a bandeja continua.
@@ -430,22 +537,15 @@ private fun PastaAppsBuscaScreenshotTest() {
     val camcorder = sampleApp("Camcorder", "com.camcorder", 0xFF2E7D32)
     val camera = sampleApp("Camera Pro", "com.pro", 0xFF1B65C0)
     val gallery = sampleApp("Gallery", "com.gallery", 0xFFC62828)
-    val selected = remember { mutableStateListOf(camera.packageName, gallery.packageName) }
+    val folder = AppFolder(id = "media", name = "Media", appPackageNames = listOf(camera.packageName, gallery.packageName))
     HomeBehindCase(MainUiState()) {
-        FolderAppPickerDialogBody(
-            params = FolderAppPickerBodyParams(
-                folderName = "Media",
-                searchQuery = "cam",
-                gridApps = listOf(camcorder),
-                selectedPackages = selected,
-                isSearching = true,
-                searchResults = listOf(camcorder, camera),
-                trayApps = listOf(camera, gallery),
-                isLeftHandedMode = false
+        FolderSheet(
+            params = FolderSheetParams(
+                allApps = listOf(camcorder, camera, gallery),
+                folder = folder,
+                initialSearch = "cam"
             ),
-            onSearchQueryChange = {},
-            onSearch = {},
-            callbacks = FolderAppPickerCallbacks(onDismiss = {}, onSave = {})
+            actions = FolderSheetActions(onDismiss = {}, onSave = { _, _ -> })
         )
     }
 }
@@ -459,6 +559,64 @@ private fun PastaAppsBuscaScreenshotTest() {
 @AureolePreview
 @Composable
 private fun PastaAppsCanhotoScreenshotTest() = PickerGridCase(isLeftHanded = true)
+
+private const val WIDGET_FOLDER_APPS = 4
+private val WIDGET_ANCHOR_TOP = 120.dp
+
+/** Pasta de grupo com [widgetIds] e quatro apps, aberta numa home sem host de widgets (caixas no lugar). */
+@Composable
+private fun OpenedFolderWidgetCase(widgetIds: List<Int>, isGrid: Boolean) {
+    val apps = (1..WIDGET_FOLDER_APPS).map { index -> sampleApp("App $index", "com.example.app$index", 0xFF1B65C0) }
+    val folder = AppFolder(
+        id = "f1",
+        name = "Work",
+        appPackageNames = apps.map { it.packageName },
+        widgetIds = widgetIds,
+        displayAsGrid = isGrid,
+        opensExpanded = isGrid
+    )
+    HomeCase(MainUiState()) {
+        Box(modifier = Modifier.height(PHONE_HEIGHT).fillMaxWidth()) {
+            OpenedFolderPlacementLayout(
+                anchorTopPx = with(LocalDensity.current) { WIDGET_ANCHOR_TOP.toPx() },
+                isGridFolder = isGrid,
+                isLeftHanded = false
+            ) {
+                OpenedFolderPopup(
+                    config = OpenedFolderPopupConfig(
+                        folder = folder,
+                        allApps = apps,
+                        actions = FolderPopupActions(onDismiss = {}, onAppClick = {})
+                    )
+                )
+            }
+        }
+    }
+}
+
+/**
+ * Pasta aberta, com widget em grade.
+ *
+ * Um widget no topo, sem pontos, e os apps em grade embaixo.
+ *
+ * @en Open folder, widget in grid
+ */
+@PreviewTest
+@AureolePreview
+@Composable
+private fun PastaWidgetGradeScreenshotTest() = OpenedFolderWidgetCase(widgetIds = listOf(1), isGrid = true)
+
+/**
+ * Pasta aberta, com widgets em lista.
+ *
+ * Dois widgets no carrossel, com pontos, sobre a lista de apps.
+ *
+ * @en Open folder, widgets in list
+ */
+@PreviewTest
+@AureolePreview
+@Composable
+private fun PastaWidgetListaScreenshotTest() = OpenedFolderWidgetCase(widgetIds = listOf(1, 2), isGrid = false)
 
 private const val NEW_PANEL_ID = "panel_new"
 
@@ -483,7 +641,7 @@ private fun NewGroupCase(
             emptyList()
         }
     )
-    HomeBehindCase(sampleData.uiState) {
+    HomeBehindCase(sampleData.uiState, areas = sampleData.areas) {
         EditContainerScreen(
             params = EditContainerScreenParams(
                 panel = panel,

@@ -16,6 +16,7 @@ import dev.mnascimentos.aureole.feature.home.components.onboarding.model.PresetP
 import dev.mnascimentos.aureole.feature.home.components.onboarding.model.applyingPreset
 import dev.mnascimentos.aureole.feature.home.components.onboarding.model.planAll
 import dev.mnascimentos.aureole.feature.home.components.onboarding.model.undoingPreset
+import dev.mnascimentos.aureole.feature.home.extensions.updateClockState
 import dev.mnascimentos.aureole.feature.home.grid.extensions.loadGridItemsNow
 import kotlinx.coroutines.launch
 
@@ -54,7 +55,7 @@ fun HomeViewModel.applyPreset(preset: LayoutPreset) {
     val isOpen = onboarding.stage == OnboardingStage.WELCOME &&
         canTakeLayoutPreset(state.portraitGridItems, state.landscapeGridItems)
     if (plan == null || !isOpen) return
-    val isLeftHanded = settingsRepository.isLeftHandedMode
+    val isLeftHanded = systemSettings.isLeftHandedMode
     val portrait = presetPortraitItems(plan, isLeftHanded)
     gridRepository.saveGridItems(portrait, isLandscape = false)
     gridRepository.saveGridItems(onboardingLandscapeLayout(portrait, isLeftHanded), isLandscape = true)
@@ -72,7 +73,7 @@ fun HomeViewModel.applyPreset(preset: LayoutPreset) {
 private fun HomeViewModel.savePresetContent(plan: LayoutPresetPlan, placement: PresetPlacement) {
     placement.clockId?.let { id ->
         val config = clockConfigRepository.defaultConfig().copy(style = plan.spec.clockLayout.key)
-        updateUiState { it.copy(clockConfigs = it.clockConfigs + (id to config)) }
+        updateClockState { it.copy(clockConfigs = it.clockConfigs + (id to config)) }
         viewModelScope.launch { clockConfigRepository.save(id, config) }
     }
     placement.appsListId?.takeIf { plan.favorites.isNotEmpty() }?.let { id ->
@@ -84,8 +85,8 @@ private fun HomeViewModel.savePresetContent(plan: LayoutPresetPlan, placement: P
             presetContainerModel(
                 plan = plan,
                 id = containerId,
-                position = settingsRepository.containerPosition,
-                isExpandCell = settingsRepository.isContainerExpandCell
+                position = groupSettings.containerPosition,
+                isExpandCell = groupSettings.isContainerExpandCell
             )
         )
         loadContainers()
@@ -110,11 +111,17 @@ private fun HomeViewModel.undoPreset(before: OnboardingUiState, placement: Prese
     gridRepository.saveGridItems(emptyList(), isLandscape = false)
     gridRepository.saveGridItems(emptyList(), isLandscape = true)
     loadGridItemsNow(uiState.value.isLandscape)
-    updateUiState { state ->
-        state.copy(
-            onboarding = state.onboarding.undoingPreset(before),
-            clockConfigs = placement.clockId?.let { state.clockConfigs - it } ?: state.clockConfigs,
-            containerFavorites = placement.appsListId?.let { state.containerFavorites - it } ?: state.containerFavorites
+    updateAreas { areas ->
+        val state = areas.main
+        val groups = areas.groups
+        val clock = areas.clock
+        areas.copy(
+            main = state.copy(onboarding = state.onboarding.undoingPreset(before)),
+            groups = groups.copy(
+                containerFavorites = placement.appsListId?.let { groups.containerFavorites - it }
+                    ?: groups.containerFavorites
+            ),
+            clock = clock.copy(clockConfigs = placement.clockId?.let { clock.clockConfigs - it } ?: clock.clockConfigs)
         )
     }
     viewModelScope.launch {
