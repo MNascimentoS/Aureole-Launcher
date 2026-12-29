@@ -26,37 +26,37 @@ import dev.mnascimentos.aureole.core.designsystem.utils.AureolePreview
 import dev.mnascimentos.aureole.feature.home.components.clock.extensions.editingClockSize
 import dev.mnascimentos.aureole.feature.home.components.clock.model.ClockRoom
 import dev.mnascimentos.aureole.feature.home.components.clock.model.ClockTimeText
+import dev.mnascimentos.aureole.feature.home.components.clock.model.ClockUiState
 import dev.mnascimentos.aureole.feature.home.components.clock.model.showsNoRoomToGrow
 import dev.mnascimentos.aureole.feature.home.model.HomeScreenActions
-import dev.mnascimentos.aureole.feature.home.model.MainUiState
 import dev.mnascimentos.aureole.feature.home.model.createDefaultHomeScreenActions
 
 /**
  * The "Clock font" page of the clock editor, shown in the sheet itself in place of the tabs:
- * "Launcher font" first, the time in [uiState]'s format written in each font ([nowMillis]), the "Clock weight" switch
- * and the "Text size", with its "No room to grow" notice. Every
+ * "Launcher font" first, the time in [clockState]'s format written in each font ([nowMillis]), the "Clock weight"
+ * switch and the "Text size", with its "No room to grow" notice. Every
  * choice goes straight to [actions] (auto-save, like the rest of the editor), so the preview shows it at once, and
  * the page stays open.
  */
 @Composable
 internal fun EditClockFontPage(
-    uiState: MainUiState,
+    clockState: ClockUiState,
     actions: HomeScreenActions,
     nowMillis: Long = System.currentTimeMillis()
 ) {
-    val font = resolveClockFont(uiState.clockFontFamily, uiState.clockFontBold)
+    val font = resolveClockFont(clockState.clockFontFamily, clockState.clockFontBold)
     val pattern = ClockHeaderUtils.resolveClockTimePattern(
-        uiState.clockTimeFormat,
+        clockState.clockTimeFormat,
         DateFormat.is24HourFormat(LocalContext.current)
     )
     val showsNoRoom = showsNoRoomToGrow(
-        textSizeKey = uiState.clockTextSize,
+        textSizeKey = clockState.clockTextSize,
         room = ClockRoom(
-            size = uiState.editingClockSize,
-            hasFreeHeight = uiState.editingClockId == null,
+            size = clockState.editingClockSize,
+            hasFreeHeight = clockState.editingClockId == null,
             sidePaddingDp = AureoleDS.dimens.large.value
         ),
-        lines = resolveClockLayout(uiState.clockStyle, uiState.clockMessage).layout.lines,
+        lines = resolveClockLayout(clockState.clockStyle, clockState.clockMessage).layout.lines,
         text = ClockTimeText(
             fontScale = LocalDensity.current.fontScale,
             isTwelveHour = pattern == CLOCK_TIME_PATTERN_12H,
@@ -75,7 +75,7 @@ internal fun EditClockFontPage(
             boldLabel = stringResource(R.string.home_clock_font_weight),
             extraSection = {
                 EditClockTextSizeSection(
-                    selectedKey = uiState.clockTextSize,
+                    selectedKey = clockState.clockTextSize,
                     onSelect = actions.onUpdateClockTextSize,
                     showsNoRoom = showsNoRoom
                 )
@@ -92,7 +92,7 @@ private fun EditClockFontPagePreview() {
     AureoleLauncherTheme {
         Box(modifier = Modifier.background(AureoleDS.colors.surface)) {
             EditClockFontPage(
-                uiState = MainUiState(clockFontFamily = "Montserrat"),
+                clockState = ClockUiState(clockFontFamily = "Montserrat"),
                 actions = createDefaultHomeScreenActions(),
                 nowMillis = PREVIEW_NOW_MILLIS
             )

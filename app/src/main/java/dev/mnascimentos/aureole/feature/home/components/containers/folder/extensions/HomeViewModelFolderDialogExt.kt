@@ -6,6 +6,7 @@ import dev.mnascimentos.aureole.core.data.model.withDetails
 import dev.mnascimentos.aureole.feature.home.HomeViewModel
 import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.FolderViewIntent
 import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.newFolderWidgetsTaken
+import dev.mnascimentos.aureole.feature.home.extensions.updateWidgetsState
 
 fun HomeViewModel.setRenameFolderDialogVisible(visible: Boolean) {
     updateUiState { it.copy(isRenameFolderDialogVisible = visible) }
@@ -21,7 +22,7 @@ fun HomeViewModel.setAddAppToFolderDialogVisible(visible: Boolean) {
  * let them go.
  */
 internal suspend fun HomeViewModel.createNewFolder(intent: FolderViewIntent.SubmitFolderName) {
-    updateUiState { it.newFolderWidgetsTaken(intent.widgetIds) }
+    updateWidgetsState { it.newFolderWidgetsTaken(intent.widgetIds) }
     val targetPanelId = uiState.value.targetPanelIdForFolder
     val newFolder = AppFolder(
         name = intent.details.name,

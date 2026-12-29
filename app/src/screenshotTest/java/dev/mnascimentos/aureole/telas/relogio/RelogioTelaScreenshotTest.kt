@@ -17,6 +17,7 @@ import dev.mnascimentos.aureole.core.designsystem.utils.AureolePreview
 import dev.mnascimentos.aureole.feature.home.components.clock.EditClockOverlay
 import dev.mnascimentos.aureole.feature.home.components.clock.model.ClockSheetPage
 import dev.mnascimentos.aureole.feature.home.components.clock.model.ClockTab
+import dev.mnascimentos.aureole.feature.home.components.clock.model.ClockUiState
 import dev.mnascimentos.aureole.feature.home.components.clock.model.EditClockOverlayOptions
 import dev.mnascimentos.aureole.fixtures.HomeBehindCase
 import dev.mnascimentos.aureole.fixtures.createSampleHomeData
@@ -31,6 +32,7 @@ private fun EditClockCase(tab: ClockTab = ClockTab.STYLE, page: ClockSheetPage? 
     HomeBehindCase(sampleData.uiState) {
         EditClockOverlay(
             uiState = sampleData.uiState,
+            clockState = ClockUiState(),
             actions = sampleData.actions,
             onDismissRequest = {},
             options = EditClockOverlayOptions(

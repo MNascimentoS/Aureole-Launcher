@@ -11,6 +11,7 @@ import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeLeft
 import androidx.compose.ui.test.swipeRight
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleLauncherTheme
+import dev.mnascimentos.aureole.feature.home.components.clock.model.ClockUiState
 import dev.mnascimentos.aureole.feature.home.model.MainUiState
 import dev.mnascimentos.aureole.feature.home.model.createDefaultHomeScreenActions
 import org.junit.Rule
@@ -31,6 +32,7 @@ class EditClockPagerTest {
             AureoleLauncherTheme {
                 EditClockBottomSheet(
                     uiState = MainUiState(),
+                    clockState = ClockUiState(),
                     actions = createDefaultHomeScreenActions(),
                     onDismissRequest = {}
                 )

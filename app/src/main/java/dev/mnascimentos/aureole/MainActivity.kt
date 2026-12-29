@@ -16,7 +16,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
@@ -41,6 +43,7 @@ import dev.mnascimentos.aureole.feature.home.MainRoute
 import dev.mnascimentos.aureole.feature.home.components.onboarding.model.isBlocking
 import dev.mnascimentos.aureole.feature.home.extensions.setAllAppsDrawerOpen
 import dev.mnascimentos.aureole.feature.home.model.GestureExclusion
+import dev.mnascimentos.aureole.feature.home.model.HomeAreas
 import dev.mnascimentos.aureole.feature.home.model.MainUiState
 import dev.mnascimentos.aureole.feature.home.model.gestureExclusion
 import dev.mnascimentos.aureole.feature.home.model.gestureExclusionRects
@@ -90,7 +93,7 @@ class MainActivity : ComponentActivity() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             window.isNavigationBarContrastEnforced = false
             window.decorView.addOnLayoutChangeListener { view, _, _, _, _, _, _, _, _ ->
-                applyGestureExclusion(view, viewModel.uiState.value.gestureExclusion())
+                applyGestureExclusion(view, viewModel.areas.gestureExclusion())
             }
         }
     }
@@ -111,8 +114,15 @@ class MainActivity : ComponentActivity() {
 
     private fun setupContent() {
         setContent(parent = motionCompositionContext()) {
-            val uiState by viewModel.uiState.collectAsState()
-            val exclusion = uiState.gestureExclusion()
+            val mainState = viewModel.uiState.collectAsState()
+            val uiState by mainState
+            // The clock and widget areas are read only through the exclusion: a change of them alone does not
+            // compose the root again.
+            val clockState = viewModel.clockState.collectAsState()
+            val widgetsState = viewModel.widgetsState.collectAsState()
+            val exclusion by remember(mainState, clockState, widgetsState) {
+                derivedStateOf { HomeAreas(mainState.value, clockState.value, widgetsState.value).gestureExclusion() }
+            }
 
             LaunchedEffect(exclusion) {
                 updateGestureExclusion(exclusion)

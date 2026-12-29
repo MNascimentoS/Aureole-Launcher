@@ -14,6 +14,7 @@ import androidx.compose.ui.test.performTextReplacement
 import androidx.core.graphics.drawable.toDrawable
 import dev.chrisbanes.haze.HazeState
 import dev.mnascimentos.aureole.composable.LocalHomeUiState
+import dev.mnascimentos.aureole.composable.ProvideHomeUiState
 import dev.mnascimentos.aureole.core.data.model.AppFolder
 import dev.mnascimentos.aureole.core.data.model.AppInfo
 import dev.mnascimentos.aureole.core.designsystem.model.LocalLeftHanded
@@ -23,6 +24,7 @@ import dev.mnascimentos.aureole.feature.home.components.common.EditFolderOverlay
 import dev.mnascimentos.aureole.feature.home.components.common.HomeScreenFolderOverlays
 import dev.mnascimentos.aureole.feature.home.components.common.OpenedFolderOverlay
 import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.FolderViewIntent
+import dev.mnascimentos.aureole.feature.home.components.widgets.model.WidgetsUiState
 import dev.mnascimentos.aureole.feature.home.model.ContainerAppBottomSheetState
 import dev.mnascimentos.aureole.feature.home.model.ContainerFolderBottomSheetState
 import dev.mnascimentos.aureole.feature.home.model.FolderAppBottomSheetState
@@ -87,12 +89,16 @@ class HomeScreenFolderOverlaysTest {
         val actions = createDefaultHomeScreenActions().copy(onFolderIntent = { intents += it })
         val uiState = MainUiState(
             isCreateFolderDialogVisible = true,
-            apps = listOf(sampleApp),
-            newFolderWidgetIds = listOf(7)
+            apps = listOf(sampleApp)
         )
+        val widgetsState = WidgetsUiState(newFolderWidgetIds = listOf(7))
 
         composeTestRule.setContent {
-            AureoleLauncherTheme { CreateFolderOverlay(uiState = uiState, actions = actions) }
+            AureoleLauncherTheme {
+                ProvideHomeUiState(uiState, widgetsState = widgetsState) {
+                    CreateFolderOverlay(uiState = uiState, actions = actions)
+                }
+            }
         }
         composeTestRule.mainClock.advanceTimeBy(SHEET_ENTER_MS)
         composeTestRule.onNodeWithText("Camera").performSemanticsAction(SemanticsActions.OnClick)

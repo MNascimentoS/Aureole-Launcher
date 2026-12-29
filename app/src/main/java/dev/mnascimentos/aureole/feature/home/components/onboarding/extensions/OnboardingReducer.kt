@@ -14,9 +14,14 @@ import dev.mnascimentos.aureole.feature.home.model.MainUiState
  */
 internal object OnboardingReducer {
 
-    fun reduce(previous: MainUiState, next: MainUiState): MainUiState = when (next.onboarding.stage) {
+    /** [isAreaEditorOpen]: a task editor kept outside [next] is open (the clock editor, the widget picker). */
+    fun reduce(
+        previous: MainUiState,
+        next: MainUiState,
+        isAreaEditorOpen: Boolean = false
+    ): MainUiState = when (next.onboarding.stage) {
         OnboardingStage.GESTURES -> reduceGestures(previous, next)
-        OnboardingStage.CHECKLIST -> reduceChecklist(previous, next.endingHoldDemo())
+        OnboardingStage.CHECKLIST -> reduceChecklist(previous, next.endingHoldDemo(isAreaEditorOpen))
         else -> next
     }
 
@@ -96,8 +101,9 @@ internal object OnboardingReducer {
      * The "hold the clock" demo is over once the editor it leads to is open, or the step it belongs to is
      * gone or covered by the list.
      */
-    private fun MainUiState.endingHoldDemo(): MainUiState {
-        val isOver = isTaskEditorOpen || onboarding.pendingTask == null || onboarding.isChecklistExpanded
+    private fun MainUiState.endingHoldDemo(isAreaEditorOpen: Boolean): MainUiState {
+        val isOver = isAreaEditorOpen || isGridTaskEditorOpen ||
+            onboarding.pendingTask == null || onboarding.isChecklistExpanded
         return if (onboarding.holdDemoItemId != null && isOver) {
             copy(onboarding = onboarding.copy(holdDemoItemId = null))
         } else {

@@ -25,6 +25,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import dev.chrisbanes.haze.HazeState
 import dev.mnascimentos.aureole.composable.ProvideHomeUiState
+import dev.mnascimentos.aureole.composable.homeWidgetsState
 import dev.mnascimentos.aureole.core.data.model.AppFolder
 import dev.mnascimentos.aureole.core.data.model.LauncherItemState
 import dev.mnascimentos.aureole.core.data.model.LauncherItemType
@@ -55,10 +56,10 @@ import dev.mnascimentos.aureole.feature.home.components.quickbutton.HomeScreenQu
 import dev.mnascimentos.aureole.feature.home.components.widgets.EditWidgetGroupScreen
 import dev.mnascimentos.aureole.feature.home.components.widgets.model.EditWidgetGroupActions
 import dev.mnascimentos.aureole.feature.home.components.widgets.model.EditWidgetGroupParams
+import dev.mnascimentos.aureole.feature.home.components.widgets.model.getWidgetIdsForStack
 import dev.mnascimentos.aureole.feature.home.components.widgets.model.isWidgetDotsEnabled
 import dev.mnascimentos.aureole.feature.home.model.HomeScreenActions
 import dev.mnascimentos.aureole.feature.home.model.MainUiState
-import dev.mnascimentos.aureole.feature.home.model.getWidgetIdsForStack
 
 private const val FADE_ANIM_DURATION_MS = 180
 
@@ -122,7 +123,8 @@ private fun WidgetStackOverlay(
     appWidgetHost: AppWidgetHost? = null,
     hazeState: HazeState? = null
 ) {
-    uiState.activeWidgetStackBottomSheet?.let { state ->
+    val widgetsState = homeWidgetsState()
+    widgetsState.activeWidgetStackBottomSheet?.let { state ->
         val item = LauncherItemState(
             id = state.stackId,
             type = LauncherItemType.WIDGET_LIST,
@@ -134,9 +136,9 @@ private fun WidgetStackOverlay(
         EditWidgetGroupScreen(
             params = EditWidgetGroupParams(
                 item = item,
-                widgets = uiState.getWidgetIdsForStack(state.stackId),
+                widgets = widgetsState.getWidgetIdsForStack(state.stackId),
                 appWidgetHost = appWidgetHost,
-                isIndicatorEnabled = uiState.isWidgetDotsEnabled(state.stackId),
+                isIndicatorEnabled = widgetsState.isWidgetDotsEnabled(state.stackId, uiState.isLandscape),
                 hazeState = if (uiState.isHazeEnabled) hazeState else null
             ),
             actions = EditWidgetGroupActions(
@@ -164,7 +166,7 @@ internal fun CreateFolderOverlay(
 ) {
     if (!uiState.isCreateFolderDialogVisible) return
     val context = LocalContext.current
-    val widgetIds = uiState.newFolderWidgetIds
+    val widgetIds = homeWidgetsState().newFolderWidgetIds
     val thumbs = remember(widgetIds, context) { loadFolderWidgetThumbs(context, widgetIds) }
     val widgetRow = if (uiState.targetPanelIdForFolder != null) {
         FolderWidgetRowParams(

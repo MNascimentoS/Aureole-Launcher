@@ -10,8 +10,8 @@ enum class GestureExclusion { NONE, FULL_SCREEN, RIGHT_EDGE, LEFT_EDGE }
  * while the drawer is open with nothing above it (the opposite edge keeps the back that closes the drawer), and
  * nothing for any other overlay, so the back gesture closes it.
  */
-fun MainUiState.gestureExclusion(): GestureExclusion = when {
-    isScrubberEdgeActive -> if (isLeftHandedMode) GestureExclusion.LEFT_EDGE else GestureExclusion.RIGHT_EDGE
+fun HomeAreas.gestureExclusion(): GestureExclusion = when {
+    isScrubberEdgeActive -> if (main.isLeftHandedMode) GestureExclusion.LEFT_EDGE else GestureExclusion.RIGHT_EDGE
     isOverlayActive -> GestureExclusion.NONE
     else -> GestureExclusion.FULL_SCREEN
 }

@@ -7,6 +7,8 @@ import dev.mnascimentos.aureole.core.data.model.AppInfo
 import dev.mnascimentos.aureole.core.data.model.LauncherItemState
 import dev.mnascimentos.aureole.core.data.model.OnboardingStage
 import dev.mnascimentos.aureole.feature.home.components.onboarding.model.OnboardingUiState
+import dev.mnascimentos.aureole.feature.home.components.widgets.model.WidgetsUiState
+import dev.mnascimentos.aureole.feature.home.components.widgets.model.getWidgetIdsForStack
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -22,44 +24,48 @@ class MainUiStateOverlayTest {
 
     @Test
     fun `when nothing is open, should report no active overlay`() {
-        assertFalse(MainUiState().isOverlayActive)
+        assertFalse(MainUiState().withAreas().isOverlayActive)
     }
 
     @Test
     fun `when any single overlay is open, should report an active overlay`() {
-        val overlays = mapOf<String, (MainUiState) -> MainUiState>(
-            "grid edit mode" to { it.copy(isGridEditMode = true) },
-            "favorite picker" to { it.copy(showFavoritePickerDialog = true) },
-            "widget picker" to { it.copy(showWidgetPicker = true) },
-            "widget popup" to { it.copy(showWidgetPopup = true) },
-            "widget resize" to { it.copy(showWidgetResizeDialog = true) },
-            "widget stack sheet" to { it.copy(activeWidgetStackBottomSheet = WidgetStackBottomSheetState(1, "s")) },
-            "add container" to { it.copy(showAddContainerDialog = true) },
-            "editing grid item" to { it.copy(editingGridItem = LauncherItemState(id = "item")) },
-            "edit container" to { it.copy(isEditContainerDialogVisible = true) },
-            "container app sheet" to {
+        val overlays = mapOf<String, (HomeAreas) -> HomeAreas>(
+            "grid edit mode" to mainChange { it.copy(isGridEditMode = true) },
+            "favorite picker" to mainChange { it.copy(showFavoritePickerDialog = true) },
+            "widget picker" to widgetsChange { it.copy(showWidgetPicker = true) },
+            "widget popup" to widgetsChange { it.copy(showWidgetPopup = true) },
+            "widget resize" to widgetsChange { it.copy(showWidgetResizeDialog = true) },
+            "widget stack sheet" to widgetsChange {
+                it.copy(activeWidgetStackBottomSheet = WidgetStackBottomSheetState(1, "s"))
+            },
+            "add container" to mainChange { it.copy(showAddContainerDialog = true) },
+            "editing grid item" to mainChange { it.copy(editingGridItem = LauncherItemState(id = "item")) },
+            "edit container" to mainChange { it.copy(isEditContainerDialogVisible = true) },
+            "container app sheet" to mainChange {
                 it.copy(activeContainerAppBottomSheet = ContainerAppBottomSheetState(app, "p"))
             },
-            "container folder sheet" to {
+            "container folder sheet" to mainChange {
                 it.copy(activeContainerFolderBottomSheet = ContainerFolderBottomSheetState(folder, "p"))
             },
-            "folder app sheet" to { it.copy(activeFolderAppBottomSheet = FolderAppBottomSheetState(app, folder)) },
-            "release notes" to { it.copy(showReleaseNotesBottomSheet = true) },
-            "customize" to { it.copy(showCustomizeBottomSheet = true) },
-            "edit clock" to { it.copy(showEditClockBottomSheet = true) },
-            "quick button settings" to { it.copy(showQuickButtonSettingsBottomSheet = true) },
-            "quick button appearance" to { it.copy(showQuickButtonAppearanceBottomSheet = true) },
-            "shortcut selection" to { it.copy(showShortcutSelectionBottomSheet = true) },
-            "all apps drawer" to { it.copy(isAllAppsDrawerOpen = true) },
-            "search query" to { it.copy(searchQuery = "ma") },
-            "opened folder" to { it.copy(activeFolder = folder) },
-            "create folder" to { it.copy(isCreateFolderDialogVisible = true) },
-            "add app to folder" to { it.copy(isAddAppToFolderDialogVisible = true) },
-            "rename folder" to { it.copy(isRenameFolderDialogVisible = true) },
+            "folder app sheet" to mainChange {
+                it.copy(activeFolderAppBottomSheet = FolderAppBottomSheetState(app, folder))
+            },
+            "release notes" to mainChange { it.copy(showReleaseNotesBottomSheet = true) },
+            "customize" to mainChange { it.copy(showCustomizeBottomSheet = true) },
+            "edit clock" to clockChange { it.copy(showEditClockBottomSheet = true) },
+            "quick button settings" to mainChange { it.copy(showQuickButtonSettingsBottomSheet = true) },
+            "quick button appearance" to mainChange { it.copy(showQuickButtonAppearanceBottomSheet = true) },
+            "shortcut selection" to mainChange { it.copy(showShortcutSelectionBottomSheet = true) },
+            "all apps drawer" to mainChange { it.copy(isAllAppsDrawerOpen = true) },
+            "search query" to mainChange { it.copy(searchQuery = "ma") },
+            "opened folder" to mainChange { it.copy(activeFolder = folder) },
+            "create folder" to mainChange { it.copy(isCreateFolderDialogVisible = true) },
+            "add app to folder" to mainChange { it.copy(isAddAppToFolderDialogVisible = true) },
+            "rename folder" to mainChange { it.copy(isRenameFolderDialogVisible = true) },
         )
 
         overlays.forEach { (name, open) ->
-            assertTrue("$name should count as an overlay", open(MainUiState()).isOverlayActive)
+            assertTrue("$name should count as an overlay", open(MainUiState().withAreas()).isOverlayActive)
         }
     }
 
@@ -67,20 +73,20 @@ class MainUiStateOverlayTest {
     fun `when the Customize is leaving, the home is already the one in front`() {
         val leaving = MainUiState(showCustomizeBottomSheet = true, isCustomizeLeaving = true)
 
-        assertFalse(leaving.isOverlayActive)
-        assertTrue(leaving.copy(isAllAppsDrawerOpen = true).isOverlayActive)
+        assertFalse(leaving.withAreas().isOverlayActive)
+        assertTrue(leaving.copy(isAllAppsDrawerOpen = true).withAreas().isOverlayActive)
     }
 
     @Test
     fun `when a stack has widgets, should return them`() {
-        val state = MainUiState(widgetStacks = mapOf("stack_a" to listOf(3, 4)), topWidgetIds = listOf(9))
+        val state = WidgetsUiState(widgetStacks = mapOf("stack_a" to listOf(3, 4)), topWidgetIds = listOf(9))
 
         assertEquals(listOf(3, 4), state.getWidgetIdsForStack("stack_a"))
     }
 
     @Test
     fun `when the top stack is not in the map, should fall back to the top widget ids`() {
-        val state = MainUiState(topWidgetIds = listOf(9))
+        val state = WidgetsUiState(topWidgetIds = listOf(9))
 
         assertEquals(listOf(9), state.getWidgetIdsForStack("top_widgets"))
         assertEquals(emptyList<Int>(), state.getWidgetIdsForStack("unknown"))
@@ -90,14 +96,14 @@ class MainUiStateOverlayTest {
     fun `when the onboarding blocks the home, should report an active overlay but no home overlay`() {
         val state = MainUiState(onboarding = OnboardingUiState(stage = OnboardingStage.WELCOME))
 
-        assertTrue(state.isOverlayActive)
-        assertFalse(state.isHomeOverlayActive)
+        assertTrue(state.withAreas().isOverlayActive)
+        assertFalse(state.withAreas().isHomeOverlayActive)
     }
 
     @Test
     fun `when the onboarding does not block the home, should not report an active overlay`() {
         val state = MainUiState(onboarding = OnboardingUiState(stage = OnboardingStage.GESTURES))
 
-        assertFalse(state.isOverlayActive)
+        assertFalse(state.withAreas().isOverlayActive)
     }
 }

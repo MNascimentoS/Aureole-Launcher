@@ -22,8 +22,8 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextClearance
 import androidx.compose.ui.test.performTextInput
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleLauncherTheme
+import dev.mnascimentos.aureole.feature.home.components.clock.model.ClockUiState
 import dev.mnascimentos.aureole.feature.home.model.HomeScreenActions
-import dev.mnascimentos.aureole.feature.home.model.MainUiState
 import dev.mnascimentos.aureole.feature.home.model.createDefaultHomeScreenActions
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -40,12 +40,15 @@ class EditClockLayoutSectionsTest {
     @get:Rule
     val composeTestRule = createComposeRule()
 
-    private fun setStyleSection(uiState: MainUiState, actions: HomeScreenActions = createDefaultHomeScreenActions()) {
+    private fun setStyleSection(
+        clockState: ClockUiState,
+        actions: HomeScreenActions = createDefaultHomeScreenActions()
+    ) {
         composeTestRule.setContent {
             AureoleLauncherTheme {
                 Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
                     EditClockStyleSection(
-                        uiState = uiState,
+                        clockState = clockState,
                         actions = actions,
                         tempCustomGreeting = "",
                         onGreetingChange = {}
@@ -57,7 +60,7 @@ class EditClockLayoutSectionsTest {
 
     @Test
     fun `when the layout has no message, the notice shows above the field, which is disabled`() {
-        setStyleSection(MainUiState(clockStyle = "TIME_ON_TOP"))
+        setStyleSection(ClockUiState(clockStyle = "TIME_ON_TOP"))
 
         composeTestRule.onNodeWithText("LAYOUT").assertIsDisplayed()
         assertEquals(1, countOf(hasText("MESSAGE")))
@@ -74,14 +77,14 @@ class EditClockLayoutSectionsTest {
 
     @Test
     fun `with a message in the layout, there is no notice`() {
-        setStyleSection(MainUiState(clockStyle = "MSG_ON_TOP"))
+        setStyleSection(ClockUiState(clockStyle = "MSG_ON_TOP"))
 
         assertEquals(0, countOf(hasText("This layout doesn't show the message.")))
     }
 
     @Test
     fun `with the greeting, the field is there and empty, with no switch`() {
-        setStyleSection(MainUiState(clockStyle = "MSG_ON_TOP"))
+        setStyleSection(ClockUiState(clockStyle = "MSG_ON_TOP"))
 
         composeTestRule.onNode(hasSetTextAction()).performScrollTo().assertIsDisplayed().assertIsEnabled()
         assertEquals(1, countOf(hasText("Greeting text")))
@@ -97,7 +100,7 @@ class EditClockLayoutSectionsTest {
             AureoleLauncherTheme {
                 Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
                     EditClockStyleSection(
-                        uiState = MainUiState(clockStyle = "MSG_ON_BOTTOM", clockMessage = message),
+                        clockState = ClockUiState(clockStyle = "MSG_ON_BOTTOM", clockMessage = message),
                         actions = actions,
                         tempCustomGreeting = saved,
                         onGreetingChange = { saved = it }
@@ -124,7 +127,7 @@ class EditClockLayoutSectionsTest {
             AureoleLauncherTheme {
                 Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
                     EditClockStyleSection(
-                        uiState = MainUiState(clockStyle = "MSG_ON_BOTTOM", clockMessage = "GREETING"),
+                        clockState = ClockUiState(clockStyle = "MSG_ON_BOTTOM", clockMessage = "GREETING"),
                         actions = createDefaultHomeScreenActions(),
                         tempCustomGreeting = "Old text",
                         onGreetingChange = {}
@@ -139,7 +142,7 @@ class EditClockLayoutSectionsTest {
 
     @Test
     fun `with the custom text, the field holds it`() {
-        setStyleSection(MainUiState(clockStyle = "MSG_ON_BOTTOM", clockMessage = "CUSTOM"))
+        setStyleSection(ClockUiState(clockStyle = "MSG_ON_BOTTOM", clockMessage = "CUSTOM"))
 
         composeTestRule.onNode(hasSetTextAction()).performScrollTo().assertIsDisplayed()
     }
@@ -150,7 +153,7 @@ class EditClockLayoutSectionsTest {
         val actions = createDefaultHomeScreenActions().copy(onUpdateClockDateFormat = { pickedDate = it })
         composeTestRule.setContent {
             AureoleLauncherTheme {
-                EditClockFormatSection(uiState = MainUiState(clockStyle = "TIME_ONLY"), actions = actions)
+                EditClockFormatSection(clockState = ClockUiState(clockStyle = "TIME_ONLY"), actions = actions)
             }
         }
 
@@ -165,7 +168,7 @@ class EditClockLayoutSectionsTest {
         composeTestRule.setContent {
             AureoleLauncherTheme {
                 EditClockFormatSection(
-                    uiState = MainUiState(clockStyle = "TIME_ON_TOP"),
+                    clockState = ClockUiState(clockStyle = "TIME_ON_TOP"),
                     actions = createDefaultHomeScreenActions()
                 )
             }

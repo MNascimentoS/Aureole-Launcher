@@ -13,6 +13,7 @@ import dev.mnascimentos.aureole.feature.home.components.onboarding.model.Onboard
 import dev.mnascimentos.aureole.feature.home.components.onboarding.model.OnboardingUiState
 import dev.mnascimentos.aureole.feature.home.components.onboarding.model.currentGestureStep
 import dev.mnascimentos.aureole.feature.home.grid.GridEngineUtils
+import dev.mnascimentos.aureole.feature.home.model.HomeAreas
 import dev.mnascimentos.aureole.feature.home.model.MainUiState
 import dev.mnascimentos.aureole.feature.home.model.isHomeOverlayActive
 
@@ -75,7 +76,10 @@ val OnboardingUiState.isIdle: Boolean
 val OnboardingUiState.successCount: Int
     get() = completedSteps.size + completedTasks.size
 
-fun MainUiState.toOnboardingHostParams(hazeState: HazeState?, isTouchExplorationEnabled: Boolean) =
+fun HomeAreas.toOnboardingHostParams(hazeState: HazeState?, isTouchExplorationEnabled: Boolean) =
+    main.hostParams(this, hazeState, isTouchExplorationEnabled)
+
+private fun MainUiState.hostParams(areas: HomeAreas, hazeState: HazeState?, isTouchExplorationEnabled: Boolean) =
     OnboardingHostParams(
         onboarding = onboarding,
         glass = OnboardingGlass(hazeState = hazeState, isHazeEnabled = isHazeEnabled, hazeOpacity = hazeOpacity),
@@ -90,12 +94,12 @@ fun MainUiState.toOnboardingHostParams(hazeState: HazeState?, isTouchExploration
         selection = AppearanceSelection(
             paletteName = selectedThemeName,
             fontName = selectedFontName,
-            clockTimeFormat = clockTimeFormat,
-            clockDateFormat = clockDateFormat,
+            clockTimeFormat = areas.clock.clockTimeFormat,
+            clockDateFormat = areas.clock.clockDateFormat,
             isThemedIcons = isThemedAppIconsEnabled
         ),
-        isHomeOverlayActive = isHomeOverlayActive,
-        showEditHint = isGridEditMode && onboarding.pendingTask?.isJudgedOnSave == true && !isTaskEditorOpen,
+        isHomeOverlayActive = areas.isHomeOverlayActive,
+        showEditHint = isGridEditMode && onboarding.pendingTask?.isJudgedOnSave == true && !areas.isTaskEditorOpen,
         editHintGrid = editHintItems().toEditHintGrid(
             maxRows = if (isLandscape) GridEngineUtils.LANDSCAPE_MAX_ROWS else GridEngineUtils.PORTRAIT_MAX_ROWS,
             maxCols = if (isLandscape) GridEngineUtils.LANDSCAPE_MAX_COLS else GridEngineUtils.PORTRAIT_MAX_COLS

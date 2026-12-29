@@ -39,6 +39,8 @@ import androidx.compose.ui.unit.Dp
 import dev.chrisbanes.haze.hazeSource
 import dev.chrisbanes.haze.rememberHazeState
 import dev.mnascimentos.aureole.composable.LocalHomeUiState
+import dev.mnascimentos.aureole.composable.homeWidgetsState
+import dev.mnascimentos.aureole.composable.rememberFromHomeAreas
 import dev.mnascimentos.aureole.composable.undo.AureoleUndoSnackbar
 import dev.mnascimentos.aureole.core.data.model.ContainerModel
 import dev.mnascimentos.aureole.core.data.model.LauncherItemType
@@ -52,7 +54,6 @@ import dev.mnascimentos.aureole.core.designsystem.utils.HOME_CONTENT_HAZE_LAYER
 import dev.mnascimentos.aureole.core.designsystem.utils.LocalHazeState
 import dev.mnascimentos.aureole.core.designsystem.utils.LocalSharedTransitionScope
 import dev.mnascimentos.aureole.core.designsystem.utils.previewBlurSource
-import dev.mnascimentos.aureole.feature.home.components.clock.EditClockBottomSheet
 import dev.mnascimentos.aureole.feature.home.components.common.HomeHoldRingLayer
 import dev.mnascimentos.aureole.feature.home.components.common.HomeScreenFolderOverlays
 import dev.mnascimentos.aureole.feature.home.components.common.WallpaperBackground
@@ -74,6 +75,7 @@ import dev.mnascimentos.aureole.feature.home.components.scrubber.model.isHomeDra
 import dev.mnascimentos.aureole.feature.home.components.widgets.EditWidgetGroupScreen
 import dev.mnascimentos.aureole.feature.home.components.widgets.model.EditWidgetGroupActions
 import dev.mnascimentos.aureole.feature.home.components.widgets.model.EditWidgetGroupParams
+import dev.mnascimentos.aureole.feature.home.components.widgets.model.getWidgetIdsForStack
 import dev.mnascimentos.aureole.feature.home.components.widgets.model.isWidgetDotsEnabled
 import dev.mnascimentos.aureole.feature.home.extensions.rememberHomeScreenExclusion
 import dev.mnascimentos.aureole.feature.home.grid.AddContainerDialog
@@ -86,7 +88,6 @@ import dev.mnascimentos.aureole.feature.home.model.HomeScreenActions
 import dev.mnascimentos.aureole.feature.home.model.HomeScreenBodyConfig
 import dev.mnascimentos.aureole.feature.home.model.LocalHomeActions
 import dev.mnascimentos.aureole.feature.home.model.MainUiState
-import dev.mnascimentos.aureole.feature.home.model.getWidgetIdsForStack
 import dev.mnascimentos.aureole.feature.home.model.isHoldDemo
 import dev.mnascimentos.aureole.feature.home.model.isHoldTutorial
 import dev.mnascimentos.aureole.feature.home.model.isOverlayActive
@@ -114,7 +115,8 @@ fun HomeScreen(
     val coroutineScope = rememberCoroutineScope()
     val density = LocalDensity.current
 
-    val currentHeightPx = rememberWidgetRowHeightPx(uiState.widgetRowHeight, density)
+    val widgetRowHeight = rememberFromHomeAreas(uiState) { it.widgets.widgetRowHeight }
+    val currentHeightPx = rememberWidgetRowHeightPx(widgetRowHeight, density)
 
     // Read by the alphabet alone: a finger moving along the edge must not compose the home or the apps list again.
     val externalTouchY = remember { mutableFloatStateOf(-1f) }
@@ -134,6 +136,7 @@ fun HomeScreen(
 
     val hazeState = LocalHazeState.current ?: rememberHazeState()
     val isGestureOn = isEdgeScrubbing || actions.gridGestureTracker.isHoldDragging
+    val isOverlayActive = rememberFromHomeAreas(uiState) { it.isOverlayActive }
 
     @OptIn(ExperimentalSharedTransitionApi::class)
     SharedTransitionLayout {
@@ -148,7 +151,7 @@ fun HomeScreen(
                     .rememberHomeScreenExclusion(uiState)
                     // The edge scrub opens the drawer under the finger, and a component dragged out of a hold takes
                     // the home into edit mode under it: keep the gesture alive until the finger lifts.
-                    .then(if (isHomeDragAttached(uiState.isOverlayActive, isGestureOn)) dragModifier else Modifier)
+                    .then(if (isHomeDragAttached(isOverlayActive, isGestureOn)) dragModifier else Modifier)
             ) {
                 HomeScreenBody(
                     HomeScreenBodyConfig(
@@ -332,14 +335,7 @@ private fun HomeOverlaysDialogsAndErrors(config: HomeOverlaysConfig) {
         )
     }
 
-    if (config.uiState.showEditClockBottomSheet) {
-        EditClockBottomSheet(
-            uiState = config.uiState,
-            actions = config.actions,
-            hazeState = config.hazeState,
-            onDismissRequest = config.actions.onCloseEditClockBottomSheet
-        )
-    }
+    HomeEditClockOverlay(config = config)
 
     HomeEditGridItemOverlay(config = config)
     HomeEditContainerOverlay(config = config)
@@ -375,13 +371,14 @@ private fun HomeOverlaysDialogsAndErrors(config: HomeOverlaysConfig) {
 @Composable
 private fun HomeEditGridItemOverlay(config: HomeOverlaysConfig) {
     config.uiState.editingGridItem?.let { editingItem ->
+        val widgetsState = homeWidgetsState()
         if (editingItem.type == LauncherItemType.WIDGET_LIST) {
             EditWidgetGroupScreen(
                 params = EditWidgetGroupParams(
                     item = editingItem,
-                    widgets = config.uiState.getWidgetIdsForStack(editingItem.id),
+                    widgets = widgetsState.getWidgetIdsForStack(editingItem.id),
                     appWidgetHost = config.appWidgetHost,
-                    isIndicatorEnabled = config.uiState.isWidgetDotsEnabled(editingItem.id),
+                    isIndicatorEnabled = widgetsState.isWidgetDotsEnabled(editingItem.id, config.uiState.isLandscape),
                     hazeState = if (config.uiState.isHazeEnabled) config.hazeState else null
                 ),
                 actions = EditWidgetGroupActions(

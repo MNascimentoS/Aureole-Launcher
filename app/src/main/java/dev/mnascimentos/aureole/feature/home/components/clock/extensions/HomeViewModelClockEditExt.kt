@@ -5,6 +5,7 @@ import dev.mnascimentos.aureole.core.data.model.ClockConfig
 import dev.mnascimentos.aureole.core.data.repository.clockCardFill
 import dev.mnascimentos.aureole.core.data.repository.clockTextSize
 import dev.mnascimentos.aureole.feature.home.HomeViewModel
+import dev.mnascimentos.aureole.feature.home.extensions.updateClockState
 import kotlinx.coroutines.launch
 
 /**
@@ -13,7 +14,7 @@ import kotlinx.coroutines.launch
  * header of the app lists) it changes the clock look of the settings, as before there were many clocks.
  */
 internal fun HomeViewModel.editClock(change: (ClockConfig) -> ClockConfig) {
-    val state = uiState.value
+    val state = clockState.value
     val clockId = state.editingClockId
     saveClockConfig(clockId, change(state.clockConfigOf(clockId)))
 }
@@ -28,7 +29,7 @@ internal fun HomeViewModel.saveClockConfig(clockId: String?, config: ClockConfig
         return
     }
     // The state changes at once; the repository keeps the saves in call order.
-    updateUiState { it.copy(clockConfigs = it.clockConfigs + (clockId to config)) }
+    updateClockState { it.copy(clockConfigs = it.clockConfigs + (clockId to config)) }
     viewModelScope.launch { clockConfigRepository.save(clockId, config) }
 }
 
@@ -50,12 +51,12 @@ private fun HomeViewModel.saveDefaultClockConfig(config: ClockConfig) {
         clockBackgroundColorRef = config.backgroundColorRef
         clockCardFill = config.cardFill
     }
-    updateUiState { it.withClockFields(config) }
+    updateClockState { it.withClockFields(config) }
 }
 
 /** Keeps the `clockConfigs` of the state in step with the saved clock configs. */
 internal fun HomeViewModel.observeClockConfigs() {
     viewModelScope.launch {
-        clockConfigRepository.configs.collect { configs -> updateUiState { it.copy(clockConfigs = configs) } }
+        clockConfigRepository.configs.collect { configs -> updateClockState { it.copy(clockConfigs = configs) } }
     }
 }

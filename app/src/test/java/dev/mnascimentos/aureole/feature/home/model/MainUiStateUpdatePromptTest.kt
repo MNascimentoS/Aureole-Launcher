@@ -19,43 +19,45 @@ class MainUiStateUpdatePromptTest {
 
     @Test
     fun `when the home has nothing in front, should allow the update prompt`() {
-        assertTrue(MainUiState().canShowUpdatePrompt)
+        assertTrue(MainUiState().withAreas().canShowUpdatePrompt)
     }
 
     @Test
     fun `when the drawer or any sheet, dialog or folder is in front, should hold the update prompt`() {
-        val inFront = mapOf<String, (MainUiState) -> MainUiState>(
-            "all apps drawer" to { it.copy(isAllAppsDrawerOpen = true) },
-            "grid edit mode" to { it.copy(isGridEditMode = true) },
-            "widget picker" to { it.copy(showWidgetPicker = true) },
-            "customize sheet" to { it.copy(showCustomizeBottomSheet = true) },
-            "release notes sheet" to { it.copy(showReleaseNotesBottomSheet = true) },
-            "edit clock sheet" to { it.copy(showEditClockBottomSheet = true) },
-            "search query" to { it.copy(searchQuery = "ma") },
-            "opened folder" to { it.copy(activeFolder = AppFolder(id = "f", name = "Trabalho")) },
-            "favorite picker" to { it.copy(showFavoritePickerDialog = true) },
-            "settings dialog" to { it.copy(showSettingsDialog = true) },
-            "container app sheet" to {
+        val inFront = mapOf<String, (HomeAreas) -> HomeAreas>(
+            "all apps drawer" to mainChange { it.copy(isAllAppsDrawerOpen = true) },
+            "grid edit mode" to mainChange { it.copy(isGridEditMode = true) },
+            "widget picker" to widgetsChange { it.copy(showWidgetPicker = true) },
+            "customize sheet" to mainChange { it.copy(showCustomizeBottomSheet = true) },
+            "release notes sheet" to mainChange { it.copy(showReleaseNotesBottomSheet = true) },
+            "edit clock sheet" to clockChange { it.copy(showEditClockBottomSheet = true) },
+            "search query" to mainChange { it.copy(searchQuery = "ma") },
+            "opened folder" to mainChange { it.copy(activeFolder = AppFolder(id = "f", name = "Trabalho")) },
+            "favorite picker" to mainChange { it.copy(showFavoritePickerDialog = true) },
+            "settings dialog" to mainChange { it.copy(showSettingsDialog = true) },
+            "container app sheet" to mainChange {
                 it.copy(activeContainerAppBottomSheet = ContainerAppBottomSheetState(app, "p"))
             },
         )
         inFront.forEach { (name, open) ->
-            assertFalse("$name in front", open(MainUiState()).canShowUpdatePrompt)
+            assertFalse("$name in front", open(MainUiState().withAreas()).canShowUpdatePrompt)
         }
     }
 
     @Test
     fun `when the onboarding blocks the home, should hold the update prompt`() {
         val onboarding = OnboardingUiState(stage = OnboardingStage.WELCOME)
-        assertFalse(MainUiState(onboarding = onboarding).canShowUpdatePrompt)
+        assertFalse(MainUiState(onboarding = onboarding).withAreas().canShowUpdatePrompt)
     }
 
     @Test
     fun `when the prompt is held, should keep the pending flag so it shows back on the home`() {
         val pending = MainUiState(showUpdateAvailableDialog = true, isAllAppsDrawerOpen = true)
-        assertFalse(pending.canShowUpdatePrompt)
+        assertFalse(pending.withAreas().canShowUpdatePrompt)
         assertTrue(
-            pending.copy(isAllAppsDrawerOpen = false).let { it.showUpdateAvailableDialog && it.canShowUpdatePrompt }
+            pending.copy(isAllAppsDrawerOpen = false).let {
+                it.showUpdateAvailableDialog && it.withAreas().canShowUpdatePrompt
+            }
         )
     }
 }

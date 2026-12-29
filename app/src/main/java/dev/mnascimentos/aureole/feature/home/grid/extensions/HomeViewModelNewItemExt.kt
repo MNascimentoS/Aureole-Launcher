@@ -37,7 +37,9 @@ fun HomeViewModel.addGridItemAndEdit(spec: GridItemSpec) {
 
 private fun HomeViewModel.openNewScrollGroupEditor(id: String) {
     val group = uiState.value.gridItems.find { it.id == id } ?: return
-    updateUiState { it.copy(editingGridItem = group, newScrollGroupId = id) }
+    updateAreas {
+        it.copy(main = it.main.copy(editingGridItem = group), widgets = it.widgets.copy(newScrollGroupId = id))
+    }
 }
 
 /**
@@ -45,9 +47,11 @@ private fun HomeViewModel.openNewScrollGroupEditor(id: String) {
  * added" notice; one that got an item stays as it is.
  */
 fun HomeViewModel.closeEditGridItem() {
-    val state = uiState.value
-    val group = state.gridItems.find { it.id == state.newScrollGroupId }
-    updateUiState { it.copy(editingGridItem = null, newScrollGroupId = null) }
+    val newScrollGroupId = widgetsState.value.newScrollGroupId
+    val group = uiState.value.gridItems.find { it.id == newScrollGroupId }
+    updateAreas {
+        it.copy(main = it.main.copy(editingGridItem = null), widgets = it.widgets.copy(newScrollGroupId = null))
+    }
     if (group == null || !shouldDropNewEmptyGroup(group.safeType, group.safeChildren.size, isNew = true)) return
     deleteGridItem(group.id)
     showGroupNotAdded(R.string.home_customize_item_scrollview) {

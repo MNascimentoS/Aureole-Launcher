@@ -10,7 +10,9 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.State
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
@@ -18,13 +20,16 @@ import com.google.android.play.core.appupdate.AppUpdateInfo
 import com.google.android.play.core.appupdate.AppUpdateManager
 import dev.mnascimentos.aureole.HomeActionsFactory
 import dev.mnascimentos.aureole.composable.LocalHomeUiState
+import dev.mnascimentos.aureole.composable.ProvideHomeAreaStates
 import dev.mnascimentos.aureole.core.designsystem.model.LocalLeftHanded
 import dev.mnascimentos.aureole.feature.home.components.containers.folder.extensions.onWidgetIdsReleased
 import dev.mnascimentos.aureole.feature.home.components.onboarding.extensions.refreshDefaultLauncherStatus
 import dev.mnascimentos.aureole.feature.home.components.widgets.WidgetHostManager
 import dev.mnascimentos.aureole.feature.home.components.widgets.extensions.cancelAddingWidgetGroup
 import dev.mnascimentos.aureole.feature.home.components.widgets.extensions.setPendingWidgetId
+import dev.mnascimentos.aureole.feature.home.components.widgets.model.WidgetsUiState
 import dev.mnascimentos.aureole.feature.home.extensions.handleBackNavigation
+import dev.mnascimentos.aureole.feature.home.model.HomeAreas
 import dev.mnascimentos.aureole.feature.home.model.HomeScreenActions
 import dev.mnascimentos.aureole.feature.home.model.LocalHomeActions
 import dev.mnascimentos.aureole.feature.home.model.isOverlayActive
@@ -39,10 +44,17 @@ fun MainRoute(
     cachedAppUpdateInfo: AppUpdateInfo?
 ) {
     val context = LocalContext.current
-    val uiState by viewModel.uiState.collectAsState()
+    val mainState = viewModel.uiState.collectAsState()
+    val uiState by mainState
+    // Read here as states, not values: a change of the clock or the widgets does not redraw the whole home.
+    val clockState = viewModel.clockState.collectAsState()
+    val widgetsState = viewModel.widgetsState.collectAsState()
+    val isOverlayActive by remember(mainState, clockState, widgetsState) {
+        derivedStateOf { HomeAreas(mainState.value, clockState.value, widgetsState.value).isOverlayActive }
+    }
 
-    BackHandler(enabled = uiState.isOverlayActive) {
-        handleBackNavigation(uiState, viewModel)
+    BackHandler(enabled = isOverlayActive) {
+        handleBackNavigation(viewModel.areas, viewModel)
     }
 
     val widgetHostManager = rememberWidgetHostManager(
@@ -51,13 +63,7 @@ fun MainRoute(
         appWidgetManager = appWidgetManager
     )
 
-    // Folders let go of widgets in the view model; the host, which lives here, deletes their ids.
-    LaunchedEffect(uiState.widgetIdsToRelease) {
-        val ids = uiState.widgetIdsToRelease
-        if (ids.isEmpty()) return@LaunchedEffect
-        ids.forEach { appWidgetHost.deleteAppWidgetId(it) }
-        viewModel.onWidgetIdsReleased(ids)
-    }
+    ReleaseWidgetIds(widgetsState = widgetsState, appWidgetHost = appWidgetHost, viewModel = viewModel)
 
     val baseActions = rememberHomeActions(
         context = context,
@@ -77,10 +83,27 @@ fun MainRoute(
         LocalLeftHanded provides uiState.isLeftHandedMode,
         LocalHomeActions provides homeActions
     ) {
-        MainScaffold(
-            appWidgetHost = appWidgetHost,
-            onWidgetSelected = { widgetHostManager.handleWidgetSelected(it) }
-        )
+        ProvideHomeAreaStates(clock = clockState, widgets = widgetsState) {
+            MainScaffold(
+                appWidgetHost = appWidgetHost,
+                onWidgetSelected = { widgetHostManager.handleWidgetSelected(it) }
+            )
+        }
+    }
+}
+
+/** Folders let go of widgets in the view model; the host, which lives here, deletes their ids. */
+@Composable
+private fun ReleaseWidgetIds(
+    widgetsState: State<WidgetsUiState>,
+    appWidgetHost: AppWidgetHost,
+    viewModel: HomeViewModel
+) {
+    val ids = widgetsState.value.widgetIdsToRelease
+    LaunchedEffect(ids) {
+        if (ids.isEmpty()) return@LaunchedEffect
+        ids.forEach { appWidgetHost.deleteAppWidgetId(it) }
+        viewModel.onWidgetIdsReleased(ids)
     }
 }
 

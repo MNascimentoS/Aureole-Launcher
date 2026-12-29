@@ -5,20 +5,21 @@ import android.graphics.Color
 import android.view.Gravity
 import android.widget.TextView
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.dp
 import dev.chrisbanes.haze.HazeState
-import dev.mnascimentos.aureole.composable.LocalHomeUiState
+import dev.mnascimentos.aureole.composable.LocalHomeAreaStates
 import dev.mnascimentos.aureole.composable.widgets.AddWidgetButton
 import dev.mnascimentos.aureole.composable.widgets.WidgetPositionIndicatorBar
-import dev.mnascimentos.aureole.core.designsystem.model.LocalLeftHanded
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleLauncherTheme
 import dev.mnascimentos.aureole.feature.home.components.widgets.model.StackedWidgetConfig
+import dev.mnascimentos.aureole.feature.home.components.widgets.model.WidgetsUiState
+import dev.mnascimentos.aureole.feature.home.model.HomeAreaStates
 import dev.mnascimentos.aureole.feature.home.model.LocalHomeActions
-import dev.mnascimentos.aureole.feature.home.model.MainUiState
 import dev.mnascimentos.aureole.feature.home.model.createDefaultHomeScreenActions
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
@@ -91,15 +92,14 @@ class WidgetsSectionTest {
             currentHeightDp = 160.dp,
             currentHeightPx = 480f
         )
-        val state = MainUiState(
+        val state = WidgetsUiState(
             widgetStacks = mapOf("top_widgets" to listOf(1, 2))
         )
 
         composeTestRule.setContent {
             AureoleLauncherTheme {
                 CompositionLocalProvider(
-                    LocalHomeUiState provides state,
-                    LocalLeftHanded provides state.isLeftHandedMode,
+                    LocalHomeAreaStates provides HomeAreaStates(widgets = mutableStateOf(state)),
                     LocalHomeActions provides createDefaultHomeScreenActions()
                 ) {
                     StackedWidgetSection(
@@ -121,15 +121,14 @@ class WidgetsSectionTest {
             currentHeightDp = 160.dp,
             currentHeightPx = 480f
         )
-        val state = MainUiState(
+        val state = WidgetsUiState(
             widgetStacks = mapOf("stack_1" to emptyList())
         )
 
         composeTestRule.setContent {
             AureoleLauncherTheme {
                 CompositionLocalProvider(
-                    LocalHomeUiState provides state,
-                    LocalLeftHanded provides state.isLeftHandedMode,
+                    LocalHomeAreaStates provides HomeAreaStates(widgets = mutableStateOf(state)),
                     LocalHomeActions provides createDefaultHomeScreenActions().copy(
                         onAddWidgetClick = { clickedStackId = it }
                     )

@@ -11,6 +11,7 @@ import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.
 import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.pickingWidgetFor
 import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.withoutNewFolderWidget
 import dev.mnascimentos.aureole.feature.home.extensions.showUndo
+import dev.mnascimentos.aureole.feature.home.extensions.updateWidgetsState
 import kotlinx.coroutines.launch
 
 fun HomeViewModel.onFolderIntent(intent: FolderViewIntent) {
@@ -45,9 +46,9 @@ internal suspend fun HomeViewModel.handleFolderIntent(intent: FolderViewIntent) 
         }
         is FolderViewIntent.SaveFolder -> saveFolder(intent)
         is FolderViewIntent.DeleteFolder -> removeFolderWithUndo(intent.folderId)
-        is FolderViewIntent.AddWidgetToFolder -> updateUiState { it.pickingWidgetFor(intent.folderId) }
+        is FolderViewIntent.AddWidgetToFolder -> updateWidgetsState { it.pickingWidgetFor(intent.folderId) }
         is FolderViewIntent.RemoveFolderWidget -> if (intent.folderId == NEW_FOLDER_DRAFT_ID) {
-            updateUiState { it.withoutNewFolderWidget(intent.widgetId) }
+            updateWidgetsState { it.withoutNewFolderWidget(intent.widgetId) }
         } else {
             removeWidgetFromFolder(intent.folderId, intent.widgetId)
         }
@@ -67,9 +68,10 @@ private fun HomeViewModel.openFolder(intent: FolderViewIntent.OpenFolder) {
 }
 
 private fun HomeViewModel.closeFolder() {
+    // A new folder's sheet closed empty lets the widgets picked for it go (a created one already took them).
+    updateWidgetsState { it.discardingNewFolderWidgets() }
     updateUiState {
-        // A new folder's sheet closed empty lets the widgets picked for it go (a created one already took them).
-        it.discardingNewFolderWidgets().copy(
+        it.copy(
             openedFolderId = null,
             activeFolder = null,
             isAddAppToFolderDialogVisible = false,

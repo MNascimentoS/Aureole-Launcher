@@ -11,6 +11,7 @@ import dev.mnascimentos.aureole.feature.home.components.onboarding.model.taskPro
 import dev.mnascimentos.aureole.feature.home.components.onboarding.model.toProgress
 import dev.mnascimentos.aureole.feature.home.components.onboarding.model.toUiState
 import dev.mnascimentos.aureole.feature.home.model.MainUiState
+import dev.mnascimentos.aureole.feature.home.model.withAreas
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -161,7 +162,7 @@ class OnboardingSkipTest {
         assertTrue(OnboardingTask.ADJUST_LAYOUT.isJudgedOnSave)
         assertTrue(OnboardingTask.ADD_CLOCK.isJudgedOnSave)
         assertFalse(OnboardingTask.EXPLORE_SETTINGS.isJudgedOnSave)
-        assertTrue(MainUiState().meetsRequirement(OnboardingTask.ADJUST_LAYOUT))
+        assertTrue(MainUiState().withAreas().meetsRequirement(OnboardingTask.ADJUST_LAYOUT))
     }
 
     @Test

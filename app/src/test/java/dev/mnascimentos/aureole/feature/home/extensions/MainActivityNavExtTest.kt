@@ -15,10 +15,13 @@ import dev.mnascimentos.aureole.core.data.repository.SettingsRepository
 import dev.mnascimentos.aureole.core.data.repository.WidgetRepository
 import dev.mnascimentos.aureole.feature.home.HomeViewModel
 import dev.mnascimentos.aureole.feature.home.components.onboarding.model.OnboardingUiState
+import dev.mnascimentos.aureole.feature.home.model.HomeAreas
 import dev.mnascimentos.aureole.feature.home.model.HomeRepositories
 import dev.mnascimentos.aureole.feature.home.model.MainUiState
 import dev.mnascimentos.aureole.feature.home.model.WidgetStackBottomSheetState
 import dev.mnascimentos.aureole.feature.home.model.isOverlayActive
+import dev.mnascimentos.aureole.feature.home.model.mainChange
+import dev.mnascimentos.aureole.feature.home.model.widgetsChange
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.cancelAndJoin
@@ -46,8 +49,8 @@ class MainActivityNavExtTest {
     /** One step of the back stack: what is open, and how to tell it was closed. */
     private data class BackCase(
         val name: String,
-        val open: (MainUiState) -> MainUiState,
-        val isClosed: (MainUiState) -> Boolean
+        val open: (HomeAreas) -> HomeAreas,
+        val isClosed: (HomeAreas) -> Boolean
     )
 
     @Before
@@ -79,48 +82,61 @@ class MainActivityNavExtTest {
     @Test
     fun `when back is pressed, should close only the topmost overlay`() {
         val cases = listOf(
-            BackCase("release notes", { it.copy(showReleaseNotesBottomSheet = true) }) {
-                !it.showReleaseNotesBottomSheet
+            BackCase("release notes", mainChange { it.copy(showReleaseNotesBottomSheet = true) }) {
+                !it.main.showReleaseNotesBottomSheet
             },
-            BackCase("widget picker", { it.copy(showWidgetPicker = true) }) { !it.showWidgetPicker },
-            BackCase("widget popup", { it.copy(showWidgetPopup = true) }) { !it.showWidgetPopup },
-            BackCase("widget resize", { it.copy(showWidgetResizeDialog = true) }) { !it.showWidgetResizeDialog },
-            BackCase("opened folder", { it.copy(activeFolder = AppFolder(id = "f", name = "F")) }) {
-                it.activeFolder == null
+            BackCase("widget picker", widgetsChange { it.copy(showWidgetPicker = true) }) {
+                !it.widgets.showWidgetPicker
             },
-            BackCase("create folder", { it.copy(isCreateFolderDialogVisible = true) }) {
-                !it.isCreateFolderDialogVisible
+            BackCase("widget popup", widgetsChange { it.copy(showWidgetPopup = true) }) {
+                !it.widgets.showWidgetPopup
             },
-            BackCase("add app to folder", { it.copy(isAddAppToFolderDialogVisible = true) }) {
-                !it.isAddAppToFolderDialogVisible
+            BackCase("widget resize", widgetsChange { it.copy(showWidgetResizeDialog = true) }) {
+                !it.widgets.showWidgetResizeDialog
             },
-            BackCase("rename folder", { it.copy(isRenameFolderDialogVisible = true) }) {
-                !it.isRenameFolderDialogVisible
+            BackCase("opened folder", mainChange { it.copy(activeFolder = AppFolder(id = "f", name = "F")) }) {
+                it.main.activeFolder == null
             },
-            BackCase("all apps drawer", { it.copy(isAllAppsDrawerOpen = true) }) { !it.isAllAppsDrawerOpen },
-            BackCase("search", { it.copy(searchQuery = "mail") }) { it.searchQuery.isEmpty() },
-            BackCase("widget stack sheet", {
-                it.copy(activeWidgetStackBottomSheet = WidgetStackBottomSheetState(widgetId = 1, stackId = "s"))
-            }) { it.activeWidgetStackBottomSheet == null },
-            BackCase("favorite picker", { it.copy(showFavoritePickerDialog = true) }) {
-                !it.showFavoritePickerDialog
+            BackCase("create folder", mainChange { it.copy(isCreateFolderDialogVisible = true) }) {
+                !it.main.isCreateFolderDialogVisible
             },
-            BackCase("add container", { it.copy(showAddContainerDialog = true) }) { !it.showAddContainerDialog },
-            BackCase("editing grid item", { it.copy(editingGridItem = LauncherItemState(id = "item")) }) {
-                it.editingGridItem == null
+            BackCase("add app to folder", mainChange { it.copy(isAddAppToFolderDialogVisible = true) }) {
+                !it.main.isAddAppToFolderDialogVisible
             },
-            BackCase("edit container", { it.copy(isEditContainerDialogVisible = true) }) {
-                !it.isEditContainerDialogVisible
+            BackCase("rename folder", mainChange { it.copy(isRenameFolderDialogVisible = true) }) {
+                !it.main.isRenameFolderDialogVisible
             },
-            BackCase("grid edit mode", { it.copy(isGridEditMode = true) }) { !it.isGridEditMode },
+            BackCase("all apps drawer", mainChange { it.copy(isAllAppsDrawerOpen = true) }) {
+                !it.main.isAllAppsDrawerOpen
+            },
+            BackCase("search", mainChange { it.copy(searchQuery = "mail") }) { it.main.searchQuery.isEmpty() },
+            BackCase(
+                "widget stack sheet",
+                widgetsChange {
+                    it.copy(activeWidgetStackBottomSheet = WidgetStackBottomSheetState(widgetId = 1, stackId = "s"))
+                }
+            ) { it.widgets.activeWidgetStackBottomSheet == null },
+            BackCase("favorite picker", mainChange { it.copy(showFavoritePickerDialog = true) }) {
+                !it.main.showFavoritePickerDialog
+            },
+            BackCase("add container", mainChange { it.copy(showAddContainerDialog = true) }) {
+                !it.main.showAddContainerDialog
+            },
+            BackCase("editing grid item", mainChange { it.copy(editingGridItem = LauncherItemState(id = "item")) }) {
+                it.main.editingGridItem == null
+            },
+            BackCase("edit container", mainChange { it.copy(isEditContainerDialogVisible = true) }) {
+                !it.main.isEditContainerDialogVisible
+            },
+            BackCase("grid edit mode", mainChange { it.copy(isGridEditMode = true) }) { !it.main.isGridEditMode },
         )
 
         cases.forEach { case ->
-            viewModel.updateUiState { case.open(MainUiState()) }
+            viewModel.updateAreas { case.open(HomeAreas()) }
 
-            handleBackNavigation(viewModel.uiState.value, viewModel)
+            handleBackNavigation(viewModel.areas, viewModel)
 
-            assertTrue("back should close the ${case.name}", case.isClosed(viewModel.uiState.value))
+            assertTrue("back should close the ${case.name}", case.isClosed(viewModel.areas))
         }
     }
 
@@ -128,7 +144,7 @@ class MainActivityNavExtTest {
     fun `when release notes and the drawer are both open, should close release notes first`() {
         viewModel.updateUiState { it.copy(showReleaseNotesBottomSheet = true, isAllAppsDrawerOpen = true) }
 
-        handleBackNavigation(viewModel.uiState.value, viewModel)
+        handleBackNavigation(viewModel.areas, viewModel)
 
         assertEquals(false, viewModel.uiState.value.showReleaseNotesBottomSheet)
         assertEquals(true, viewModel.uiState.value.isAllAppsDrawerOpen)
@@ -138,16 +154,16 @@ class MainActivityNavExtTest {
     fun `when nothing is open, should not open anything`() {
         viewModel.updateUiState { MainUiState() }
 
-        handleBackNavigation(viewModel.uiState.value, viewModel)
+        handleBackNavigation(viewModel.areas, viewModel)
 
-        assertFalse(viewModel.uiState.value.isOverlayActive)
+        assertFalse(viewModel.areas.isOverlayActive)
     }
 
     @Test
     fun `when the onboarding handles back, should step back without touching the home`() {
         viewModel.updateUiState { MainUiState(onboarding = OnboardingUiState(stage = OnboardingStage.DEFAULT_HOME)) }
 
-        handleBackNavigation(viewModel.uiState.value, viewModel)
+        handleBackNavigation(viewModel.areas, viewModel)
 
         assertEquals(OnboardingStage.WELCOME, viewModel.uiState.value.onboarding.stage)
     }
@@ -161,7 +177,7 @@ class MainActivityNavExtTest {
             )
         }
 
-        handleBackNavigation(viewModel.uiState.value, viewModel)
+        handleBackNavigation(viewModel.areas, viewModel)
 
         assertFalse(viewModel.uiState.value.showFavoritePickerDialog)
         assertTrue(viewModel.uiState.value.onboarding.isChecklistExpanded)
@@ -173,7 +189,7 @@ class MainActivityNavExtTest {
             MainUiState(isAllAppsDrawerOpen = true, onboarding = OnboardingUiState(stage = OnboardingStage.GESTURES))
         }
 
-        handleBackNavigation(viewModel.uiState.value, viewModel)
+        handleBackNavigation(viewModel.areas, viewModel)
 
         assertFalse(viewModel.uiState.value.isAllAppsDrawerOpen)
     }

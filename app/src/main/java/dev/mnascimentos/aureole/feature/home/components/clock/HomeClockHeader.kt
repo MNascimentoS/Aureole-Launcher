@@ -12,6 +12,7 @@ import dev.mnascimentos.aureole.composable.clock.model.ClockHazeConfig
 import dev.mnascimentos.aureole.composable.clock.model.ClockHeaderConfig
 import dev.mnascimentos.aureole.composable.clock.model.ResolvedClockConfig
 import dev.mnascimentos.aureole.composable.clock.model.resolveClockColor
+import dev.mnascimentos.aureole.composable.homeClockState
 import dev.mnascimentos.aureole.core.data.model.ClockCardFill
 import dev.mnascimentos.aureole.core.data.model.ClockTextSize
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleColors
@@ -20,6 +21,7 @@ import dev.mnascimentos.aureole.core.designsystem.theme.AureoleLauncherTheme
 import dev.mnascimentos.aureole.core.designsystem.utils.AureolePreview
 import dev.mnascimentos.aureole.feature.home.components.clock.extensions.isClockBackgroundEnabled
 import dev.mnascimentos.aureole.feature.home.components.clock.extensions.launchClockApp
+import dev.mnascimentos.aureole.feature.home.components.clock.model.ClockUiState
 import dev.mnascimentos.aureole.feature.home.components.common.homeHold
 import dev.mnascimentos.aureole.feature.home.components.common.rememberHomeHold
 import dev.mnascimentos.aureole.feature.home.model.MainUiState
@@ -37,6 +39,7 @@ fun HomeClockHeader(
     isCentered: Boolean = false
 ) {
     val uiState = LocalHomeUiState.current
+    val clockState = homeClockState()
     val context = LocalContext.current
     // On the home the clock holds like every component: marked, its editor when let go, or the Customize.
     val holdModifier = if (onLongClick != null) {
@@ -53,39 +56,39 @@ fun HomeClockHeader(
         Modifier
     }
     ClockHeader(
-        resolvedConfig = resolveClockConfig(config, uiState, AureoleDS.colors),
+        resolvedConfig = resolveClockConfig(config, clockState, AureoleDS.colors),
         modifier = modifier.then(holdModifier),
-        hazeConfig = resolveClockHazeConfig(hazeConfig, uiState, config),
+        hazeConfig = resolveClockHazeConfig(hazeConfig, uiState, clockState, config),
         isCentered = isCentered
     )
 }
 
 internal fun resolveClockConfig(
     config: ClockHeaderConfig,
-    uiState: MainUiState,
+    clockState: ClockUiState,
     colors: AureoleColors? = null
 ): ResolvedClockConfig {
     return ResolvedClockConfig(
-        style = config.style ?: uiState.clockStyle,
-        customGreeting = config.customGreeting ?: uiState.clockCustomGreeting,
-        message = config.message ?: uiState.clockMessage,
-        alignment = config.alignment ?: uiState.clockAlignment,
-        fontFamily = config.fontFamily ?: uiState.clockFontFamily,
-        isFontBold = config.isFontBold ?: uiState.clockFontBold,
-        textSize = ClockTextSize.fromKey(config.textSize ?: uiState.clockTextSize),
-        timeFormat = config.timeFormat ?: uiState.clockTimeFormat,
-        dateFormat = config.dateFormat ?: uiState.clockDateFormat,
+        style = config.style ?: clockState.clockStyle,
+        customGreeting = config.customGreeting ?: clockState.clockCustomGreeting,
+        message = config.message ?: clockState.clockMessage,
+        alignment = config.alignment ?: clockState.clockAlignment,
+        fontFamily = config.fontFamily ?: clockState.clockFontFamily,
+        isFontBold = config.isFontBold ?: clockState.clockFontBold,
+        textSize = ClockTextSize.fromKey(config.textSize ?: clockState.clockTextSize),
+        timeFormat = config.timeFormat ?: clockState.clockTimeFormat,
+        dateFormat = config.dateFormat ?: clockState.clockDateFormat,
         textColor = resolveClockColor(
-            legacyArgb = config.textColor ?: uiState.clockTextColor,
-            refJson = if (config.textColor != null) config.textColorRef else uiState.clockTextColorRef,
+            legacyArgb = config.textColor ?: clockState.clockTextColor,
+            refJson = if (config.textColor != null) config.textColorRef else clockState.clockTextColorRef,
             colors = colors
         ),
         backgroundColor = resolveClockColor(
-            legacyArgb = config.backgroundColor ?: uiState.clockBackgroundColor,
+            legacyArgb = config.backgroundColor ?: clockState.clockBackgroundColor,
             refJson = if (config.backgroundColor != null) {
                 config.backgroundColorRef
             } else {
-                uiState.clockBackgroundColorRef
+                clockState.clockBackgroundColorRef
             },
             colors = colors
         )
@@ -99,15 +102,16 @@ internal fun resolveClockConfig(
 internal fun resolveClockHazeConfig(
     hazeConfig: ClockHazeConfig,
     uiState: MainUiState,
+    clockState: ClockUiState,
     config: ClockHeaderConfig = ClockHeaderConfig()
 ): ClockHazeConfig {
-    val fill = ClockCardFill.fromKey(config.cardFill ?: uiState.clockCardFill)
+    val fill = ClockCardFill.fromKey(config.cardFill ?: clockState.clockCardFill)
     return ClockHazeConfig(
         hazeState = hazeConfig.hazeState,
         isHazeEnabled = uiState.isHazeSupported && fill.isGlass(hazeConfig.isHazeEnabled || uiState.isHazeEnabled),
         hazeOpacity = if (hazeConfig.isHazeEnabled) hazeConfig.hazeOpacity else uiState.hazeOpacity,
         isBackgroundEnabled = hazeConfig.isBackgroundEnabled &&
-            (config.isBackgroundEnabled ?: uiState.isClockBackgroundEnabled),
+            (config.isBackgroundEnabled ?: clockState.isClockBackgroundEnabled),
         blursWallpaperOnly = hazeConfig.blursWallpaperOnly
     )
 }

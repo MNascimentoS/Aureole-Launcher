@@ -7,7 +7,6 @@ import dev.mnascimentos.aureole.feature.home.components.clock.extensions.HEADER_
 import dev.mnascimentos.aureole.feature.home.components.clock.extensions.clockSizeOf
 import dev.mnascimentos.aureole.feature.home.components.clock.extensions.editingClockSize
 import dev.mnascimentos.aureole.feature.home.components.clock.extensions.withClockSize
-import dev.mnascimentos.aureole.feature.home.model.MainUiState
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -40,7 +39,7 @@ class ClockPreviewFitTest {
     fun `the editor reads the size measured for the clock it edits`() {
         val gridSize = DpSize(160.dp, 90.dp)
         val headerSize = DpSize(330.dp, 120.dp)
-        val state = MainUiState()
+        val state = ClockUiState()
             .withClockSize("clock-1", gridSize)
             .withClockSize(null, headerSize)
 
@@ -52,7 +51,7 @@ class ClockPreviewFitTest {
 
     @Test
     fun `a new measure replaces the old one`() {
-        val state = MainUiState()
+        val state = ClockUiState()
             .withClockSize("clock-1", DpSize(160.dp, 90.dp))
             .withClockSize("clock-1", DpSize(160.dp, 60.dp))
 

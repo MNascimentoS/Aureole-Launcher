@@ -20,6 +20,7 @@ import dev.mnascimentos.aureole.core.designsystem.model.AureoleEditOverlayConfig
 import dev.mnascimentos.aureole.core.designsystem.palette.ThemeColorRef
 import dev.mnascimentos.aureole.feature.home.components.clock.model.ClockSheetPage
 import dev.mnascimentos.aureole.feature.home.components.clock.model.ClockTab
+import dev.mnascimentos.aureole.feature.home.components.clock.model.ClockUiState
 import dev.mnascimentos.aureole.feature.home.components.clock.model.EditClockPagerParams
 import dev.mnascimentos.aureole.feature.home.components.clock.model.clockColorTitleRes
 import dev.mnascimentos.aureole.feature.home.components.clock.model.showsClockSaveHint
@@ -67,11 +68,12 @@ internal fun clockColorUpdate(actions: HomeScreenActions, role: ComponentColorRo
  */
 internal fun clockBottomBar(
     tabBar: MutableTransitionState<Boolean>,
-    clockState: MainUiState,
+    uiState: MainUiState,
+    clockState: ClockUiState,
     actions: HomeScreenActions,
     pagerState: PagerState
 ): (@Composable ColumnScope.() -> Unit)? = if (tabBar.isTabBarDrawn) {
-    { SheetTabBarVisibility(tabBar) { EditClockBottomBar(clockState, actions, pagerState) } }
+    { SheetTabBarVisibility(tabBar) { EditClockBottomBar(uiState, clockState, actions, pagerState) } }
 } else {
     null
 }
@@ -95,12 +97,13 @@ internal fun EditClockSheetBody(
         when (shown) {
             is ClockSheetPage.Color -> EditClockColorPage(
                 uiState = params.uiState,
+                clockState = params.clockState,
                 role = shown.role,
                 onFillChange = params.actions.onUpdateClockCardFill,
                 onPick = { onColorPicked(shown.role, it) }
             )
             ClockSheetPage.Font -> EditClockFontPage(
-                uiState = params.uiState,
+                clockState = params.clockState,
                 actions = params.actions,
                 nowMillis = params.nowMillis
             )
@@ -117,11 +120,12 @@ internal fun EditClockSheetBody(
 /** Below the tabs' content: the onboarding notice and the tab bar. */
 @Composable
 internal fun ColumnScope.EditClockBottomBar(
-    clockState: MainUiState,
+    uiState: MainUiState,
+    clockState: ClockUiState,
     actions: HomeScreenActions,
     pagerState: PagerState
 ) {
-    if (showsClockSaveHint(clockState.onboarding.stage, clockState.isClockSaveHintDismissed)) {
+    if (showsClockSaveHint(uiState.onboarding.stage, clockState.isClockSaveHintDismissed)) {
         AureoleSheetSavedHint(onClick = actions.onDismissClockSaveHint)
     }
     EditClockFooter(pagerState = pagerState)

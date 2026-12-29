@@ -25,6 +25,7 @@ import dev.mnascimentos.aureole.core.designsystem.theme.model.FONT_KEY_LAUNCHER
 import dev.mnascimentos.aureole.feature.home.components.clock.EditClockBottomSheet
 import dev.mnascimentos.aureole.feature.home.components.clock.EditClockOverlay
 import dev.mnascimentos.aureole.feature.home.components.clock.model.ClockSheetPage
+import dev.mnascimentos.aureole.feature.home.components.clock.model.ClockUiState
 import dev.mnascimentos.aureole.feature.home.components.clock.model.EditClockOverlayOptions
 import dev.mnascimentos.aureole.feature.home.model.MainUiState
 import dev.mnascimentos.aureole.feature.home.model.createDefaultHomeScreenActions
@@ -85,6 +86,7 @@ class PickerSheetsExpandedHeightTest {
     private fun ClockFontSheet() {
         EditClockOverlay(
             uiState = MainUiState(),
+            clockState = ClockUiState(),
             actions = createDefaultHomeScreenActions(),
             onDismissRequest = {},
             options = EditClockOverlayOptions(initialPage = ClockSheetPage.Font)
@@ -142,6 +144,7 @@ class PickerSheetsExpandedHeightTest {
         ) {
             EditClockBottomSheet(
                 uiState = MainUiState(),
+                clockState = ClockUiState(),
                 actions = createDefaultHomeScreenActions(),
                 onDismissRequest = {}
             )

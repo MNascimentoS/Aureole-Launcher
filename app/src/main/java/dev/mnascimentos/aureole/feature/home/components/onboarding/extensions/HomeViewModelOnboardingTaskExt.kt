@@ -5,7 +5,7 @@ import dev.mnascimentos.aureole.core.data.model.OnboardingTask
 import dev.mnascimentos.aureole.feature.home.HomeViewModel
 import dev.mnascimentos.aureole.feature.home.grid.extensions.persistGridEditMode
 import dev.mnascimentos.aureole.feature.home.grid.extensions.updateActiveGridItemsInState
-import dev.mnascimentos.aureole.feature.home.model.MainUiState
+import dev.mnascimentos.aureole.feature.home.model.HomeAreas
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -48,9 +48,9 @@ fun HomeViewModel.startHoldDemo(itemId: String) {
  * Runs after every state update. A task's screen (or the grid edit mode) closing is the moment to judge the
  * pending task, whether the user saved or not.
  */
-internal fun HomeViewModel.confirmPendingTask(previous: MainUiState) {
-    val state = uiState.value
-    val task = state.onboarding.pendingTask?.takeIf { it.isJudgedOnSave } ?: return
+internal fun HomeViewModel.confirmPendingTask(previous: HomeAreas) {
+    val state = areas
+    val task = state.main.onboarding.pendingTask?.takeIf { it.isJudgedOnSave } ?: return
     if (!previous.isTaskInProgress || state.isTaskInProgress) return
     onOnboardingTaskScreenClosed(task)
 }
@@ -61,7 +61,7 @@ internal fun HomeViewModel.confirmPendingTask(previous: MainUiState) {
  * goes straight back to the list; the other tasks show the home alone for a moment first.
  */
 fun HomeViewModel.onOnboardingTaskScreenClosed(task: OnboardingTask) {
-    val meets = uiState.value.meetsRequirement(task)
+    val meets = areas.meetsRequirement(task)
     val hasPeek = task != OnboardingTask.ADJUST_LAYOUT
     if (meets) completeTask(task, hasPeek) else failPendingTask(task, hasPeek)
     if (hasPeek) scheduleEndOfHomePeek()

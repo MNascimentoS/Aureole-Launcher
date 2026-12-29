@@ -11,24 +11,28 @@ import dev.mnascimentos.aureole.feature.home.components.overlays.extensions.clos
 import dev.mnascimentos.aureole.feature.home.components.overlays.extensions.dismissReleaseNotes
 import dev.mnascimentos.aureole.feature.home.components.widgets.extensions.closeWidgetPopup
 import dev.mnascimentos.aureole.feature.home.components.widgets.extensions.setShowWidgetPicker
+import dev.mnascimentos.aureole.feature.home.components.widgets.model.WidgetsUiState
 import dev.mnascimentos.aureole.feature.home.grid.extensions.closeEditGridItem
 import dev.mnascimentos.aureole.feature.home.grid.extensions.saveGridEditMode
 import dev.mnascimentos.aureole.feature.home.grid.extensions.setShowAddContainerDialog
+import dev.mnascimentos.aureole.feature.home.model.HomeAreas
 import dev.mnascimentos.aureole.feature.home.model.MainUiState
 import dev.mnascimentos.aureole.feature.home.model.isHomeOverlayActive
 
-fun handleBackNavigation(uiState: MainUiState, viewModel: HomeViewModel) {
+fun handleBackNavigation(areas: HomeAreas, viewModel: HomeViewModel) {
     // Editors opened from the checklist sit above it, so they close first.
-    if (!uiState.isHomeOverlayActive && viewModel.onOnboardingBack()) return
-    handleHomeBackNavigation(uiState, viewModel)
+    if (!areas.isHomeOverlayActive && viewModel.onOnboardingBack()) return
+    handleHomeBackNavigation(areas, viewModel)
 }
 
-private fun handleHomeBackNavigation(uiState: MainUiState, viewModel: HomeViewModel) {
+private fun handleHomeBackNavigation(areas: HomeAreas, viewModel: HomeViewModel) {
+    val uiState = areas.main
+    val widgets = areas.widgets
     if (uiState.showReleaseNotesBottomSheet) {
         viewModel.dismissReleaseNotes()
-    } else if (uiState.showWidgetPicker) {
+    } else if (widgets.showWidgetPicker) {
         viewModel.setShowWidgetPicker(show = false)
-    } else if (handleWidgetBackNavigation(uiState, viewModel)) {
+    } else if (handleWidgetBackNavigation(widgets, viewModel)) {
         return
     } else if (handleFolderBackNavigation(uiState, viewModel)) {
         return
@@ -36,7 +40,7 @@ private fun handleHomeBackNavigation(uiState: MainUiState, viewModel: HomeViewMo
         viewModel.setAllAppsDrawerOpen(open = false)
     } else if (uiState.searchQuery.isNotEmpty()) {
         viewModel.onSearchQueryChanged("")
-    } else if (uiState.activeWidgetStackBottomSheet != null) {
+    } else if (widgets.activeWidgetStackBottomSheet != null) {
         viewModel.closeWidgetStackBottomSheet()
     } else if (uiState.showFavoritePickerDialog) {
         viewModel.setShowFavoritePicker(show = false)
@@ -63,8 +67,8 @@ private fun handleFolderBackNavigation(uiState: MainUiState, viewModel: HomeView
     return false
 }
 
-private fun handleWidgetBackNavigation(uiState: MainUiState, viewModel: HomeViewModel): Boolean {
-    if (uiState.showWidgetPopup || uiState.showWidgetResizeDialog) {
+private fun handleWidgetBackNavigation(widgets: WidgetsUiState, viewModel: HomeViewModel): Boolean {
+    if (widgets.showWidgetPopup || widgets.showWidgetResizeDialog) {
         viewModel.closeWidgetPopup()
         return true
     }

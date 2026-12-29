@@ -3,8 +3,11 @@ package dev.mnascimentos.aureole.feature.home.components.onboarding.extensions
 import dev.mnascimentos.aureole.core.data.model.LauncherItemState
 import dev.mnascimentos.aureole.core.data.model.LauncherItemType
 import dev.mnascimentos.aureole.core.data.model.OnboardingTask
+import dev.mnascimentos.aureole.feature.home.components.clock.model.ClockUiState
 import dev.mnascimentos.aureole.feature.home.components.onboarding.model.OnboardingUiState
+import dev.mnascimentos.aureole.feature.home.components.widgets.model.WidgetsUiState
 import dev.mnascimentos.aureole.feature.home.grid.GridDefaults
+import dev.mnascimentos.aureole.feature.home.model.HomeAreas
 import dev.mnascimentos.aureole.feature.home.model.MainUiState
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -30,34 +33,34 @@ class OnboardingTaskEvidenceTest {
     @Test
     fun `when an editor or the edit mode is open, should count the task as in progress`() {
         val states = listOf(
-            MainUiState(isGridEditMode = true),
-            MainUiState(showEditClockBottomSheet = true),
-            MainUiState(showFavoritePickerDialog = true),
-            MainUiState(isEditContainerDialogVisible = true),
-            MainUiState(showWidgetPicker = true),
-            MainUiState(pendingWidgetId = 3)
+            HomeAreas(MainUiState(isGridEditMode = true)),
+            HomeAreas(clock = ClockUiState(showEditClockBottomSheet = true)),
+            HomeAreas(MainUiState(showFavoritePickerDialog = true)),
+            HomeAreas(MainUiState(isEditContainerDialogVisible = true)),
+            HomeAreas(widgets = WidgetsUiState(showWidgetPicker = true)),
+            HomeAreas(widgets = WidgetsUiState(pendingWidgetId = 3))
         )
 
         states.forEach { assertTrue(it.isTaskInProgress) }
-        assertFalse(MainUiState().isTaskInProgress)
-        assertFalse(MainUiState(isGridEditMode = true).isTaskEditorOpen)
+        assertFalse(MainUiState().areas().isTaskInProgress)
+        assertFalse(MainUiState(isGridEditMode = true).areas().isTaskEditorOpen)
     }
 
     @Test
     fun `when the widget task has the group editor open, should count the task as in progress`() {
         val widgetTask = OnboardingUiState(pendingTask = OnboardingTask.ADD_WIDGET)
 
-        assertTrue(MainUiState(onboarding = widgetTask, editingGridItem = widgetList).isTaskInProgress)
-        assertFalse(MainUiState(onboarding = widgetTask).isTaskInProgress)
-        assertFalse(MainUiState(editingGridItem = widgetList).isTaskInProgress)
+        assertTrue(MainUiState(onboarding = widgetTask, editingGridItem = widgetList).areas().isTaskInProgress)
+        assertFalse(MainUiState(onboarding = widgetTask).areas().isTaskInProgress)
+        assertFalse(MainUiState(editingGridItem = widgetList).areas().isTaskInProgress)
     }
 
     @Test
     fun `when a clock is on the grid, should meet the clock task`() {
         val clock = LauncherItemState(id = "clock", type = LauncherItemType.CLOCK)
 
-        assertTrue(MainUiState(gridItems = listOf(clock)).meetsRequirement(OnboardingTask.ADD_CLOCK))
-        assertFalse(MainUiState().meetsRequirement(OnboardingTask.ADD_CLOCK))
+        assertTrue(MainUiState(gridItems = listOf(clock)).areas().meetsRequirement(OnboardingTask.ADD_CLOCK))
+        assertFalse(MainUiState().areas().meetsRequirement(OnboardingTask.ADD_CLOCK))
     }
 
     @Test
@@ -65,9 +68,11 @@ class OnboardingTaskEvidenceTest {
         val first = LauncherItemState(id = "0b6f6c1e-uuid-a", type = LauncherItemType.CLOCK)
         val second = LauncherItemState(id = "0b6f6c1e-uuid-b", type = LauncherItemType.CLOCK)
 
-        assertTrue(MainUiState(gridItems = listOf(first, second)).meetsRequirement(OnboardingTask.ADD_CLOCK))
-        assertTrue(MainUiState(gridItems = listOf(second, appsList)).meetsRequirement(OnboardingTask.ADD_CLOCK))
-        assertFalse(MainUiState(gridItems = listOf(appsList)).meetsRequirement(OnboardingTask.ADD_CLOCK))
+        assertTrue(MainUiState(gridItems = listOf(first, second)).areas().meetsRequirement(OnboardingTask.ADD_CLOCK))
+        assertTrue(
+            MainUiState(gridItems = listOf(second, appsList)).areas().meetsRequirement(OnboardingTask.ADD_CLOCK)
+        )
+        assertFalse(MainUiState(gridItems = listOf(appsList)).areas().meetsRequirement(OnboardingTask.ADD_CLOCK))
     }
 
     @Test
@@ -83,21 +88,22 @@ class OnboardingTaskEvidenceTest {
         )
         val noList = MainUiState(favoriteAppPackages = listOf("a"))
 
-        assertTrue(own.meetsRequirement(OnboardingTask.ADD_FAVORITE_APPS))
-        assertTrue(global.meetsRequirement(OnboardingTask.ADD_FAVORITE_APPS))
-        assertFalse(newListNoInherit.meetsRequirement(OnboardingTask.ADD_FAVORITE_APPS))
-        assertFalse(emptyOwn.meetsRequirement(OnboardingTask.ADD_FAVORITE_APPS))
-        assertFalse(noList.meetsRequirement(OnboardingTask.ADD_FAVORITE_APPS))
+        assertTrue(own.areas().meetsRequirement(OnboardingTask.ADD_FAVORITE_APPS))
+        assertTrue(global.areas().meetsRequirement(OnboardingTask.ADD_FAVORITE_APPS))
+        assertFalse(newListNoInherit.areas().meetsRequirement(OnboardingTask.ADD_FAVORITE_APPS))
+        assertFalse(emptyOwn.areas().meetsRequirement(OnboardingTask.ADD_FAVORITE_APPS))
+        assertFalse(noList.areas().meetsRequirement(OnboardingTask.ADD_FAVORITE_APPS))
     }
 
     @Test
     fun `when the apps list shows every app without favorites, should not meet the favorites task`() {
         val showingAll = appsList.copy(showAllApps = true)
         val legacy = appsList.copy(showAllApps = null)
+        val favorites = OnboardingTask.ADD_FAVORITE_APPS
 
-        assertFalse(MainUiState(gridItems = listOf(showingAll)).meetsRequirement(OnboardingTask.ADD_FAVORITE_APPS))
-        assertFalse(MainUiState(gridItems = listOf(legacy)).meetsRequirement(OnboardingTask.ADD_FAVORITE_APPS))
-        assertFalse(MainUiState(gridItems = listOf(appsList)).meetsRequirement(OnboardingTask.ADD_FAVORITE_APPS))
+        assertFalse(MainUiState(gridItems = listOf(showingAll)).areas().meetsRequirement(favorites))
+        assertFalse(MainUiState(gridItems = listOf(legacy)).areas().meetsRequirement(favorites))
+        assertFalse(MainUiState(gridItems = listOf(appsList)).areas().meetsRequirement(favorites))
     }
 
     @Test
@@ -106,8 +112,8 @@ class OnboardingTaskEvidenceTest {
         val withFavorites = MainUiState(gridItems = listOf(group), containerFavorites = mapOf("list" to listOf("a")))
         val withoutFavorites = MainUiState(gridItems = listOf(group))
 
-        assertTrue(withFavorites.meetsRequirement(OnboardingTask.ADD_FAVORITE_APPS))
-        assertFalse(withoutFavorites.meetsRequirement(OnboardingTask.ADD_FAVORITE_APPS))
+        assertTrue(withFavorites.areas().meetsRequirement(OnboardingTask.ADD_FAVORITE_APPS))
+        assertFalse(withoutFavorites.areas().meetsRequirement(OnboardingTask.ADD_FAVORITE_APPS))
     }
 
     @Test
@@ -118,8 +124,8 @@ class OnboardingTaskEvidenceTest {
         )
         val unsaved = saved.copy(onboarding = saved.onboarding.copy(isPendingTaskSaved = false))
 
-        assertTrue(saved.meetsRequirement(OnboardingTask.FILL_CONTAINER))
-        assertFalse(unsaved.meetsRequirement(OnboardingTask.FILL_CONTAINER))
+        assertTrue(saved.areas().meetsRequirement(OnboardingTask.FILL_CONTAINER))
+        assertFalse(unsaved.areas().meetsRequirement(OnboardingTask.FILL_CONTAINER))
     }
 
     @Test
@@ -127,8 +133,9 @@ class OnboardingTaskEvidenceTest {
         val nestedList = LauncherItemState(id = "n", type = LauncherItemType.WIDGET_LIST)
         val nested = LauncherItemState(id = "s", type = LauncherItemType.SCROLL_VIEW, children = listOf(nestedList))
         val states = listOf(
-            MainUiState(gridItems = listOf(widgetList), widgetStacks = mapOf("stack" to listOf(2))),
-            MainUiState(gridItems = listOf(nested), widgetStacks = mapOf("n" to listOf(7)))
+            MainUiState(gridItems = listOf(widgetList))
+                .areas(WidgetsUiState(widgetStacks = mapOf("stack" to listOf(2)))),
+            MainUiState(gridItems = listOf(nested)).areas(WidgetsUiState(widgetStacks = mapOf("n" to listOf(7))))
         )
 
         states.forEach { assertTrue(it.meetsRequirement(OnboardingTask.ADD_WIDGET)) }
@@ -136,9 +143,12 @@ class OnboardingTaskEvidenceTest {
 
     @Test
     fun `when the widget group is empty, should not meet the widget task`() {
-        val state = MainUiState(gridItems = listOf(widgetList), widgetStacks = mapOf("stack" to emptyList()))
+        val state = MainUiState(gridItems = listOf(widgetList))
+            .areas(WidgetsUiState(widgetStacks = mapOf("stack" to emptyList())))
 
         assertFalse(state.meetsRequirement(OnboardingTask.ADD_WIDGET))
         assertFalse(state.meetsRequirement(OnboardingTask.CHOOSE_VISUAL))
     }
+
+    private fun MainUiState.areas(widgets: WidgetsUiState = WidgetsUiState()) = HomeAreas(this, widgets = widgets)
 }

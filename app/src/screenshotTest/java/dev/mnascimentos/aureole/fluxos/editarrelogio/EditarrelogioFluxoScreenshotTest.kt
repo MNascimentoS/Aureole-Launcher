@@ -18,6 +18,7 @@ import dev.mnascimentos.aureole.core.designsystem.model.AureoleEditOverlayState
 import dev.mnascimentos.aureole.core.designsystem.utils.AureolePreview
 import dev.mnascimentos.aureole.feature.home.components.clock.EditClockOverlay
 import dev.mnascimentos.aureole.feature.home.components.clock.model.ClockTab
+import dev.mnascimentos.aureole.feature.home.components.clock.model.ClockUiState
 import dev.mnascimentos.aureole.feature.home.components.clock.model.EditClockOverlayOptions
 import dev.mnascimentos.aureole.feature.home.components.onboarding.model.OnboardingUiState
 import dev.mnascimentos.aureole.fixtures.HomeBehindCase
@@ -45,6 +46,7 @@ private fun P02AvisoOnboardingScreenshotTest() {
     HomeBehindCase(uiState) {
         EditClockOverlay(
             uiState = uiState,
+            clockState = ClockUiState(),
             actions = sampleData.actions,
             onDismissRequest = {},
             options = EditClockOverlayOptions(
@@ -59,10 +61,11 @@ private fun P02AvisoOnboardingScreenshotTest() {
 @Composable
 private fun TimeOnlyLayoutCase(tab: ClockTab) {
     val sampleData = createSampleHomeData()
-    val uiState = sampleData.uiState.copy(clockStyle = ClockLayout.TIME_ONLY.key)
+    val uiState = sampleData.uiState
     HomeBehindCase(uiState) {
         EditClockOverlay(
             uiState = uiState,
+            clockState = ClockUiState(clockStyle = ClockLayout.TIME_ONLY.key),
             actions = sampleData.actions,
             onDismissRequest = {},
             options = EditClockOverlayOptions(

@@ -7,6 +7,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
+import dev.mnascimentos.aureole.composable.rememberFromHomeAreas
 import dev.mnascimentos.aureole.feature.home.model.HomeScreenActions
 import dev.mnascimentos.aureole.feature.home.model.MainUiState
 import dev.mnascimentos.aureole.feature.home.model.NestedSwipe
@@ -25,7 +26,7 @@ internal fun rememberSwipeDownNested(uiState: MainUiState, actions: HomeScreenAc
     val density = LocalDensity.current
     val canOpen = SwipeDownConditions(
         isEnabled = uiState.isSwipeDownNotificationsEnabled,
-        isOverlayActive = uiState.isOverlayActive,
+        isOverlayActive = rememberFromHomeAreas(uiState) { it.isOverlayActive },
         isEditing = uiState.isGridEditMode
     ).opensNotifications()
     val currentCanOpen by rememberUpdatedState(canOpen)
@@ -45,7 +46,7 @@ internal fun rememberSwipeUpNested(uiState: MainUiState, actions: HomeScreenActi
     val density = LocalDensity.current
     val canOpen = SwipeUpConditions(
         isEnabled = uiState.isSwipeUpAllAppsEnabled,
-        isOverlayActive = uiState.isOverlayActive,
+        isOverlayActive = rememberFromHomeAreas(uiState) { it.isOverlayActive },
         isEditing = uiState.isGridEditMode
     ).opensAllApps()
     val currentCanOpen by rememberUpdatedState(canOpen)

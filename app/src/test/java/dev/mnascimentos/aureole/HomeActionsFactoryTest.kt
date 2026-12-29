@@ -29,6 +29,7 @@ import dev.mnascimentos.aureole.feature.home.components.onboarding.model.Onboard
 import dev.mnascimentos.aureole.feature.home.model.HomeRepositories
 import dev.mnascimentos.aureole.feature.home.model.HomeScreenActions
 import dev.mnascimentos.aureole.feature.home.model.isHomeOverlayActive
+import dev.mnascimentos.aureole.feature.home.model.withAreas
 import dev.mnascimentos.aureole.feature.settings.SettingsActivity
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -124,7 +125,7 @@ class HomeActionsFactoryTest {
     fun `when add widget is clicked, should target the stack and open the widget picker`() {
         actions().onAddWidgetClick("stack_1")
 
-        val state = viewModel.uiState.value
+        val state = viewModel.widgetsState.value
         assertEquals("stack_1", state.targetWidgetStackId)
         assertTrue(state.showWidgetPicker)
     }
@@ -166,10 +167,10 @@ class HomeActionsFactoryTest {
 
         actions.onCustomizeLeaving(true)
         assertTrue(viewModel.uiState.value.showCustomizeBottomSheet)
-        assertFalse(viewModel.uiState.value.isHomeOverlayActive)
+        assertFalse(viewModel.uiState.value.withAreas().isHomeOverlayActive)
 
         actions.onOpenCustomizeBottomSheet()
-        assertTrue(viewModel.uiState.value.isHomeOverlayActive)
+        assertTrue(viewModel.uiState.value.withAreas().isHomeOverlayActive)
 
         actions.onCloseCustomizeBottomSheet()
         actions.onCustomizeLeaving(true)
@@ -206,10 +207,10 @@ class HomeActionsFactoryTest {
         val actions = actions()
 
         actions.onOpenWidgetResizeDialog()
-        assertTrue(viewModel.uiState.value.showWidgetResizeDialog)
+        assertTrue(viewModel.widgetsState.value.showWidgetResizeDialog)
 
         actions.onCloseWidgetResizeDialog()
-        assertFalse(viewModel.uiState.value.showWidgetResizeDialog)
+        assertFalse(viewModel.widgetsState.value.showWidgetResizeDialog)
     }
 
     @Test
@@ -217,12 +218,12 @@ class HomeActionsFactoryTest {
         val actions = actions()
 
         actions.onOpenEditClockBottomSheet("clock_a")
-        assertTrue(viewModel.uiState.value.showEditClockBottomSheet)
-        assertEquals("clock_a", viewModel.uiState.value.editingClockId)
+        assertTrue(viewModel.clockState.value.showEditClockBottomSheet)
+        assertEquals("clock_a", viewModel.clockState.value.editingClockId)
 
         actions.onCloseEditClockBottomSheet()
-        assertFalse(viewModel.uiState.value.showEditClockBottomSheet)
-        assertNull(viewModel.uiState.value.editingClockId)
+        assertFalse(viewModel.clockState.value.showEditClockBottomSheet)
+        assertNull(viewModel.clockState.value.editingClockId)
     }
 
     @Test

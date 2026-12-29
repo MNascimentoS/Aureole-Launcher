@@ -9,6 +9,7 @@ import androidx.compose.ui.unit.toSize
 import dev.chrisbanes.haze.HazeState
 import dev.mnascimentos.aureole.composable.LocalHomeUiState
 import dev.mnascimentos.aureole.composable.clock.model.ClockHazeConfig
+import dev.mnascimentos.aureole.composable.homeClockState
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleLauncherTheme
 import dev.mnascimentos.aureole.core.designsystem.utils.AureolePreview
 import dev.mnascimentos.aureole.feature.home.components.clock.extensions.clockConfigOf
@@ -29,7 +30,8 @@ fun ClockContainer(
     uiState: MainUiState = LocalHomeUiState.current,
     actions: HomeScreenActions = LocalHomeActions.current
 ) {
-    val clockConfig = uiState.clockConfigOf(clockId)
+    val clockState = homeClockState()
+    val clockConfig = clockState.clockConfigOf(clockId)
     val density = LocalDensity.current
     // The editor preview draws this clock at the size it has here.
     Box(

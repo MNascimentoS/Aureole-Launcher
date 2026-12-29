@@ -5,12 +5,11 @@ import dev.mnascimentos.aureole.R
 import dev.mnascimentos.aureole.composable.clock.model.clockColorRefOf
 import dev.mnascimentos.aureole.composable.sheets.model.ComponentColorRole
 import dev.mnascimentos.aureole.core.designsystem.palette.ThemeColorRef
-import dev.mnascimentos.aureole.feature.home.model.MainUiState
 
 /** The clock's saved color for [role] (null follows the theme), old ARGB values read as fixed colors. */
-fun clockColorRefFor(uiState: MainUiState, role: ComponentColorRole): ThemeColorRef? = when (role) {
-    ComponentColorRole.TEXT -> clockColorRefOf(uiState.clockTextColor, uiState.clockTextColorRef)
-    ComponentColorRole.CARD -> clockColorRefOf(uiState.clockBackgroundColor, uiState.clockBackgroundColorRef)
+fun clockColorRefFor(clockState: ClockUiState, role: ComponentColorRole): ThemeColorRef? = when (role) {
+    ComponentColorRole.TEXT -> clockColorRefOf(clockState.clockTextColor, clockState.clockTextColorRef)
+    ComponentColorRole.CARD -> clockColorRefOf(clockState.clockBackgroundColor, clockState.clockBackgroundColorRef)
 }
 
 /** Section label of the color page for [role] ("Clock text color", "Clock card color"; shown in capitals). */

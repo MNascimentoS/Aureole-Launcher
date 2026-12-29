@@ -203,7 +203,7 @@ class OnboardingActionsFactoryTest {
         assertEquals(LauncherItemType.CLOCK, clock.safeType)
         assertEquals(20, clock.colSpan)
         assertEquals(6, clock.rowSpan)
-        assertTrue(state.clockConfigs.containsKey(clock.id))
+        assertTrue(viewModel.clockState.value.clockConfigs.containsKey(clock.id))
         assertFalse(state.isGridEditMode)
         assertEquals(OnboardingTask.ADD_CLOCK, state.onboarding.pendingTask)
         assertEquals(clock.id, state.onboarding.createdItemId)

@@ -34,6 +34,8 @@ import dev.mnascimentos.aureole.composable.appitem.model.AppItemRowActions
 import dev.mnascimentos.aureole.composable.appitem.model.AppItemRowConfig
 import dev.mnascimentos.aureole.composable.clock.model.ClockHazeConfig
 import dev.mnascimentos.aureole.composable.favorites.model.appsListSections
+import dev.mnascimentos.aureole.composable.homeClockState
+import dev.mnascimentos.aureole.composable.homeWidgetsState
 import dev.mnascimentos.aureole.composable.menu.AureoleMenuSectionLabel
 import dev.mnascimentos.aureole.core.data.model.AppInfo
 import dev.mnascimentos.aureole.core.data.model.OnboardingStage
@@ -114,6 +116,7 @@ private fun ScrollableAppsList(params: ScrollableAppsListParams) {
     val uiState = params.uiState
     val actions = params.list.actions
     ScrollToTopOnNewFavorites(config.state, params.list.sections.favorites.size, uiState.onboarding.stage)
+    val widgetsState = homeWidgetsState()
 
     LazyColumn(
         state = config.state,
@@ -134,17 +137,17 @@ private fun ScrollableAppsList(params: ScrollableAppsListParams) {
                         hazeState = config.hazeState,
                         isHazeEnabled = uiState.isHazeEnabled,
                         hazeOpacity = uiState.hazeOpacity,
-                        isBackgroundEnabled = uiState.isClockBackgroundEnabled
+                        isBackgroundEnabled = homeClockState().isClockBackgroundEnabled
                     ),
                     onLongClick = { actions.onOpenEditClockBottomSheet(null) }
                 )
             }
 
-            if (uiState.isWidgetRowEnabled) {
+            if (widgetsState.isWidgetRowEnabled) {
                 item(key = "stacked_widget_section") {
                     StackedWidgetSection(
                         config = StackedWidgetConfig(
-                            topWidgetIds = uiState.topWidgetIds,
+                            topWidgetIds = widgetsState.topWidgetIds,
                             currentHeightDp = config.currentHeightDp,
                             currentHeightPx = config.currentHeightPx,
                             hazeState = config.hazeState,

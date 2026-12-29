@@ -41,6 +41,7 @@ import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.
 import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.FolderWidgetThumb
 import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.GridFolderPopupParams
 import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.OpenedFolderPopupConfig
+import dev.mnascimentos.aureole.feature.home.components.widgets.model.WidgetsUiState
 import dev.mnascimentos.aureole.feature.home.model.LocalHomeActions
 import dev.mnascimentos.aureole.feature.home.model.MainUiState
 import dev.mnascimentos.aureole.feature.home.model.WidgetStackBottomSheetState
@@ -412,26 +413,24 @@ class FolderBranchCoverageTest {
         val hazeState = HazeState()
         val actions = createDefaultHomeScreenActions()
 
-        val uiStateWidgetStack = MainUiState(
+        val uiStateWidgetStack = MainUiState(isHazeEnabled = true)
+        val widgetStack = WidgetsUiState(
             activeWidgetStackBottomSheet = WidgetStackBottomSheetState(
                 widgetId = 1,
                 stackId = "stack_1"
-            ),
-            isHazeEnabled = true
+            )
         )
 
         composeTestRule.setContent {
-            CompositionLocalProvider(
-                LocalHomeUiState provides uiStateWidgetStack,
-                LocalLeftHanded provides uiStateWidgetStack.isLeftHandedMode,
-                LocalHomeActions provides actions
-            ) {
-                AureoleLauncherTheme {
-                    HomeScreenFolderBottomSheetOverlays(
-                        uiState = uiStateWidgetStack,
-                        actions = actions,
-                        hazeState = hazeState
-                    )
+            CompositionLocalProvider(LocalHomeActions provides actions) {
+                ProvideHomeUiState(uiStateWidgetStack, widgetsState = widgetStack) {
+                    AureoleLauncherTheme {
+                        HomeScreenFolderBottomSheetOverlays(
+                            uiState = uiStateWidgetStack,
+                            actions = actions,
+                            hazeState = hazeState
+                        )
+                    }
                 }
             }
         }

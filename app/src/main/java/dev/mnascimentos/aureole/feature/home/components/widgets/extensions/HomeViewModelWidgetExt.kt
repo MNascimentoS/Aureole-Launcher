@@ -7,7 +7,8 @@ import dev.mnascimentos.aureole.core.data.model.LauncherItemType
 import dev.mnascimentos.aureole.core.data.repository.consumeLegacyWidgetDotsOff
 import dev.mnascimentos.aureole.feature.home.HomeViewModel
 import dev.mnascimentos.aureole.feature.home.components.containers.folder.extensions.takeWidgetForFolder
-import dev.mnascimentos.aureole.feature.home.model.getWidgetIdsForStack
+import dev.mnascimentos.aureole.feature.home.components.widgets.model.getWidgetIdsForStack
+import dev.mnascimentos.aureole.feature.home.extensions.updateWidgetsState
 
 fun HomeViewModel.loadWidgetSettings() {
     migrateSingleWidgetsOnce()
@@ -32,7 +33,7 @@ fun HomeViewModel.loadWidgetSettings() {
     val dotsMap = mutableMapOf<String, Boolean>()
     widgetMap.keys.forEach { stackId -> putDots(dotsMap, stackId) }
 
-    updateUiState {
+    updateWidgetsState {
         it.copy(
             topWidgetIds = topIds,
             widgetStacks = widgetMap,
@@ -43,22 +44,22 @@ fun HomeViewModel.loadWidgetSettings() {
 }
 
 fun HomeViewModel.setWidgetRowHeight(height: Dp) {
-    updateUiState { it.copy(widgetRowHeight = height) }
+    updateWidgetsState { it.copy(widgetRowHeight = height) }
     widgetRepository.saveWidgetRowHeight(height.value)
 }
 
 fun HomeViewModel.setPendingWidgetId(id: Int) {
-    updateUiState { it.copy(pendingWidgetId = id) }
+    updateWidgetsState { it.copy(pendingWidgetId = id) }
 }
 
 fun HomeViewModel.setTargetWidgetStackId(stackId: String?) {
-    updateUiState { it.copy(targetWidgetStackId = stackId) }
+    updateWidgetsState { it.copy(targetWidgetStackId = stackId) }
 }
 
 internal fun HomeViewModel.resolveTargetStackId(targetStackId: String?): String {
     return targetStackId
-        ?: uiState.value.targetWidgetStackId
-        ?: uiState.value.activeWidgetStackBottomSheet?.stackId
+        ?: widgetsState.value.targetWidgetStackId
+        ?: widgetsState.value.activeWidgetStackBottomSheet?.stackId
         ?: uiState.value.editingGridItem?.id
         ?: "top_widgets"
 }
@@ -73,13 +74,13 @@ fun HomeViewModel.addWidgetId(
     targetStackId: String? = null
 ) {
     if (takeWidgetForFolder(widgetId)) {
-        updateUiState { it.copy(isAddingWidgetGroup = false) }
+        updateWidgetsState { it.copy(isAddingWidgetGroup = false) }
         return
     }
-    val isNewGroup = uiState.value.isAddingWidgetGroup &&
-        (targetStackId ?: uiState.value.targetWidgetStackId) == null
+    val isNewGroup = widgetsState.value.isAddingWidgetGroup &&
+        (targetStackId ?: widgetsState.value.targetWidgetStackId) == null
     if (isNewGroup) addWidgetGroup(widgetId) else addWidgetToStack(widgetId, targetStackId)
-    updateUiState { it.copy(isAddingWidgetGroup = false) }
+    updateWidgetsState { it.copy(isAddingWidgetGroup = false) }
 }
 
 private fun HomeViewModel.addWidgetToStack(
@@ -87,12 +88,12 @@ private fun HomeViewModel.addWidgetToStack(
     targetStackId: String?
 ) {
     val stackId = resolveTargetStackId(targetStackId)
-    val currentMap = uiState.value.widgetStacks
-    val currentList = currentMap[stackId] ?: uiState.value.getWidgetIdsForStack(stackId)
+    val currentMap = widgetsState.value.widgetStacks
+    val currentList = currentMap[stackId] ?: widgetsState.value.getWidgetIdsForStack(stackId)
     if (!currentList.contains(widgetId)) {
         val newList = currentList + widgetId
         val updatedMap = currentMap + (stackId to newList)
-        updateUiState {
+        updateWidgetsState {
             it.copy(
                 widgetStacks = updatedMap,
                 topWidgetIds = if (stackId == "top_widgets") newList else it.topWidgetIds,
@@ -109,11 +110,11 @@ fun HomeViewModel.removeWidgetId(
     targetStackId: String? = null
 ) {
     val stackId = resolveTargetStackId(targetStackId)
-    val currentMap = uiState.value.widgetStacks
-    val currentList = currentMap[stackId] ?: uiState.value.getWidgetIdsForStack(stackId)
+    val currentMap = widgetsState.value.widgetStacks
+    val currentList = currentMap[stackId] ?: widgetsState.value.getWidgetIdsForStack(stackId)
     val newList = currentList - widgetId
     val updatedMap = currentMap + (stackId to newList)
-    updateUiState {
+    updateWidgetsState {
         it.copy(
             widgetStacks = updatedMap,
             topWidgetIds = if (stackId == "top_widgets") newList else it.topWidgetIds
@@ -128,9 +129,9 @@ fun HomeViewModel.reorderWidgets(
     targetStackId: String? = null
 ) {
     val stackId = resolveTargetStackId(targetStackId)
-    val currentMap = uiState.value.widgetStacks
+    val currentMap = widgetsState.value.widgetStacks
     val updatedMap = currentMap + (stackId to newWidgetIds)
-    updateUiState {
+    updateWidgetsState {
         it.copy(
             widgetStacks = updatedMap,
             topWidgetIds = if (stackId == "top_widgets") newWidgetIds else it.topWidgetIds

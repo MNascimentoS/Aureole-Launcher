@@ -69,7 +69,7 @@ class OnboardingReducerTest {
         )
 
         assertEquals("clock", OnboardingReducer.reduce(demo, demo.copy(searchQuery = "a")).onboarding.holdDemoItemId)
-        assertNull(OnboardingReducer.reduce(demo, demo.copy(showEditClockBottomSheet = true)).onboarding.holdDemoItemId)
+        assertNull(OnboardingReducer.reduce(demo, demo, isAreaEditorOpen = true).onboarding.holdDemoItemId)
         val gone = demo.copy(onboarding = demo.onboarding.copy(pendingTask = null))
         assertNull(OnboardingReducer.reduce(demo, gone).onboarding.holdDemoItemId)
     }
@@ -241,7 +241,6 @@ class OnboardingReducerTest {
         val state = MainUiState(
             favoriteAppPackages = listOf("a"),
             containers = mapOf("c" to ContainerModel(id = "c", items = listOf(item))),
-            widgetStacks = mapOf("stack" to listOf(2)),
             gridItems = listOf(LauncherItemState(id = "stack", type = LauncherItemType.WIDGET_LIST))
         )
 

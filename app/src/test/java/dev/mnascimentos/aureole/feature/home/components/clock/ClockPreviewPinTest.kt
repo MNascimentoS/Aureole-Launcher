@@ -16,6 +16,7 @@ import dev.mnascimentos.aureole.core.designsystem.model.AureoleEditOverlayState
 import dev.mnascimentos.aureole.core.designsystem.model.OVERLAY_PREVIEW_TAG
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleLauncherTheme
 import dev.mnascimentos.aureole.feature.home.components.clock.model.ClockSheetPage
+import dev.mnascimentos.aureole.feature.home.components.clock.model.ClockUiState
 import dev.mnascimentos.aureole.feature.home.components.clock.model.EditClockOverlayOptions
 import dev.mnascimentos.aureole.feature.home.model.MainUiState
 import dev.mnascimentos.aureole.feature.home.model.createDefaultHomeScreenActions
@@ -44,14 +45,15 @@ class ClockPreviewPinTest {
     private val overlayState = AureoleEditOverlayState()
 
     private fun setSheet(
-        uiState: MainUiState = MainUiState(),
+        clockState: ClockUiState = ClockUiState(),
         page: ClockSheetPage? = ClockSheetPage.Font,
         onDismiss: () -> Unit = {}
     ) {
         composeTestRule.setContent {
             AureoleLauncherTheme {
                 EditClockOverlay(
-                    uiState = uiState,
+                    uiState = MainUiState(),
+                    clockState = clockState,
                     actions = createDefaultHomeScreenActions(),
                     onDismissRequest = onDismiss,
                     options = EditClockOverlayOptions(overlayState = overlayState, initialPage = page)
@@ -121,7 +123,7 @@ class ClockPreviewPinTest {
     // Tall enough for the short "Time only" clock to leave room above the 0.9 ceiling.
     @Config(qualifiers = "w411dp-h1400dp")
     fun `with time only the sheet stops at the 0_9 ceiling and the clock stays 16 dp above it`() {
-        setSheet(uiState = MainUiState(clockStyle = "TIME_ONLY"))
+        setSheet(clockState = ClockUiState(clockStyle = "TIME_ONLY"))
 
         composeTestRule.onNodeWithContentDescription(HANDLE).performCustomAccessibilityActionWithLabel("Expand")
         advance()
@@ -147,7 +149,7 @@ class ClockPreviewPinTest {
 
     @Test
     fun `a big clock stays whole at the top and the expanded sheet starts 16 dp below it`() {
-        setSheet(uiState = BIG_CLOCK)
+        setSheet(clockState = BIG_CLOCK)
         val restHeight = previewBottom() - previewTop()
         assertPreviewRightAboveTheSheet()
 
@@ -169,6 +171,7 @@ class ClockPreviewPinTest {
             AureoleLauncherTheme {
                 EditClockOverlay(
                     uiState = MainUiState(),
+                    clockState = ClockUiState(),
                     actions = createDefaultHomeScreenActions(),
                     onDismissRequest = {},
                     options = EditClockOverlayOptions(
@@ -197,7 +200,7 @@ class ClockPreviewPinTest {
 
     private companion object {
         /** Message, time and date in the Large size: about 220 dp of clock. */
-        val BIG_CLOCK = MainUiState(clockStyle = "MSG_TIME_DATE", clockTextSize = "LARGE")
+        val BIG_CLOCK = ClockUiState(clockStyle = "MSG_TIME_DATE", clockTextSize = "LARGE")
         const val HANDLE = "Close"
         const val SETTLE_MS = 1_000L
         const val EXPANDED_FRACTION = 0.9f

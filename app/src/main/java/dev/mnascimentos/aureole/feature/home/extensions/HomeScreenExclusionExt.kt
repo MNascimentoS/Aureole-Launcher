@@ -8,6 +8,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
+import dev.mnascimentos.aureole.composable.rememberFromHomeAreas
 import dev.mnascimentos.aureole.feature.home.model.GestureExclusion
 import dev.mnascimentos.aureole.feature.home.model.MainUiState
 import dev.mnascimentos.aureole.feature.home.model.gestureExclusion
@@ -29,7 +30,7 @@ private fun Modifier.homeScreenExclusion(exclusion: GestureExclusion, edgeInsetP
 /** The exclusion modifier of the home for [uiState], using the system gesture strip width of its edge. */
 @Composable
 fun Modifier.rememberHomeScreenExclusion(uiState: MainUiState): Modifier {
-    val exclusion = uiState.gestureExclusion()
+    val exclusion = rememberFromHomeAreas(uiState) { it.gestureExclusion() }
     return homeScreenExclusion(exclusion, rememberExclusionInsetPx(exclusion))
 }
 

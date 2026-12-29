@@ -25,6 +25,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import dev.mnascimentos.aureole.R
 import dev.mnascimentos.aureole.composable.LocalHomeUiState
+import dev.mnascimentos.aureole.composable.homeWidgetsState
 import dev.mnascimentos.aureole.composable.widgets.AddWidgetButton
 import dev.mnascimentos.aureole.composable.widgets.WidgetPlaceholder
 import dev.mnascimentos.aureole.composable.widgets.WidgetPositionIndicatorBar
@@ -39,10 +40,10 @@ import dev.mnascimentos.aureole.feature.home.components.common.rememberHomeHold
 import dev.mnascimentos.aureole.feature.home.components.widgets.model.PagerContentParams
 import dev.mnascimentos.aureole.feature.home.components.widgets.model.StackedWidgetConfig
 import dev.mnascimentos.aureole.feature.home.components.widgets.model.StackedWidgetPagerParams
+import dev.mnascimentos.aureole.feature.home.components.widgets.model.getWidgetIdsForStack
 import dev.mnascimentos.aureole.feature.home.components.widgets.model.isWidgetDotsEnabled
 import dev.mnascimentos.aureole.feature.home.model.LocalHomeActions
 import dev.mnascimentos.aureole.feature.home.model.MainUiState
-import dev.mnascimentos.aureole.feature.home.model.getWidgetIdsForStack
 
 @Composable
 fun StackedWidgetSection(
@@ -52,11 +53,12 @@ fun StackedWidgetSection(
     stackId: String = "top_widgets"
 ) {
     val uiState = LocalHomeUiState.current
-    val widgetIds = uiState.getWidgetIdsForStack(stackId)
+    val widgetsState = homeWidgetsState()
+    val widgetIds = widgetsState.getWidgetIdsForStack(stackId)
     val pageCount = widgetIds.size
     val pagerState = rememberPagerState(pageCount = { pageCount })
 
-    val showDotsForStack = uiState.isWidgetDotsEnabled(stackId)
+    val showDotsForStack = widgetsState.isWidgetDotsEnabled(stackId, uiState.isLandscape)
 
     Column(
         modifier = modifier.fillMaxSize(),

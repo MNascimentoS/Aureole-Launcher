@@ -1,10 +1,14 @@
 package dev.mnascimentos.aureole.feature.home
 
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import dev.mnascimentos.aureole.composable.LocalHomeAreaStates
 import dev.mnascimentos.aureole.composable.LocalHomeUiState
 import dev.mnascimentos.aureole.core.designsystem.model.LocalLeftHanded
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleLauncherTheme
+import dev.mnascimentos.aureole.feature.home.components.widgets.model.WidgetsUiState
+import dev.mnascimentos.aureole.feature.home.model.HomeAreaStates
 import dev.mnascimentos.aureole.feature.home.model.LocalHomeActions
 import dev.mnascimentos.aureole.feature.home.model.MainUiState
 import dev.mnascimentos.aureole.feature.home.model.createDefaultHomeScreenActions
@@ -41,13 +45,12 @@ class MainScaffoldTest {
 
     @Test
     fun `when showWidgetPicker is true, should render widget picker overlay`() {
-        val uiState = MainUiState(showWidgetPicker = true)
+        val widgets = WidgetsUiState(showWidgetPicker = true)
 
         composeTestRule.setContent {
             AureoleLauncherTheme {
                 CompositionLocalProvider(
-                    LocalHomeUiState provides uiState,
-                    LocalLeftHanded provides uiState.isLeftHandedMode,
+                    LocalHomeAreaStates provides HomeAreaStates(widgets = mutableStateOf(widgets)),
                     LocalHomeActions provides createDefaultHomeScreenActions()
                 ) {
                     MainScaffold(

@@ -68,8 +68,8 @@ class AllAppsOpenSourceTest {
 
         assertEquals("", closed.searchQuery)
         // Nothing left in front: the alphabet edge, the swipes and the full-screen exclusion come back at once.
-        assertFalse(closed.isOverlayActive)
-        assertEquals(GestureExclusion.FULL_SCREEN, closed.gestureExclusion())
+        assertFalse(closed.withAreas().isOverlayActive)
+        assertEquals(GestureExclusion.FULL_SCREEN, closed.withAreas().gestureExclusion())
     }
 
     @Test

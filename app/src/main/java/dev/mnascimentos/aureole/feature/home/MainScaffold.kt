@@ -16,6 +16,8 @@ import dev.mnascimentos.aureole.composable.favorites.model.FavoriteAppsDialogAct
 import dev.mnascimentos.aureole.composable.favorites.model.FavoriteAppsDialogConfig
 import dev.mnascimentos.aureole.composable.favorites.model.ShowAllAppsParams
 import dev.mnascimentos.aureole.composable.favorites.model.ShowLabelsParams
+import dev.mnascimentos.aureole.composable.homeWidgetsState
+import dev.mnascimentos.aureole.composable.rememberFromHomeAreas
 import dev.mnascimentos.aureole.composable.sheets.ReleaseNotesBottomSheet
 import dev.mnascimentos.aureole.core.designsystem.utils.LocalHazeState
 import dev.mnascimentos.aureole.feature.home.components.favorites.extensions.findAppsList
@@ -74,11 +76,10 @@ fun MainScaffold(
         )
 
         // Last layer: the onboarding sits above every home surface, but only blocks touches when it must.
+        val hazeState = LocalHazeState.current
+        val isTouchExplorationEnabled = rememberTouchExplorationEnabled()
         OnboardingHostComponent(
-            params = uiState.toOnboardingHostParams(
-                hazeState = LocalHazeState.current,
-                isTouchExplorationEnabled = rememberTouchExplorationEnabled()
-            ),
+            params = rememberFromHomeAreas(uiState) { it.toOnboardingHostParams(hazeState, isTouchExplorationEnabled) },
             actions = actions.onboarding
         )
     }
@@ -90,7 +91,7 @@ private fun WidgetPickerOverlay(
     onDismiss: () -> Unit,
     onWidgetSelected: (AppWidgetProviderInfo) -> Unit
 ) {
-    if (uiState.showWidgetPicker) {
+    if (homeWidgetsState().showWidgetPicker) {
         WidgetPickerScreen(
             params = WidgetPickerScreenParams(
                 isBlurEnabled = uiState.isHazeEnabled,
@@ -156,7 +157,7 @@ private fun InAppUpdateOverlay(
     uiState: MainUiState,
     actions: HomeScreenActions
 ) {
-    val canShow = uiState.canShowUpdatePrompt
+    val canShow = rememberFromHomeAreas(uiState) { it.canShowUpdatePrompt }
     if (uiState.showUpdateAvailableDialog && canShow) {
         UpdateAvailableDialog(
             onConfirmUpdate = actions.onStartInAppUpdate,

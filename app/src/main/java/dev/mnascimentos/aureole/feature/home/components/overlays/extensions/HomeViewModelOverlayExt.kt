@@ -4,6 +4,7 @@ import dev.mnascimentos.aureole.core.data.model.AppFolder
 import dev.mnascimentos.aureole.core.data.model.AppInfo
 import dev.mnascimentos.aureole.feature.home.HomeViewModel
 import dev.mnascimentos.aureole.feature.home.components.widgets.model.widgetDotsKey
+import dev.mnascimentos.aureole.feature.home.extensions.updateWidgetsState
 import dev.mnascimentos.aureole.feature.home.model.ContainerAppBottomSheetState
 import dev.mnascimentos.aureole.feature.home.model.ContainerFolderBottomSheetState
 import dev.mnascimentos.aureole.feature.home.model.FolderAppBottomSheetState
@@ -34,20 +35,20 @@ fun HomeViewModel.closeFolderAppBottomSheet() {
 }
 
 fun HomeViewModel.openWidgetStackBottomSheet(widgetId: Int?, stackId: String) {
-    updateUiState { it.copy(activeWidgetStackBottomSheet = WidgetStackBottomSheetState(widgetId, stackId)) }
+    updateWidgetsState { it.copy(activeWidgetStackBottomSheet = WidgetStackBottomSheetState(widgetId, stackId)) }
 }
 
 fun HomeViewModel.closeWidgetStackBottomSheet() {
-    updateUiState { it.copy(activeWidgetStackBottomSheet = null) }
+    updateWidgetsState { it.copy(activeWidgetStackBottomSheet = null) }
 }
 
 fun HomeViewModel.toggleWidgetStackDots(stackId: String) {
     val key = widgetDotsKey(stackId, uiState.value.isLandscape)
-    val currentMap = uiState.value.widgetStackDots
+    val currentMap = widgetsState.value.widgetStackDots
     val currentVal = currentMap[key] ?: widgetRepository.getWidgetDotsState(key, fallbackKey = stackId)
     val newVal = !currentVal
     val updatedMap = currentMap + (key to newVal)
-    updateUiState { it.copy(widgetStackDots = updatedMap) }
+    updateWidgetsState { it.copy(widgetStackDots = updatedMap) }
     widgetRepository.setWidgetDotsState(key, newVal)
 }
 

@@ -3,8 +3,8 @@ package dev.mnascimentos.aureole.feature.home.components.widgets.extensions
 import dev.mnascimentos.aureole.R
 import dev.mnascimentos.aureole.core.designsystem.model.TextResource
 import dev.mnascimentos.aureole.feature.home.HomeViewModel
+import dev.mnascimentos.aureole.feature.home.components.widgets.model.getWidgetIdsForStack
 import dev.mnascimentos.aureole.feature.home.extensions.showUndo
-import dev.mnascimentos.aureole.feature.home.model.getWidgetIdsForStack
 
 /**
  * Takes [widgetId] out of the stack and offers "Undo", which puts the stack back as it was. The widget keeps its
@@ -36,4 +36,5 @@ fun HomeViewModel.reorderWidgetsWithUndo(newWidgetIds: List<Int>, targetStackId:
     showUndo(TextResource.fromResId(R.string.home_undo_widget_order_changed)) { reorderWidgets(previous, stackId) }
 }
 
-private fun HomeViewModel.currentWidgetIds(stackId: String): List<Int> = uiState.value.getWidgetIdsForStack(stackId)
+private fun HomeViewModel.currentWidgetIds(stackId: String): List<Int> =
+    widgetsState.value.getWidgetIdsForStack(stackId)

@@ -3,6 +3,8 @@ package dev.mnascimentos.aureole.feature.home.components.onboarding.extensions
 import dev.mnascimentos.aureole.core.data.model.LauncherItemState
 import dev.mnascimentos.aureole.core.data.model.LauncherItemType
 import dev.mnascimentos.aureole.core.data.model.OnboardingTask
+import dev.mnascimentos.aureole.feature.home.components.widgets.model.WidgetsUiState
+import dev.mnascimentos.aureole.feature.home.model.HomeAreas
 import dev.mnascimentos.aureole.feature.home.model.MainUiState
 import dev.mnascimentos.aureole.feature.home.model.favoritesOf
 
@@ -27,12 +29,19 @@ internal val OnboardingTask.isJudgedOnSave: Boolean
     get() = gridItemType != null || this == OnboardingTask.ADJUST_LAYOUT
 
 /** An editor a grid task opens is on screen, including the widget bind/configure screens. */
-internal val MainUiState.isTaskEditorOpen: Boolean
-    get() = showEditClockBottomSheet ||
-        showFavoritePickerDialog ||
+internal val HomeAreas.isTaskEditorOpen: Boolean
+    get() = isAreaTaskEditorOpen || main.isGridTaskEditorOpen
+
+/** The task editors kept outside the main state: the clock editor and the widget picker, bind or configure screen. */
+internal val HomeAreas.isAreaTaskEditorOpen: Boolean
+    get() = clock.showEditClockBottomSheet ||
+        widgets.showWidgetPicker ||
+        widgets.pendingWidgetId != -1
+
+/** The task editors of the main state: favorites picker, group editor and widget group editor. */
+internal val MainUiState.isGridTaskEditorOpen: Boolean
+    get() = showFavoritePickerDialog ||
         isEditContainerDialogVisible ||
-        showWidgetPicker ||
-        pendingWidgetId != -1 ||
         isWidgetGroupEditorOpen
 
 /** The widget group editor ("Widget group" screen) opened by the widget task is on screen. */
@@ -40,19 +49,19 @@ private val MainUiState.isWidgetGroupEditorOpen: Boolean
     get() = onboarding.pendingTask == OnboardingTask.ADD_WIDGET && editingGridItem != null
 
 /** The task's editor or the grid edit mode is still open: the user has not saved yet. */
-internal val MainUiState.isTaskInProgress: Boolean
-    get() = isGridEditMode || isTaskEditorOpen
+internal val HomeAreas.isTaskInProgress: Boolean
+    get() = main.isGridEditMode || isTaskEditorOpen
 
 /**
  * Whether the home shows what [task] asks for once its screen closed: a clock, an apps list with at least one
  * favorite ("show all apps" alone does not count), a widget in the stack. The container task has its own
  * confirmation: the editor saved it with at least one item, so an empty group leaves the task pending.
  */
-internal fun MainUiState.meetsRequirement(task: OnboardingTask): Boolean = when (task) {
-    OnboardingTask.ADD_CLOCK -> gridItems.any { it.safeType == LauncherItemType.CLOCK }
-    OnboardingTask.ADD_FAVORITE_APPS -> gridItems.any { hasAppsListWithFavorites(it) }
-    OnboardingTask.ADD_WIDGET -> gridItems.any { hasWidget(it) }
-    OnboardingTask.FILL_CONTAINER -> onboarding.isPendingTaskSaved
+internal fun HomeAreas.meetsRequirement(task: OnboardingTask): Boolean = when (task) {
+    OnboardingTask.ADD_CLOCK -> main.gridItems.any { it.safeType == LauncherItemType.CLOCK }
+    OnboardingTask.ADD_FAVORITE_APPS -> main.gridItems.any { main.hasAppsListWithFavorites(it) }
+    OnboardingTask.ADD_WIDGET -> main.gridItems.any { widgets.hasWidget(it) }
+    OnboardingTask.FILL_CONTAINER -> main.onboarding.isPendingTaskSaved
     OnboardingTask.ADJUST_LAYOUT -> true
     else -> false
 }
@@ -66,7 +75,7 @@ private fun MainUiState.hasAppsListWithFavorites(item: LauncherItemState): Boole
     (item.safeType == LauncherItemType.APPS_LIST && hasFavorites(item)) ||
         item.safeChildren.any { hasAppsListWithFavorites(it) }
 
-private fun MainUiState.hasWidget(item: LauncherItemState): Boolean {
+private fun WidgetsUiState.hasWidget(item: LauncherItemState): Boolean {
     val hasStackedWidget = item.safeType == LauncherItemType.WIDGET_LIST && !widgetStacks[item.id].isNullOrEmpty()
     return hasStackedWidget || item.safeChildren.any { hasWidget(it) }
 }
