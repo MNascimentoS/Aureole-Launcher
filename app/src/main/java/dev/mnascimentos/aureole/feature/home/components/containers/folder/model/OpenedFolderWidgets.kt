@@ -11,7 +11,10 @@ object OpenedFolderWidgetMetrics {
     /** Height of a widget whose provider is gone or tells no height. */
     const val FALLBACK_HEIGHT_DP = 120f
 
-    /** Margin of the opened folder from the screen edges when it shows widgets. */
+    /** Height of the carousel in a folder that opens as the list (Popup), whatever its providers ask for. */
+    const val LIST_HEIGHT_DP = 140f
+
+    /** Margin of the expanded folder from the screen edges when it shows widgets. */
     val ScreenMargin = 16.dp
 }
 
@@ -41,3 +44,9 @@ fun showsOpenedFolderTitle(name: String, widgetCount: Int): Boolean = name.isNot
 
 /** The "no apps" hint of an opened folder: only when it has neither apps nor widgets. */
 fun showsEmptyFolderHint(appCount: Int, widgetCount: Int): Boolean = appCount == 0 && widgetCount == 0
+
+/**
+ * The expanded folder with widgets keeps [OpenedFolderWidgetMetrics.ScreenMargin] from both screen edges so the
+ * widget gets the width; the list (Popup) stays where and as wide as it is without widgets.
+ */
+fun opensWithWidgetScreenMargin(isGridFolder: Boolean, hasWidgets: Boolean): Boolean = isGridFolder && hasWidgets

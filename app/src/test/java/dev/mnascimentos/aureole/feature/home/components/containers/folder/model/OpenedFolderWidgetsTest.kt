@@ -46,4 +46,12 @@ class OpenedFolderWidgetsTest {
         assertFalse(showsOpenedFolderTitle(name = "Tools", widgetCount = 1))
         assertFalse(showsOpenedFolderTitle(name = " ", widgetCount = 0))
     }
+
+    @Test
+    fun `screen margin only for the expanded folder with widgets`() {
+        assertTrue(opensWithWidgetScreenMargin(isGridFolder = true, hasWidgets = true))
+        assertFalse(opensWithWidgetScreenMargin(isGridFolder = false, hasWidgets = true))
+        assertFalse(opensWithWidgetScreenMargin(isGridFolder = true, hasWidgets = false))
+        assertFalse(opensWithWidgetScreenMargin(isGridFolder = false, hasWidgets = false))
+    }
 }

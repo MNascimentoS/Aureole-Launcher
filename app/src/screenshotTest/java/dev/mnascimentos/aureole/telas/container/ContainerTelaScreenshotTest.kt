@@ -560,7 +560,8 @@ private fun OpenedFolderWidgetCase(widgetIds: List<Int>, isGrid: Boolean) {
         name = "Work",
         appPackageNames = apps.map { it.packageName },
         widgetIds = widgetIds,
-        displayAsGrid = isGrid
+        displayAsGrid = isGrid,
+        opensExpanded = isGrid
     )
     HomeCase(MainUiState()) {
         Box(modifier = Modifier.height(PHONE_HEIGHT).fillMaxWidth()) {

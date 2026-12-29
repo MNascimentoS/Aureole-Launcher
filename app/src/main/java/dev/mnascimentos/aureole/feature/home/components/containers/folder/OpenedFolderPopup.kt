@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -24,6 +25,7 @@ import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.
 import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.FolderPopupMetrics
 import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.GridFolderPopupParams
 import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.OpenedFolderPopupConfig
+import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.OpenedFolderWidgetMetrics
 import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.OpenedFolderWidgetsParams
 import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.showsOpenedFolderTitle
 import dev.mnascimentos.aureole.feature.home.model.LocalHomeActions
@@ -76,10 +78,9 @@ private fun ListFolderPopupBox(
     modifier: Modifier = Modifier
 ) {
     val homeActions = LocalHomeActions.current
-    // With widgets the list takes the screen's width (less its margins) so the widget fits; without, it stays
-    // narrow next to the folder.
+    // With widgets the list keeps its place next to the folder at its widest, so the carousel gets 16 dp on each side.
     val width = if (widgets != null) {
-        Modifier.fillMaxWidth()
+        Modifier.width(FolderPopupMetrics.WidthMax)
     } else {
         Modifier.widthIn(min = FolderPopupMetrics.WidthMin, max = FolderPopupMetrics.WidthMax)
     }
@@ -120,9 +121,15 @@ private fun ListFolderPopupBox(
                 onAppLongClick = { app -> homeActions.onOpenFolderAppBottomSheet(app, config.folder) },
                 header = widgets?.let { params ->
                     {
+                        // In the list the carousel has a fixed height, 16 dp from each side of the popup.
                         OpenedFolderWidgetCarousel(
-                            params = params,
-                            modifier = Modifier.padding(bottom = AureoleDS.dimens.medium)
+                            params = params.copy(heightDp = OpenedFolderWidgetMetrics.LIST_HEIGHT_DP),
+                            dotsGap = AureoleDS.dimens.smallCompact,
+                            modifier = Modifier.padding(
+                                start = AureoleDS.dimens.medium - AureoleDS.dimens.small,
+                                end = AureoleDS.dimens.medium - AureoleDS.dimens.small,
+                                bottom = AureoleDS.dimens.xSmall
+                            )
                         )
                     }
                 }
