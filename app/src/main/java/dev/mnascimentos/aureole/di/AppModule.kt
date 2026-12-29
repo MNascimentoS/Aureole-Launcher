@@ -60,7 +60,25 @@ val appModule = module {
     single<ContainerRepository> { ContainerRepository(get<ContainerDao>(), get<FolderDao>()) }
     singleOf(::GridRepository)
     single { ClockConfigRepository(androidContext(), get<GridRepository>(), get<SettingsRepository>()) }
-    factoryOf(::HomeRepositories)
+    factory {
+        HomeRepositories(
+            appRepository = get(),
+            widgetRepository = get(),
+            settingsRepository = get(),
+            folderRepository = get(),
+            favoriteContainerRepository = get(),
+            containerRepository = get(),
+            gridRepository = get(),
+            clockConfigRepository = get(),
+            clockSettings = get(),
+            groupSettings = get(),
+            widgetSettings = get(),
+            appearanceSettings = get(),
+            wallpaperSettings = get(),
+            drawerSettings = get(),
+            systemSettings = get()
+        )
+    }
     factoryOf(::UndoController)
 
     singleOf(::DefaultTelemetryLogger) { bind<TelemetryLogger>() }

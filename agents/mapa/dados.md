@@ -65,8 +65,8 @@ Caminhos relativos a `app/src/main/java/dev/mnascimentos/aureole/` (`M/`). Não 
 ## Koin (`di/AppModule.kt`, módulo único `appModule`)
 | Tipo | O que registra |
 |---|---|
-| single | `AppDatabase`, os 4 DAOs e `IconCache`; App, Widget, Settings, Folder, FavoriteContainer, Container, Grid, ClockConfig repositories; `DefaultTelemetryLogger` (bind `TelemetryLogger`), `SpkiPinValidator`, `ApiClient` |
-| factory | `HomeRepositories` (agrupa os 8 repositórios), `UndoController` |
+| single | `AppDatabase`, os 4 DAOs e `IconCache`; App, Widget, Settings, Folder, FavoriteContainer, Container, Grid, ClockConfig repositories; uma classe por área (`ClockSettings`, `GroupSettings`, `WidgetSettings`, `AppearanceSettings`, `WallpaperSettings`, `DrawerSettings`, `SystemSettings`, `SecretGameSettings`), cada uma vinda de `SettingsRepository` (as classes se criam por dentro dele, junto com a migração); `DefaultTelemetryLogger` (bind `TelemetryLogger`), `SpkiPinValidator`, `ApiClient` |
+| factory | `HomeRepositories` (agrupa os 8 repositórios e as classes de cada área, todas pedidas ao Koin), `UndoController` |
 | viewModel | `HomeViewModel`, `SettingsViewModel`, `WidgetPickerViewModel` |
 - `AureoleApplication.onCreate` chama `startKoin` (se `GlobalContext` nulo), configura Crashlytics (coleta off em DEBUG) e Timber: `DebugTree` em DEBUG e `util/WarnLogTree` (só warning e error no logcat) em release.
 
