@@ -64,7 +64,7 @@ class ClockConfigRepository(
                     runCatching { migrateFromGlobals() }
                         .onFailure { Timber.tag(TAG).w(it, "Error migrating the clock settings") }
                 }
-                _configs.value = readAll()
+                _configs.value = prefs.readAllClockConfigs(gson)
             }
             isLoaded = true
         }
@@ -73,7 +73,7 @@ class ClockConfigRepository(
     /** Reads every clock config again from the file, after the whole home was restored from a copy. */
     suspend fun reload() {
         migrationLock.withLock {
-            withContext(Dispatchers.IO) { _configs.value = readAll() }
+            withContext(Dispatchers.IO) { _configs.value = prefs.readAllClockConfigs(gson) }
             isLoaded = true
         }
     }
@@ -127,13 +127,6 @@ class ClockConfigRepository(
         }
     }
 
-    private fun readAll(): Map<String, ClockConfig> = prefs.all.mapNotNull { (key, value) ->
-        val itemId = key.removePrefix(KEY_CONFIG_PREFIX)
-        val json = value as? String
-        if (key == itemId || json == null) return@mapNotNull null
-        gson.parseClockConfig(json)?.let { itemId to it }
-    }.toMap()
-
     companion object {
         const val PREFS_NAME = "aureole_clock_prefs"
         private const val KEY_MIGRATED_FROM_GLOBALS = "migrated_from_globals"
@@ -143,6 +136,14 @@ class ClockConfigRepository(
 private const val KEY_CONFIG_PREFIX = "clock_config_"
 
 private fun keyOf(itemId: String) = KEY_CONFIG_PREFIX + itemId
+
+private fun SharedPreferences.readAllClockConfigs(gson: Gson): Map<String, ClockConfig> =
+    all.mapNotNull { (key, value) ->
+        val itemId = key.removePrefix(KEY_CONFIG_PREFIX)
+        val json = value as? String
+        if (key == itemId || json == null) return@mapNotNull null
+        gson.parseClockConfig(json)?.let { itemId to it }
+    }.toMap()
 
 /**
  * The config saved as [json], with an old style read as its layout and message ([withMigratedLayout]), an old

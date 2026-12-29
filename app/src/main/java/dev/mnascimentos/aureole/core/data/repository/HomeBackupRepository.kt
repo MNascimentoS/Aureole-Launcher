@@ -2,7 +2,7 @@ package dev.mnascimentos.aureole.core.data.repository
 
 import android.appwidget.AppWidgetManager
 import android.content.Context
-import android.net.Uri
+import androidx.core.net.toUri
 import androidx.room.RoomDatabase
 import dev.mnascimentos.aureole.core.data.backup.ArchiveReadResult
 import dev.mnascimentos.aureole.core.data.backup.HomeBackupArchive
@@ -53,9 +53,10 @@ class HomeBackupRepository(
     private val config: HomeBackupConfig = HomeBackupConfig()
 ) : HomeBackups {
     private val lock = Mutex()
-    private val beforeUpdate = store(HomeBackupStore.BEFORE_UPDATE_DIR)
-    private val latest = store(HomeBackupStore.LATEST_DIR)
-    private val imported = store(HomeBackupStore.IMPORTED_DIR)
+    private val storeOf = { slot: String -> HomeBackupStore(context, config.databaseName, slot, config.clock) }
+    private val beforeUpdate = storeOf(HomeBackupStore.BEFORE_UPDATE_DIR)
+    private val latest = storeOf(HomeBackupStore.LATEST_DIR)
+    private val imported = storeOf(HomeBackupStore.IMPORTED_DIR)
     private val archive = HomeBackupArchive(config.databaseName)
     private val contentsReader = HomeBackupContentsReader(
         config.databaseName,
@@ -65,7 +66,7 @@ class HomeBackupRepository(
         context = context,
         databaseName = config.databaseName,
         currentVersion = config.databaseVersion,
-        isWidgetBound = config.isWidgetBound ?: ::isBoundOnThisPhone,
+        isWidgetBound = config.isWidgetBound ?: { id -> isBoundOnThisPhone(context, id) },
         build = config.build
     )
 
@@ -84,7 +85,7 @@ class HomeBackupRepository(
     /** Copies the home as it is now; null when the copy could not be written (the previous one stays). */
     override suspend fun backUpNow(): HomeBackup? = locked {
         runCatching {
-            withWritesHeld { latest.stage(config.databaseVersion, HomeBackupOrigin.MANUAL) }
+            database.withWritesHeld { latest.stage(config.databaseVersion, HomeBackupOrigin.MANUAL) }
             latest.commitStaged()
             backupOf(latest)
         }.onFailure {
@@ -99,7 +100,7 @@ class HomeBackupRepository(
      */
     override suspend fun restore(backup: HomeBackup): HomeRestoreResult = locked {
         val safety = runCatching {
-            withWritesHeld { latest.stage(config.databaseVersion, HomeBackupOrigin.BEFORE_RESTORE) }
+            database.withWritesHeld { latest.stage(config.databaseVersion, HomeBackupOrigin.BEFORE_RESTORE) }
         }.onFailure { Timber.tag(TAG).w(it, "Could not copy the home before restoring") }.getOrNull()
         when {
             safety == null -> HomeRestoreResult.Failed.also { latest.discardStaged() }
@@ -122,12 +123,6 @@ class HomeBackupRepository(
         runCatching { archive.write(backup.directory, output) }
             .onFailure { Timber.tag(TAG).w(it, "Could not export the backup") }
             .isSuccess
-    }
-
-    /** Writes [backup] to the file the user picked ([uri], from `CreateDocument`). */
-    suspend fun export(backup: HomeBackup, uri: Uri): Boolean = withContext(Dispatchers.IO) {
-        val output = runCatching { context.contentResolver.openOutputStream(uri, WRITE_TRUNCATE) }.getOrNull()
-        output?.use { export(backup, it) } ?: false
     }
 
     /** Reads a `.aureole` file; a valid one is kept aside, ready for [restore]. */
@@ -153,14 +148,21 @@ class HomeBackupRepository(
         }
     }
 
-    override suspend fun exportTo(backup: HomeBackup, uri: String): Boolean = export(backup, Uri.parse(uri))
-
-    override suspend fun importFrom(uri: String): HomeBackupImportResult = import(Uri.parse(uri))
+    /** Writes [backup] to the file the user picked ([uri], from `CreateDocument`). */
+    override suspend fun exportTo(backup: HomeBackup, uri: String): Boolean = withContext(Dispatchers.IO) {
+        val output = runCatching {
+            context.contentResolver.openOutputStream(
+                uri.toUri(),
+                WRITE_TRUNCATE
+            )
+        }.getOrNull()
+        output?.use { export(backup, it) } ?: false
+    }
 
     /** Reads the file the user picked ([uri], from `OpenDocument`). */
-    suspend fun import(uri: Uri): HomeBackupImportResult {
+    override suspend fun importFrom(uri: String): HomeBackupImportResult {
         val input = withContext(Dispatchers.IO) {
-            runCatching { context.contentResolver.openInputStream(uri) }.getOrNull()
+            runCatching { context.contentResolver.openInputStream(uri.toUri()) }.getOrNull()
         } ?: return HomeBackupImportResult.NotAureoleBackup
         return input.use { import(it) }
     }
@@ -170,38 +172,35 @@ class HomeBackupRepository(
         database.invalidationTracker.refreshAsync()
     }.onFailure { Timber.tag(TAG).w(it, "Could not restore the home") }.isSuccess
 
-    /**
-     * Runs [block] with the database files settled: the WAL is folded into the main file and other writers wait
-     * until [block] ends, so the copied files hold one consistent moment.
-     */
-    private fun <T> withWritesHeld(block: () -> T): T {
-        val db = database.openHelper.writableDatabase
-        db.query(CHECKPOINT_SQL).use { it.moveToFirst() }
-        db.beginTransaction()
-        try {
-            return block()
-        } finally {
-            db.endTransaction()
-        }
-    }
-
-    private fun backupOf(store: HomeBackupStore, source: HomeBackupSource = HomeBackupSource.ON_PHONE): HomeBackup? =
-        store.manifest?.let { HomeBackup(it, source, store.directory) }
-
     private suspend fun <T> locked(block: suspend () -> T): T =
         lock.withLock { withContext(Dispatchers.IO) { block() } }
-
-    private fun store(slot: String) = HomeBackupStore(context, config.databaseName, slot, config.clock)
-
-    private fun isBoundOnThisPhone(widgetId: Int): Boolean = runCatching {
-        AppWidgetManager.getInstance(context).getAppWidgetInfo(widgetId) != null
-    }.getOrDefault(false)
 
     private companion object {
         const val TAG = "HomeBackupRepository"
         const val IMPORT_WORK_DIR = "backup-import"
         const val CONTENTS_WORK_DIR = "backup-contents"
         const val WRITE_TRUNCATE = "wt"
-        const val CHECKPOINT_SQL = "PRAGMA wal_checkpoint(TRUNCATE)"
+    }
+}
+
+private fun backupOf(store: HomeBackupStore, source: HomeBackupSource = HomeBackupSource.ON_PHONE): HomeBackup? =
+    store.manifest?.let { HomeBackup(it, source, store.directory) }
+
+private fun isBoundOnThisPhone(context: Context, widgetId: Int): Boolean = runCatching {
+    AppWidgetManager.getInstance(context).getAppWidgetInfo(widgetId) != null
+}.getOrDefault(false)
+
+/**
+ * Runs [block] with the database files settled: the WAL is folded into the main file and other writers wait
+ * until [block] ends, so the copied files hold one consistent moment.
+ */
+private fun <T> RoomDatabase.withWritesHeld(block: () -> T): T {
+    val db = openHelper.writableDatabase
+    db.query("PRAGMA wal_checkpoint(TRUNCATE)").use { it.moveToFirst() }
+    db.beginTransaction()
+    try {
+        return block()
+    } finally {
+        db.endTransaction()
     }
 }

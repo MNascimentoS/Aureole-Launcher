@@ -68,20 +68,26 @@ internal class HomeBackupArchive(
     private fun unpack(input: InputStream, directory: File) {
         var total = 0L
         ZipInputStream(input).use { zip ->
-            generateSequence { zip.nextEntry }.forEach { entry ->
-                if (entry.isDirectory || entry.name !in knownNames) return@forEach
-                File(directory, entry.name).outputStream().use { out ->
-                    val buffer = ByteArray(BUFFER_BYTES)
-                    while (true) {
-                        val read = zip.read(buffer)
-                        if (read < 0) break
-                        total += read
-                        if (total > maxBytes) throw IOException("The backup file is too large")
-                        out.write(buffer, 0, read)
-                    }
-                }
+            generateSequence { zip.nextEntry }
+                .filter { !it.isDirectory && it.name in knownNames }
+                .forEach { entry -> total = copyEntry(zip, File(directory, entry.name), total) }
+        }
+    }
+
+    /** Copies the current zip entry to [target]; returns [total] plus what it wrote, and fails past [maxBytes]. */
+    private fun copyEntry(zip: InputStream, target: File, total: Long): Long {
+        var written = total
+        target.outputStream().use { out ->
+            val buffer = ByteArray(BUFFER_BYTES)
+            var read = zip.read(buffer)
+            while (read >= 0) {
+                written += read
+                if (written > maxBytes) throw IOException("The backup file is too large")
+                out.write(buffer, 0, read)
+                read = zip.read(buffer)
             }
         }
+        return written
     }
 
     private fun hasReadablePreferences(directory: File): Boolean {

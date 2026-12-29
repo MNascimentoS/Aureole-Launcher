@@ -1,7 +1,6 @@
 package dev.mnascimentos.aureole.core.data.db
 
 import android.content.Context
-import androidx.annotation.VisibleForTesting
 import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
@@ -50,9 +49,6 @@ abstract class AppDatabase : RoomDatabase() {
         @Volatile
         private var instance: AppDatabase? = null
 
-        @Volatile
-        private var guard: DatabaseOpenGuard<AppDatabase>? = null
-
         private val recoveryState = MutableStateFlow(DatabaseRecoveryState.Unchanged)
 
         /** How the database came up on this launch: as it was, restored from the copy, or not even that. */
@@ -67,7 +63,7 @@ abstract class AppDatabase : RoomDatabase() {
         /** Tries the restore from the copy again into the database in use. */
         fun retryRestore(context: Context): DatabaseRecoveryState {
             val database = getInstance(context)
-            val state = guard?.retry(database) ?: DatabaseRecoveryState.Unchanged
+            val state = guardFor(context.applicationContext).retry(database)
             recoveryState.value = state
             return state
         }
@@ -75,7 +71,7 @@ abstract class AppDatabase : RoomDatabase() {
         /** Keeps the empty database and stops retrying the restore; the copy stays on disk. */
         fun startFresh(context: Context) {
             getInstance(context)
-            guard?.startFresh()
+            guardFor(context.applicationContext).startFresh()
             recoveryState.value = DatabaseRecoveryState.Unchanged
         }
 
@@ -89,17 +85,18 @@ abstract class AppDatabase : RoomDatabase() {
             recoveryState.compareAndSet(DatabaseRecoveryState.Restored, DatabaseRecoveryState.Unchanged)
         }
 
-        private fun openGuarded(context: Context): AppDatabase {
-            val opener = DatabaseOpenGuard(context, DATABASE_NAME, DATABASE_VERSION, DefaultTelemetryLogger()) {
+        /** The guard keeps no state besides the files, so each use builds its own. */
+        private fun guardFor(context: Context) =
+            DatabaseOpenGuard(context, DATABASE_NAME, DATABASE_VERSION, DefaultTelemetryLogger()) {
                 buildDatabase(context, DATABASE_NAME)
             }
-            guard = opener
-            val opened = opener.open()
+
+        private fun openGuarded(context: Context): AppDatabase {
+            val opened = guardFor(context).open()
             recoveryState.value = opened.state
             return opened.database
         }
 
-        @VisibleForTesting
         internal fun buildDatabase(context: Context, name: String): AppDatabase =
             Room.databaseBuilder(context.applicationContext, AppDatabase::class.java, name)
                 .addMigrations(

@@ -117,7 +117,7 @@ class HomeBackupImportTest {
     fun `when the file cannot be opened, should say it is not an Aureole backup`() = runTest {
         val missing = Uri.fromFile(File(context.cacheDir, "missing.aureole"))
 
-        assertEquals(HomeBackupImportResult.NotAureoleBackup, repository.import(missing))
+        assertEquals(HomeBackupImportResult.NotAureoleBackup, repository.importFrom(missing.toString()))
     }
 
     @Test

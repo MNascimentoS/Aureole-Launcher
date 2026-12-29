@@ -96,11 +96,15 @@ internal class HomeBackupStore(
     fun commitStaged() {
         if (!staging.exists()) throw IOException("No staged copy")
         previous.deleteRecursively()
-        if (current.exists() && !current.renameTo(previous)) throw IOException("Could not set the old copy aside")
-        if (!staging.renameTo(current)) {
-            previous.renameTo(current)
-            throw IOException("Could not keep the new copy")
+        val problem = when {
+            current.exists() && !current.renameTo(previous) -> "Could not set the old copy aside"
+            !staging.renameTo(current) -> {
+                previous.renameTo(current)
+                "Could not keep the new copy"
+            }
+            else -> null
         }
+        if (problem != null) throw IOException(problem)
         previous.deleteRecursively()
     }
 

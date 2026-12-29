@@ -802,18 +802,22 @@
     <string name="settings_backup_section_inside">O que tem dentro</string>
     <plurals name="settings_backup_inside_groups">
         <item quantity="one">%1$d grupo</item>
+        <item quantity="many">%1$d grupos</item>
         <item quantity="other">%1$d grupos</item>
     </plurals>
     <plurals name="settings_backup_inside_folders">
         <item quantity="one">%1$d pasta</item>
+        <item quantity="many">%1$d pastas</item>
         <item quantity="other">%1$d pastas</item>
     </plurals>
     <plurals name="settings_backup_inside_favorites">
         <item quantity="one">%1$d favorito</item>
+        <item quantity="many">%1$d favoritos</item>
         <item quantity="other">%1$d favoritos</item>
     </plurals>
     <plurals name="settings_backup_inside_widgets">
         <item quantity="one">%1$d widget</item>
+        <item quantity="many">%1$d widgets</item>
         <item quantity="other">%1$d widgets</item>
     </plurals>
     <string name="settings_backup_inside_grid">Grade da home, em pé e deitada</string>

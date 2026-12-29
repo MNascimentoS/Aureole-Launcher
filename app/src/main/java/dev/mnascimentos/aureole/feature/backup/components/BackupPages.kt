@@ -187,7 +187,11 @@ private fun InsideLine(line: BackupInsideLine) {
 }
 
 @Composable
-private fun InsideIcon(kind: BackupInsideKind, modifier: Modifier, tint: Color) {
+private fun InsideIcon(
+    kind: BackupInsideKind,
+    modifier: Modifier = Modifier,
+    tint: Color = AureoleDS.colors.onSurfaceMedium
+) {
     val icons = AureoleDS.icons
     when (kind) {
         BackupInsideKind.GROUPS -> icons.HorizontalContainer(modifier = modifier, tint = tint)
