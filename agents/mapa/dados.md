@@ -87,7 +87,8 @@ Caminhos relativos a `app/src/main/java/dev/mnascimentos/aureole/` (`M/`). Não 
 | core/data/cache/IconCache | LruCache de 100 + PNG em `cacheDir`; é a `ThemedGlyphSource` dos apps: o glifo temático de cada um fica em `ThemedGlyphStore` (`cache/ThemedGlyphStore.kt`, `<pacote>.glyph5.png` + memória), desenhado uma vez do ícone do sistema por `ThemedGlyphRenderer`; regra pura em `core/data/model/ThemedGlyph.kt` (o que se destaca do fundo, placa descontada, segundo tom) com `GlyphPalette`, `GlyphCut` e `GlyphTones` |
 | core/image/ | `BlurredWallpaperCache`, `StackBlur`, `WallpaperPreviewBlur`, `PreviewBlurMath`, `WallpaperRenderer` |
 | core/network/ | `ApiClient` (TLS pinning), `SpkiPinValidator`, `model/TlsPinConfig.kt` |
-| core/telemetry/TelemetryLogger | Interface + `DefaultTelemetryLogger` |
+| core/data/backup/ | Cópia da home antes de migrar (`HomeBackupStore`, `filesDir/db-backup/before-update/`: banco + `-wal`/`-shm`, `preferences.json` de `PreferencesSnapshot`, `wallpaper.jpg`, `manifest.json` de `HomeBackupManifest`; só a última). `DatabaseOpenGuard` abre o `AppDatabase`: copia quando o arquivo está numa version mais antiga, força a migração e, se falhar, abre um banco novo e traz as linhas coluna a coluna (`DatabaseRowRestorer`). Estado em `AppDatabase.recovery` (`DatabaseRecoveryState`: Unchanged, Restored, Failed); `AppDatabase.retryRestore`/`startFresh`; restauração que falhou repete na próxima abertura (`restore-pending`) |
+| core/telemetry/TelemetryLogger | Interface + `DefaultTelemetryLogger`; `logDatabaseRecovery` manda non-fatal (`DatabaseRecoveryException`) só com versions e tipo do erro |
 | core/search/SearchRanking | `normalizeForSearch`, `rankByQuery` |
 | core/coroutines/LatestJobRunner | Mantém só o job mais recente |
 | core/undo/UndoController | Ver `componentes.md` |

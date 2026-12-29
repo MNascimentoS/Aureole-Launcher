@@ -6,10 +6,19 @@ import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
 import androidx.room.TypeConverters
+import dev.mnascimentos.aureole.core.data.backup.DatabaseOpenGuard
+import dev.mnascimentos.aureole.core.data.backup.model.DatabaseRecoveryState
 import dev.mnascimentos.aureole.core.data.model.ContainerEntity
 import dev.mnascimentos.aureole.core.data.model.ContainerItemEntity
 import dev.mnascimentos.aureole.core.data.model.FolderEntity
 import dev.mnascimentos.aureole.core.data.model.FolderItemEntity
+import dev.mnascimentos.aureole.core.telemetry.DefaultTelemetryLogger
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+
+/** The schema version of [AppDatabase]; every bump needs its `Migration`, exported schema and migration test. */
+internal const val DATABASE_VERSION = 9
 
 @Database(
     entities = [
@@ -21,7 +30,7 @@ import dev.mnascimentos.aureole.core.data.model.FolderItemEntity
         FolderEntity::class,
         FolderItemEntity::class
     ],
-    version = 9,
+    version = DATABASE_VERSION,
     exportSchema = true
 )
 @TypeConverters(RoomConverters::class)
@@ -41,10 +50,43 @@ abstract class AppDatabase : RoomDatabase() {
         @Volatile
         private var instance: AppDatabase? = null
 
+        @Volatile
+        private var guard: DatabaseOpenGuard<AppDatabase>? = null
+
+        private val recoveryState = MutableStateFlow(DatabaseRecoveryState.Unchanged)
+
+        /** How the database came up on this launch: as it was, restored from the copy, or not even that. */
+        val recovery: StateFlow<DatabaseRecoveryState> = recoveryState.asStateFlow()
+
         fun getInstance(context: Context): AppDatabase {
             return instance ?: synchronized(this) {
-                instance ?: buildDatabase(context, DATABASE_NAME).also { instance = it }
+                instance ?: openGuarded(context.applicationContext).also { instance = it }
             }
+        }
+
+        /** Tries the restore from the copy again into the database in use. */
+        fun retryRestore(context: Context): DatabaseRecoveryState {
+            val database = getInstance(context)
+            val state = guard?.retry(database) ?: DatabaseRecoveryState.Unchanged
+            recoveryState.value = state
+            return state
+        }
+
+        /** Keeps the empty database and stops retrying the restore; the copy stays on disk. */
+        fun startFresh(context: Context) {
+            getInstance(context)
+            guard?.startFresh()
+            recoveryState.value = DatabaseRecoveryState.Unchanged
+        }
+
+        private fun openGuarded(context: Context): AppDatabase {
+            val opener = DatabaseOpenGuard(context, DATABASE_NAME, DATABASE_VERSION, DefaultTelemetryLogger()) {
+                buildDatabase(context, DATABASE_NAME)
+            }
+            guard = opener
+            val opened = opener.open()
+            recoveryState.value = opened.state
+            return opened.database
         }
 
         @VisibleForTesting

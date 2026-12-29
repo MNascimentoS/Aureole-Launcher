@@ -106,7 +106,7 @@ class FolderRepository(
     }
 
     companion object {
-        private const val PREFS_NAME = "aureole_folders_prefs"
+        internal const val PREFS_NAME = "aureole_folders_prefs"
         private const val KEY_FOLDERS = "folders_list"
     }
 }

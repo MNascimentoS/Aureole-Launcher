@@ -84,7 +84,7 @@ class GridRepository(private val context: Context) {
     }
 
     companion object {
-        private const val PREFS_NAME = "aureole_grid_prefs"
+        internal const val PREFS_NAME = "aureole_grid_prefs"
         private const val KEY_GRID_ITEMS = "grid_items_json"
         private const val KEY_PORTRAIT_GRID_ITEMS = "grid_items_portrait_json"
         private const val KEY_LANDSCAPE_GRID_ITEMS = "grid_items_landscape_json"
