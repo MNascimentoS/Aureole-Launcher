@@ -1,5 +1,7 @@
 package dev.mnascimentos.aureole.di
 
+import dev.mnascimentos.aureole.core.data.backup.AppDatabaseRecovery
+import dev.mnascimentos.aureole.core.data.backup.DatabaseRecovery
 import dev.mnascimentos.aureole.core.data.cache.IconCache
 import dev.mnascimentos.aureole.core.data.db.AppDatabase
 import dev.mnascimentos.aureole.core.data.db.AppInfoDao
@@ -22,6 +24,7 @@ import dev.mnascimentos.aureole.core.undo.UndoController
 import dev.mnascimentos.aureole.feature.home.HomeViewModel
 import dev.mnascimentos.aureole.feature.home.components.widgets.WidgetPickerViewModel
 import dev.mnascimentos.aureole.feature.home.model.HomeRepositories
+import dev.mnascimentos.aureole.feature.recovery.RecoveryViewModel
 import dev.mnascimentos.aureole.feature.settings.SettingsViewModel
 import org.koin.android.ext.koin.androidContext
 import org.koin.core.module.dsl.bind
@@ -86,6 +89,8 @@ val appModule = module {
     singleOf(::ApiClient)
 
     viewModel { HomeViewModel(get<HomeRepositories>(), get<UndoController>()) }
+    single<DatabaseRecovery> { AppDatabaseRecovery(androidContext()) }
+    viewModel { RecoveryViewModel(get<DatabaseRecovery>()) }
     viewModelOf(::SettingsViewModel)
     viewModelOf(::WidgetPickerViewModel)
 }

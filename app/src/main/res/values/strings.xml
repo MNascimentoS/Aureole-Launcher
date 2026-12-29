@@ -577,6 +577,11 @@
     <string name="folder_icon_cat_tools">Tools</string>
     <string name="folder_icon_cat_actions">Actions</string>
     <string name="home_grid_no_space_error">Not enough free space on the grid for this component.</string>
+    <string name="home_restored_notice">Your home was restored from a backup.</string>
+    <string name="recovery_error_title">Your home couldn\'t be updated</string>
+    <string name="recovery_error_message">Your groups, folders and favorites are still saved in a backup. Try again, or start fresh.</string>
+    <string name="recovery_error_try_again">Try again</string>
+    <string name="recovery_error_start_fresh">Start fresh</string>
     <string name="settings_wallpaper_load_error">Could not load the selected image</string>
     <string name="settings_lock_screen_title">Also use on lock screen</string>
     <string name="settings_lock_screen_unavailable">Your device doesn\'t allow changing the wallpaper.</string>

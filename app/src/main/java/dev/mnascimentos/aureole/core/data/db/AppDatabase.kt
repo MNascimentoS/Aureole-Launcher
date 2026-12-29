@@ -79,6 +79,11 @@ abstract class AppDatabase : RoomDatabase() {
             recoveryState.value = DatabaseRecoveryState.Unchanged
         }
 
+        /** The "restored" notice was shown: the state goes back to [DatabaseRecoveryState.Unchanged]. */
+        fun acknowledgeRestored() {
+            recoveryState.compareAndSet(DatabaseRecoveryState.Restored, DatabaseRecoveryState.Unchanged)
+        }
+
         private fun openGuarded(context: Context): AppDatabase {
             val opener = DatabaseOpenGuard(context, DATABASE_NAME, DATABASE_VERSION, DefaultTelemetryLogger()) {
                 buildDatabase(context, DATABASE_NAME)

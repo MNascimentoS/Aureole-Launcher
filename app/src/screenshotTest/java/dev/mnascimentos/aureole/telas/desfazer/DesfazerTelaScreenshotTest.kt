@@ -38,3 +38,29 @@ private fun PadraoScreenshotTest() = OrientedCase {
         )
     }
 }
+
+/**
+ * Aviso sem botão.
+ *
+ * Aviso de que a home foi restaurada de uma cópia: 52 dp, sem "Desfazer".
+ *
+ * @en Notice without button
+ */
+@PreviewTest
+@AureolePreview
+@AureoleLandscapePreview
+@Composable
+private fun AvisoScreenshotTest() = OrientedCase {
+    AureoleLauncherTheme {
+        AureoleUndoSnackbar(
+            state = UndoSnackbarState(
+                id = 1,
+                message = TextResource.fromString("Your home was restored from a backup."),
+                hasAction = false
+            ),
+            isLeftHanded = false,
+            onUndo = {},
+            onTimeout = {},
+        )
+    }
+}

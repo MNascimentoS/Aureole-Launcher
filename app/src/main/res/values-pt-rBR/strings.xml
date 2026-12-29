@@ -586,6 +586,11 @@
     <string name="folder_icon_cat_tools">Ferramentas</string>
     <string name="folder_icon_cat_actions">Ações</string>
     <string name="home_grid_no_space_error">Não há espaço livre suficiente na grade para este componente.</string>
+    <string name="home_restored_notice">Sua tela inicial foi restaurada de um backup.</string>
+    <string name="recovery_error_title">Não deu para atualizar sua tela inicial</string>
+    <string name="recovery_error_message">Seus grupos, pastas e favoritos continuam salvos em um backup. Tente de novo ou comece do zero.</string>
+    <string name="recovery_error_try_again">Tentar de novo</string>
+    <string name="recovery_error_start_fresh">Começar do zero</string>
     <string name="settings_wallpaper_load_error">Não foi possível carregar a imagem selecionada</string>
     <string name="settings_lock_screen_title">Usar também na tela de bloqueio</string>
     <string name="settings_lock_screen_unavailable">Este aparelho não permite trocar o papel de parede.</string>
