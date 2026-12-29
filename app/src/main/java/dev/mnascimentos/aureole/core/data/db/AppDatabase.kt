@@ -42,7 +42,7 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun folderDao(): FolderDao
 
     companion object {
-        private const val DATABASE_NAME = "aureole_app_database.db"
+        internal const val DATABASE_NAME = "aureole_app_database.db"
 
         /** Version 1 predates every release with groups, so it is the only one allowed to start empty. */
         private const val FIRST_UNSUPPORTED_VERSION = 1
@@ -77,6 +77,11 @@ abstract class AppDatabase : RoomDatabase() {
             getInstance(context)
             guard?.startFresh()
             recoveryState.value = DatabaseRecoveryState.Unchanged
+        }
+
+        /** A copy of the home was put back by hand: the home shows the "restored" notice once, as after an update. */
+        fun markRestored() {
+            recoveryState.value = DatabaseRecoveryState.Restored
         }
 
         /** The "restored" notice was shown: the state goes back to [DatabaseRecoveryState.Unchanged]. */

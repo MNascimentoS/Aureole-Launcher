@@ -1,6 +1,7 @@
 package dev.mnascimentos.aureole.core.data.backup
 
 import android.content.Context
+import android.content.SharedPreferences
 import dev.mnascimentos.aureole.core.data.repository.ClockConfigRepository
 import dev.mnascimentos.aureole.core.data.repository.FolderRepository
 import dev.mnascimentos.aureole.core.data.repository.GridRepository
@@ -8,6 +9,7 @@ import dev.mnascimentos.aureole.core.data.repository.SettingsAreaMigration
 import dev.mnascimentos.aureole.core.data.repository.WidgetRepository
 import org.json.JSONArray
 import org.json.JSONObject
+import java.io.IOException
 
 /**
  * The home preferences (settings of every area, onboarding, grid in both orientations, widgets, clocks and the old
@@ -26,6 +28,36 @@ internal object PreferencesSnapshot {
 
     fun capture(context: Context, files: List<String> = homePrefsFiles): String =
         encode(files.associateWith { context.getSharedPreferences(it, Context.MODE_PRIVATE).all.orEmpty() })
+
+    /**
+     * Writes [files] back: each file of [names] is cleared and gets the values of the snapshot (none when the snapshot
+     * does not have it), after [adjust] had its say on them. Every file is committed before the next one starts.
+     */
+    fun write(
+        context: Context,
+        files: Map<String, Map<String, Any>>,
+        names: List<String> = homePrefsFiles,
+        adjust: (String, Map<String, Any>) -> Map<String, Any> = { _, values -> values }
+    ) {
+        names.forEach { name ->
+            val prefs = context.getSharedPreferences(name, Context.MODE_PRIVATE)
+            val values = adjust(name, files[name].orEmpty())
+            val editor = prefs.edit().clear()
+            values.forEach { (key, value) -> editor.putValue(key, value) }
+            if (!editor.commit()) throw IOException("Could not write $name")
+        }
+    }
+
+    private fun SharedPreferences.Editor.putValue(key: String, value: Any) {
+        when (value) {
+            is String -> putString(key, value)
+            is Boolean -> putBoolean(key, value)
+            is Int -> putInt(key, value)
+            is Long -> putLong(key, value)
+            is Float -> putFloat(key, value)
+            is Set<*> -> putStringSet(key, value.filterIsInstance<String>().toSet())
+        }
+    }
 
     fun encode(files: Map<String, Map<String, *>>): String {
         val root = JSONObject()

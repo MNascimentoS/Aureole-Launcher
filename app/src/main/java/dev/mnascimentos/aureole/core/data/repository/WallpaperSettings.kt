@@ -137,7 +137,7 @@ class WallpaperSettings(
         private const val JPEG_QUALITY = 90
         private const val DEFAULT_SCALE_TYPE = "Crop"
         private const val KEY_IS_CUSTOM_WALLPAPER_SET = "is_custom_wallpaper_set"
-        private const val KEY_CUSTOM_WALLPAPER_PATH = "custom_wallpaper_path"
+        internal const val KEY_CUSTOM_WALLPAPER_PATH = "custom_wallpaper_path"
         private const val KEY_WALLPAPER_SCALE_TYPE = "wallpaper_scale_type"
         private const val KEY_WALLPAPER_ADJUSTMENTS = "wallpaper_adjustments"
         private const val KEY_APPLY_TO_LOCK_SCREEN = "apply_to_lock_screen"

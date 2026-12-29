@@ -70,6 +70,14 @@ class ClockConfigRepository(
         }
     }
 
+    /** Reads every clock config again from the file, after the whole home was restored from a copy. */
+    suspend fun reload() {
+        migrationLock.withLock {
+            withContext(Dispatchers.IO) { _configs.value = readAll() }
+            isLoaded = true
+        }
+    }
+
     private fun migrateFromGlobals() {
         val clockIds = gridRepository.currentClockItemIds(settingsRepository.system.isLeftHandedMode)
         val globalJson = gson.toJson(defaultConfig())

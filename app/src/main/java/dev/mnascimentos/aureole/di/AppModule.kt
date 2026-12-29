@@ -14,6 +14,7 @@ import dev.mnascimentos.aureole.core.data.repository.ContainerRepository
 import dev.mnascimentos.aureole.core.data.repository.FavoriteContainerRepository
 import dev.mnascimentos.aureole.core.data.repository.FolderRepository
 import dev.mnascimentos.aureole.core.data.repository.GridRepository
+import dev.mnascimentos.aureole.core.data.repository.HomeBackupRepository
 import dev.mnascimentos.aureole.core.data.repository.SettingsRepository
 import dev.mnascimentos.aureole.core.data.repository.WidgetRepository
 import dev.mnascimentos.aureole.core.network.ApiClient
@@ -90,6 +91,13 @@ val appModule = module {
 
     viewModel { HomeViewModel(get<HomeRepositories>(), get<UndoController>()) }
     single<DatabaseRecovery> { AppDatabaseRecovery(androidContext()) }
+    single {
+        val clocks = get<ClockConfigRepository>()
+        HomeBackupRepository(androidContext(), get<AppDatabase>(), onRestored = {
+            clocks.reload()
+            AppDatabase.markRestored()
+        })
+    }
     viewModel { RecoveryViewModel(get<DatabaseRecovery>()) }
     viewModelOf(::SettingsViewModel)
     viewModelOf(::WidgetPickerViewModel)

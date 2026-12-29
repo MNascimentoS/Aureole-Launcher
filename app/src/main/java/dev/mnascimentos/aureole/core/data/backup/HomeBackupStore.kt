@@ -8,21 +8,27 @@ import java.io.File
 import java.io.IOException
 
 /**
- * The copy of the home taken before the database is opened on a new version, in `filesDir/db-backup/`: the database
- * file with its `-wal` and `-shm`, the preferences as JSON, the custom wallpaper when there is one and a manifest.
- * Only the last copy is kept, and the previous one is deleted only after the new one is fully written.
+ * A copy of the home in `filesDir/db-backup/<slot>/`: the database file with its `-wal` and `-shm`, the preferences
+ * as JSON, the custom wallpaper when there is one and a manifest. Each slot keeps only its last copy, and the previous
+ * one is deleted only after the new one is fully written. The [BEFORE_UPDATE_DIR] slot holds the copy taken before
+ * the database is opened on a new version; [LATEST_DIR] the one made by hand or before a restore.
  */
 internal class HomeBackupStore(
     private val context: Context,
     private val databaseName: String,
+    private val slot: String = BEFORE_UPDATE_DIR,
     private val clock: () -> Long = System::currentTimeMillis
 ) {
 
     private val root get() = File(context.filesDir, ROOT_DIR)
-    private val current get() = File(root, BEFORE_UPDATE_DIR)
-    private val staging get() = File(root, "$BEFORE_UPDATE_DIR$STAGING_SUFFIX")
-    private val previous get() = File(root, "$BEFORE_UPDATE_DIR$PREVIOUS_SUFFIX")
+    private val current get() = File(root, slot)
+    private val staging get() = File(root, "$slot$STAGING_SUFFIX")
+    private val previous get() = File(root, "$slot$PREVIOUS_SUFFIX")
     private val pendingMarker get() = File(root, RESTORE_PENDING_FILE)
+
+    /** The folder of the copy in this slot (it may not exist). */
+    val directory: File
+        get() = recoveredCurrent()
 
     /** The copied database file, the one a restore reads from. */
     val databaseFile: File
@@ -46,8 +52,17 @@ internal class HomeBackupStore(
         pendingMarker.delete()
     }
 
-    /** Copies the home as it is now, with the database still closed on [databaseVersion]. */
+    /** Copies the home as it is now, with the database files settled on [databaseVersion]. */
     fun capture(databaseVersion: Int, origin: HomeBackupOrigin) {
+        stage(databaseVersion, origin)
+        commitStaged()
+    }
+
+    /**
+     * Writes a copy of the home as it is now beside the current one, without replacing it yet: [commitStaged] makes it
+     * the copy of the slot, [discardStaged] drops it. Returns the folder of the staged copy.
+     */
+    fun stage(databaseVersion: Int, origin: HomeBackupOrigin): File {
         recoveredCurrent()
         staging.deleteRecursively()
         if (!staging.mkdirs()) throw IOException("Could not create the backup folder")
@@ -65,10 +80,21 @@ internal class HomeBackupStore(
             hasWallpaper = wallpaper.exists()
         )
         File(staging, MANIFEST_FILE).writeText(manifest.toJson())
-        swapInStaging()
+        return staging
     }
 
-    private fun swapInStaging() {
+    /** Puts files already written to the staging folder in place as the copy of the slot. */
+    fun adoptStaged(write: (File) -> Unit) {
+        recoveredCurrent()
+        staging.deleteRecursively()
+        if (!staging.mkdirs()) throw IOException("Could not create the backup folder")
+        runCatching { write(staging) }.onFailure { discardStaged() }.getOrThrow()
+        commitStaged()
+    }
+
+    /** Makes the staged copy the copy of the slot; the previous one is deleted only once the new one is in place. */
+    fun commitStaged() {
+        if (!staging.exists()) throw IOException("No staged copy")
         previous.deleteRecursively()
         if (current.exists() && !current.renameTo(previous)) throw IOException("Could not set the old copy aside")
         if (!staging.renameTo(current)) {
@@ -76,6 +102,18 @@ internal class HomeBackupStore(
             throw IOException("Could not keep the new copy")
         }
         previous.deleteRecursively()
+    }
+
+    /** Drops the staged copy; the copy of the slot stays as it was. */
+    fun discardStaged() {
+        staging.deleteRecursively()
+    }
+
+    /** Deletes the copy of the slot. */
+    fun delete() {
+        staging.deleteRecursively()
+        previous.deleteRecursively()
+        current.deleteRecursively()
     }
 
     /** Puts the previous copy back when a swap was cut short between its two renames. */
@@ -91,6 +129,8 @@ internal class HomeBackupStore(
     companion object {
         const val ROOT_DIR = "db-backup"
         const val BEFORE_UPDATE_DIR = "before-update"
+        const val LATEST_DIR = "latest"
+        const val IMPORTED_DIR = "imported"
         const val PREFERENCES_FILE = "preferences.json"
         const val WALLPAPER_FILE = "wallpaper.jpg"
         const val MANIFEST_FILE = "manifest.json"
