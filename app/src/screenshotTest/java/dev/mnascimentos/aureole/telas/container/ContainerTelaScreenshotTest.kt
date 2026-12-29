@@ -342,11 +342,11 @@ private val SAMPLE_FOLDER = AppFolder(
     color = ThemeColorRef.Role(ThemeColorRole.OUTLINE)
 )
 
-/** A aba Aparência da tela única da pasta: criando ([folder] nulo, com "Criar") ou editando. */
+/** A tela única da pasta na aba [tab]: criando ([folder] nulo, com "Criar") ou editando. */
 @Composable
-private fun FolderFormCase(folder: AppFolder?) = HomeBehindCase(MainUiState()) {
+private fun FolderFormCase(folder: AppFolder?, tab: FolderSheetTab = FolderSheetTab.LOOK) = HomeBehindCase(MainUiState()) {
     FolderSheet(
-        params = FolderSheetParams(allApps = GRID_APPS, folder = folder, initialTab = FolderSheetTab.LOOK),
+        params = FolderSheetParams(allApps = GRID_APPS, folder = folder, initialTab = tab),
         actions = FolderSheetActions(onDismiss = {}, onSave = { _, _ -> }, onDelete = {})
     )
 }
@@ -375,6 +375,32 @@ private fun PastaCriarScreenshotTest() = FolderFormCase(folder = null)
 @AureolePreview
 @Composable
 private fun PastaEditarScreenshotTest() = FolderFormCase(folder = SAMPLE_FOLDER)
+
+/**
+ * Formulário de pasta, criar com apps.
+ *
+ * Pasta nova, aba Apps: linha "Add widget", grade de apps e "Criar" fixo, sem busca.
+ *
+ * @en Folder form, create with apps
+ */
+@PreviewTest
+@AureolePreview
+@Composable
+private fun PastaCriarAppsScreenshotTest() = FolderFormCase(folder = null, tab = FolderSheetTab.APPS)
+
+/**
+ * Formulário de pasta, criar em tela pequena.
+ *
+ * Pasta nova em 360 × 640, aba Apps: a grade continua visível acima do "Criar" fixo.
+ *
+ * @en Folder form, create on a small phone
+ */
+@PreviewTest
+@AureolePreview
+@Composable
+private fun PastaCriarTelaPequenaScreenshotTest() = Box(modifier = Modifier.size(SMALL_PHONE_SIZE)) {
+    FolderFormCase(folder = null, tab = FolderSheetTab.APPS)
+}
 
 private val GRID_COLORS = listOf(0xFF2E7D32, 0xFF1B65C0, 0xFFC62828, 0xFF6A1B9A, 0xFFEF6C00, 0xFF00838F)
 
