@@ -121,7 +121,8 @@ As regras completas estão em [`ARCHITECTURE.md`](ARCHITECTURE.md) e em [`agents
 
 ```bash
 ./gradlew :app:assembleDebug                 # APK de debug
-./gradlew :app:assembleRelease               # release com R8
+./gradlew :app:assembleRelease               # release com R8 (sem keystore usa a chave de debug)
+./gradlew :app:bundleRelease                 # AAB da Play: exige release.keystore + KEYSTORE_PASSWORD, KEY_ALIAS, KEY_PASSWORD
 ./gradlew detekt                             # análise estática
 ./gradlew :app:lintDebug                     # Android Lint
 ./gradlew :app:testDebugUnitTest             # testes unitários
@@ -131,6 +132,8 @@ As regras completas estão em [`ARCHITECTURE.md`](ARCHITECTURE.md) e em [`agents
 ```
 
 Pré-requisitos: Android Studio recente e JDK 17.
+
+No CI, lint e detekt barram o caminho da Play (PR de `release/*` e run manual). O `bundleRelease` exige o keystore e as três variáveis; o `assembleRelease` não.
 
 ### Site
 
