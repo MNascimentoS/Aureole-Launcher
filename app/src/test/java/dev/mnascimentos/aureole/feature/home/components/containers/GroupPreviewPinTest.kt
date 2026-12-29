@@ -136,13 +136,24 @@ class GroupPreviewPinTest {
     }
 
     @Test
-    fun `the row keeps its size with 1 and 4 items and shrinks whole to fit 8`() {
+    fun `the row keeps its full size with 1 item`() {
         setSheet(groupOf(itemCount = 1))
         val one = group()
         composeTestRule.onNodeWithText("App 1").assertExists()
 
         assertNear(ROW_HEIGHT, one.height)
         assertTrue(one.width < ROOM_WIDTH)
+    }
+
+    @Test
+    fun `the row keeps its full size with 4 items, wider than with 1 and still inside the room`() {
+        setSheet(groupOf(itemCount = FEW_ITEMS))
+        val four = group()
+        composeTestRule.onNodeWithText("App $FEW_ITEMS").assertExists()
+
+        assertNear(ROW_HEIGHT, four.height)
+        assertTrue("4 items and the plus slot fit the room: $four", four.width <= ROOM_WIDTH + TOLERANCE)
+        assertTrue("the row grows with its items: $four", four.width > ROW_HEIGHT * 2)
     }
 
     @Test
