@@ -50,7 +50,7 @@ internal fun HomeViewModel.dropFavoritesList(listId: String): () -> Unit {
     val isLegacy = isLegacyFavoritesId(listId)
     viewModelScope.launch {
         runCatching { favoriteContainerRepository.deleteContainer(listId) }.onFailure { Timber.e(it) }
-        if (isLegacy) settingsRepository.favoriteAppPackages = emptyList()
+        if (isLegacy) groupSettings.favoriteAppPackages = emptyList()
         updateGroupsState {
             it.copy(
                 favoriteAppPackages = if (isLegacy) emptyList() else it.favoriteAppPackages,

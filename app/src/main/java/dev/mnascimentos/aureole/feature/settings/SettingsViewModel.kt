@@ -5,9 +5,12 @@ import androidx.lifecycle.viewModelScope
 import dev.mnascimentos.aureole.R
 import dev.mnascimentos.aureole.composable.color.model.RecommendedColors
 import dev.mnascimentos.aureole.core.data.repository.AppRepository
+import dev.mnascimentos.aureole.core.data.repository.ClockSettings
 import dev.mnascimentos.aureole.core.data.repository.FolderRepository
 import dev.mnascimentos.aureole.core.data.repository.GridRepository
+import dev.mnascimentos.aureole.core.data.repository.GroupSettings
 import dev.mnascimentos.aureole.core.data.repository.SettingsRepository
+import dev.mnascimentos.aureole.core.data.repository.WidgetSettings
 import dev.mnascimentos.aureole.core.data.repository.isAllAppsShownWhileScrubbing
 import dev.mnascimentos.aureole.core.data.repository.isAnimationsDisabled
 import dev.mnascimentos.aureole.core.data.repository.migrateVividBackground
@@ -39,6 +42,9 @@ class SettingsViewModel(
     internal val gridRepository: GridRepository,
     internal val undoController: UndoController = UndoController(),
 ) : ViewModel() {
+    internal val clockSettings: ClockSettings = settingsRepository.clock
+    internal val groupSettings: GroupSettings = settingsRepository.groups
+    internal val widgetSettings: WidgetSettings = settingsRepository.widgets
 
     private val _uiState = MutableStateFlow(SettingsUiState())
     val uiState: StateFlow<SettingsUiState> = _uiState.asStateFlow()
@@ -70,15 +76,15 @@ class SettingsViewModel(
         _uiState.update {
             it.copy(
                 isLeftHandedMode = settingsRepository.isLeftHandedMode,
-                isContainerEnabled = settingsRepository.isContainerEnabled,
-                isContainerBackgroundEnabled = settingsRepository.isContainerBackgroundEnabled,
-                isContainerExpandCell = settingsRepository.isContainerExpandCell,
-                isClockBackgroundEnabled = settingsRepository.isClockBackgroundEnabled,
-                showContainerAddFolderButton = settingsRepository.showContainerAddFolderButton,
-                showFolderLabels = settingsRepository.showFolderLabels,
+                isContainerEnabled = groupSettings.isContainerEnabled,
+                isContainerBackgroundEnabled = groupSettings.isContainerBackgroundEnabled,
+                isContainerExpandCell = groupSettings.isContainerExpandCell,
+                isClockBackgroundEnabled = clockSettings.isClockBackgroundEnabled,
+                showContainerAddFolderButton = groupSettings.showContainerAddFolderButton,
+                showFolderLabels = groupSettings.showFolderLabels,
                 homeButtonOpensAllApps = settingsRepository.homeButtonOpensAllApps,
-                isWidgetRowEnabled = settingsRepository.isWidgetRowEnabled,
-                favoriteAppPackages = settingsRepository.favoriteAppPackages,
+                isWidgetRowEnabled = widgetSettings.isWidgetRowEnabled,
+                favoriteAppPackages = groupSettings.favoriteAppPackages,
                 isCustomWallpaperSet = settingsRepository.isCustomWallpaperSet,
                 customWallpaperPath = settingsRepository.customWallpaperPath,
                 wallpaperScaleType = settingsRepository.wallpaperScaleType,

@@ -48,7 +48,7 @@ class ClockConfigRepository(
     val configs: StateFlow<Map<String, ClockConfig>> = _configs.asStateFlow()
 
     /** The look a new clock starts with: the clock look in the settings. */
-    fun defaultConfig(): ClockConfig = settingsRepository.globalClockConfig()
+    fun defaultConfig(): ClockConfig = settingsRepository.clock.globalClockConfig()
 
     /**
      * Copies the settings clock look to every clock of the current layouts, once per install. Later calls (and a new

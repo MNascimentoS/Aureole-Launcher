@@ -44,8 +44,8 @@ fun HomeViewModel.loadContainers() {
 internal suspend fun HomeViewModel.ensureContainer(id: String): ContainerModel =
     containerRepository.ensureContainerExists(
         panelId = id,
-        position = settingsRepository.containerPosition,
-        isExpandCell = settingsRepository.isContainerExpandCell
+        position = groupSettings.containerPosition,
+        isExpandCell = groupSettings.isContainerExpandCell
     )
 
 /**

@@ -1,6 +1,7 @@
 package dev.mnascimentos.aureole.feature.home.extensions
 
 import dev.mnascimentos.aureole.core.data.model.AppFolder
+import dev.mnascimentos.aureole.core.data.repository.GroupSettings
 import dev.mnascimentos.aureole.core.data.repository.SettingsRepository
 import dev.mnascimentos.aureole.core.data.repository.isAllAppsShownWhileScrubbing
 import dev.mnascimentos.aureole.core.data.repository.isContainerTipsSeen
@@ -40,20 +41,20 @@ internal fun SystemUiState.withSystemSettings(settingsRepository: SettingsReposi
 
 /** The groups area with what the settings hold for it, plus the favorites and folders read at start. */
 internal fun GroupsUiState.withGroupSettings(
-    settingsRepository: SettingsRepository,
+    groupSettings: GroupSettings,
     containerFavsMap: Map<String, List<String>>,
     savedFolders: List<AppFolder>
 ): GroupsUiState = copy(
-    isContainerEnabled = settingsRepository.isContainerEnabled,
-    isContainerBackgroundEnabled = settingsRepository.isContainerBackgroundEnabled,
-    isContainerExpandCell = settingsRepository.isContainerExpandCell,
-    showContainerAddFolderButton = settingsRepository.showContainerAddFolderButton,
-    containerPosition = settingsRepository.containerPosition,
-    showFolderLabels = settingsRepository.showFolderLabels,
-    favoriteAppPackages = settingsRepository.favoriteAppPackages,
+    isContainerEnabled = groupSettings.isContainerEnabled,
+    isContainerBackgroundEnabled = groupSettings.isContainerBackgroundEnabled,
+    isContainerExpandCell = groupSettings.isContainerExpandCell,
+    showContainerAddFolderButton = groupSettings.showContainerAddFolderButton,
+    containerPosition = groupSettings.containerPosition,
+    showFolderLabels = groupSettings.showFolderLabels,
+    favoriteAppPackages = groupSettings.favoriteAppPackages,
     containerFavorites = containerFavsMap,
     folders = savedFolders,
-    isContainerTipsSeen = settingsRepository.isContainerTipsSeen
+    isContainerTipsSeen = groupSettings.isContainerTipsSeen
 )
 
 /** The appearance area with what the settings hold for it. */

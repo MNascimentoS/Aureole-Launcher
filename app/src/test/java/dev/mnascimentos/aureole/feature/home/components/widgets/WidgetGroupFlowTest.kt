@@ -13,7 +13,6 @@ import dev.mnascimentos.aureole.core.data.repository.FolderRepository
 import dev.mnascimentos.aureole.core.data.repository.GridRepository
 import dev.mnascimentos.aureole.core.data.repository.SettingsRepository
 import dev.mnascimentos.aureole.core.data.repository.WidgetRepository
-import dev.mnascimentos.aureole.core.data.repository.areSingleWidgetsMigrated
 import dev.mnascimentos.aureole.feature.home.HomeViewModel
 import dev.mnascimentos.aureole.feature.home.components.onboarding.model.OnboardingUiState
 import dev.mnascimentos.aureole.feature.home.components.overlays.extensions.toggleWidgetStackDots
@@ -170,7 +169,7 @@ class WidgetGroupFlowTest {
         assertEquals(listOf(WIDGET), widgetRepository.getWidgetIdsForStack("old"))
         assertEquals(listOf(WIDGET), vm.widgetsState.value.widgetStacks["old"])
         assertEquals(false, vm.widgetsState.value.widgetStackDots[widgetDotsKey("old", isLandscape = false)])
-        assertTrue(settingsRepository.areSingleWidgetsMigrated)
+        assertTrue(settingsRepository.widgets.areSingleWidgetsMigrated)
 
         // A layout saved later with the old type (a restore) is not migrated again.
         gridRepository.saveGridItems(listOf(single.copy(id = "late")), isLandscape = false)

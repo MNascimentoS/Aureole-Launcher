@@ -85,8 +85,8 @@ private fun HomeViewModel.saveOnboardingContainer(id: String) {
         containerRepository.saveContainer(
             onboardingContainerModel(
                 id = id,
-                position = settingsRepository.containerPosition,
-                isExpandCell = settingsRepository.isContainerExpandCell
+                position = groupSettings.containerPosition,
+                isExpandCell = groupSettings.isContainerExpandCell
             )
         )
         loadContainers()

@@ -35,7 +35,7 @@ internal fun HomeViewModel.saveClockConfig(clockId: String?, config: ClockConfig
 
 /** Writes [config] to the clock look of the settings: the look of every clock without a config of its own. */
 private fun HomeViewModel.saveDefaultClockConfig(config: ClockConfig) {
-    with(settingsRepository) {
+    with(clockSettings) {
         clockStyle = config.style
         clockCustomGreeting = config.customGreeting
         clockMessage = config.message

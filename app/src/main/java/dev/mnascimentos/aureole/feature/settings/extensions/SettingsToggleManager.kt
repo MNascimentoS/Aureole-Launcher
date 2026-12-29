@@ -48,27 +48,27 @@ internal object SettingsToggleManager {
             }
             SettingToggle.CONTAINER_BACKGROUND -> {
                 val newValue = !vm.uiState.value.isContainerBackgroundEnabled
-                vm.settingsRepository.isContainerBackgroundEnabled = newValue
+                vm.groupSettings.isContainerBackgroundEnabled = newValue
                 vm.updateUiState { it.copy(isContainerBackgroundEnabled = newValue) }
             }
             SettingToggle.CONTAINER_EXPAND_CELL -> {
                 val newValue = !vm.uiState.value.isContainerExpandCell
-                vm.settingsRepository.isContainerExpandCell = newValue
+                vm.groupSettings.isContainerExpandCell = newValue
                 vm.updateUiState { it.copy(isContainerExpandCell = newValue) }
             }
             SettingToggle.CLOCK_BACKGROUND -> {
                 val newValue = !vm.uiState.value.isClockBackgroundEnabled
-                vm.settingsRepository.isClockBackgroundEnabled = newValue
+                vm.clockSettings.isClockBackgroundEnabled = newValue
                 vm.updateUiState { it.copy(isClockBackgroundEnabled = newValue) }
             }
             SettingToggle.CONTAINER -> {
                 val newValue = !vm.uiState.value.isContainerEnabled
-                vm.settingsRepository.isContainerEnabled = newValue
+                vm.groupSettings.isContainerEnabled = newValue
                 vm.updateUiState { it.copy(isContainerEnabled = newValue) }
             }
             SettingToggle.SHOW_CONTAINER_ADD_FOLDER_BUTTON -> {
                 val newValue = !vm.uiState.value.showContainerAddFolderButton
-                vm.settingsRepository.showContainerAddFolderButton = newValue
+                vm.groupSettings.showContainerAddFolderButton = newValue
                 vm.updateUiState { it.copy(showContainerAddFolderButton = newValue) }
             }
             else -> {}
@@ -79,7 +79,7 @@ internal object SettingsToggleManager {
         when (toggle) {
             SettingToggle.SHOW_FOLDER_LABELS -> {
                 val newValue = !vm.uiState.value.showFolderLabels
-                vm.settingsRepository.showFolderLabels = newValue
+                vm.groupSettings.showFolderLabels = newValue
                 vm.updateUiState { it.copy(showFolderLabels = newValue) }
             }
             SettingToggle.HOME_OPENS_ALL_APPS -> {
@@ -89,7 +89,7 @@ internal object SettingsToggleManager {
             }
             SettingToggle.WIDGET_ROW -> {
                 val newValue = !vm.uiState.value.isWidgetRowEnabled
-                vm.settingsRepository.isWidgetRowEnabled = newValue
+                vm.widgetSettings.isWidgetRowEnabled = newValue
                 vm.updateUiState { it.copy(isWidgetRowEnabled = newValue) }
             }
             SettingToggle.DISABLE_ALPHABET_SCRUBBER -> {

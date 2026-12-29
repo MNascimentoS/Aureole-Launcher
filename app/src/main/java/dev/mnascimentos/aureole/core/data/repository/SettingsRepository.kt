@@ -3,7 +3,6 @@ package dev.mnascimentos.aureole.core.data.repository
 import android.app.role.RoleManager
 import android.content.Context
 import android.content.Intent
-import android.content.SharedPreferences
 import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import android.net.Uri
@@ -13,9 +12,7 @@ import androidx.core.content.edit
 import androidx.core.net.toUri
 import dev.mnascimentos.aureole.core.data.db.AppDatabase
 import dev.mnascimentos.aureole.core.data.image.decodeWallpaperBitmap
-import dev.mnascimentos.aureole.core.data.model.ClockConfig
 import dev.mnascimentos.aureole.core.data.model.WallpaperAdjustments
-import dev.mnascimentos.aureole.core.data.model.resolveClockLayout
 import dev.mnascimentos.aureole.core.designsystem.utils.HazeUtils
 import dev.mnascimentos.aureole.core.image.BlurredWallpaperCache
 import timber.log.Timber
@@ -42,116 +39,9 @@ class SettingsRepository(
         get() = prefs.getBoolean(KEY_LEFT_HANDED_MODE, false)
         set(value) = prefs.edit { putBoolean(KEY_LEFT_HANDED_MODE, value) }
 
-    var isContainerEnabled: Boolean
-        get() = prefs.getBoolean(KEY_CONTAINER_ENABLED, true)
-        set(value) = prefs.edit { putBoolean(KEY_CONTAINER_ENABLED, value) }
-
-    var isContainerBackgroundEnabled: Boolean
-        get() = prefs.getBoolean(KEY_CONTAINER_BACKGROUND_ENABLED, true)
-        set(value) = prefs.edit { putBoolean(KEY_CONTAINER_BACKGROUND_ENABLED, value) }
-
-    var isContainerExpandCell: Boolean
-        get() = prefs.getBoolean(KEY_CONTAINER_EXPAND_CELL, false)
-        set(value) = prefs.edit { putBoolean(KEY_CONTAINER_EXPAND_CELL, value) }
-
-    /** Whether the settings clock look has a card: a card color is saved (null is "None"). */
-    var isClockBackgroundEnabled: Boolean
-        get() = clockBackgroundColorRef != null || clockBackgroundColor != 0
-        set(value) = setClockCard(value)
-
-    /** The clock layout key; an old style saved by 0.9.59 or older reads as its layout ([resolveClockLayout]). */
-    var clockStyle: String
-        get() = prefs.savedClockLayout().layout.key
-        set(value) = prefs.edit { putString(KEY_CLOCK_STYLE, value) }
-
-    /** What the message line shows; an old style with a greeting reads as its message ([resolveClockLayout]). */
-    var clockMessage: String
-        get() = prefs.savedClockLayout().message.key
-        set(value) = prefs.edit { putString(KEY_CLOCK_MESSAGE, value) }
-
-    var clockCustomGreeting: String
-        get() = prefs.getString(KEY_CLOCK_CUSTOM_GREETING, "") ?: ""
-        set(value) = prefs.edit { putString(KEY_CLOCK_CUSTOM_GREETING, value) }
-
-    var clockAlignment: String
-        get() = prefs.getString(KEY_CLOCK_ALIGNMENT, DEFAULT_CLOCK_ALIGNMENT) ?: DEFAULT_CLOCK_ALIGNMENT
-        set(value) = prefs.edit { putString(KEY_CLOCK_ALIGNMENT, value) }
-
-    var clockFontFamily: String
-        get() = prefs.getString(KEY_CLOCK_FONT_FAMILY, DEFAULT_CLOCK_FONT_FAMILY) ?: DEFAULT_CLOCK_FONT_FAMILY
-        set(value) = prefs.edit { putString(KEY_CLOCK_FONT_FAMILY, value) }
-
-    var clockFontBold: Boolean
-        get() = prefs.getBoolean(KEY_CLOCK_FONT_BOLD, DEFAULT_CLOCK_FONT_BOLD)
-        set(value) = prefs.edit { putBoolean(KEY_CLOCK_FONT_BOLD, value) }
-
-    var clockTimeFormat: String
-        get() = prefs.getString(KEY_CLOCK_TIME_FORMAT, DEFAULT_CLOCK_TIME_FORMAT) ?: DEFAULT_CLOCK_TIME_FORMAT
-        set(value) = prefs.edit { putString(KEY_CLOCK_TIME_FORMAT, value) }
-
-    var clockDateFormat: String
-        get() = prefs.getString(KEY_CLOCK_DATE_FORMAT, DEFAULT_CLOCK_DATE_FORMAT) ?: DEFAULT_CLOCK_DATE_FORMAT
-        set(value) = prefs.edit { putString(KEY_CLOCK_DATE_FORMAT, value) }
-
-    var clockTextColor: Int
-        get() = prefs.getInt(KEY_CLOCK_TEXT_COLOR, 0)
-        set(value) = prefs.edit { putInt(KEY_CLOCK_TEXT_COLOR, value) }
-
-    var clockBackgroundColor: Int
-        get() = clockCardPrefs().getInt(KEY_CLOCK_BACKGROUND_COLOR, 0)
-        set(value) = prefs.edit { putInt(KEY_CLOCK_BACKGROUND_COLOR, value) }
-
-    /** ThemeColorRef JSON of the clock text color; null until one is picked (then [clockTextColor] rules). */
-    var clockTextColorRef: String?
-        get() = prefs.getString(KEY_CLOCK_TEXT_COLOR_REF, null)
-        set(value) = prefs.edit { putString(KEY_CLOCK_TEXT_COLOR_REF, value) }
-
-    var clockBackgroundColorRef: String?
-        get() = clockCardPrefs().getString(KEY_CLOCK_BACKGROUND_COLOR_REF, null)
-        set(value) = prefs.edit { putString(KEY_CLOCK_BACKGROUND_COLOR_REF, value) }
-
-    fun resetClockSettings() {
-        prefs.edit {
-            putString(KEY_CLOCK_STYLE, DEFAULT_CLOCK_STYLE)
-            putString(KEY_CLOCK_CUSTOM_GREETING, "")
-            remove(KEY_CLOCK_MESSAGE)
-            putString(KEY_CLOCK_ALIGNMENT, DEFAULT_CLOCK_ALIGNMENT)
-            putString(KEY_CLOCK_FONT_FAMILY, DEFAULT_CLOCK_FONT_FAMILY)
-            putBoolean(KEY_CLOCK_FONT_BOLD, DEFAULT_CLOCK_FONT_BOLD)
-            putString(KEY_CLOCK_TIME_FORMAT, DEFAULT_CLOCK_TIME_FORMAT)
-            putString(KEY_CLOCK_DATE_FORMAT, DEFAULT_CLOCK_DATE_FORMAT)
-            putInt(KEY_CLOCK_TEXT_COLOR, 0)
-            remove(KEY_CLOCK_TEXT_COLOR_REF)
-            removeClockCardAndSize()
-        }
-    }
-
-    var showContainerAddFolderButton: Boolean
-        get() = prefs.getBoolean(KEY_SHOW_CONTAINER_ADD_FOLDER_BUTTON, true)
-        set(value) = prefs.edit { putBoolean(KEY_SHOW_CONTAINER_ADD_FOLDER_BUTTON, value) }
-
-    var containerPosition: String
-        get() = prefs.getString(KEY_CONTAINER_POSITION, "Center") ?: "Center"
-        set(value) = prefs.edit { putString(KEY_CONTAINER_POSITION, value) }
-
-    var showFolderLabels: Boolean
-        get() = prefs.getBoolean(KEY_SHOW_FOLDER_LABELS, false)
-        set(value) = prefs.edit { putBoolean(KEY_SHOW_FOLDER_LABELS, value) }
-
-    var favoriteAppPackages: List<String>
-        get() {
-            val saved = prefs.getString(KEY_FAVORITE_APPS, "") ?: ""
-            return saved.split(",").filter { it.isNotBlank() }
-        }
-        set(value) = prefs.edit { putString(KEY_FAVORITE_APPS, value.joinToString(",")) }
-
     var homeButtonOpensAllApps: Boolean
         get() = prefs.getBoolean(KEY_HOME_OPENS_ALL_APPS, true)
         set(value) = prefs.edit { putBoolean(KEY_HOME_OPENS_ALL_APPS, value) }
-
-    var isWidgetRowEnabled: Boolean
-        get() = prefs.getBoolean(KEY_WIDGET_ROW_ENABLED, true)
-        set(value) = prefs.edit { putBoolean(KEY_WIDGET_ROW_ENABLED, value) }
 
     var isInAppUpdateEnabled: Boolean
         get() = prefs.getBoolean(KEY_IN_APP_UPDATE_ENABLED, true)
@@ -298,6 +188,15 @@ class SettingsRepository(
 
     val onboarding: OnboardingPreferences by lazy { OnboardingPreferences { prefs } }
 
+    /** The clock look of the settings, in its own file. */
+    val clock: ClockSettings by lazy { ClockSettings(context) }
+
+    /** The app groups, folders and favorites settings, in their own file. */
+    val groups: GroupSettings by lazy { GroupSettings(context) }
+
+    /** The widget settings, in their own file. */
+    val widgets: WidgetSettings by lazy { WidgetSettings(context) }
+
     /** Puts the home background on the lock screen too, when [applyToLockScreen] is on. */
     val lockScreen: LockScreenWallpaper by lazy { LockScreenWallpaper(context, this) { systemWallpaper } }
 
@@ -380,13 +279,14 @@ class SettingsRepository(
         context.deleteDatabase("aureole_app_database.db")
         context.deleteDatabase("aureole_folders.db")
 
-        listOf(
+        val prefsFiles = listOf(
             "aureole_grid_prefs",
             ClockConfigRepository.PREFS_NAME,
-            "aureole_settings_prefs",
+            SettingsAreaMigration.LEGACY_PREFS_NAME,
             "aureole_widget_prefs",
             "${context.packageName}_preferences"
-        ).forEach { prefName ->
+        ) + SettingsAreaMigration.areaPrefsNames
+        prefsFiles.forEach { prefName ->
             context.getSharedPreferences(prefName, Context.MODE_PRIVATE).edit(commit = true) { clear() }
         }
 
@@ -422,44 +322,12 @@ class SettingsRepository(
     companion object {
         private const val TAG = "SettingsRepository"
         private const val JPEG_QUALITY = 90
-        private const val PREFS_NAME = "aureole_settings_prefs"
+        private const val PREFS_NAME = SettingsAreaMigration.LEGACY_PREFS_NAME
         private const val KEY_SECRET_BEST_SCORE = "secret_game_best_score"
         private const val KEY_SECRET_GAME_PLAYED = "secret_game_played"
         private const val KEY_SECRET_SOUND_ON = "secret_game_sound_on"
         private const val KEY_LEFT_HANDED_MODE = "left_handed_mode"
-        private const val KEY_CONTAINER_ENABLED = "container_enabled"
-        private const val KEY_CONTAINER_BACKGROUND_ENABLED = "container_background_enabled"
-        private const val KEY_CONTAINER_EXPAND_CELL = "container_expand_cell"
-        private const val KEY_CLOCK_STYLE = "clock_style"
-        private const val KEY_CLOCK_CUSTOM_GREETING = "clock_custom_greeting"
-        private const val KEY_CLOCK_MESSAGE = "clock_message"
-        private fun SharedPreferences.savedClockLayout() = resolveClockLayout(
-            style = getString(KEY_CLOCK_STYLE, DEFAULT_CLOCK_STYLE),
-            message = getString(KEY_CLOCK_MESSAGE, null)
-        )
-
-        private const val KEY_CLOCK_ALIGNMENT = "clock_alignment"
-        private const val KEY_CLOCK_FONT_FAMILY = "clock_font_family"
-        private const val KEY_CLOCK_FONT_BOLD = "clock_font_bold"
-        private const val KEY_CLOCK_TIME_FORMAT = "clock_time_format"
-        private const val KEY_CLOCK_DATE_FORMAT = "clock_date_format"
-        private const val KEY_CLOCK_TEXT_COLOR = "clock_text_color"
-        private const val KEY_CLOCK_TEXT_COLOR_REF = "clock_text_color_ref"
-        private const val KEY_CLOCK_BACKGROUND_COLOR_REF = "clock_background_color_ref"
-        private const val KEY_CLOCK_BACKGROUND_COLOR = "clock_background_color"
-
-        const val DEFAULT_CLOCK_STYLE = ClockConfig.DEFAULT_STYLE
-        const val DEFAULT_CLOCK_ALIGNMENT = ClockConfig.DEFAULT_ALIGNMENT
-        const val DEFAULT_CLOCK_FONT_FAMILY = ClockConfig.DEFAULT_FONT_FAMILY
-        const val DEFAULT_CLOCK_FONT_BOLD = ClockConfig.DEFAULT_FONT_BOLD
-        const val DEFAULT_CLOCK_TIME_FORMAT = ClockConfig.DEFAULT_TIME_FORMAT
-        const val DEFAULT_CLOCK_DATE_FORMAT = ClockConfig.DEFAULT_DATE_FORMAT
-        private const val KEY_SHOW_CONTAINER_ADD_FOLDER_BUTTON = "show_container_add_folder_button"
-        private const val KEY_CONTAINER_POSITION = "container_position"
-        private const val KEY_SHOW_FOLDER_LABELS = "show_folder_labels"
-        private const val KEY_FAVORITE_APPS = "favorite_apps"
         private const val KEY_HOME_OPENS_ALL_APPS = "home_opens_all_apps"
-        private const val KEY_WIDGET_ROW_ENABLED = "widget_row_enabled"
         private const val KEY_IS_CUSTOM_WALLPAPER_SET = "is_custom_wallpaper_set"
         private const val KEY_CUSTOM_WALLPAPER_PATH = "custom_wallpaper_path"
         private const val KEY_WALLPAPER_SCALE_TYPE = "wallpaper_scale_type"

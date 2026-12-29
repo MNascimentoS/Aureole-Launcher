@@ -85,8 +85,8 @@ private fun HomeViewModel.savePresetContent(plan: LayoutPresetPlan, placement: P
             presetContainerModel(
                 plan = plan,
                 id = containerId,
-                position = settingsRepository.containerPosition,
-                isExpandCell = settingsRepository.isContainerExpandCell
+                position = groupSettings.containerPosition,
+                isExpandCell = groupSettings.isContainerExpandCell
             )
         )
         loadContainers()

@@ -48,21 +48,21 @@ class ClockConfigMigrationTest {
         settingsRepository = SettingsRepository(context)
         gridRepository = GridRepository(context)
         gridRepository.resetToDefault()
-        settingsRepository.resetClockSettings()
+        settingsRepository.clock.resetClockSettings()
     }
 
     private fun newRepository() = ClockConfigRepository(context, gridRepository, settingsRepository)
 
     private fun saveGlobals(config: ClockConfig) {
-        settingsRepository.clockStyle = config.style
-        settingsRepository.clockCustomGreeting = config.customGreeting
-        settingsRepository.clockAlignment = config.alignment
-        settingsRepository.clockFontFamily = config.fontFamily
-        settingsRepository.clockFontBold = config.isFontBold
-        settingsRepository.clockTimeFormat = config.timeFormat
-        settingsRepository.clockDateFormat = config.dateFormat
-        settingsRepository.clockTextColor = config.textColor
-        settingsRepository.clockBackgroundColor = config.backgroundColor
+        settingsRepository.clock.clockStyle = config.style
+        settingsRepository.clock.clockCustomGreeting = config.customGreeting
+        settingsRepository.clock.clockAlignment = config.alignment
+        settingsRepository.clock.clockFontFamily = config.fontFamily
+        settingsRepository.clock.clockFontBold = config.isFontBold
+        settingsRepository.clock.clockTimeFormat = config.timeFormat
+        settingsRepository.clock.clockDateFormat = config.dateFormat
+        settingsRepository.clock.clockTextColor = config.textColor
+        settingsRepository.clock.clockBackgroundColor = config.backgroundColor
     }
 
     private fun clock(id: String, col: Int = 0) =
@@ -72,15 +72,15 @@ class ClockConfigMigrationTest {
     fun `when settings hold a clock look, should read every field of it`() {
         saveGlobals(customized)
 
-        assertEquals(customized, settingsRepository.globalClockConfig())
+        assertEquals(customized, settingsRepository.clock.globalClockConfig())
     }
 
     @Test
     fun `when settings hold a font of 0_9_59 or older, should read it as the catalog font in bold`() {
-        settingsRepository.clockFontFamily = "SERIF"
-        settingsRepository.clockFontBold = false
+        settingsRepository.clock.clockFontFamily = "SERIF"
+        settingsRepository.clock.clockFontBold = false
 
-        val config = settingsRepository.globalClockConfig()
+        val config = settingsRepository.clock.globalClockConfig()
 
         assertEquals(FONT_KEY_SERIF, config.fontFamily)
         assertTrue(config.isFontBold)
@@ -100,7 +100,7 @@ class ClockConfigMigrationTest {
 
     @Test
     fun `when the settings were never changed, should give the factory clock`() {
-        assertEquals(ClockConfig(), settingsRepository.globalClockConfig())
+        assertEquals(ClockConfig(), settingsRepository.clock.globalClockConfig())
     }
 
     @Test

@@ -24,7 +24,7 @@ fun HomeViewModel.openNewContainerEditor(panelId: String) {
 
 /** The first group's tips were skipped or finished: they, and "Start here", never show again. */
 fun HomeViewModel.markContainerTipsSeen() {
-    settingsRepository.isContainerTipsSeen = true
+    groupSettings.isContainerTipsSeen = true
     updateGroupsState { it.copy(isContainerTipsSeen = true) }
 }
 

@@ -6,6 +6,7 @@ import dev.mnascimentos.aureole.core.data.model.ClockConfig
 import dev.mnascimentos.aureole.core.data.model.OnboardingStage
 import dev.mnascimentos.aureole.core.data.repository.AppRepository
 import dev.mnascimentos.aureole.core.data.repository.ClockConfigRepository
+import dev.mnascimentos.aureole.core.data.repository.ClockSettings
 import dev.mnascimentos.aureole.core.data.repository.ContainerRepository
 import dev.mnascimentos.aureole.core.data.repository.FavoriteContainerRepository
 import dev.mnascimentos.aureole.core.data.repository.FolderRepository
@@ -58,13 +59,13 @@ class ClockActionsParityTest {
     @Before
     fun setUp() {
         Dispatchers.setMain(UnconfinedTestDispatcher())
-        settingsRepository.resetClockSettings()
+        settingsRepository.clock.resetClockSettings()
     }
 
     @After
     fun tearDown() {
         viewModels.forEach { runBlocking { it.viewModelScope.coroutineContext.job.cancelAndJoin() } }
-        settingsRepository.resetClockSettings()
+        settingsRepository.clock.resetClockSettings()
         Dispatchers.resetMain()
     }
 
@@ -96,7 +97,7 @@ class ClockActionsParityTest {
 
         vm.updateClockFontFamily(FONT)
         assertEquals(FONT, vm.clockState.value.clockFontFamily)
-        assertEquals(FONT, settingsRepository.clockFontFamily)
+        assertEquals(FONT, settingsRepository.clock.clockFontFamily)
 
         vm.closeEditClockBottomSheet()
         val closed = vm.clockState.value
@@ -106,7 +107,7 @@ class ClockActionsParityTest {
 
         vm.onUndo()
         assertEquals(ClockConfig.DEFAULT_FONT_FAMILY, vm.clockState.value.clockFontFamily)
-        assertEquals(ClockConfig.DEFAULT_FONT_FAMILY, settingsRepository.clockFontFamily)
+        assertEquals(ClockConfig.DEFAULT_FONT_FAMILY, settingsRepository.clock.clockFontFamily)
     }
 
     @Test
@@ -129,7 +130,7 @@ class ClockActionsParityTest {
 
         val state = vm.clockState.value
         assertEquals(STYLE, state.clockConfigs.getValue(CLOCK_ID).style)
-        assertEquals(SettingsRepository.DEFAULT_CLOCK_STYLE, state.clockStyle)
+        assertEquals(ClockSettings.DEFAULT_CLOCK_STYLE, state.clockStyle)
         assertEquals(CLOCK_ID, state.editingClockId)
 
         vm.closeEditClockBottomSheet()
@@ -147,9 +148,9 @@ class ClockActionsParityTest {
         vm.resetClockSettings()
 
         val state = vm.clockState.value
-        assertEquals(SettingsRepository.DEFAULT_CLOCK_FONT_FAMILY, state.clockFontFamily)
-        assertEquals(SettingsRepository.DEFAULT_CLOCK_STYLE, state.clockStyle)
-        assertEquals(SettingsRepository.DEFAULT_CLOCK_FONT_FAMILY, settingsRepository.clockFontFamily)
+        assertEquals(ClockSettings.DEFAULT_CLOCK_FONT_FAMILY, state.clockFontFamily)
+        assertEquals(ClockSettings.DEFAULT_CLOCK_STYLE, state.clockStyle)
+        assertEquals(ClockSettings.DEFAULT_CLOCK_FONT_FAMILY, settingsRepository.clock.clockFontFamily)
         assertTrue(state.showEditClockBottomSheet)
     }
 

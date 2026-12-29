@@ -42,6 +42,9 @@ val appModule = module {
     single { AppRepository(androidContext(), get<AppInfoDao>(), get<IconCache>()) }
     singleOf(::WidgetRepository)
     single { SettingsRepository(androidContext()) { get<AppDatabase>() } }
+    single { get<SettingsRepository>().clock }
+    single { get<SettingsRepository>().groups }
+    single { get<SettingsRepository>().widgets }
     single<FolderRepository> { FolderRepository(get(), androidContext()) }
     single<FavoriteContainerRepository> {
         FavoriteContainerRepository(

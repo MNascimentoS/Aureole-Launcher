@@ -6,12 +6,15 @@ import dev.mnascimentos.aureole.composable.color.model.RecommendedColors
 import dev.mnascimentos.aureole.core.coroutines.LatestJobRunner
 import dev.mnascimentos.aureole.core.data.repository.AppRepository
 import dev.mnascimentos.aureole.core.data.repository.ClockConfigRepository
+import dev.mnascimentos.aureole.core.data.repository.ClockSettings
 import dev.mnascimentos.aureole.core.data.repository.ContainerRepository
 import dev.mnascimentos.aureole.core.data.repository.FavoriteContainerRepository
 import dev.mnascimentos.aureole.core.data.repository.FolderRepository
 import dev.mnascimentos.aureole.core.data.repository.GridRepository
+import dev.mnascimentos.aureole.core.data.repository.GroupSettings
 import dev.mnascimentos.aureole.core.data.repository.SettingsRepository
 import dev.mnascimentos.aureole.core.data.repository.WidgetRepository
+import dev.mnascimentos.aureole.core.data.repository.WidgetSettings
 import dev.mnascimentos.aureole.core.data.repository.migrateVividBackground
 import dev.mnascimentos.aureole.core.undo.UndoController
 import dev.mnascimentos.aureole.feature.home.components.appsdrawer.extensions.updateAppsState
@@ -57,6 +60,9 @@ class HomeViewModel(
     internal val appRepository: AppRepository = repositories.appRepository
     internal val widgetRepository: WidgetRepository = repositories.widgetRepository
     internal val settingsRepository: SettingsRepository = repositories.settingsRepository
+    internal val clockSettings: ClockSettings = repositories.clockSettings
+    internal val groupSettings: GroupSettings = repositories.groupSettings
+    internal val widgetSettings: WidgetSettings = repositories.widgetSettings
     internal val folderRepository: FolderRepository = repositories.folderRepository
     internal val favoriteContainerRepository: FavoriteContainerRepository = repositories.favoriteContainerRepository
     internal val containerRepository: ContainerRepository = repositories.containerRepository
@@ -179,10 +185,10 @@ class HomeViewModel(
                     wallpaper = areas.wallpaper.withWallpaperSettings(settingsRepository),
                     drawer = areas.drawer.withDrawerSettings(settingsRepository),
                     system = areas.system.withSystemSettings(settingsRepository),
-                    groups = areas.groups.withGroupSettings(settingsRepository, containerFavsMap, savedFolders),
+                    groups = areas.groups.withGroupSettings(groupSettings, containerFavsMap, savedFolders),
                     appearance = areas.appearance.withAppearanceSettings(settingsRepository),
-                    clock = areas.clock.withClockSettings(settingsRepository),
-                    widgets = areas.widgets.copy(isWidgetRowEnabled = settingsRepository.isWidgetRowEnabled)
+                    clock = areas.clock.withClockSettings(clockSettings),
+                    widgets = areas.widgets.copy(isWidgetRowEnabled = widgetSettings.isWidgetRowEnabled)
                 )
             }
         }

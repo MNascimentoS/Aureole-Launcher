@@ -17,12 +17,12 @@ fun HomeViewModel.toggleLeftHandedMode() {
 
 fun HomeViewModel.toggleContainer() {
     val newValue = !groupsState.value.isContainerEnabled
-    settingsRepository.isContainerEnabled = newValue
+    groupSettings.isContainerEnabled = newValue
     updateGroupsState { it.copy(isContainerEnabled = newValue) }
 }
 
 fun HomeViewModel.setContainerPosition(position: String) {
-    settingsRepository.containerPosition = position
+    groupSettings.containerPosition = position
     updateGroupsState { it.copy(containerPosition = position) }
 }
 

@@ -50,7 +50,7 @@ fun HomeViewModel.updateContainerFavorites(containerId: String, newFavorites: Li
         updatedMap[containerId] = newFavorites
         // The global favorites follow the legacy list only; another list must not overwrite them.
         val isLegacy = isLegacyFavoritesId(containerId)
-        if (isLegacy) settingsRepository.favoriteAppPackages = newFavorites
+        if (isLegacy) groupSettings.favoriteAppPackages = newFavorites
         updateGroupsState {
             it.copy(
                 favoriteAppPackages = if (isLegacy) newFavorites else it.favoriteAppPackages,

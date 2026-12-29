@@ -2,22 +2,22 @@ package dev.mnascimentos.aureole.feature.home.components.clock.model
 
 import androidx.compose.ui.unit.DpSize
 import dev.mnascimentos.aureole.core.data.model.ClockConfig
-import dev.mnascimentos.aureole.core.data.repository.SettingsRepository
+import dev.mnascimentos.aureole.core.data.repository.ClockSettings
 
 /**
  * The clock area of the home: the look of the settings clock (the clock fields, also the look of a clock with no
  * config of its own), the look of each clock on the grid and the clock editor.
  */
 data class ClockUiState(
-    val clockStyle: String = SettingsRepository.DEFAULT_CLOCK_STYLE,
+    val clockStyle: String = ClockSettings.DEFAULT_CLOCK_STYLE,
     val clockCustomGreeting: String = "",
     val clockMessage: String = ClockConfig.DEFAULT_MESSAGE,
-    val clockAlignment: String = SettingsRepository.DEFAULT_CLOCK_ALIGNMENT,
-    val clockFontFamily: String = SettingsRepository.DEFAULT_CLOCK_FONT_FAMILY,
-    val clockFontBold: Boolean = SettingsRepository.DEFAULT_CLOCK_FONT_BOLD,
+    val clockAlignment: String = ClockSettings.DEFAULT_CLOCK_ALIGNMENT,
+    val clockFontFamily: String = ClockSettings.DEFAULT_CLOCK_FONT_FAMILY,
+    val clockFontBold: Boolean = ClockSettings.DEFAULT_CLOCK_FONT_BOLD,
     val clockTextSize: String = ClockConfig.DEFAULT_TEXT_SIZE,
-    val clockTimeFormat: String = SettingsRepository.DEFAULT_CLOCK_TIME_FORMAT,
-    val clockDateFormat: String = SettingsRepository.DEFAULT_CLOCK_DATE_FORMAT,
+    val clockTimeFormat: String = ClockSettings.DEFAULT_CLOCK_TIME_FORMAT,
+    val clockDateFormat: String = ClockSettings.DEFAULT_CLOCK_DATE_FORMAT,
     val clockTextColor: Int = 0,
     val clockBackgroundColor: Int = 0,
     val clockTextColorRef: String? = null,

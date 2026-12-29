@@ -72,7 +72,7 @@ class SettingsToggleManagerTest {
         val initial = viewModel.uiState.value.isContainerBackgroundEnabled
         SettingsToggleManager.toggleSetting(viewModel, SettingToggle.CONTAINER_BACKGROUND)
         assertEquals(!initial, viewModel.uiState.value.isContainerBackgroundEnabled)
-        assertEquals(!initial, settingsRepository.isContainerBackgroundEnabled)
+        assertEquals(!initial, settingsRepository.groups.isContainerBackgroundEnabled)
     }
 
     @Test
@@ -80,7 +80,7 @@ class SettingsToggleManagerTest {
         val initial = viewModel.uiState.value.isContainerExpandCell
         SettingsToggleManager.toggleSetting(viewModel, SettingToggle.CONTAINER_EXPAND_CELL)
         assertEquals(!initial, viewModel.uiState.value.isContainerExpandCell)
-        assertEquals(!initial, settingsRepository.isContainerExpandCell)
+        assertEquals(!initial, settingsRepository.groups.isContainerExpandCell)
     }
 
     @Test
@@ -88,7 +88,7 @@ class SettingsToggleManagerTest {
         val initial = viewModel.uiState.value.isClockBackgroundEnabled
         SettingsToggleManager.toggleSetting(viewModel, SettingToggle.CLOCK_BACKGROUND)
         assertEquals(!initial, viewModel.uiState.value.isClockBackgroundEnabled)
-        assertEquals(!initial, settingsRepository.isClockBackgroundEnabled)
+        assertEquals(!initial, settingsRepository.clock.isClockBackgroundEnabled)
     }
 
     @Test
@@ -96,7 +96,7 @@ class SettingsToggleManagerTest {
         val initial = viewModel.uiState.value.isContainerEnabled
         SettingsToggleManager.toggleSetting(viewModel, SettingToggle.CONTAINER)
         assertEquals(!initial, viewModel.uiState.value.isContainerEnabled)
-        assertEquals(!initial, settingsRepository.isContainerEnabled)
+        assertEquals(!initial, settingsRepository.groups.isContainerEnabled)
     }
 
     @Test
@@ -104,7 +104,7 @@ class SettingsToggleManagerTest {
         val initial = viewModel.uiState.value.showContainerAddFolderButton
         SettingsToggleManager.toggleSetting(viewModel, SettingToggle.SHOW_CONTAINER_ADD_FOLDER_BUTTON)
         assertEquals(!initial, viewModel.uiState.value.showContainerAddFolderButton)
-        assertEquals(!initial, settingsRepository.showContainerAddFolderButton)
+        assertEquals(!initial, settingsRepository.groups.showContainerAddFolderButton)
     }
 
     @Test
@@ -112,7 +112,7 @@ class SettingsToggleManagerTest {
         val initial = viewModel.uiState.value.showFolderLabels
         SettingsToggleManager.toggleSetting(viewModel, SettingToggle.SHOW_FOLDER_LABELS)
         assertEquals(!initial, viewModel.uiState.value.showFolderLabels)
-        assertEquals(!initial, settingsRepository.showFolderLabels)
+        assertEquals(!initial, settingsRepository.groups.showFolderLabels)
     }
 
     @Test
@@ -128,7 +128,7 @@ class SettingsToggleManagerTest {
         val initial = viewModel.uiState.value.isWidgetRowEnabled
         SettingsToggleManager.toggleSetting(viewModel, SettingToggle.WIDGET_ROW)
         assertEquals(!initial, viewModel.uiState.value.isWidgetRowEnabled)
-        assertEquals(!initial, settingsRepository.isWidgetRowEnabled)
+        assertEquals(!initial, settingsRepository.widgets.isWidgetRowEnabled)
     }
 
     @Test

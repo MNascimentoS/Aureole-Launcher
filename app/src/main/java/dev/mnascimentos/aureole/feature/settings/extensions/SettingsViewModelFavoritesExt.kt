@@ -9,6 +9,6 @@ fun SettingsViewModel.toggleFavorite(packageName: String) {
     } else {
         current.add(packageName)
     }
-    settingsRepository.favoriteAppPackages = current
+    groupSettings.favoriteAppPackages = current
     updateUiState { it.copy(favoriteAppPackages = current) }
 }

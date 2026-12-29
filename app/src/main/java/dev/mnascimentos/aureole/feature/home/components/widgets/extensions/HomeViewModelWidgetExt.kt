@@ -4,7 +4,6 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import dev.mnascimentos.aureole.core.data.model.LauncherItemState
 import dev.mnascimentos.aureole.core.data.model.LauncherItemType
-import dev.mnascimentos.aureole.core.data.repository.consumeLegacyWidgetDotsOff
 import dev.mnascimentos.aureole.feature.home.HomeViewModel
 import dev.mnascimentos.aureole.feature.home.components.containers.folder.extensions.takeWidgetForFolder
 import dev.mnascimentos.aureole.feature.home.components.widgets.model.getWidgetIdsForStack
@@ -29,7 +28,7 @@ fun HomeViewModel.loadWidgetSettings() {
     allItems.forEach { item -> processItem(item) }
 
     // The old global switch is gone: when it was off, every existing group keeps its dots off (once).
-    if (settingsRepository.consumeLegacyWidgetDotsOff()) widgetRepository.turnDotsOff(widgetMap.keys)
+    if (widgetSettings.consumeLegacyWidgetDotsOff()) widgetRepository.turnDotsOff(widgetMap.keys)
     val dotsMap = mutableMapOf<String, Boolean>()
     widgetMap.keys.forEach { stackId -> putDots(dotsMap, stackId) }
 

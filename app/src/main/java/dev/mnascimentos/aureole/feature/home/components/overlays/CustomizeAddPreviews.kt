@@ -33,7 +33,7 @@ import dev.mnascimentos.aureole.composable.homeAppearanceState
 import dev.mnascimentos.aureole.composable.preview.aureoleDashedBorder
 import dev.mnascimentos.aureole.core.data.model.AppInfo
 import dev.mnascimentos.aureole.core.data.model.QuickButtonModel
-import dev.mnascimentos.aureole.core.data.repository.SettingsRepository
+import dev.mnascimentos.aureole.core.data.repository.ClockSettings
 import dev.mnascimentos.aureole.core.designsystem.components.AureoleText
 import dev.mnascimentos.aureole.core.designsystem.components.AureoleTextFormatParams
 import dev.mnascimentos.aureole.core.designsystem.icons.AureoleFolderIcons
@@ -75,7 +75,7 @@ internal fun CustomizeAddPreview(item: CustomizeAddItem, modifier: Modifier = Mo
     ) {
         when (item) {
             CustomizeAddItem.CLOCK -> HomeClockHeader(
-                config = ClockHeaderConfig(style = SettingsRepository.DEFAULT_CLOCK_STYLE),
+                config = ClockHeaderConfig(style = ClockSettings.DEFAULT_CLOCK_STYLE),
                 isCentered = true
             )
             CustomizeAddItem.QUICK_BUTTON -> ShortcutSelectionPreview(
@@ -140,7 +140,7 @@ private fun ScrollGroupPreview(sample: HubPreviewSample<AppInfo>, isThemed: Bool
         Column(verticalArrangement = Arrangement.spacedBy(AureoleDS.dimens.xSmall)) {
             ScrollBlock {
                 HomeClockHeader(
-                    config = ClockHeaderConfig(style = SettingsRepository.DEFAULT_CLOCK_STYLE),
+                    config = ClockHeaderConfig(style = ClockSettings.DEFAULT_CLOCK_STYLE),
                     isCentered = true,
                     modifier = Modifier.height(CustomizeMetrics.SCROLL_CLOCK_HEIGHT)
                 )

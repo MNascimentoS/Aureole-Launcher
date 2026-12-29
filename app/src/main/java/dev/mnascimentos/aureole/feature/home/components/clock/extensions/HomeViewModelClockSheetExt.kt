@@ -35,7 +35,7 @@ fun HomeViewModel.closeEditClockBottomSheet() {
 
 /** Hides the editor's onboarding notice for good: the user tapped "Got it". */
 fun HomeViewModel.dismissClockSaveHint() {
-    settingsRepository.isClockSaveHintDismissed = true
+    clockSettings.isClockSaveHintDismissed = true
     updateClockState { it.copy(isClockSaveHintDismissed = true) }
 }
 
@@ -46,22 +46,22 @@ fun HomeViewModel.resetClockSettings() {
         editClock { ClockConfig() }
         return
     }
-    settingsRepository.resetClockSettings()
+    clockSettings.resetClockSettings()
     updateClockState {
         it.copy(
-            clockStyle = settingsRepository.clockStyle,
-            clockCustomGreeting = settingsRepository.clockCustomGreeting,
-            clockMessage = settingsRepository.clockMessage,
-            clockAlignment = settingsRepository.clockAlignment,
-            clockFontFamily = settingsRepository.clockFontFamily,
-            clockFontBold = settingsRepository.clockFontBold,
-            clockTextSize = settingsRepository.clockTextSize,
-            clockTimeFormat = settingsRepository.clockTimeFormat,
-            clockDateFormat = settingsRepository.clockDateFormat,
-            clockTextColor = settingsRepository.clockTextColor,
-            clockBackgroundColor = settingsRepository.clockBackgroundColor,
-            clockTextColorRef = settingsRepository.clockTextColorRef,
-            clockBackgroundColorRef = settingsRepository.clockBackgroundColorRef
+            clockStyle = clockSettings.clockStyle,
+            clockCustomGreeting = clockSettings.clockCustomGreeting,
+            clockMessage = clockSettings.clockMessage,
+            clockAlignment = clockSettings.clockAlignment,
+            clockFontFamily = clockSettings.clockFontFamily,
+            clockFontBold = clockSettings.clockFontBold,
+            clockTextSize = clockSettings.clockTextSize,
+            clockTimeFormat = clockSettings.clockTimeFormat,
+            clockDateFormat = clockSettings.clockDateFormat,
+            clockTextColor = clockSettings.clockTextColor,
+            clockBackgroundColor = clockSettings.clockBackgroundColor,
+            clockTextColorRef = clockSettings.clockTextColorRef,
+            clockBackgroundColorRef = clockSettings.clockBackgroundColorRef
         )
     }
 }

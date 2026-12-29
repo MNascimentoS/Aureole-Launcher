@@ -2,7 +2,6 @@ package dev.mnascimentos.aureole.feature.home.components.widgets.extensions
 
 import dev.mnascimentos.aureole.core.data.model.LauncherItemState
 import dev.mnascimentos.aureole.core.data.model.LauncherItemType
-import dev.mnascimentos.aureole.core.data.repository.areSingleWidgetsMigrated
 import dev.mnascimentos.aureole.feature.home.HomeViewModel
 import dev.mnascimentos.aureole.feature.home.components.widgets.model.migrateSingleWidgets
 import dev.mnascimentos.aureole.feature.home.components.widgets.model.widgetDotsKey
@@ -60,7 +59,7 @@ internal fun HomeViewModel.addWidgetGroup(widgetId: Int) {
  * same id, cell and size, the widget in the group's list and its dots off, in portrait and landscape.
  */
 internal fun HomeViewModel.migrateSingleWidgetsOnce() {
-    if (settingsRepository.areSingleWidgetsMigrated) return
+    if (widgetSettings.areSingleWidgetsMigrated) return
     val state = uiState.value
     val portrait = state.portraitGridItems.migrateSingleWidgets()
     val landscape = state.landscapeGridItems.migrateSingleWidgets()
@@ -75,7 +74,7 @@ internal fun HomeViewModel.migrateSingleWidgetsOnce() {
             migrated.copy(gridItems = if (it.isLandscape) landscape.items else portrait.items)
         }
     }
-    settingsRepository.areSingleWidgetsMigrated = true
+    widgetSettings.areSingleWidgetsMigrated = true
 }
 
 /** The item [id] on the active grid or inside one of its scroll groups. */
