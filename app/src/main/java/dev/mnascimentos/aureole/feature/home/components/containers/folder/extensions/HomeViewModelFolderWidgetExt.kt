@@ -9,8 +9,8 @@ import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.
 import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.withNewFolderWidget
 import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.withWidget
 import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.withoutWidget
+import dev.mnascimentos.aureole.feature.home.components.widgets.extensions.showUndoHoldingWidgets
 import dev.mnascimentos.aureole.feature.home.extensions.saveOrOfferRetry
-import dev.mnascimentos.aureole.feature.home.extensions.showUndo
 import dev.mnascimentos.aureole.feature.home.extensions.updateGroupsState
 import dev.mnascimentos.aureole.feature.home.extensions.updateWidgetsState
 
@@ -52,10 +52,7 @@ internal suspend fun HomeViewModel.removeWidgetFromFolder(folderId: String, widg
     if (widgetId !in folder.widgetIds) return
     folderRepository.updateFolderWidgets(folderId, folder.withoutWidget(widgetId).widgetIds)
     refreshActiveFolder(folderId)
-    showUndo(
-        message = TextResource.fromResId(R.string.home_undo_widget_removed),
-        onDiscard = { releaseWidgets(listOf(widgetId)) }
-    ) {
+    showUndoHoldingWidgets(TextResource.fromResId(R.string.home_undo_widget_removed), listOf(widgetId)) {
         saveOrOfferRetry(place = "folder_restore_widget", onFailed = { refreshFolders() }) {
             folderRepository.updateFolderWidgets(folderId, folder.widgetIds)
             refreshActiveFolder(folderId)

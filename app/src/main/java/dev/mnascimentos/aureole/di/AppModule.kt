@@ -1,5 +1,6 @@
 package dev.mnascimentos.aureole.di
 
+import android.appwidget.AppWidgetHost
 import dev.mnascimentos.aureole.core.data.LocalDataWiper
 import dev.mnascimentos.aureole.core.data.backup.AppDatabaseRecovery
 import dev.mnascimentos.aureole.core.data.backup.DatabaseRecovery
@@ -97,7 +98,17 @@ val appModule = module {
     singleOf(::ApiClient)
 
     viewModel {
-        HomeViewModel(get<HomeRepositories>(), get<UndoController>(), telemetry = get<TelemetryLogger>())
+        val context = androidContext()
+        HomeViewModel(
+            get<HomeRepositories>(),
+            get<UndoController>(),
+            telemetry = get<TelemetryLogger>(),
+            // No ids when the system cannot answer: the sweep then lets nothing go.
+            hostWidgetIds = {
+                runCatching { AppWidgetHost(context, LocalDataWiper.APPWIDGET_HOST_ID).appWidgetIds.toList() }
+                    .getOrDefault(emptyList())
+            }
+        )
     }
     single<DatabaseRecovery> { AppDatabaseRecovery(androidContext()) }
     single {

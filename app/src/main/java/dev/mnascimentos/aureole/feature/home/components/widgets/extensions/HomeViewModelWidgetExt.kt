@@ -40,6 +40,7 @@ fun HomeViewModel.loadWidgetSettings() {
             widgetStackDots = dotsMap
         )
     }
+    releaseOrphanWidgetIds()
 }
 
 fun HomeViewModel.setWidgetRowHeight(height: Dp) {

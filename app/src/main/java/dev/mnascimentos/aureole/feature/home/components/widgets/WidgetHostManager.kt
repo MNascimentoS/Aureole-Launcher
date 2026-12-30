@@ -9,7 +9,6 @@ import android.content.Intent
 import android.content.res.Resources
 import dev.mnascimentos.aureole.feature.home.HomeViewModel
 import dev.mnascimentos.aureole.feature.home.components.widgets.extensions.addWidgetId
-import dev.mnascimentos.aureole.feature.home.components.widgets.extensions.removeWidgetId
 import dev.mnascimentos.aureole.feature.home.components.widgets.extensions.setPendingWidgetId
 import dev.mnascimentos.aureole.feature.home.components.widgets.model.WidgetSizeDp
 import timber.log.Timber
@@ -128,10 +127,5 @@ class WidgetHostManager(
         } catch (e: SecurityException) {
             Timber.tag(TAG).w(e, "Configuration screen of widget $widgetId refused")
         }
-    }
-
-    fun removeWidget(widgetId: Int, targetStackId: String? = null) {
-        appWidgetHost.deleteAppWidgetId(widgetId)
-        viewModel.removeWidgetId(widgetId, targetStackId)
     }
 }

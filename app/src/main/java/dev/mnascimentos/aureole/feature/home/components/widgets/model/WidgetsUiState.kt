@@ -17,6 +17,8 @@ data class WidgetsUiState(
     val targetWidgetFolderId: String? = null,
     /** Host ids no folder uses anymore, waiting for the widget host to delete them. */
     val widgetIdsToRelease: List<Int> = emptyList(),
+    /** Host ids taken off the home while an "Undo" can still bring them back: nothing deletes them meanwhile. */
+    val widgetIdsAwaitingUndo: List<Int> = emptyList(),
     /** Widgets picked for the folder still being created; they go into it when it is made, or are let go. */
     val newFolderWidgetIds: List<Int> = emptyList(),
     val activeWidgetId: Int? = null,
