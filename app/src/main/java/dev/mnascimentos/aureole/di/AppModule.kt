@@ -67,7 +67,7 @@ val appModule = module {
         )
     }
     single<ContainerRepository> { ContainerRepository(get<ContainerDao>(), get<FolderDao>()) }
-    singleOf(::GridRepository)
+    single { GridRepository(androidContext(), get<TelemetryLogger>()) }
     single { ClockConfigRepository(androidContext(), get<GridRepository>(), get<SettingsRepository>()) }
     factory {
         HomeRepositories(

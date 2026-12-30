@@ -76,6 +76,9 @@ class HomeViewModel(
     internal val gridRepository: GridRepository = repositories.gridRepository
     internal val clockConfigRepository: ClockConfigRepository = repositories.clockConfigRepository
 
+    /** Whether the notice about an unreadable layout was already shown in this launch. */
+    internal var isLayoutNoticeShown = false
+
     private val store = HomeAreasStore { previous, next ->
         OnboardingReducer.reduce(
             previous = previous,

@@ -497,6 +497,8 @@
     <string name="home_launch_could_not_open">Couldn\'t open %1$s</string>
     <string name="home_launch_app_uninstalled">This app was uninstalled</string>
     <string name="home_launch_this_app">this app</string>
+    <string name="home_layout_restored">Home restored to its last good layout</string>
+    <string name="home_layout_unreadable">Layout couldn\'t be read. Using default.</string>
     <string name="home_undo_action">Undo</string>
     <string name="home_group_not_added">%1$s not added: it was empty</string>
     <string name="home_group_not_added_retry">Try again</string>

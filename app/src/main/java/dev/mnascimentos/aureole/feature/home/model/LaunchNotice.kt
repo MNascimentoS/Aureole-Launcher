@@ -2,6 +2,7 @@ package dev.mnascimentos.aureole.feature.home.model
 
 import dev.mnascimentos.aureole.R
 import dev.mnascimentos.aureole.core.data.model.AppInfo
+import dev.mnascimentos.aureole.core.data.repository.GridSource
 import dev.mnascimentos.aureole.core.designsystem.model.TextResource
 import dev.mnascimentos.aureole.core.launch.LaunchPlace
 import dev.mnascimentos.aureole.core.launch.LaunchRequest
@@ -42,3 +43,10 @@ fun homeAppLaunchRequest(app: AppInfo) = LaunchRequest(
     place = LaunchPlace.Home,
     label = TextResource.fromString(app.label)
 )
+
+/** The notice (no button) for a layout read from [source]; null when the saved layout read well. */
+fun gridNoticeFor(source: GridSource): TextResource? = when (source) {
+    GridSource.Read -> null
+    GridSource.LastGood -> TextResource.fromResId(R.string.home_layout_restored)
+    GridSource.Default -> TextResource.fromResId(R.string.home_layout_unreadable)
+}

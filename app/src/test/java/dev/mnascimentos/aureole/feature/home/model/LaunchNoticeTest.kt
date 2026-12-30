@@ -1,6 +1,7 @@
 package dev.mnascimentos.aureole.feature.home.model
 
 import dev.mnascimentos.aureole.R
+import dev.mnascimentos.aureole.core.data.repository.GridSource
 import dev.mnascimentos.aureole.core.designsystem.model.TextResource
 import dev.mnascimentos.aureole.core.launch.LaunchPlace
 import dev.mnascimentos.aureole.core.launch.LaunchRequest
@@ -75,6 +76,13 @@ class LaunchNoticeTest {
         val assistant = LaunchRequest(LaunchTarget.Assistant, LaunchPlace.QuickButton, browser)
 
         assertNull(packageToSyncAfter(assistant, LaunchResult.Uninstalled))
+    }
+
+    @Test
+    fun `a layout that read well shows no notice, the other two say what the home shows`() {
+        assertNull(gridNoticeFor(GridSource.Read))
+        assertEquals(TextResource.fromResId(R.string.home_layout_restored), gridNoticeFor(GridSource.LastGood))
+        assertEquals(TextResource.fromResId(R.string.home_layout_unreadable), gridNoticeFor(GridSource.Default))
     }
 
     private companion object {

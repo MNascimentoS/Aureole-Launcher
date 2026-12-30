@@ -505,6 +505,8 @@
     <string name="home_launch_could_not_open">Não foi possível abrir %1$s</string>
     <string name="home_launch_app_uninstalled">Este app foi desinstalado</string>
     <string name="home_launch_this_app">este app</string>
+    <string name="home_layout_restored">Home restaurada para o último layout que funcionou</string>
+    <string name="home_layout_unreadable">Não foi possível ler o layout. Usando o padrão.</string>
     <string name="home_undo_action">Desfazer</string>
     <string name="home_group_not_added">%1$s não adicionado: ficou vazio</string>
     <string name="home_group_not_added_retry">Tentar de novo</string>
