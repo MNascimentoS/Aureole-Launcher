@@ -8,6 +8,7 @@ import dev.mnascimentos.aureole.composable.sheets.ReleaseNotesBottomSheet
 import dev.mnascimentos.aureole.core.designsystem.model.OverlayHostSpec
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleLauncherTheme
 import dev.mnascimentos.aureole.core.designsystem.utils.AureolePreview
+import dev.mnascimentos.aureole.feature.backup.components.BackupRestoreBottomSheet
 import dev.mnascimentos.aureole.feature.settings.components.wallpaper.WallpaperEditorOverlay
 import dev.mnascimentos.aureole.feature.settings.model.CardsGlassParams
 import dev.mnascimentos.aureole.feature.settings.model.ChildSheetLinks
@@ -57,6 +58,11 @@ internal fun SettingsChildSheet(
         )
         SettingsChildKind.RELEASE_NOTES -> ReleaseNotesBottomSheet(onDismissRequest = onClose, host = host)
         SettingsChildKind.CONTRIBUTORS -> ContributorsBottomSheet(onDismissRequest = onClose, host = host)
+        SettingsChildKind.BACKUP -> BackupRestoreBottomSheet(
+            params = links.backup,
+            onDismissRequest = onClose,
+            host = host
+        )
     }
 }
 
@@ -72,7 +78,7 @@ internal fun OpenChild(
         kind = child.kind,
         uiState = host.uiState,
         actions = host.actions,
-        links = ChildSheetLinks(host = overlayHost),
+        links = ChildSheetLinks(host = overlayHost, backup = host.backup),
         onClose = { dispatch(SettingsSheetEvent.CloseChild(child.kind)) }
     )
 }

@@ -5,30 +5,66 @@ import androidx.core.content.edit
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
 import dev.mnascimentos.aureole.core.data.model.LauncherItemState
+import dev.mnascimentos.aureole.core.telemetry.DefaultTelemetryLogger
+import dev.mnascimentos.aureole.core.telemetry.TelemetryLogger
 import dev.mnascimentos.aureole.feature.home.grid.GridDefaults
 import timber.log.Timber
 import java.util.UUID
 
 private const val TAG = "GridRepository"
 
-class GridRepository(private val context: Context) {
+/** Which layout a read returned: the saved one, the last one that read well, or the default. */
+enum class GridSource { Read, LastGood, Default }
+
+/** The [items] of one orientation and the [source] they came from. */
+data class GridReadResult(val items: List<LauncherItemState>, val source: GridSource)
+
+class GridRepository(
+    private val context: Context,
+    private val telemetry: TelemetryLogger = DefaultTelemetryLogger()
+) {
 
     private val gson = Gson()
     private val prefs
         get() = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
 
-    fun getGridItems(isLandscape: Boolean = false, isLeftHanded: Boolean = false): List<LauncherItemState> {
+    fun getGridItems(isLandscape: Boolean = false, isLeftHanded: Boolean = false): List<LauncherItemState> =
+        readGridItems(isLandscape, isLeftHanded).items
+
+    /**
+     * Reads one orientation. A layout that reads well is also kept as the last good one. One that cannot be read is
+     * copied aside (never overwritten by a save) and the last good one, or else the default, is returned.
+     */
+    fun readGridItems(isLandscape: Boolean = false, isLeftHanded: Boolean = false): GridReadResult {
         val key = if (isLandscape) KEY_LANDSCAPE_GRID_ITEMS else KEY_PORTRAIT_GRID_ITEMS
         var json = prefs.getString(key, null)
         if (json == null && !isLandscape) {
             json = prefs.getString(KEY_GRID_ITEMS, null)
         }
         if (json.isNullOrBlank()) {
-            return GridDefaults.getDefaultGridItems(isLandscape, isLeftHanded)
+            return GridReadResult(GridDefaults.getDefaultGridItems(isLandscape, isLeftHanded), GridSource.Read)
         }
-        return runCatching { parseGridItems(json, isLandscape, isLeftHanded) }.getOrElse { e ->
-            Timber.tag(TAG).w(e, "Failed to parse or sanitize grid items JSON")
-            GridDefaults.getDefaultGridItems(isLandscape, isLeftHanded)
+        return runCatching { parseGridItems(json, isLandscape, isLeftHanded) }
+            .onSuccess { items ->
+                val lastGoodKey = lastGoodKey(isLandscape)
+                val good = gson.toJson(items.map { it.withExplicitShowAllApps() })
+                if (prefs.getString(lastGoodKey, null) != good) prefs.edit { putString(lastGoodKey, good) }
+            }
+            .map { items -> GridReadResult(items, GridSource.Read) }
+            .getOrElse { e -> unreadable(json, e, isLandscape, isLeftHanded) }
+    }
+
+    private fun unreadable(json: String, e: Throwable, isLandscape: Boolean, isLeftHanded: Boolean): GridReadResult {
+        Timber.tag(TAG).w(e, "Failed to parse or sanitize grid items JSON")
+        telemetry.logHandledFailure("grid_read", e.javaClass.simpleName)
+        val unreadableKey = if (isLandscape) KEY_LANDSCAPE_UNREADABLE else KEY_PORTRAIT_UNREADABLE
+        if (prefs.getString(unreadableKey, null) != json) prefs.edit { putString(unreadableKey, json) }
+        val lastGood = prefs.getString(lastGoodKey(isLandscape), null)?.takeIf { it.isNotBlank() }
+            ?.let { runCatching { parseGridItems(it, isLandscape, isLeftHanded) }.getOrNull() }
+        return if (lastGood != null) {
+            GridReadResult(lastGood, GridSource.LastGood)
+        } else {
+            GridReadResult(GridDefaults.getDefaultGridItems(isLandscape, isLeftHanded), GridSource.Default)
         }
     }
 
@@ -37,7 +73,7 @@ class GridRepository(private val context: Context) {
         val items: List<LauncherItemState>? = gson.fromJson(json, type)
         // A saved empty list is a home the user (or the first run) left empty on purpose.
         return when {
-            items == null -> GridDefaults.getDefaultGridItems(isLandscape, isLeftHanded)
+            items == null -> error("The saved layout is a null JSON")
             items.isEmpty() -> emptyList()
             else -> migrated(items.filterNotNull().map { item -> sanitizeItem(item) }, isLandscape)
                 .ifEmpty { GridDefaults.getDefaultGridItems(isLandscape, isLeftHanded) }
@@ -80,13 +116,22 @@ class GridRepository(private val context: Context) {
             remove(KEY_GRID_ITEMS)
             remove(KEY_PORTRAIT_GRID_ITEMS)
             remove(KEY_LANDSCAPE_GRID_ITEMS)
+            remove(KEY_PORTRAIT_LAST_GOOD)
+            remove(KEY_LANDSCAPE_LAST_GOOD)
         }
     }
 
     companion object {
-        private const val PREFS_NAME = "aureole_grid_prefs"
+        internal const val PREFS_NAME = "aureole_grid_prefs"
         private const val KEY_GRID_ITEMS = "grid_items_json"
         private const val KEY_PORTRAIT_GRID_ITEMS = "grid_items_portrait_json"
         private const val KEY_LANDSCAPE_GRID_ITEMS = "grid_items_landscape_json"
+        private fun lastGoodKey(isLandscape: Boolean) =
+            if (isLandscape) KEY_LANDSCAPE_LAST_GOOD else KEY_PORTRAIT_LAST_GOOD
+
+        private const val KEY_PORTRAIT_LAST_GOOD = "grid_items_portrait_last_good_json"
+        private const val KEY_LANDSCAPE_LAST_GOOD = "grid_items_landscape_last_good_json"
+        private const val KEY_PORTRAIT_UNREADABLE = "grid_items_portrait_unreadable_json"
+        private const val KEY_LANDSCAPE_UNREADABLE = "grid_items_landscape_unreadable_json"
     }
 }

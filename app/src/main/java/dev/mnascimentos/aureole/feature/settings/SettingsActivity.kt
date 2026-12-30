@@ -16,6 +16,8 @@ import dev.mnascimentos.aureole.core.designsystem.theme.AureoleThemeConfig
 import dev.mnascimentos.aureole.core.designsystem.utils.motionCompositionContext
 import dev.mnascimentos.aureole.core.lifecycle.MotionLifecycleObserver
 import dev.mnascimentos.aureole.core.lifecycle.SettingsLifecycleObserver
+import dev.mnascimentos.aureole.feature.backup.BackupViewModel
+import dev.mnascimentos.aureole.feature.backup.rememberBackupSheetParams
 import dev.mnascimentos.aureole.feature.settings.extensions.applySettingsCloseTransition
 import dev.mnascimentos.aureole.feature.settings.extensions.canRevealSettings
 import dev.mnascimentos.aureole.feature.settings.extensions.stopShowingWhatIsUnder
@@ -25,6 +27,7 @@ import org.koin.androidx.viewmodel.ext.android.viewModel
 class SettingsActivity : ComponentActivity() {
 
     private val viewModel: SettingsViewModel by viewModel()
+    private val backupViewModel: BackupViewModel by viewModel()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -63,7 +66,9 @@ class SettingsActivity : ComponentActivity() {
                     SettingsRoute(
                         uiState = uiState,
                         viewModel = viewModel,
-                        onFinish = { finish() }
+                        onFinish = { finish() },
+                        // A restore that worked goes back to the home, which shows the "restored" notice.
+                        backup = rememberBackupSheetParams(backupViewModel, onRestored = { finish() })
                     )
                 }
             }

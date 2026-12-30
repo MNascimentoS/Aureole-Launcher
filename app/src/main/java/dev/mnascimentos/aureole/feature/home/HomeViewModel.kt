@@ -19,6 +19,8 @@ import dev.mnascimentos.aureole.core.data.repository.SystemSettings
 import dev.mnascimentos.aureole.core.data.repository.WallpaperSettings
 import dev.mnascimentos.aureole.core.data.repository.WidgetRepository
 import dev.mnascimentos.aureole.core.data.repository.WidgetSettings
+import dev.mnascimentos.aureole.core.telemetry.DefaultTelemetryLogger
+import dev.mnascimentos.aureole.core.telemetry.TelemetryLogger
 import dev.mnascimentos.aureole.core.undo.UndoController
 import dev.mnascimentos.aureole.feature.home.components.appsdrawer.extensions.updateAppsState
 import dev.mnascimentos.aureole.feature.home.components.appsdrawer.model.DrawerUiState
@@ -59,6 +61,7 @@ class HomeViewModel(
     repositories: HomeRepositories,
     internal val undoController: UndoController = UndoController(),
     internal val gridLoadDispatcher: CoroutineDispatcher = Dispatchers.IO,
+    internal val telemetry: TelemetryLogger = DefaultTelemetryLogger(),
 ) : ViewModel() {
     internal val appRepository: AppRepository = repositories.appRepository
     internal val widgetRepository: WidgetRepository = repositories.widgetRepository
@@ -75,6 +78,9 @@ class HomeViewModel(
     internal val containerRepository: ContainerRepository = repositories.containerRepository
     internal val gridRepository: GridRepository = repositories.gridRepository
     internal val clockConfigRepository: ClockConfigRepository = repositories.clockConfigRepository
+
+    /** Whether the notice about an unreadable layout was already shown in this launch. */
+    internal var isLayoutNoticeShown = false
 
     private val store = HomeAreasStore { previous, next ->
         OnboardingReducer.reduce(
@@ -175,10 +181,6 @@ class HomeViewModel(
         viewModelScope.launch {
             appRepository.syncApps()
         }
-    }
-
-    fun launchApp(packageName: String, activityName: String) {
-        appRepository.launchApp(packageName, activityName)
     }
 
     fun loadSettings() {

@@ -19,6 +19,7 @@ import dev.mnascimentos.aureole.feature.home.model.FolderAppBottomSheetState
 import dev.mnascimentos.aureole.feature.home.model.HomeAreas
 import dev.mnascimentos.aureole.feature.home.model.HomeScreenActions
 import dev.mnascimentos.aureole.feature.home.model.MainUiState
+import dev.mnascimentos.aureole.feature.home.model.launchAppShortcut
 
 @Composable
 internal fun ContainerAppSheetOverlay(actions: HomeScreenActions) {
@@ -33,7 +34,8 @@ internal fun ContainerAppSheetOverlay(actions: HomeScreenActions) {
                 actions = AppItemRowActions(
                     onToggleFavorite = { pkg -> actions.onToggleFavoriteWithContainer(pkg, state.panelId) },
                     onEditFavoritesClick = { actions.onOpenFavoritePicker(state.panelId) },
-                    onCustomizeHome = actions.onOpenCustomizeBottomSheet
+                    onCustomizeHome = actions.onOpenCustomizeBottomSheet,
+                    onShortcutClick = { actions.launchAppShortcut(it) }
                 )
             ),
             onDismiss = actions.onCloseContainerAppBottomSheet
@@ -54,7 +56,8 @@ internal fun FolderAppSheetOverlay(actions: HomeScreenActions) {
                 actions = AppItemRowActions(
                     onToggleFavorite = { pkg -> actions.onToggleFavorite(pkg) },
                     onEditFavoritesClick = { actions.onOpenFavoritePicker(null) },
-                    onCustomizeHome = actions.onOpenCustomizeBottomSheet
+                    onCustomizeHome = actions.onOpenCustomizeBottomSheet,
+                    onShortcutClick = { actions.launchAppShortcut(it) }
                 )
             ),
             onDismiss = actions.onCloseFolderAppBottomSheet

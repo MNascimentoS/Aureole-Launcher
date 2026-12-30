@@ -1,6 +1,5 @@
 package dev.mnascimentos.aureole.feature.home.components.onboarding.extensions
 
-import androidx.lifecycle.viewModelScope
 import dev.mnascimentos.aureole.R
 import dev.mnascimentos.aureole.core.data.model.ContainerModel
 import dev.mnascimentos.aureole.core.data.model.LauncherItemType
@@ -11,9 +10,9 @@ import dev.mnascimentos.aureole.feature.home.HomeViewModel
 import dev.mnascimentos.aureole.feature.home.components.clock.extensions.giveNewClockItsConfig
 import dev.mnascimentos.aureole.feature.home.components.containers.extensions.loadContainers
 import dev.mnascimentos.aureole.feature.home.components.onboarding.model.OnboardingPlacementRequest
+import dev.mnascimentos.aureole.feature.home.extensions.saveOrOfferRetry
 import dev.mnascimentos.aureole.feature.home.grid.extensions.enterGridEditMode
 import dev.mnascimentos.aureole.feature.home.grid.extensions.updateActiveGridItemsInState
-import kotlinx.coroutines.launch
 import java.util.UUID
 
 /**
@@ -81,7 +80,7 @@ internal fun HomeViewModel.placeSilently(type: LauncherItemType): String? {
  * and expand cell come from the settings, as for any new container.
  */
 private fun HomeViewModel.saveOnboardingContainer(id: String) {
-    viewModelScope.launch {
+    saveOrOfferRetry(place = "onboarding_group", onFailed = { loadContainers() }, onSaved = { loadContainers() }) {
         containerRepository.saveContainer(
             onboardingContainerModel(
                 id = id,
@@ -89,7 +88,6 @@ private fun HomeViewModel.saveOnboardingContainer(id: String) {
                 isExpandCell = groupSettings.isContainerExpandCell
             )
         )
-        loadContainers()
     }
 }
 

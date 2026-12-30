@@ -5,6 +5,7 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import dev.mnascimentos.aureole.feature.backup.model.BackupSheetParams
 import dev.mnascimentos.aureole.feature.secretgame.model.SecretGameActions
 import dev.mnascimentos.aureole.feature.settings.components.SettingsSheetHost
 import dev.mnascimentos.aureole.feature.settings.model.SettingsArea
@@ -25,7 +26,8 @@ sealed class SettingsRoute(val route: String) {
 fun SettingsNavGraph(
     uiState: SettingsUiState,
     actions: SettingsScreenActions,
-    navController: NavHostController = rememberNavController()
+    navController: NavHostController = rememberNavController(),
+    backup: BackupSheetParams = BackupSheetParams()
 ) {
     NavHost(
         navController = navController,
@@ -36,7 +38,8 @@ fun SettingsNavGraph(
                 params = SettingsSheetHostParams(
                     uiState = uiState,
                     actions = actions,
-                    onNavigateToLicenses = { navController.navigate(SettingsRoute.Licenses.route) }
+                    onNavigateToLicenses = { navController.navigate(SettingsRoute.Licenses.route) },
+                    backup = backup
                 )
             ) { onOpenArea ->
                 SettingsRootScreen(

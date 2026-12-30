@@ -91,6 +91,9 @@ android {
         }
     }
 
+    // MigrationTestHelper reads the exported Room schemas as assets; Robolectric only sees the merged debug assets.
+    sourceSets["debug"].assets.srcDir("$projectDir/schemas")
+
     lint {
         checkReleaseBuilds = false
         abortOnError = true
@@ -349,6 +352,7 @@ dependencies {
     // Testing - Unit Tests
     testImplementation(libs.junit)
     testImplementation(libs.robolectric)
+    testImplementation(libs.androidx.room.testing)
     testImplementation(libs.koin.test)
     testImplementation(composeBom)
     testImplementation(libs.androidx.compose.ui.test.junit4)

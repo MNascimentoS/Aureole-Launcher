@@ -7,7 +7,7 @@ enum class SettingsArea { APPEARANCE, BEHAVIOR, ADVANCED }
  * Sheets an area opens in its place: the area sheet goes down, this one comes up, and back. The photo editor opens
  * full screen from the background picker inside Appearance, and gives it back on close.
  */
-enum class SettingsChildKind { CARDS_GLASS, RELEASE_NOTES, CONTRIBUTORS, WALLPAPER_EDITOR }
+enum class SettingsChildKind { CARDS_GLASS, RELEASE_NOTES, CONTRIBUTORS, WALLPAPER_EDITOR, BACKUP }
 
 /**
  * Pickers the Appearance sheet shows inside itself: the content of the sheet slides to

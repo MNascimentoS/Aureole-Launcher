@@ -151,9 +151,9 @@ class WidgetRepository(private val context: Context) {
         private const val TAG = "WidgetRepository"
         private const val CELL_MARGIN_ESTIMATE_DP = 30
         private const val CELL_SIZE_ESTIMATE_DP = 70.0
-        private const val PREFS_NAME = "aureole_prefs"
-        private const val KEY_TOP_WIDGET_IDS = "top_widget_ids_list"
-        private const val KEY_WIDGET_IDS_PREFIX = "widget_ids_stack"
+        internal const val PREFS_NAME = "aureole_prefs"
+        internal const val KEY_TOP_WIDGET_IDS = "top_widget_ids_list"
+        internal const val KEY_WIDGET_IDS_PREFIX = "widget_ids_stack"
         private const val KEY_WIDGET_ROW_HEIGHT = "widget_row_height"
         private const val KEY_WIDGET_DOTS_PREFIX = "widget_dots_stack"
         private const val DEFAULT_WIDGET_ROW_HEIGHT = 160f

@@ -1,6 +1,5 @@
 package dev.mnascimentos.aureole.feature.home.components.quickbutton.extensions
 
-import androidx.lifecycle.viewModelScope
 import dev.mnascimentos.aureole.R
 import dev.mnascimentos.aureole.core.data.model.ContainerItemEntity
 import dev.mnascimentos.aureole.core.data.model.ContainerItemType
@@ -12,9 +11,10 @@ import dev.mnascimentos.aureole.core.data.model.QuickButtonShortcuts
 import dev.mnascimentos.aureole.core.data.model.ShortcutType
 import dev.mnascimentos.aureole.core.designsystem.model.TextResource
 import dev.mnascimentos.aureole.feature.home.HomeViewModel
+import dev.mnascimentos.aureole.feature.home.components.containers.extensions.loadContainers
 import dev.mnascimentos.aureole.feature.home.components.quickbutton.model.nameRes
+import dev.mnascimentos.aureole.feature.home.extensions.saveOrOfferRetry
 import dev.mnascimentos.aureole.feature.home.extensions.showUndo
-import kotlinx.coroutines.launch
 
 fun HomeViewModel.onOpenQuickButtonSettings(id: String) {
     val state = uiState.value
@@ -137,7 +137,7 @@ private fun HomeViewModel.saveQuickButtonModel(activeId: String, activeModel: Qu
     val containers = groupsState.value.containers
     val updatedContainers = QuickButtonUtils.updateQuickButtonInContainers(containers, activeId, activeModel)
     if (updatedContainers != containers) {
-        viewModelScope.launch {
+        saveOrOfferRetry(place = "quick_button_groups", onFailed = { loadContainers() }) {
             updatedContainers.values.forEach { container ->
                 if (containers[container.id] != container) {
                     containerRepository.saveContainer(container)

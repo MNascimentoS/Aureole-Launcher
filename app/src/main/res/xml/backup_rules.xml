@@ -17,4 +17,6 @@
     <exclude domain="sharedpref" path="aureole_system_settings_prefs.xml"/>
     <exclude domain="sharedpref" path="aureole_secret_game_settings_prefs.xml"/>
     <exclude domain="sharedpref" path="aureole_prefs.xml"/>
+    <!-- Exclude the copy of the home taken before a database migration -->
+    <exclude domain="file" path="db-backup/"/>
 </full-backup-content>

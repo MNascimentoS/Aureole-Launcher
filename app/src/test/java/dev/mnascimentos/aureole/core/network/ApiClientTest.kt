@@ -2,6 +2,7 @@
 
 package dev.mnascimentos.aureole.core.network
 
+import dev.mnascimentos.aureole.core.data.backup.model.DatabaseRecoveryEvent
 import dev.mnascimentos.aureole.core.network.model.TlsPinConfig
 import dev.mnascimentos.aureole.core.telemetry.TelemetryLogger
 import org.junit.Assert.assertEquals
@@ -121,6 +122,15 @@ class ApiClientTest {
         }
 
         override fun logSecurityEvent(eventName: String, params: Map<String, String>) {}
+
+        override fun logDatabaseRecovery(
+            event: DatabaseRecoveryEvent,
+            fromVersion: Int,
+            toVersion: Int,
+            error: Throwable?
+        ) = Unit
+
+        override fun logHandledFailure(place: String, errorType: String) {}
     }
 
     private fun createFakeCertificate(publicKeyBytes: ByteArray): X509Certificate {

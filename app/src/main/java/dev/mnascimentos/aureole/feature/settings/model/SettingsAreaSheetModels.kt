@@ -2,6 +2,7 @@ package dev.mnascimentos.aureole.feature.settings.model
 
 import dev.chrisbanes.haze.HazeState
 import dev.mnascimentos.aureole.core.designsystem.model.OverlayHostSpec
+import dev.mnascimentos.aureole.feature.backup.model.BackupSheetParams
 
 /**
  * What the area sheet of the settings shows.
@@ -70,5 +71,7 @@ data class SettingsSheetHostParams(
     val initialThemedIconsPreview: Boolean = false,
     val hazeState: HazeState? = null,
     val onAllClosed: (() -> Unit)? = null,
-    val frame: AreaSheetFrame? = null
+    val frame: AreaSheetFrame? = null,
+    /** The "Backup & restore" sheet, opened from Advanced. */
+    val backup: BackupSheetParams = BackupSheetParams()
 )

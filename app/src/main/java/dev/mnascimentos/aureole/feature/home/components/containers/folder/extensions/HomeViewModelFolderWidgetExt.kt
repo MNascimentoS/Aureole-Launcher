@@ -1,6 +1,5 @@
 package dev.mnascimentos.aureole.feature.home.components.containers.folder.extensions
 
-import androidx.lifecycle.viewModelScope
 import dev.mnascimentos.aureole.R
 import dev.mnascimentos.aureole.core.designsystem.model.TextResource
 import dev.mnascimentos.aureole.feature.home.HomeViewModel
@@ -10,10 +9,10 @@ import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.
 import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.withNewFolderWidget
 import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.withWidget
 import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.withoutWidget
+import dev.mnascimentos.aureole.feature.home.extensions.saveOrOfferRetry
 import dev.mnascimentos.aureole.feature.home.extensions.showUndo
 import dev.mnascimentos.aureole.feature.home.extensions.updateGroupsState
 import dev.mnascimentos.aureole.feature.home.extensions.updateWidgetsState
-import kotlinx.coroutines.launch
 
 /**
  * Hands the widget just bound to the folder the picker was opened for (`targetWidgetFolderId`), or to the draft of
@@ -26,7 +25,9 @@ internal fun HomeViewModel.takeWidgetForFolder(widgetId: Int): Boolean {
     if (folderId == NEW_FOLDER_DRAFT_ID) {
         updateWidgetsState { it.withNewFolderWidget(widgetId) }
     } else {
-        viewModelScope.launch { addWidgetToFolder(folderId, widgetId) }
+        saveOrOfferRetry(place = "folder_add_widget", onFailed = { refreshFolders() }) {
+            addWidgetToFolder(folderId, widgetId)
+        }
     }
     return true
 }
@@ -55,7 +56,7 @@ internal suspend fun HomeViewModel.removeWidgetFromFolder(folderId: String, widg
         message = TextResource.fromResId(R.string.home_undo_widget_removed),
         onDiscard = { releaseWidgets(listOf(widgetId)) }
     ) {
-        viewModelScope.launch {
+        saveOrOfferRetry(place = "folder_restore_widget", onFailed = { refreshFolders() }) {
             folderRepository.updateFolderWidgets(folderId, folder.widgetIds)
             refreshActiveFolder(folderId)
         }

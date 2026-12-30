@@ -84,7 +84,11 @@ private fun appMenuEntries(
     if (shortcuts.isNotEmpty()) {
         add(MenuEntry.Section(text = stringResource(R.string.home_app_menu_section_shortcuts)))
         shortcuts.forEach { shortcut ->
-            add(MenuEntry.Content { ShortcutRow(shortcut = shortcut, onDismiss = onDismiss, context = context) })
+            add(
+                MenuEntry.Content {
+                    ShortcutRow(shortcut = shortcut, params = params, onDismiss = onDismiss, context = context)
+                }
+            )
         }
         add(MenuEntry.Divider)
     }
@@ -213,13 +217,18 @@ private fun appDestructiveEntries(
 }
 
 @Composable
-private fun ShortcutRow(shortcut: AureoleShortcutItem, onDismiss: () -> Unit, context: Context) {
+private fun ShortcutRow(
+    shortcut: AureoleShortcutItem,
+    params: AppItemBottomSheetParams,
+    onDismiss: () -> Unit,
+    context: Context
+) {
     val iconBitmap = remember(shortcut.id) { shortcut.icon?.toImageBitmap() }
     AureoleMenuRow(
         MenuRowParams(
             title = shortcut.label,
             onClick = {
-                AppShortcutUtils.launchShortcut(context, shortcut)
+                params.actions.onShortcutClick?.invoke(shortcut) ?: AppShortcutUtils.launchShortcut(context, shortcut)
                 onDismiss()
             },
             icon = { m, c ->

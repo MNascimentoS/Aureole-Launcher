@@ -1,5 +1,8 @@
 package dev.mnascimentos.aureole.di
 
+import dev.mnascimentos.aureole.core.data.backup.AppDatabaseRecovery
+import dev.mnascimentos.aureole.core.data.backup.DatabaseRecovery
+import dev.mnascimentos.aureole.core.data.backup.HomeBackups
 import dev.mnascimentos.aureole.core.data.cache.IconCache
 import dev.mnascimentos.aureole.core.data.db.AppDatabase
 import dev.mnascimentos.aureole.core.data.db.AppInfoDao
@@ -12,16 +15,21 @@ import dev.mnascimentos.aureole.core.data.repository.ContainerRepository
 import dev.mnascimentos.aureole.core.data.repository.FavoriteContainerRepository
 import dev.mnascimentos.aureole.core.data.repository.FolderRepository
 import dev.mnascimentos.aureole.core.data.repository.GridRepository
+import dev.mnascimentos.aureole.core.data.repository.HomeBackupRepository
 import dev.mnascimentos.aureole.core.data.repository.SettingsRepository
 import dev.mnascimentos.aureole.core.data.repository.WidgetRepository
+import dev.mnascimentos.aureole.core.launch.AndroidLaunchSystem
+import dev.mnascimentos.aureole.core.launch.AppLauncher
 import dev.mnascimentos.aureole.core.network.ApiClient
 import dev.mnascimentos.aureole.core.network.SpkiPinValidator
 import dev.mnascimentos.aureole.core.telemetry.DefaultTelemetryLogger
 import dev.mnascimentos.aureole.core.telemetry.TelemetryLogger
 import dev.mnascimentos.aureole.core.undo.UndoController
+import dev.mnascimentos.aureole.feature.backup.BackupViewModel
 import dev.mnascimentos.aureole.feature.home.HomeViewModel
 import dev.mnascimentos.aureole.feature.home.components.widgets.WidgetPickerViewModel
 import dev.mnascimentos.aureole.feature.home.model.HomeRepositories
+import dev.mnascimentos.aureole.feature.recovery.RecoveryViewModel
 import dev.mnascimentos.aureole.feature.settings.SettingsViewModel
 import org.koin.android.ext.koin.androidContext
 import org.koin.core.module.dsl.bind
@@ -39,7 +47,8 @@ val appModule = module {
     single { get<AppDatabase>().folderDao() }
 
     single { IconCache(androidContext()) }
-    single { AppRepository(androidContext(), get<AppInfoDao>(), get<IconCache>()) }
+    single { AppLauncher(AndroidLaunchSystem(androidContext()), get<TelemetryLogger>()) }
+    single { AppRepository(androidContext(), get<AppInfoDao>(), get<IconCache>(), get<AppLauncher>()) }
     singleOf(::WidgetRepository)
     single { SettingsRepository(androidContext()) { get<AppDatabase>() } }
     single { get<SettingsRepository>().clock }
@@ -58,7 +67,7 @@ val appModule = module {
         )
     }
     single<ContainerRepository> { ContainerRepository(get<ContainerDao>(), get<FolderDao>()) }
-    singleOf(::GridRepository)
+    single { GridRepository(androidContext(), get<TelemetryLogger>()) }
     single { ClockConfigRepository(androidContext(), get<GridRepository>(), get<SettingsRepository>()) }
     factory {
         HomeRepositories(
@@ -85,7 +94,20 @@ val appModule = module {
     singleOf(::SpkiPinValidator)
     singleOf(::ApiClient)
 
-    viewModel { HomeViewModel(get<HomeRepositories>(), get<UndoController>()) }
+    viewModel {
+        HomeViewModel(get<HomeRepositories>(), get<UndoController>(), telemetry = get<TelemetryLogger>())
+    }
+    single<DatabaseRecovery> { AppDatabaseRecovery(androidContext()) }
+    single {
+        val clocks = get<ClockConfigRepository>()
+        HomeBackupRepository(androidContext(), get<AppDatabase>(), onRestored = {
+            clocks.reload()
+            AppDatabase.markRestored()
+        })
+    }
+    single<HomeBackups> { get<HomeBackupRepository>() }
+    viewModel { RecoveryViewModel(get<DatabaseRecovery>()) }
+    viewModel { BackupViewModel(get<HomeBackups>()) }
     viewModelOf(::SettingsViewModel)
     viewModelOf(::WidgetPickerViewModel)
 }

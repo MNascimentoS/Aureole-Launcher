@@ -22,6 +22,7 @@ import dev.mnascimentos.aureole.core.designsystem.icons.Doc
 import dev.mnascimentos.aureole.core.designsystem.icons.Home
 import dev.mnascimentos.aureole.core.designsystem.icons.Info
 import dev.mnascimentos.aureole.core.designsystem.icons.RefreshCcw
+import dev.mnascimentos.aureole.core.designsystem.icons.RotateClockwise
 import dev.mnascimentos.aureole.core.designsystem.icons.Smile
 import dev.mnascimentos.aureole.core.designsystem.icons.Undo
 import dev.mnascimentos.aureole.core.designsystem.icons.Users
@@ -38,8 +39,9 @@ import dev.mnascimentos.aureole.feature.settings.model.SettingsUiState
 private const val DIVIDER_ALPHA = 0.5f
 
 /**
- * The Advanced groups, in this order: "System", "About" and, at the end, the "Care zone" with Reset and Uninstall,
- * both needing a hold. Uninstall hands over to the system, which asks for its own confirmation.
+ * The Advanced groups, in this order: "System" (ending with "Backup & restore"), "About" and, at the end, the
+ * "Care zone" with Reset and Uninstall, both needing a hold. Uninstall hands over to the system, which asks for its
+ * own confirmation.
  */
 @Composable
 fun AdvancedSections(
@@ -105,6 +107,14 @@ private fun SystemGroup(
                 checked = uiState.isInAppUpdateEnabled,
                 onCheckedChange = { if (deliberate()) actions.onToggleInAppUpdate() },
                 icon = { m, c -> AureoleDS.icons.RefreshCcw(modifier = m, tint = c) }
+            )
+        )
+        AureoleMenuRow(
+            MenuRowParams(
+                title = stringResource(R.string.settings_advanced_backup_restore),
+                icon = { m, c -> AureoleDS.icons.RotateClockwise(modifier = m, tint = c) },
+                showChevron = true,
+                onClick = { if (deliberate()) dialogActions.onOpenBackup() }
             )
         )
     }

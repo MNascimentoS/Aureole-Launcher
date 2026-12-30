@@ -73,6 +73,12 @@ Caminhos relativos a `app/src/main/java/dev/mnascimentos/aureole/` (`M/`). Só e
 - Dialogs de tela em `screens/SettingsScreen.kt`: CreateFolder e FavoriteApps (condicionados a `show*`). O reset de layout e as sheets de posição (container, botão, busca) saíram; as posições salvas continuam lidas pela home. Lock screen: `components/BackgroundLockScreenRow.kt`.
 - `ReleaseNotesBottomSheet` abre em `SettingsRootScreen.kt` ao tocar a versão; `LicenseDetailBottomSheet` em `SettingsLicensesScreen.kt`.
 
+## backup
+- Mapa de telas: `settings-backup` (screenshots `telas/backup`, `telas/backupdetalhe`; tela de erro em `telas/recuperacao`) abre a partir de `settings-advanced` (linha no fim de SYSTEM); não há `telas.md`, o mapa vem dos KDocs dos screenshots.
+- Sheet "Backup & restore" (filha de Advanced, `SettingsChildKind.BACKUP`, linha no fim de SYSTEM): `feature/backup/components/BackupRestoreBottomSheet.kt` (90%, lista e detalhe como páginas da mesma sheet, `SheetPageSwitch`; travada enquanto restaura) e `BackupPages.kt` (lista "On this phone", detalhe "What's inside", "Export to file", "Restore" com segurar).
+- `BackupViewModel` (Koin, só fiação) sobre `core/data/backup/HomeBackups` (implementado por `HomeBackupRepository`); regras puras em `model/BackupReducers.kt`, textos em `model/BackupLabels.kt` (`backupInsideLines`, `backupDateLabel`), estado em `model/BackupUiState.kt`.
+- `rememberBackupSheetParams` (`feature/backup/BackupSheetBinding.kt`) liga a sheet aos seletores do sistema (`CreateDocument`/`OpenDocument`) e fecha os Ajustes depois de restaurar; `SettingsActivity` a passa por `SettingsSheetHostParams.backup`.
+
 ## secretgame
 - Sem Activity, ViewModel ou repositório; hospedado por `SettingsRootScreen.kt` via `SecretGameLayer` (`components/SecretGameLayer.kt`).
 - Estado: `model/SecretGameHostState.kt` (`isGameOpen`, `showBestScore`, `open()`, `finish()`); engine em `model/SecretGameEngine.kt`.
