@@ -46,6 +46,18 @@ class BackupWidgetIdsTest {
     }
 
     @Test
+    fun `a restore left to retry is seen, and settling it clears it`() = runTest {
+        val store = HomeBackupStore(context, HomeBackupFixture.DB_NAME)
+        assertEquals(false, copies.isRestorePending())
+
+        store.markRestorePending()
+        assertEquals(true, copies.isRestorePending())
+
+        store.clearRestorePending()
+        assertEquals(false, copies.isRestorePending())
+    }
+
+    @Test
     fun `a copy holds the widgets of its groups, of the old widget row and of its folders`() = runTest {
         seedWidgets()
         repository.backUpNow()

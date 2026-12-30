@@ -16,6 +16,9 @@ interface BackupWidgetIds {
     /** Every widget id a copy kept on this phone holds; null when a copy is there but could not be read. */
     suspend fun widgetIdsInCopies(): Set<Int>?
 
+    /** A restore failed and is still to be retried: the home on disk is not the whole home yet. */
+    suspend fun isRestorePending(): Boolean = false
+
     companion object {
         /** No copies: nothing to keep. */
         val None: BackupWidgetIds = object : BackupWidgetIds {
@@ -42,6 +45,10 @@ class StoredBackupWidgetIds(
                 .flatMap { reader.read(it) }
                 .toSet()
         }.onFailure { Timber.tag(TAG).w(it, "Could not read the widgets of the backups") }.getOrNull()
+    }
+
+    override suspend fun isRestorePending(): Boolean = withContext(Dispatchers.IO) {
+        HomeBackupStore(context, databaseName).isRestorePending
     }
 
     private companion object {

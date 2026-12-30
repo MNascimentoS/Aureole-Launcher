@@ -26,6 +26,7 @@ import dev.mnascimentos.aureole.feature.home.components.containers.folder.extens
 import dev.mnascimentos.aureole.feature.home.components.onboarding.extensions.refreshDefaultLauncherStatus
 import dev.mnascimentos.aureole.feature.home.components.widgets.WidgetHostManager
 import dev.mnascimentos.aureole.feature.home.components.widgets.extensions.cancelAddingWidgetGroup
+import dev.mnascimentos.aureole.feature.home.components.widgets.extensions.releaseStrayWidgets
 import dev.mnascimentos.aureole.feature.home.components.widgets.extensions.setPendingWidgetId
 import dev.mnascimentos.aureole.feature.home.components.widgets.extensions.widgetIdsSafeToRelease
 import dev.mnascimentos.aureole.feature.home.components.widgets.model.WidgetsUiState
@@ -79,6 +80,7 @@ fun MainRoute(
         safeToRelease = { ids -> viewModel.widgetIdsSafeToRelease(ids) },
         onReleased = viewModel::onWidgetIdsReleased
     )
+    ReleaseStrayWidgetIds(viewModel = viewModel, appWidgetHost = appWidgetHost)
 
     val baseActions = rememberHomeActions(
         context = context,
@@ -123,6 +125,15 @@ private fun ReleaseWidgetIds(
         if (ids.isEmpty()) return@LaunchedEffect
         safeToRelease(ids).forEach { appWidgetHost.deleteAppWidgetId(it) }
         onReleased(ids)
+    }
+}
+
+/** Once per launch, after the home is read: the host deletes the ids nothing uses anymore. */
+@Composable
+private fun ReleaseStrayWidgetIds(viewModel: HomeViewModel, appWidgetHost: AppWidgetHost) {
+    LaunchedEffect(viewModel) {
+        viewModel.releaseStrayWidgets { appWidgetHost.appWidgetIds.toList() }
+            .forEach { appWidgetHost.deleteAppWidgetId(it) }
     }
 }
 

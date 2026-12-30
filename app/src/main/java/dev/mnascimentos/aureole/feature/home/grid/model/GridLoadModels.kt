@@ -7,12 +7,13 @@ import dev.mnascimentos.aureole.feature.home.model.MainUiState
 
 /**
  * The two layouts read from disk by one load, before they reach the UI state. [source] is where the layout of the
- * orientation on screen came from.
+ * orientation on screen came from; [isEveryLayoutRead] says both saved layouts read well.
  */
 data class LoadedGrid(
     val portrait: List<LauncherItemState>,
     val landscape: List<LauncherItemState>,
-    val source: GridSource = GridSource.Read
+    val source: GridSource = GridSource.Read,
+    val isEveryLayoutRead: Boolean = source == GridSource.Read
 )
 
 /** What a grid orientation update decided: the next state and, only when the items changed, what to save. */
