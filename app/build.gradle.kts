@@ -137,6 +137,12 @@ jacoco {
 // A hung test (e.g. runBlocking deadlock on the Robolectric main thread) fails the task instead of stalling the build.
 val testTaskTimeoutMinutes = 10L
 
+// Tolerância de 0,1% de diferença por tela antes de barrar a entrega (D-01 B). Esta versão do plugin de telas não tem
+// `imageDifferenceThreshold` no DSL; o limite vive na entrada da task de validação.
+tasks.withType<com.android.compose.screenshot.tasks.PreviewScreenshotValidationTask>().configureEach {
+    testEngineInput.threshold.set(0.001f)
+}
+
 // The screenshot tasks render every reference in one worker, which holds on to the images: about 180 of them no
 // longer fit the default 512 MB heap.
 val screenshotTestHeap = "1g"
