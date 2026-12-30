@@ -201,6 +201,6 @@ private fun VersionChip(
 @Composable
 private fun ReleaseNotesBottomSheetPreview() {
     AureoleLauncherTheme {
-        ReleaseNotesBottomSheet(installedVersionName = "0.9.38.1", onDismissRequest = {})
+        ReleaseNotesBottomSheet(installedVersionName = "0.9.87", onDismissRequest = {})
     }
 }

@@ -5,7 +5,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
 
-/** Every release note text is a string in English and in Portuguese (lint's MissingTranslation, with a clear message). */
+/** Every release note text exists as a string in English and in Portuguese. */
 class ReleaseNotesStringsTest {
 
     private val names: Map<Int, String> = R.string::class.java.fields.associate { it.getInt(null) to it.name }

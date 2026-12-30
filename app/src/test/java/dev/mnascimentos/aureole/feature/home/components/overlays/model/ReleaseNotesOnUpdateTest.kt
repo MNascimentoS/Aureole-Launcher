@@ -6,7 +6,10 @@ import org.junit.Test
 
 class ReleaseNotesOnUpdateTest {
 
-    private val versions = listOf("0.9.38", "0.9.30").map { ReleaseNoteVersion(versionName = it, sections = emptyList()) }
+    private val versions = listOf(
+        "0.9.38",
+        "0.9.30"
+    ).map { ReleaseNoteVersion(versionName = it, sections = emptyList()) }
 
     private fun decide(
         installedName: String = "0.9.40.1100",
