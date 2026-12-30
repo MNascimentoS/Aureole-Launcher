@@ -345,3 +345,29 @@ dependencies {
     debugImplementation(libs.androidx.compose.ui.test.manifest)
     debugImplementation(libs.androidx.compose.ui.tooling)
 }
+
+val verifyReleaseSigning = tasks.register("verifyReleaseSigning") {
+    group = "verification"
+    description = "Falha se faltar o keystore ou as variáveis de assinatura do release."
+    val keystoreFile = rootProject.file("release.keystore")
+    val keystoreExists = keystoreFile.exists()
+    val envNames = listOf("KEYSTORE_PASSWORD", "KEY_ALIAS", "KEY_PASSWORD")
+    val missingEnv = envNames.filter { System.getenv(it).isNullOrBlank() }
+    doLast {
+        val missing = buildList {
+            if (!keystoreExists) add("release.keystore")
+            addAll(missingEnv)
+        }
+        if (missing.isNotEmpty()) {
+            throw GradleException(
+                "Assinatura de release incompleta, falta: ${missing.joinToString(", ")}"
+            )
+        }
+    }
+}
+
+tasks.configureEach {
+    if (name == "bundleRelease") {
+        dependsOn(verifyReleaseSigning)
+    }
+}
