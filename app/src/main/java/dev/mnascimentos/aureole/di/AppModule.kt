@@ -1,5 +1,6 @@
 package dev.mnascimentos.aureole.di
 
+import dev.mnascimentos.aureole.core.data.LocalDataWiper
 import dev.mnascimentos.aureole.core.data.backup.AppDatabaseRecovery
 import dev.mnascimentos.aureole.core.data.backup.DatabaseRecovery
 import dev.mnascimentos.aureole.core.data.backup.HomeBackups
@@ -50,7 +51,8 @@ val appModule = module {
     single { AppLauncher(AndroidLaunchSystem(androidContext()), get<TelemetryLogger>()) }
     single { AppRepository(androidContext(), get<AppInfoDao>(), get<IconCache>(), get<AppLauncher>()) }
     singleOf(::WidgetRepository)
-    single { SettingsRepository(androidContext()) { get<AppDatabase>() } }
+    single { LocalDataWiper(androidContext(), { get<AppDatabase>() }) }
+    single { SettingsRepository(androidContext(), get<LocalDataWiper>()) }
     single { get<SettingsRepository>().clock }
     single { get<SettingsRepository>().groups }
     single { get<SettingsRepository>().widgets }
