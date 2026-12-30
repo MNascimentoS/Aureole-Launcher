@@ -148,6 +148,7 @@ fun SettingsRootScreen(
 
             if (showReleaseNotes) {
                 ReleaseNotesBottomSheet(
+                    installedVersionName = versionName,
                     onDismissRequest = { showReleaseNotes = false }
                 )
             }

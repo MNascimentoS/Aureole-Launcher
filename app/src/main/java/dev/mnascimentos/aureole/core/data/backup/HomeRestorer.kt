@@ -73,8 +73,8 @@ internal class HomeRestorer(
     private fun adjusted(name: String, values: Map<String, Any>, wallpaper: File?): Map<String, Any> = when (name) {
         // The release notes already seen belong to this install, not to the copy.
         SystemSettings.PREFS_NAME -> {
-            val seen = context.getSharedPreferences(name, Context.MODE_PRIVATE).all[KEY_LAST_SEEN]
-            values - KEY_LAST_SEEN + listOfNotNull(seen?.let { KEY_LAST_SEEN to it })
+            val current = context.getSharedPreferences(name, Context.MODE_PRIVATE).all
+            values - KEYS_LAST_SEEN + KEYS_LAST_SEEN.mapNotNull { key -> current[key]?.let { key to it } }
         }
         // The photo lives in this install's files folder, whatever path the copy was taken on.
         WallpaperSettings.PREFS_NAME ->
@@ -101,7 +101,10 @@ internal class HomeRestorer(
         const val FIRST_MIGRATED_VERSION = 2
         const val MIGRATION_DATABASE = "aureole_restore_migration.db"
         const val RESTORE_WORK_DIR = "home-restore"
-        const val KEY_LAST_SEEN = SystemSettings.KEY_LAST_SEEN_VERSION_CODE
+        val KEYS_LAST_SEEN = setOf(
+            SystemSettings.KEY_LAST_SEEN_VERSION_CODE,
+            SystemSettings.KEY_LAST_SEEN_RELEASE_NOTES_VERSION
+        )
         const val KEY_WALLPAPER_PATH = WallpaperSettings.KEY_CUSTOM_WALLPAPER_PATH
     }
 }

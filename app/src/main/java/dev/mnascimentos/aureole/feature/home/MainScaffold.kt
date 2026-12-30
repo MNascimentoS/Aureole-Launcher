@@ -177,8 +177,10 @@ private fun InAppUpdateOverlay(
 
 @Composable
 private fun ReleaseNotesOverlay(onDismiss: () -> Unit) {
-    if (homeSystemState().showReleaseNotesBottomSheet) {
+    val system = homeSystemState()
+    if (system.showReleaseNotesBottomSheet) {
         ReleaseNotesBottomSheet(
+            installedVersionName = system.currentVersionName,
             onDismissRequest = onDismiss
         )
     }

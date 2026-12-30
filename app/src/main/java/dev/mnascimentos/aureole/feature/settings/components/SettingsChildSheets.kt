@@ -3,13 +3,16 @@ package dev.mnascimentos.aureole.feature.settings.components
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.ui.platform.LocalContext
 import dev.mnascimentos.aureole.composable.sheets.ReleaseNotesBottomSheet
 import dev.mnascimentos.aureole.core.designsystem.model.OverlayHostSpec
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleLauncherTheme
 import dev.mnascimentos.aureole.core.designsystem.utils.AureolePreview
 import dev.mnascimentos.aureole.feature.backup.components.BackupRestoreBottomSheet
 import dev.mnascimentos.aureole.feature.settings.components.wallpaper.WallpaperEditorOverlay
+import dev.mnascimentos.aureole.feature.settings.extensions.getVersionName
 import dev.mnascimentos.aureole.feature.settings.model.CardsGlassParams
 import dev.mnascimentos.aureole.feature.settings.model.ChildSheetLinks
 import dev.mnascimentos.aureole.feature.settings.model.SettingsChildKind
@@ -56,7 +59,14 @@ internal fun SettingsChildSheet(
                 host = host
             )
         )
-        SettingsChildKind.RELEASE_NOTES -> ReleaseNotesBottomSheet(onDismissRequest = onClose, host = host)
+        SettingsChildKind.RELEASE_NOTES -> {
+            val context = LocalContext.current
+            ReleaseNotesBottomSheet(
+                installedVersionName = remember(context) { getVersionName(context) },
+                onDismissRequest = onClose,
+                host = host
+            )
+        }
         SettingsChildKind.CONTRIBUTORS -> ContributorsBottomSheet(onDismissRequest = onClose, host = host)
         SettingsChildKind.BACKUP -> BackupRestoreBottomSheet(
             params = links.backup,

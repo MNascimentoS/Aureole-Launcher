@@ -24,7 +24,7 @@ Caminhos relativos a `app/src/main/java/dev/mnascimentos/aureole/` (`M/`). Não 
 | WidgetRepository | IDs de widgets, altura da linha, dots por stack; `cachedAvailableWidgets` em memória (`preloadAvailableWidgets`), o seletor abre nela e atualiza por trás |
 | OnboardingPreferences | Progresso do onboarding (recebe `prefsProvider`; fica no arquivo antigo `aureole_settings_prefs`) |
 | HomeBackupRepository | Cópias da home inteira (`core/data/backup/`): `latestBackup` (só a última: a manual/"Before restore" de `db-backup/latest/` ou a de antes da atualização, a mais nova), `backUpNow`, `restore` (copia antes a home em uso como "Before restore"; se falhar no meio, volta essa cópia), `export`/`import` de `.aureole` (`Uri` de `CreateDocument`/`OpenDocument` ou stream; importada fica em `db-backup/imported/` até restaurar); `onRestored` recarrega o `ClockConfigRepository` e marca `AppDatabase.markRestored` (aviso da home) |
-| ReleaseNotesRepository | `object` com notas de versão (`ReleaseNotesData*.kt`) |
+| ReleaseNotesRepository | `object` com a estrutura das notas de versão (`ReleaseNotesData*.kt`); os textos ficam em `strings.xml` (`release_notes_<versao>_…`, só as versões 0.9). Nota nova = string en (`values/`) + pt (`values-pt-rBR/`) e entrada no `ReleaseNotesData*.kt`. "(Atual)" vem da versão instalada |
 | WallpaperUndoStash, LockScreenWallpaper, SystemWallpaper | Desfazer de wallpaper, wallpaper da tela de bloqueio, interface sobre `WallpaperManager` |
 - Auxiliares: `AppsListMigration`, `ClockConfigMigration`, `ContainerItemMapper`.
 - Fluxo de preferência: o ViewModel lê o repositório e põe no UiState (não há Flow direto da pref).
