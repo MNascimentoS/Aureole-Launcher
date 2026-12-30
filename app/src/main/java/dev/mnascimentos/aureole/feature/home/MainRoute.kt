@@ -80,7 +80,10 @@ fun MainRoute(
         safeToRelease = { ids -> viewModel.widgetIdsSafeToRelease(ids) },
         onReleased = viewModel::onWidgetIdsReleased
     )
-    ReleaseStrayWidgetIds(viewModel = viewModel, appWidgetHost = appWidgetHost)
+    ReleaseStrayWidgetIds(
+        release = { hostIds -> viewModel.releaseStrayWidgets { hostIds() } },
+        appWidgetHost = appWidgetHost
+    )
 
     val baseActions = rememberHomeActions(
         context = context,
@@ -130,10 +133,12 @@ private fun ReleaseWidgetIds(
 
 /** Once per launch, after the home is read: the host deletes the ids nothing uses anymore. */
 @Composable
-private fun ReleaseStrayWidgetIds(viewModel: HomeViewModel, appWidgetHost: AppWidgetHost) {
-    LaunchedEffect(viewModel) {
-        viewModel.releaseStrayWidgets { appWidgetHost.appWidgetIds.toList() }
-            .forEach { appWidgetHost.deleteAppWidgetId(it) }
+private fun ReleaseStrayWidgetIds(
+    release: suspend (() -> List<Int>) -> List<Int>,
+    appWidgetHost: AppWidgetHost
+) {
+    LaunchedEffect(Unit) {
+        release { appWidgetHost.appWidgetIds.toList() }.forEach { appWidgetHost.deleteAppWidgetId(it) }
     }
 }
 
