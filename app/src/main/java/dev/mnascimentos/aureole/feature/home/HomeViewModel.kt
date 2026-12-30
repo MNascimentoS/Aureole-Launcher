@@ -19,6 +19,8 @@ import dev.mnascimentos.aureole.core.data.repository.SystemSettings
 import dev.mnascimentos.aureole.core.data.repository.WallpaperSettings
 import dev.mnascimentos.aureole.core.data.repository.WidgetRepository
 import dev.mnascimentos.aureole.core.data.repository.WidgetSettings
+import dev.mnascimentos.aureole.core.telemetry.DefaultTelemetryLogger
+import dev.mnascimentos.aureole.core.telemetry.TelemetryLogger
 import dev.mnascimentos.aureole.core.undo.UndoController
 import dev.mnascimentos.aureole.feature.home.components.appsdrawer.extensions.updateAppsState
 import dev.mnascimentos.aureole.feature.home.components.appsdrawer.model.DrawerUiState
@@ -59,6 +61,7 @@ class HomeViewModel(
     repositories: HomeRepositories,
     internal val undoController: UndoController = UndoController(),
     internal val gridLoadDispatcher: CoroutineDispatcher = Dispatchers.IO,
+    internal val telemetry: TelemetryLogger = DefaultTelemetryLogger(),
 ) : ViewModel() {
     internal val appRepository: AppRepository = repositories.appRepository
     internal val widgetRepository: WidgetRepository = repositories.widgetRepository

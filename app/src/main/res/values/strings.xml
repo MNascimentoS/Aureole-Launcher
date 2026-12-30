@@ -821,4 +821,7 @@
     <string name="settings_backup_error_restore_failed">Couldn\'t restore. Your home is as it was.</string>
     <string name="settings_backup_error_export_failed">Couldn\'t write the file</string>
     <string name="settings_backup_exported">Backup exported</string>
+    <string name="home_save_favorites_failed">Couldn\'t save favorites</string>
+    <string name="home_save_changes_failed">Couldn\'t save your changes</string>
+    <string name="home_save_retry">Try again</string>
 </resources>

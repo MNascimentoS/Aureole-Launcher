@@ -839,4 +839,7 @@
     <string name="settings_backup_error_restore_failed">Não deu para restaurar. Sua home continua como estava.</string>
     <string name="settings_backup_error_export_failed">Não deu para gravar o arquivo</string>
     <string name="settings_backup_exported">Backup exportado</string>
+    <string name="home_save_favorites_failed">Não foi possível salvar os favoritos</string>
+    <string name="home_save_changes_failed">Não foi possível salvar suas alterações</string>
+    <string name="home_save_retry">Tentar de novo</string>
 </resources>

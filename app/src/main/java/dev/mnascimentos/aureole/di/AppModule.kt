@@ -94,7 +94,9 @@ val appModule = module {
     singleOf(::SpkiPinValidator)
     singleOf(::ApiClient)
 
-    viewModel { HomeViewModel(get<HomeRepositories>(), get<UndoController>()) }
+    viewModel {
+        HomeViewModel(get<HomeRepositories>(), get<UndoController>(), telemetry = get<TelemetryLogger>())
+    }
     single<DatabaseRecovery> { AppDatabaseRecovery(androidContext()) }
     single {
         val clocks = get<ClockConfigRepository>()

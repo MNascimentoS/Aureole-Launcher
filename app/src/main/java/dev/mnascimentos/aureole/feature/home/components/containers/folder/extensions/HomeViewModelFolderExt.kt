@@ -1,6 +1,5 @@
 package dev.mnascimentos.aureole.feature.home.components.containers.folder.extensions
 
-import androidx.lifecycle.viewModelScope
 import dev.mnascimentos.aureole.R
 import dev.mnascimentos.aureole.core.designsystem.model.TextResource
 import dev.mnascimentos.aureole.core.launch.LaunchPlace
@@ -12,15 +11,17 @@ import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.
 import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.NEW_FOLDER_DRAFT_ID
 import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.discardingNewFolderWidgets
 import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.pickingWidgetFor
+import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.telemetryKey
 import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.withoutNewFolderWidget
 import dev.mnascimentos.aureole.feature.home.extensions.launch
+import dev.mnascimentos.aureole.feature.home.extensions.saveOrOfferRetry
 import dev.mnascimentos.aureole.feature.home.extensions.showUndo
 import dev.mnascimentos.aureole.feature.home.extensions.updateGroupsState
 import dev.mnascimentos.aureole.feature.home.extensions.updateWidgetsState
-import kotlinx.coroutines.launch
 
+/** Runs [intent]; a write the database refuses puts the folders back to what is saved and offers "Try again". */
 fun HomeViewModel.onFolderIntent(intent: FolderViewIntent) {
-    viewModelScope.launch {
+    saveOrOfferRetry(place = "folder_${intent.telemetryKey}", onFailed = { refreshFolders() }) {
         handleFolderIntent(intent)
     }
 }
@@ -131,17 +132,19 @@ internal suspend fun HomeViewModel.refreshFolders() {
 }
 
 fun HomeViewModel.removeAppFromFolder(folderId: String, packageName: String) {
-    viewModelScope.launch {
-        val folder = groupsState.value.folders.find { it.id == folderId } ?: return@launch
+    saveOrOfferRetry(place = "folder_remove_app", onFailed = { refreshFolders() }) {
+        val folder = groupsState.value.folders.find { it.id == folderId } ?: return@saveOrOfferRetry
         val originalPackages = folder.appPackageNames
         val index = originalPackages.indexOf(packageName)
         val newAppPackages = originalPackages.filterNot { it == packageName }
         folderRepository.updateFolderApps(folderId, newAppPackages)
         refreshFoldersAndOpen(folderId)
-        if (index < 0) return@launch
+        if (index < 0) return@saveOrOfferRetry
         val appName = uiState.value.apps.find { it.packageName == packageName }?.label ?: packageName
         showUndo(TextResource.fromResId(R.string.home_undo_removed_from_folder, appName)) {
-            viewModelScope.launch { restoreFolderApp(folderId, packageName, index) }
+            saveOrOfferRetry(place = "folder_restore_app", onFailed = { refreshFolders() }) {
+                restoreFolderApp(folderId, packageName, index)
+            }
         }
     }
 }
