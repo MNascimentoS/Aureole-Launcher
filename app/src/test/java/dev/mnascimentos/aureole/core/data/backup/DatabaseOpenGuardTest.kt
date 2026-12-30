@@ -229,6 +229,8 @@ class DatabaseOpenGuardTest {
         ) {
             events += Entry(event, fromVersion, toVersion)
         }
+
+        override fun logHandledFailure(place: String, errorType: String) = Unit
     }
 
     private companion object {

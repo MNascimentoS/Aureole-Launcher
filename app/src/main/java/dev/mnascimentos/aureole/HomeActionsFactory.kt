@@ -78,6 +78,7 @@ import dev.mnascimentos.aureole.feature.home.components.widgets.extensions.setWi
 import dev.mnascimentos.aureole.feature.home.components.widgets.extensions.startAddingWidgetGroup
 import dev.mnascimentos.aureole.feature.home.extensions.changeFont
 import dev.mnascimentos.aureole.feature.home.extensions.changePalette
+import dev.mnascimentos.aureole.feature.home.extensions.launch
 import dev.mnascimentos.aureole.feature.home.extensions.onUndo
 import dev.mnascimentos.aureole.feature.home.extensions.onUndoExpired
 import dev.mnascimentos.aureole.feature.home.extensions.setAllAppsDrawerOpen
@@ -107,6 +108,7 @@ import dev.mnascimentos.aureole.feature.home.grid.extensions.updateScrollViewOri
 import dev.mnascimentos.aureole.feature.home.grid.model.GridItemSpec
 import dev.mnascimentos.aureole.feature.home.model.AllAppsOpenSource
 import dev.mnascimentos.aureole.feature.home.model.HomeScreenActions
+import dev.mnascimentos.aureole.feature.home.model.homeAppLaunchRequest
 import dev.mnascimentos.aureole.feature.settings.extensions.openAureoleSettings
 import dev.mnascimentos.aureole.util.IntentUtils
 
@@ -131,11 +133,8 @@ class HomeActionsFactory(
             onReorderWidgets = { newWidgets, stackId ->
                 viewModel.reorderWidgetsWithUndo(newWidgets, stackId)
             },
-            onAppClick = { appInfo ->
-                context.packageManager.getLaunchIntentForPackage(appInfo.packageName)?.let { launchIntent ->
-                    context.startActivity(launchIntent)
-                }
-            },
+            onAppClick = { appInfo -> viewModel.launch(homeAppLaunchRequest(appInfo)) },
+            onLaunch = { viewModel.launch(it) },
             onExpandNotificationShade = {
                 IntentUtils.expandNotificationShade(context)
             },

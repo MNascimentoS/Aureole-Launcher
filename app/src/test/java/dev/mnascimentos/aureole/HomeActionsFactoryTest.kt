@@ -24,6 +24,7 @@ import dev.mnascimentos.aureole.core.data.repository.FolderRepository
 import dev.mnascimentos.aureole.core.data.repository.GridRepository
 import dev.mnascimentos.aureole.core.data.repository.SettingsRepository
 import dev.mnascimentos.aureole.core.data.repository.WidgetRepository
+import dev.mnascimentos.aureole.core.designsystem.model.TextResource
 import dev.mnascimentos.aureole.feature.home.HomeViewModel
 import dev.mnascimentos.aureole.feature.home.components.onboarding.model.OnboardingUiState
 import dev.mnascimentos.aureole.feature.home.model.HomeRepositories
@@ -97,10 +98,16 @@ class HomeActionsFactoryTest {
     }
 
     @Test
-    fun `when an app without launch intent is clicked, should not start anything`() {
+    fun `when an app without launch intent is clicked, should not start anything and say it did not open`() {
         actions().onAppClick(appInfo("com.not.installed"))
 
         assertNull(shadowOf(activity).nextStartedActivity)
+        val notice = viewModel.undoController.state.value
+        assertFalse(notice?.hasAction ?: true)
+        assertEquals(
+            TextResource.fromResId(R.string.home_launch_could_not_open, TextResource.fromString("com.not.installed")),
+            notice?.message
+        )
     }
 
     @Test

@@ -177,10 +177,6 @@ class HomeViewModel(
         }
     }
 
-    fun launchApp(packageName: String, activityName: String) {
-        appRepository.launchApp(packageName, activityName)
-    }
-
     fun loadSettings() {
         appearanceSettings.migrateVividBackground(RecommendedColors)
         viewModelScope.launch {

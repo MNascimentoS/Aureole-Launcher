@@ -3,6 +3,9 @@ package dev.mnascimentos.aureole.feature.home.components.containers.folder.exten
 import androidx.lifecycle.viewModelScope
 import dev.mnascimentos.aureole.R
 import dev.mnascimentos.aureole.core.designsystem.model.TextResource
+import dev.mnascimentos.aureole.core.launch.LaunchPlace
+import dev.mnascimentos.aureole.core.launch.LaunchRequest
+import dev.mnascimentos.aureole.core.launch.LaunchTarget
 import dev.mnascimentos.aureole.feature.home.HomeViewModel
 import dev.mnascimentos.aureole.feature.home.components.containers.folder.OpenedFolderOverlayUtils
 import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.FolderViewIntent
@@ -10,6 +13,7 @@ import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.
 import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.discardingNewFolderWidgets
 import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.pickingWidgetFor
 import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.withoutNewFolderWidget
+import dev.mnascimentos.aureole.feature.home.extensions.launch
 import dev.mnascimentos.aureole.feature.home.extensions.showUndo
 import dev.mnascimentos.aureole.feature.home.extensions.updateGroupsState
 import dev.mnascimentos.aureole.feature.home.extensions.updateWidgetsState
@@ -85,7 +89,13 @@ private fun HomeViewModel.closeFolder() {
 
 private fun HomeViewModel.launchAppFromFolder(packageName: String) {
     val appInfo = uiState.value.apps.find { it.packageName == packageName }
-    appInfo?.let { launchApp(it.packageName, it.componentName.className) }
+    launch(
+        LaunchRequest(
+            target = LaunchTarget.App(packageName, appInfo?.componentName?.className),
+            place = LaunchPlace.Folder,
+            label = appInfo?.label?.let(TextResource::fromString)
+        )
+    )
     closeFolder()
 }
 

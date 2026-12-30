@@ -19,12 +19,13 @@ import dev.mnascimentos.aureole.core.designsystem.theme.AureoleColors
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleDS
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleLauncherTheme
 import dev.mnascimentos.aureole.core.designsystem.utils.AureolePreview
+import dev.mnascimentos.aureole.feature.home.components.clock.extensions.clockLaunchRequest
 import dev.mnascimentos.aureole.feature.home.components.clock.extensions.isClockBackgroundEnabled
-import dev.mnascimentos.aureole.feature.home.components.clock.extensions.launchClockApp
 import dev.mnascimentos.aureole.feature.home.components.clock.model.ClockUiState
 import dev.mnascimentos.aureole.feature.home.components.common.homeHold
 import dev.mnascimentos.aureole.feature.home.components.common.rememberHomeHold
 import dev.mnascimentos.aureole.feature.home.model.AppearanceUiState
+import dev.mnascimentos.aureole.feature.home.model.LocalHomeActions
 
 /**
  * The clock on the home. With [onLongClick] it holds like every component and a tap opens the clock app of the
@@ -41,9 +42,10 @@ fun HomeClockHeader(
     val appearance = homeAppearanceState()
     val clockState = homeClockState()
     val context = LocalContext.current
+    val actions = LocalHomeActions.current
     // On the home the clock holds like every component: marked, its editor when let go, or the Customize.
     val holdModifier = if (onLongClick != null) {
-        val hold = rememberHomeHold(onMenu = onLongClick, onClick = { launchClockApp(context) })
+        val hold = rememberHomeHold(onMenu = onLongClick, onClick = { actions.onLaunch(clockLaunchRequest(context)) })
         Modifier
             .homeHold(
                 hold,

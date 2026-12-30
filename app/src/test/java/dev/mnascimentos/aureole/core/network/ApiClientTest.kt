@@ -129,6 +129,8 @@ class ApiClientTest {
             toVersion: Int,
             error: Throwable?
         ) = Unit
+
+        override fun logHandledFailure(place: String, errorType: String) {}
     }
 
     private fun createFakeCertificate(publicKeyBytes: ByteArray): X509Certificate {

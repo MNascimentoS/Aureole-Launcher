@@ -17,6 +17,12 @@ import dev.mnascimentos.aureole.core.data.model.QuickButtonModel
 import dev.mnascimentos.aureole.core.data.model.QuickButtonShortcuts
 import dev.mnascimentos.aureole.core.data.model.ShortcutAction
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleLauncherTheme
+import dev.mnascimentos.aureole.core.launch.AndroidLaunchSystem
+import dev.mnascimentos.aureole.core.launch.AppLauncher
+import dev.mnascimentos.aureole.core.launch.LaunchPlace
+import dev.mnascimentos.aureole.core.launch.LaunchRequest
+import dev.mnascimentos.aureole.core.launch.LaunchResult
+import dev.mnascimentos.aureole.core.telemetry.DefaultTelemetryLogger
 import dev.mnascimentos.aureole.feature.home.model.createDefaultHomeScreenActions
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -37,9 +43,14 @@ class QuickButtonLaunchTest {
     private val application: Application = RuntimeEnvironment.getApplication()
     private var settingsOpened = false
     private var clickAction by mutableStateOf(ShortcutAction.None)
+    private val launches = mutableListOf<Pair<LaunchRequest, LaunchResult>>()
 
     private fun showButton() {
-        val actions = createDefaultHomeScreenActions().copy(onSettingsClick = { settingsOpened = true })
+        val launcher = AppLauncher(AndroidLaunchSystem(application), DefaultTelemetryLogger())
+        val actions = createDefaultHomeScreenActions().copy(
+            onSettingsClick = { settingsOpened = true },
+            onLaunch = { launches += it to launcher.launch(it.target, it.place) }
+        )
         composeTestRule.setContent {
             AureoleLauncherTheme {
                 GridQuickButtonContent(
@@ -112,7 +123,11 @@ class QuickButtonLaunchTest {
         showButton()
 
         assertNull(tapWith(ShortcutAction.openApp("")))
+        assertTrue(launches.isEmpty())
         assertNull(tapWith(ShortcutAction.openApp("com.not.installed")))
+        val (request, result) = launches.single()
+        assertEquals(LaunchPlace.QuickButton, request.place)
+        assertEquals(LaunchResult.Uninstalled, result)
     }
 
     @Test

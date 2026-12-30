@@ -1,6 +1,5 @@
 package dev.mnascimentos.aureole.util
 
-import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.pm.LauncherApps
 import android.content.pm.ShortcutInfo
@@ -12,6 +11,12 @@ import android.os.Process
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.core.graphics.createBitmap
+import dev.mnascimentos.aureole.core.launch.AndroidLaunchSystem
+import dev.mnascimentos.aureole.core.launch.AppLauncher
+import dev.mnascimentos.aureole.core.launch.LaunchPlace
+import dev.mnascimentos.aureole.core.launch.LaunchResult
+import dev.mnascimentos.aureole.core.launch.LaunchTarget
+import dev.mnascimentos.aureole.core.telemetry.DefaultTelemetryLogger
 import timber.log.Timber
 
 data class AureoleShortcutItem(
@@ -106,32 +111,10 @@ object AppShortcutUtils {
         }
     }
 
-    fun launchShortcut(context: Context, shortcut: AureoleShortcutItem) {
-        val launcherApps =
-            context.getSystemService(Context.LAUNCHER_APPS_SERVICE) as? LauncherApps ?: return
-        try {
-            launcherApps.startShortcut(shortcut.shortcutInfo, null, null)
-        } catch (e: ActivityNotFoundException) {
-            Timber.tag(TAG).e(e, "Error launching shortcut: ${shortcut.id} (not found)")
-        } catch (e: SecurityException) {
-            Timber.tag(TAG).e(e, "Security error launching shortcut: ${shortcut.id}, trying fallback")
-            try {
-                launcherApps.startShortcut(
-                    shortcut.shortcutInfo.`package`,
-                    shortcut.shortcutInfo.id,
-                    null,
-                    null,
-                    shortcut.shortcutInfo.userHandle
-                )
-            } catch (e2: SecurityException) {
-                Timber.tag(TAG).e(e2, "Fallback launchShortcut security failed: ${shortcut.id}")
-            } catch (e2: IllegalStateException) {
-                Timber.tag(TAG).e(e2, "Fallback launchShortcut illegal state failed: ${shortcut.id}")
-            } catch (e2: ActivityNotFoundException) {
-                Timber.tag(TAG).e(e2, "Fallback launchShortcut not found: ${shortcut.id}")
-            }
-        }
-    }
+    /** Opens [shortcut] through the one safe place, with no notice: a failure only goes to the log and the report. */
+    fun launchShortcut(context: Context, shortcut: AureoleShortcutItem): LaunchResult =
+        AppLauncher(AndroidLaunchSystem(context), DefaultTelemetryLogger())
+            .launch(LaunchTarget.Shortcut(shortcut.shortcutInfo), LaunchPlace.AppShortcut)
 }
 
 private const val DEFAULT_ICON_SIZE = 96

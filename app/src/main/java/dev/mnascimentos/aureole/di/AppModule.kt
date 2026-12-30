@@ -18,6 +18,8 @@ import dev.mnascimentos.aureole.core.data.repository.GridRepository
 import dev.mnascimentos.aureole.core.data.repository.HomeBackupRepository
 import dev.mnascimentos.aureole.core.data.repository.SettingsRepository
 import dev.mnascimentos.aureole.core.data.repository.WidgetRepository
+import dev.mnascimentos.aureole.core.launch.AndroidLaunchSystem
+import dev.mnascimentos.aureole.core.launch.AppLauncher
 import dev.mnascimentos.aureole.core.network.ApiClient
 import dev.mnascimentos.aureole.core.network.SpkiPinValidator
 import dev.mnascimentos.aureole.core.telemetry.DefaultTelemetryLogger
@@ -45,7 +47,8 @@ val appModule = module {
     single { get<AppDatabase>().folderDao() }
 
     single { IconCache(androidContext()) }
-    single { AppRepository(androidContext(), get<AppInfoDao>(), get<IconCache>()) }
+    single { AppLauncher(AndroidLaunchSystem(androidContext()), get<TelemetryLogger>()) }
+    single { AppRepository(androidContext(), get<AppInfoDao>(), get<IconCache>(), get<AppLauncher>()) }
     singleOf(::WidgetRepository)
     single { SettingsRepository(androidContext()) { get<AppDatabase>() } }
     single { get<SettingsRepository>().clock }

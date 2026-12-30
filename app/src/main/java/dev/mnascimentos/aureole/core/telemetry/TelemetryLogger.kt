@@ -22,6 +22,12 @@ interface TelemetryLogger {
      * message, so no app, group or folder name leaves the device.
      */
     fun logDatabaseRecovery(event: DatabaseRecoveryEvent, fromVersion: Int, toVersion: Int, error: Throwable?)
+
+    /**
+     * A failure the app handled (it did not close): a non-fatal with only [place] and [errorType], never the name of
+     * an app, folder or group.
+     */
+    fun logHandledFailure(place: String, errorType: String)
 }
 
 /** The non-fatal recorded for a home database recovery. */
@@ -95,7 +101,24 @@ class DefaultTelemetryLogger : TelemetryLogger {
         }
     }
 
+    override fun logHandledFailure(place: String, errorType: String) {
+        val message = "Handled failure [place=$place, error=$errorType]"
+        Timber.tag(TAG).w(message)
+
+        runCatching {
+            val crashlytics = FirebaseCrashlytics.getInstance()
+            crashlytics.setCustomKey("handled_failure_place", place)
+            crashlytics.setCustomKey("handled_failure_error", errorType)
+            crashlytics.recordException(HandledFailureException(message))
+        }.onFailure { e ->
+            Timber.tag(TAG).w(e, "Failed to record handled failure to Crashlytics")
+        }
+    }
+
     private companion object {
         private const val TAG = "TelemetryLogger"
     }
 }
+
+/** The non-fatal of a handled failure; its message carries only the place and the kind of error. */
+class HandledFailureException(message: String) : RuntimeException(message)
