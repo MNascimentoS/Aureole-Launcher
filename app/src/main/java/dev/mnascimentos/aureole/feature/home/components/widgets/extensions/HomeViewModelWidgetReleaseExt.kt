@@ -7,18 +7,23 @@ import dev.mnascimentos.aureole.core.data.repository.getAllSavedWidgetIds
 import dev.mnascimentos.aureole.core.data.repository.restoreStack
 import dev.mnascimentos.aureole.core.designsystem.model.TextResource
 import dev.mnascimentos.aureole.feature.home.HomeViewModel
+import dev.mnascimentos.aureole.feature.home.components.clock.extensions.hasItemOnAnyLayout
 import dev.mnascimentos.aureole.feature.home.components.containers.folder.extensions.releaseWidgets
+import dev.mnascimentos.aureole.feature.home.components.widgets.model.DroppedWidgetGroups
 import dev.mnascimentos.aureole.feature.home.components.widgets.model.backFromUndo
 import dev.mnascimentos.aureole.feature.home.components.widgets.model.gridItemIdsInUse
 import dev.mnascimentos.aureole.feature.home.components.widgets.model.holdingForUndo
 import dev.mnascimentos.aureole.feature.home.components.widgets.model.lettingGoAfterUndo
 import dev.mnascimentos.aureole.feature.home.components.widgets.model.orphanWidgetIds
+import dev.mnascimentos.aureole.feature.home.components.widgets.model.releasableWidgetIds
 import dev.mnascimentos.aureole.feature.home.components.widgets.model.widgetGroupIds
+import dev.mnascimentos.aureole.feature.home.components.widgets.model.widgetGroupsLeft
 import dev.mnascimentos.aureole.feature.home.components.widgets.model.withWidgetGroups
 import dev.mnascimentos.aureole.feature.home.components.widgets.model.withoutWidgetGroups
 import dev.mnascimentos.aureole.feature.home.extensions.showUndo
 import dev.mnascimentos.aureole.feature.home.extensions.updateWidgetsState
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /**
  * Offers [undo] with [message] while [widgetIds] keep their host ids. Once the offer is gone (it expires or another
@@ -32,24 +37,29 @@ internal fun HomeViewModel.showUndoHoldingWidgets(message: TextResource, widgetI
     }
 }
 
-/** The widget groups taken off the home with an item: their widget ids, and how to bring them back. */
-internal class DroppedWidgetGroups(val widgetIds: List<Int>, val restore: () -> Unit)
+/**
+ * Erases the "Widgets" groups among [items] (their widget list and dots) and returns what puts them back. A group
+ * still on a grid (the other layout, or the layout an edit goes back to), or any removal during the grid edit
+ * (which can be cancelled), is left alone. The widgets are only listed: the caller lets them go once nothing can
+ * bring the groups back.
+ */
+internal fun HomeViewModel.dropWidgetGroups(items: List<LauncherItemState>): DroppedWidgetGroups {
+    val state = uiState.value
+    if (state.isGridEditMode) return DroppedWidgetGroups()
+    val stillOnGrid = state.gridItemIdsInUse()
+    return eraseWidgetGroups(
+        items.widgetGroupIds().filterNot { state.hasItemOnAnyLayout(it) || it in stillOnGrid }
+    )
+}
 
 /**
- * Erases the saved widgets and dots of the widget groups in [item] (already off the grid). A group still on a grid
- * (the other orientation, or the layout an edit goes back to) is left as it is.
+ * Saving the grid edit: the "Widgets" groups it took from both layouts ([before] is the layout the edit started
+ * from) lose their widget list and dots, and their widgets are let go, since the saved edit has no undo.
  */
-internal fun HomeViewModel.dropWidgetGroups(item: LauncherItemState): DroppedWidgetGroups {
-    val stillOnGrid = uiState.value.gridItemIdsInUse()
-    val groupIds = item.widgetGroupIds().distinct().filterNot { it in stillOnGrid }
-    if (groupIds.isEmpty()) return DroppedWidgetGroups(emptyList()) {}
-    val dots = groupIds.fold(emptyMap<String, Boolean>()) { all, id -> all + dotsOf(id) }
-    val saved = groupIds.map { widgetRepository.dropStack(it) }
-    updateWidgetsState { it.withoutWidgetGroups(groupIds) }
-    return DroppedWidgetGroups(saved.flatMap { it.widgetIds }) {
-        saved.forEach { widgetRepository.restoreStack(it) }
-        updateWidgetsState { it.withWidgetGroups(saved, dots) }
-    }
+internal fun HomeViewModel.releaseWidgetGroupsLeftOnSave(before: List<LauncherItemState>) {
+    val state = uiState.value
+    val left = widgetGroupsLeft(before, state.portraitGridItems + state.landscapeGridItems)
+    releaseWidgets(eraseWidgetGroups(left).widgetIds)
 }
 
 /**
@@ -64,5 +74,28 @@ internal fun HomeViewModel.releaseOrphanWidgetIds() {
         val inFolders = folderRepository.getFolders().flatMap { it.widgetIds }
         val inUse = widgetRepository.getAllSavedWidgetIds() + inFolders
         releaseWidgets(orphanWidgetIds(hostIds, inUse, widgetsState.value))
+    }
+}
+
+/**
+ * The ids of [ids] the widget host can delete now: the ones no copy of the home holds, or none when a copy could
+ * not be read. The copies are read off the main thread.
+ */
+suspend fun HomeViewModel.widgetIdsSafeToRelease(ids: List<Int>): List<Int> {
+    val cited = withContext(gridLoadDispatcher) {
+        runCatching { backupWidgetIds.widgetIdsInCopies() }.getOrNull()
+    }
+    return releasableWidgetIds(ids, cited)
+}
+
+private fun HomeViewModel.eraseWidgetGroups(groupIds: List<String>): DroppedWidgetGroups {
+    if (groupIds.isEmpty()) return DroppedWidgetGroups()
+    val shown = groupIds.flatMap { widgetsState.value.widgetStacks[it].orEmpty() }
+    val dots = groupIds.fold(emptyMap<String, Boolean>()) { all, id -> all + dotsOf(id) }
+    val saved = groupIds.map { widgetRepository.dropStack(it) }
+    updateWidgetsState { it.withoutWidgetGroups(groupIds) }
+    return DroppedWidgetGroups(widgetIds = (saved.flatMap { it.widgetIds } + shown).distinct()) {
+        saved.forEach { widgetRepository.restoreStack(it) }
+        updateWidgetsState { it.withWidgetGroups(saved, dots) }
     }
 }

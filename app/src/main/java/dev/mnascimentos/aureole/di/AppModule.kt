@@ -3,8 +3,10 @@ package dev.mnascimentos.aureole.di
 import android.appwidget.AppWidgetHost
 import dev.mnascimentos.aureole.core.data.LocalDataWiper
 import dev.mnascimentos.aureole.core.data.backup.AppDatabaseRecovery
+import dev.mnascimentos.aureole.core.data.backup.BackupWidgetIds
 import dev.mnascimentos.aureole.core.data.backup.DatabaseRecovery
 import dev.mnascimentos.aureole.core.data.backup.HomeBackups
+import dev.mnascimentos.aureole.core.data.backup.StoredBackupWidgetIds
 import dev.mnascimentos.aureole.core.data.cache.IconCache
 import dev.mnascimentos.aureole.core.data.db.AppDatabase
 import dev.mnascimentos.aureole.core.data.db.AppInfoDao
@@ -88,7 +90,8 @@ val appModule = module {
             appearanceSettings = get(),
             wallpaperSettings = get(),
             drawerSettings = get(),
-            systemSettings = get()
+            systemSettings = get(),
+            backupWidgetIds = get<BackupWidgetIds>()
         )
     }
     factoryOf(::UndoController)
@@ -119,6 +122,7 @@ val appModule = module {
         })
     }
     single<HomeBackups> { get<HomeBackupRepository>() }
+    single<BackupWidgetIds> { StoredBackupWidgetIds(androidContext()) }
     viewModel { RecoveryViewModel(get<DatabaseRecovery>()) }
     viewModel { BackupViewModel(get<HomeBackups>()) }
     viewModelOf(::SettingsViewModel)

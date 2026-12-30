@@ -15,7 +15,10 @@ import timber.log.Timber
 
 class WidgetRepository(private val context: Context) {
 
-    /** The preference file of the widget ids, for the helpers in `WidgetRepositoryStackDrop.kt`. */
+    /**
+     * The file every widget list, row height and dots value is saved in, for the helpers in
+     * `WidgetRepositoryStackDrop.kt` and `WidgetGroupPrefs.kt`.
+     */
     internal val prefs: SharedPreferences
         get() = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
 

@@ -4,6 +4,7 @@ import android.database.sqlite.SQLiteDatabase
 import dev.mnascimentos.aureole.core.data.backup.model.HomeBackupContents
 import dev.mnascimentos.aureole.core.data.backup.model.homeWidgetCount
 import dev.mnascimentos.aureole.core.data.repository.WidgetRepository
+import dev.mnascimentos.aureole.core.data.repository.isWidgetIdsKey
 import java.io.File
 
 /**
@@ -33,25 +34,14 @@ internal class HomeBackupContentsReader(
 
     private fun countRows(copy: File): Map<String, Int> {
         if (!copy.exists()) return emptyMap()
-        workDir.deleteRecursively()
-        workDir.mkdirs()
-        val duplicate = File(workDir, copy.name)
-        HomeBackupStore.databaseFiles(copy).filter { it.exists() }
-            .forEach { it.copyTo(File(workDir, it.name), overwrite = true) }
-        return try {
-            SQLiteDatabase.openDatabase(duplicate.path, null, SQLiteDatabase.OPEN_READWRITE, DatabaseFiles.keepOnError)
-                .use { source -> COUNTED_TABLES.associateWith { table -> source.count(table) } }
-        } finally {
-            workDir.deleteRecursively()
+        return DatabaseFiles.readDuplicate(copy, workDir) { source ->
+            COUNTED_TABLES.associateWith { table -> source.count(table) }
         }
     }
 
     private fun SQLiteDatabase.count(table: String): Int =
         runCatching { rawQuery("SELECT COUNT(*) FROM $table", null).use { if (it.moveToFirst()) it.getInt(0) else 0 } }
             .getOrDefault(0)
-
-    private fun isWidgetIdsKey(key: String): Boolean =
-        key == WidgetRepository.KEY_TOP_WIDGET_IDS || key.startsWith("${WidgetRepository.KEY_WIDGET_IDS_PREFIX}_")
 
     private companion object {
         const val GROUPS_TABLE = "containers"

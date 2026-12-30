@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dev.mnascimentos.aureole.composable.color.model.RecommendedColors
 import dev.mnascimentos.aureole.core.coroutines.LatestJobRunner
+import dev.mnascimentos.aureole.core.data.backup.BackupWidgetIds
 import dev.mnascimentos.aureole.core.data.repository.AppRepository
 import dev.mnascimentos.aureole.core.data.repository.AppearanceSettings
 import dev.mnascimentos.aureole.core.data.repository.ClockConfigRepository
@@ -80,6 +81,7 @@ class HomeViewModel(
     internal val containerRepository: ContainerRepository = repositories.containerRepository
     internal val gridRepository: GridRepository = repositories.gridRepository
     internal val clockConfigRepository: ClockConfigRepository = repositories.clockConfigRepository
+    internal val backupWidgetIds: BackupWidgetIds = repositories.backupWidgetIds
 
     /** Whether the notice about an unreadable layout was already shown in this launch. */
     internal var isLayoutNoticeShown = false

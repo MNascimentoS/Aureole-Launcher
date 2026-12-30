@@ -27,6 +27,7 @@ import dev.mnascimentos.aureole.feature.home.components.onboarding.extensions.re
 import dev.mnascimentos.aureole.feature.home.components.widgets.WidgetHostManager
 import dev.mnascimentos.aureole.feature.home.components.widgets.extensions.cancelAddingWidgetGroup
 import dev.mnascimentos.aureole.feature.home.components.widgets.extensions.setPendingWidgetId
+import dev.mnascimentos.aureole.feature.home.components.widgets.extensions.widgetIdsSafeToRelease
 import dev.mnascimentos.aureole.feature.home.components.widgets.model.WidgetsUiState
 import dev.mnascimentos.aureole.feature.home.extensions.handleBackNavigation
 import dev.mnascimentos.aureole.feature.home.model.HomeAreaStates
@@ -75,6 +76,7 @@ fun MainRoute(
     ReleaseWidgetIds(
         widgetsState = areaStates.widgets,
         appWidgetHost = appWidgetHost,
+        safeToRelease = { ids -> viewModel.widgetIdsSafeToRelease(ids) },
         onReleased = viewModel::onWidgetIdsReleased
     )
 
@@ -105,17 +107,21 @@ fun MainRoute(
     }
 }
 
-/** Folders let go of widgets in the view model; the host, which lives here, deletes their ids. */
+/**
+ * Groups and folders let go of widgets in the view model; the host, which lives here, deletes their ids. Only the
+ * ones [safeToRelease] keeps (those no copy of the home holds) are deleted; the others just leave the queue.
+ */
 @Composable
 private fun ReleaseWidgetIds(
     widgetsState: State<WidgetsUiState>,
     appWidgetHost: AppWidgetHost,
+    safeToRelease: suspend (List<Int>) -> List<Int>,
     onReleased: (List<Int>) -> Unit
 ) {
     val ids = widgetsState.value.widgetIdsToRelease
     LaunchedEffect(ids) {
         if (ids.isEmpty()) return@LaunchedEffect
-        ids.forEach { appWidgetHost.deleteAppWidgetId(it) }
+        safeToRelease(ids).forEach { appWidgetHost.deleteAppWidgetId(it) }
         onReleased(ids)
     }
 }
