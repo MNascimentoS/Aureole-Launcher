@@ -27,6 +27,7 @@ import com.google.android.play.core.appupdate.AppUpdateInfo
 import com.google.android.play.core.appupdate.AppUpdateManager
 import com.google.android.play.core.appupdate.AppUpdateManagerFactory
 import dev.chrisbanes.haze.rememberHazeState
+import dev.mnascimentos.aureole.core.data.LocalDataWiper
 import dev.mnascimentos.aureole.core.data.backup.model.DatabaseRecoveryState
 import dev.mnascimentos.aureole.core.designsystem.model.TextResource
 import dev.mnascimentos.aureole.core.designsystem.palette.getPaletteByName
@@ -227,6 +228,6 @@ class MainActivity : ComponentActivity() {
     }
 
     companion object {
-        private const val APPWIDGET_HOST_ID = 1024
+        private const val APPWIDGET_HOST_ID = LocalDataWiper.APPWIDGET_HOST_ID
     }
 }

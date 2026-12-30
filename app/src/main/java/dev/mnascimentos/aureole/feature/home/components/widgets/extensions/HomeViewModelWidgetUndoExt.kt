@@ -8,8 +8,8 @@ import dev.mnascimentos.aureole.feature.home.extensions.showUndo
 
 /**
  * Takes [widgetId] out of the stack and offers "Undo", which puts the stack back as it was. The widget keeps its
- * host id until the stack is saved without it, so undoing brings the same widget back. Nothing happens (and no
- * undo is offered) when the widget is not in the stack.
+ * host id while the offer lasts, so undoing brings the same widget back; after it, the id is let go. Nothing
+ * happens (and no undo is offered) when the widget is not in the stack.
  */
 fun HomeViewModel.removeWidgetWithUndo(widgetId: Int, targetStackId: String? = null) {
     val stackId = resolveTargetStackId(targetStackId)
@@ -18,7 +18,7 @@ fun HomeViewModel.removeWidgetWithUndo(widgetId: Int, targetStackId: String? = n
     val previousDots = dotsOf(stackId)
     removeWidgetId(widgetId, stackId)
     // Undo puts the widget back and the dots as they were, before the removal turned them off.
-    showUndo(TextResource.fromResId(R.string.home_undo_widget_removed)) {
+    showUndoHoldingWidgets(TextResource.fromResId(R.string.home_undo_widget_removed), listOf(widgetId)) {
         reorderWidgets(previous, stackId)
         restoreDots(previousDots)
     }

@@ -2,6 +2,7 @@ package dev.mnascimentos.aureole.core.data.repository
 
 import android.appwidget.AppWidgetManager
 import android.content.Context
+import android.content.SharedPreferences
 import android.content.pm.PackageManager
 import android.os.Build
 import androidx.core.content.edit
@@ -13,6 +14,10 @@ import kotlinx.coroutines.withContext
 import timber.log.Timber
 
 class WidgetRepository(private val context: Context) {
+
+    /** The preference file of the widget ids, for the helpers in `WidgetRepositoryStackDrop.kt`. */
+    internal val prefs: SharedPreferences
+        get() = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
 
     fun getSavedWidgetIds(): List<Int> {
         val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
@@ -155,7 +160,7 @@ class WidgetRepository(private val context: Context) {
         internal const val KEY_TOP_WIDGET_IDS = "top_widget_ids_list"
         internal const val KEY_WIDGET_IDS_PREFIX = "widget_ids_stack"
         private const val KEY_WIDGET_ROW_HEIGHT = "widget_row_height"
-        private const val KEY_WIDGET_DOTS_PREFIX = "widget_dots_stack"
+        internal const val KEY_WIDGET_DOTS_PREFIX = "widget_dots_stack"
         private const val DEFAULT_WIDGET_ROW_HEIGHT = 160f
     }
 }

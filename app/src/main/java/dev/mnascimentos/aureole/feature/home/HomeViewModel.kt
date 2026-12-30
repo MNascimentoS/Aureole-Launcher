@@ -62,6 +62,8 @@ class HomeViewModel(
     internal val undoController: UndoController = UndoController(),
     internal val gridLoadDispatcher: CoroutineDispatcher = Dispatchers.IO,
     internal val telemetry: TelemetryLogger = DefaultTelemetryLogger(),
+    /** The widget ids the system holds for this launcher; the view model never touches the widget host. */
+    internal val hostWidgetIds: () -> List<Int> = { emptyList() },
 ) : ViewModel() {
     internal val appRepository: AppRepository = repositories.appRepository
     internal val widgetRepository: WidgetRepository = repositories.widgetRepository

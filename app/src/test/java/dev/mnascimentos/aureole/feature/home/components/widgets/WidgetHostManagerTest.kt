@@ -16,8 +16,6 @@ import dev.mnascimentos.aureole.core.data.repository.GridRepository
 import dev.mnascimentos.aureole.core.data.repository.SettingsRepository
 import dev.mnascimentos.aureole.core.data.repository.WidgetRepository
 import dev.mnascimentos.aureole.feature.home.HomeViewModel
-import dev.mnascimentos.aureole.feature.home.components.widgets.extensions.addWidgetId
-import dev.mnascimentos.aureole.feature.home.components.widgets.extensions.setTargetWidgetStackId
 import dev.mnascimentos.aureole.feature.home.components.widgets.model.getWidgetIdsForStack
 import dev.mnascimentos.aureole.feature.home.model.HomeRepositories
 import org.junit.Assert.assertEquals
@@ -180,22 +178,5 @@ class WidgetHostManagerTest {
         manager.handleWidgetSelected(provider)
 
         assertEquals(-1, viewModel.widgetsState.value.pendingWidgetId)
-    }
-
-    @Test
-    fun `when removeWidget is called, should remove widget from viewModel`() {
-        val manager = WidgetHostManager(
-            viewModel = viewModel,
-            appWidgetHost = appWidgetHost,
-            appWidgetManager = appWidgetManager
-        )
-
-        val widgetId = 600
-        viewModel.setTargetWidgetStackId("top_widgets")
-        viewModel.addWidgetId(widgetId)
-
-        manager.removeWidget(widgetId, "top_widgets")
-
-        assertTrue(!viewModel.widgetsState.value.getWidgetIdsForStack("top_widgets").contains(widgetId))
     }
 }

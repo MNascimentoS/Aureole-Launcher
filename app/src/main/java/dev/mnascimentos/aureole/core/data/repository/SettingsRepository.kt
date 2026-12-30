@@ -6,11 +6,8 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
 import androidx.annotation.VisibleForTesting
-import androidx.core.content.edit
-import dev.mnascimentos.aureole.core.data.db.AppDatabase
-import dev.mnascimentos.aureole.core.image.BlurredWallpaperCache
+import dev.mnascimentos.aureole.core.data.LocalDataWiper
 import timber.log.Timber
-import java.io.File
 
 /**
  * The entry to the settings of each area, each in its own file, plus the onboarding progress kept in the old file,
@@ -18,7 +15,7 @@ import java.io.File
  */
 class SettingsRepository(
     private val context: Context,
-    private val database: () -> AppDatabase = { AppDatabase.getInstance(context) }
+    private val wiper: LocalDataWiper = LocalDataWiper(context)
 ) {
 
     /**
@@ -70,7 +67,7 @@ class SettingsRepository(
     }
 
     fun performFactoryReset() {
-        runCatching { wipeLocalData() }
+        runCatching { wiper.wipe() }
             .onFailure { Timber.tag(TAG).w(it, "Error performing factory reset") }
 
         val intent = context.packageManager.getLaunchIntentForPackage(context.packageName)?.apply {
@@ -82,28 +79,6 @@ class SettingsRepository(
             context.startActivity(intent)
         }
         terminateProcess()
-    }
-
-    private fun wipeLocalData() {
-        runCatching { database().clearAllTables() }
-            .onFailure { Timber.tag(TAG).w(it, "Error clearing Room database") }
-        context.deleteDatabase("aureole_app_database.db")
-        context.deleteDatabase("aureole_folders.db")
-
-        val prefsFiles = listOf(
-            "aureole_grid_prefs",
-            ClockConfigRepository.PREFS_NAME,
-            SettingsAreaMigration.LEGACY_PREFS_NAME,
-            "aureole_widget_prefs",
-            "${context.packageName}_preferences"
-        ) + SettingsAreaMigration.areaPrefsNames
-        prefsFiles.forEach { prefName ->
-            context.getSharedPreferences(prefName, Context.MODE_PRIVATE).edit(commit = true) { clear() }
-        }
-
-        context.cacheDir.deleteRecursively()
-        File(context.filesDir, WallpaperSettings.CUSTOM_WALLPAPER_FILE).delete()
-        BlurredWallpaperCache.clear(context)
     }
 
     /** The old settings file; after the migration it keeps only the onboarding progress. */
