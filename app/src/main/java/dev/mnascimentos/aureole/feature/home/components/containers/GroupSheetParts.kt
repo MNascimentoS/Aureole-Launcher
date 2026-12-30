@@ -22,6 +22,7 @@ import dev.mnascimentos.aureole.composable.LocalHomeUiState
 import dev.mnascimentos.aureole.composable.clock.scaledLayout
 import dev.mnascimentos.aureole.composable.controls.AureoleSheetTabBar
 import dev.mnascimentos.aureole.composable.dialogs.model.folderFormTitleRes
+import dev.mnascimentos.aureole.composable.homeClockState
 import dev.mnascimentos.aureole.composable.preview.AureolePreviewFrame
 import dev.mnascimentos.aureole.composable.preview.aureoleDashedBorder
 import dev.mnascimentos.aureole.composable.preview.fitInRoom
@@ -173,7 +174,7 @@ internal fun ColumnScope.GroupSheetBottomBar(
     )
     val homeState = LocalHomeUiState.current
     val homeActions = LocalHomeActions.current
-    val showsSavedHint = showsClockSaveHint(homeState.onboarding.stage, homeState.isClockSaveHintDismissed)
+    val showsSavedHint = showsClockSaveHint(homeState.onboarding.stage, homeClockState().isClockSaveHintDismissed)
     if (nav.tab == GroupTab.ITEMS && showsSavedHint) {
         AureoleSheetSavedHint(onClick = homeActions.onDismissClockSaveHint)
     }

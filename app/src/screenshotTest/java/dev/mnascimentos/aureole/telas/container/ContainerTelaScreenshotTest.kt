@@ -62,9 +62,11 @@ import dev.mnascimentos.aureole.feature.home.grid.EditGridItemDialog
 import dev.mnascimentos.aureole.feature.home.model.MainUiState
 import dev.mnascimentos.aureole.fixtures.HomeBehindCase
 import dev.mnascimentos.aureole.fixtures.HomeCase
+import dev.mnascimentos.aureole.fixtures.HomeFixtureAreas
 import dev.mnascimentos.aureole.fixtures.HomeScreenCase
 import dev.mnascimentos.aureole.fixtures.createSampleHomeData
 import dev.mnascimentos.aureole.fixtures.sampleApp
+import dev.mnascimentos.aureole.fixtures.withLeftHanded
 
 private const val PANEL_APPS = 3
 private const val PANEL_ID = "panel_1"
@@ -108,7 +110,7 @@ private fun GroupSheetCase(
 ) {
     val sampleData = createSampleHomeData()
     val apps = sampleData.apps.take(PANEL_APPS)
-    HomeBehindCase(sampleData.uiState) {
+    HomeBehindCase(sampleData.uiState, areas = sampleData.areas) {
         EditContainerScreen(
             params = EditContainerScreenParams(
                 panel = sampleGroup(apps.map { it.packageName }),
@@ -224,7 +226,10 @@ private fun group(children: List<LauncherItemState>) = LauncherItemState(
 @AureolePreview
 @AureoleLandscapePreview
 @Composable
-private fun RolavelScreenshotTest() = HomeBehindCase(createSampleHomeData().uiState) {
+private fun RolavelScreenshotTest() = HomeBehindCase(
+    createSampleHomeData().uiState,
+    areas = createSampleHomeData().areas
+) {
     EditGridItemDialog(
         item = group(
             listOf(
@@ -297,7 +302,14 @@ private fun PastaScreenshotTest() {
     val sampleData = createSampleHomeData()
     val folder = sampleData.folders.first().copy(displayAsGrid = false)
     HomeScreenCase(
-        sampleData.uiState.copy(openedFolderId = folder.id, activeFolder = folder, activeFolderTopYPx = FOLDER_TOP_PX)
+        sampleData.uiState,
+        areas = sampleData.areas.copy(
+            groups = sampleData.groups.copy(
+                openedFolderId = folder.id,
+                activeFolder = folder,
+                activeFolderTopYPx = FOLDER_TOP_PX
+            )
+        )
     )
 }
 
@@ -429,7 +441,7 @@ private fun PickerGridCase(
         name = "Media",
         appPackageNames = GRID_APPS.filter { it.label in markedLabels }.map { it.packageName }
     )
-    HomeBehindCase(MainUiState(isLeftHandedMode = isLeftHanded)) {
+    HomeBehindCase(MainUiState(), areas = HomeFixtureAreas().withLeftHanded(isLeftHanded)) {
         FolderSheet(
             params = FolderSheetParams(
                 allApps = GRID_APPS,
@@ -629,7 +641,7 @@ private fun NewGroupCase(
             emptyList()
         }
     )
-    HomeBehindCase(sampleData.uiState) {
+    HomeBehindCase(sampleData.uiState, areas = sampleData.areas) {
         EditContainerScreen(
             params = EditContainerScreenParams(
                 panel = panel,

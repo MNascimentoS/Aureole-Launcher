@@ -21,7 +21,7 @@ fun SettingsViewModel.changeManualSeedColor(color: Int, @StringRes message: Int)
     val before = uiState.value.toSeedSnapshot()
     viewModelScope.launch {
         val stashedPath = before.customWallpaperPath?.let {
-            withContext(Dispatchers.IO) { settingsRepository.wallpaperStash.restoreDefaultKeepingUndo() }
+            withContext(Dispatchers.IO) { wallpaperSettings.wallpaperStash.restoreDefaultKeepingUndo() }
         }
         setSettingValue(SettingValue.ManualSeedColor(color))
         applyLockScreen()
@@ -32,12 +32,12 @@ fun SettingsViewModel.changeManualSeedColor(color: Int, @StringRes message: Int)
 private fun SettingsViewModel.restoreSeed(before: SeedSnapshot, stashedPath: String?) {
     viewModelScope.launch {
         val restored = stashedPath != null &&
-            withContext(Dispatchers.IO) { settingsRepository.wallpaperStash.undo(stashedPath) }
-        settingsRepository.selectedThemeName = before.themeName
-        settingsRepository.manualSeedColor = before.seedColor
+            withContext(Dispatchers.IO) { wallpaperSettings.wallpaperStash.undo(stashedPath) }
+        appearanceSettings.selectedThemeName = before.themeName
+        appearanceSettings.manualSeedColor = before.seedColor
         updateUiState {
             it.withSeedSnapshot(before, keepWallpaper = restored)
-                .copy(wallpaperAdjustments = settingsRepository.wallpaperAdjustments)
+                .copy(wallpaperAdjustments = wallpaperSettings.wallpaperAdjustments)
         }
         applyLockScreen(undo = true)
     }
@@ -48,8 +48,8 @@ fun SettingsViewModel.changeTheme(themeName: String) {
     val before = uiState.value.toSeedSnapshot()
     setSettingValue(SettingValue.SelectedTheme(themeName))
     showUndo(TextResource.fromResId(R.string.undo_palette_changed)) {
-        settingsRepository.selectedThemeName = before.themeName
-        settingsRepository.manualSeedColor = before.seedColor
+        appearanceSettings.selectedThemeName = before.themeName
+        appearanceSettings.manualSeedColor = before.seedColor
         updateUiState { it.copy(selectedThemeName = before.themeName, manualSeedColor = before.seedColor) }
     }
 }
@@ -78,13 +78,13 @@ internal fun SettingsViewModel.offerCustomWallpaperUndo(
 private fun SettingsViewModel.undoCustomWallpaper(before: String?, kept: Boolean) {
     viewModelScope.launch {
         val restored = before != null && kept &&
-            withContext(Dispatchers.IO) { settingsRepository.wallpaperStash.undo(before) }
-        if (!restored) withContext(Dispatchers.IO) { settingsRepository.clearCustomWallpaper() }
+            withContext(Dispatchers.IO) { wallpaperSettings.wallpaperStash.undo(before) }
+        if (!restored) withContext(Dispatchers.IO) { wallpaperSettings.clearCustomWallpaper() }
         updateUiState {
             it.copy(
                 isCustomWallpaperSet = restored,
                 customWallpaperPath = before.takeIf { restored },
-                wallpaperAdjustments = settingsRepository.wallpaperAdjustments
+                wallpaperAdjustments = wallpaperSettings.wallpaperAdjustments
             )
         }
         applyLockScreen(undo = true)

@@ -27,100 +27,100 @@ class SettingsRepositoryAdjustmentsTest {
         context = RuntimeEnvironment.getApplication()
         repository = SettingsRepository(context)
         repository.systemWallpaper = SilentSystemWallpaper()
-        repository.clearCustomWallpaper()
+        repository.wallpaper.clearCustomWallpaper()
     }
 
     @Test
     fun `without saved adjustments the default is read`() {
-        assertEquals(WallpaperAdjustments.DEFAULT, repository.wallpaperAdjustments)
+        assertEquals(WallpaperAdjustments.DEFAULT, repository.wallpaper.wallpaperAdjustments)
     }
 
     @Test
     fun `saved adjustments are read back and default clears them`() {
-        repository.wallpaperAdjustments = adjusted
-        assertEquals(adjusted, repository.wallpaperAdjustments)
+        repository.wallpaper.wallpaperAdjustments = adjusted
+        assertEquals(adjusted, repository.wallpaper.wallpaperAdjustments)
 
-        repository.wallpaperAdjustments = WallpaperAdjustments.DEFAULT
-        assertTrue(repository.wallpaperAdjustments.isDefault)
+        repository.wallpaper.wallpaperAdjustments = WallpaperAdjustments.DEFAULT
+        assertTrue(repository.wallpaper.wallpaperAdjustments.isDefault)
     }
 
     @Test
     fun `values out of range are coerced when saved`() {
-        repository.wallpaperAdjustments = WallpaperAdjustments(zoom = 50f, dim = 3f)
+        repository.wallpaper.wallpaperAdjustments = WallpaperAdjustments(zoom = 50f, dim = 3f)
 
-        assertEquals(5f, repository.wallpaperAdjustments.zoom, 0f)
-        assertEquals(0.7f, repository.wallpaperAdjustments.dim, 0f)
+        assertEquals(5f, repository.wallpaper.wallpaperAdjustments.zoom, 0f)
+        assertEquals(0.7f, repository.wallpaper.wallpaperAdjustments.dim, 0f)
     }
 
     @Test
     fun `choosing another photo resets the adjustments`() {
-        repository.saveCustomWallpaper(Uri.fromFile(pngFile("first.png")).toString())
-        repository.wallpaperAdjustments = adjusted
+        repository.wallpaper.saveCustomWallpaper(Uri.fromFile(pngFile("first.png")).toString())
+        repository.wallpaper.wallpaperAdjustments = adjusted
 
-        repository.saveCustomWallpaper(Uri.fromFile(pngFile("second.png")).toString())
+        repository.wallpaper.saveCustomWallpaper(Uri.fromFile(pngFile("second.png")).toString())
 
-        assertEquals(WallpaperAdjustments.DEFAULT, repository.wallpaperAdjustments)
+        assertEquals(WallpaperAdjustments.DEFAULT, repository.wallpaper.wallpaperAdjustments)
     }
 
     @Test
     fun `removing the photo resets the adjustments`() {
-        repository.saveCustomWallpaper(Uri.fromFile(pngFile("remove.png")).toString())
-        repository.wallpaperAdjustments = adjusted
+        repository.wallpaper.saveCustomWallpaper(Uri.fromFile(pngFile("remove.png")).toString())
+        repository.wallpaper.wallpaperAdjustments = adjusted
 
-        repository.clearCustomWallpaper()
+        repository.wallpaper.clearCustomWallpaper()
 
-        assertEquals(WallpaperAdjustments.DEFAULT, repository.wallpaperAdjustments)
+        assertEquals(WallpaperAdjustments.DEFAULT, repository.wallpaper.wallpaperAdjustments)
     }
 
     @Test
     fun `undoing a photo swap brings the previous adjustments back`() {
-        repository.saveCustomWallpaper(Uri.fromFile(pngFile("before.png")).toString())
-        repository.wallpaperAdjustments = adjusted
-        val path = requireNotNull(repository.customWallpaperPath)
+        repository.wallpaper.saveCustomWallpaper(Uri.fromFile(pngFile("before.png")).toString())
+        repository.wallpaper.wallpaperAdjustments = adjusted
+        val path = requireNotNull(repository.wallpaper.customWallpaperPath)
 
-        assertTrue(repository.wallpaperStash.keepCopy(path))
-        repository.saveCustomWallpaper(Uri.fromFile(pngFile("after.png")).toString())
-        assertTrue(repository.wallpaperAdjustments.isDefault)
-        assertTrue(repository.wallpaperStash.undo(path))
+        assertTrue(repository.wallpaper.wallpaperStash.keepCopy(path))
+        repository.wallpaper.saveCustomWallpaper(Uri.fromFile(pngFile("after.png")).toString())
+        assertTrue(repository.wallpaper.wallpaperAdjustments.isDefault)
+        assertTrue(repository.wallpaper.wallpaperStash.undo(path))
 
-        assertEquals(adjusted, repository.wallpaperAdjustments)
+        assertEquals(adjusted, repository.wallpaper.wallpaperAdjustments)
     }
 
     @Test
     fun `undoing a restore brings the adjustments back`() {
-        repository.saveCustomWallpaper(Uri.fromFile(pngFile("restore.png")).toString())
-        repository.wallpaperAdjustments = adjusted
+        repository.wallpaper.saveCustomWallpaper(Uri.fromFile(pngFile("restore.png")).toString())
+        repository.wallpaper.wallpaperAdjustments = adjusted
 
-        val path = requireNotNull(repository.wallpaperStash.restoreDefaultKeepingUndo())
-        assertTrue(repository.wallpaperAdjustments.isDefault)
-        assertTrue(repository.wallpaperStash.undo(path))
+        val path = requireNotNull(repository.wallpaper.wallpaperStash.restoreDefaultKeepingUndo())
+        assertTrue(repository.wallpaper.wallpaperAdjustments.isDefault)
+        assertTrue(repository.wallpaper.wallpaperStash.undo(path))
 
-        assertEquals(adjusted, repository.wallpaperAdjustments)
+        assertEquals(adjusted, repository.wallpaper.wallpaperAdjustments)
     }
 
     @Test
     fun `undo of a photo that had default adjustments leaves the default`() {
-        repository.saveCustomWallpaper(Uri.fromFile(pngFile("plain.png")).toString())
-        val path = requireNotNull(repository.customWallpaperPath)
-        repository.wallpaperStash.keepCopy(path)
-        repository.saveCustomWallpaper(Uri.fromFile(pngFile("other.png")).toString())
-        repository.wallpaperAdjustments = adjusted
+        repository.wallpaper.saveCustomWallpaper(Uri.fromFile(pngFile("plain.png")).toString())
+        val path = requireNotNull(repository.wallpaper.customWallpaperPath)
+        repository.wallpaper.wallpaperStash.keepCopy(path)
+        repository.wallpaper.saveCustomWallpaper(Uri.fromFile(pngFile("other.png")).toString())
+        repository.wallpaper.wallpaperAdjustments = adjusted
 
-        repository.wallpaperStash.undo(path)
+        repository.wallpaper.wallpaperStash.undo(path)
 
-        assertTrue(repository.wallpaperAdjustments.isDefault)
+        assertTrue(repository.wallpaper.wallpaperAdjustments.isDefault)
     }
 
     @Test
     fun `discarding the stash drops the kept adjustments`() {
-        repository.saveCustomWallpaper(Uri.fromFile(pngFile("discard.png")).toString())
-        repository.wallpaperAdjustments = adjusted
-        val path = requireNotNull(repository.wallpaperStash.restoreDefaultKeepingUndo())
+        repository.wallpaper.saveCustomWallpaper(Uri.fromFile(pngFile("discard.png")).toString())
+        repository.wallpaper.wallpaperAdjustments = adjusted
+        val path = requireNotNull(repository.wallpaper.wallpaperStash.restoreDefaultKeepingUndo())
 
-        repository.wallpaperStash.discard()
+        repository.wallpaper.wallpaperStash.discard()
 
-        assertFalse(repository.wallpaperStash.undo(path))
-        assertTrue(repository.wallpaperAdjustments.isDefault)
+        assertFalse(repository.wallpaper.wallpaperStash.undo(path))
+        assertTrue(repository.wallpaper.wallpaperAdjustments.isDefault)
         assertFalse(File(context.filesDir, "wallpaper_adjustments_undo.json").exists())
     }
 

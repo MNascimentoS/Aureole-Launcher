@@ -48,7 +48,7 @@ class ClockConfigRepository(
     val configs: StateFlow<Map<String, ClockConfig>> = _configs.asStateFlow()
 
     /** The look a new clock starts with: the clock look in the settings. */
-    fun defaultConfig(): ClockConfig = settingsRepository.globalClockConfig()
+    fun defaultConfig(): ClockConfig = settingsRepository.clock.globalClockConfig()
 
     /**
      * Copies the settings clock look to every clock of the current layouts, once per install. Later calls (and a new
@@ -71,7 +71,7 @@ class ClockConfigRepository(
     }
 
     private fun migrateFromGlobals() {
-        val clockIds = gridRepository.currentClockItemIds(settingsRepository.isLeftHandedMode)
+        val clockIds = gridRepository.currentClockItemIds(settingsRepository.system.isLeftHandedMode)
         val globalJson = gson.toJson(defaultConfig())
         prefs.edit(commit = true) {
             clockIds.filterNot { prefs.contains(keyOf(it)) }.forEach { putString(keyOf(it), globalJson) }

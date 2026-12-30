@@ -1,8 +1,8 @@
 package dev.mnascimentos.aureole.feature.home.model
 
 import androidx.compose.ui.test.junit4.createComposeRule
-import dev.mnascimentos.aureole.composable.LocalHomeUiState
 import dev.mnascimentos.aureole.composable.ProvideHomeUiState
+import dev.mnascimentos.aureole.composable.homeSystemState
 import dev.mnascimentos.aureole.core.designsystem.model.LocalLeftHanded
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -22,20 +22,20 @@ class HomeLocalProviderTest {
     fun `when the state is left handed, should feed the design system hand mode`() {
         // Arrange
         var leftHanded = false
-        var state: MainUiState? = null
+        var system: SystemUiState? = null
 
         // Act
         composeTestRule.setContent {
-            ProvideHomeUiState(MainUiState(isLeftHandedMode = true)) {
+            ProvideHomeUiState(HomeAreas(system = SystemUiState(isLeftHandedMode = true))) {
                 leftHanded = LocalLeftHanded.current
-                state = LocalHomeUiState.current
+                system = homeSystemState()
             }
         }
         composeTestRule.waitForIdle()
 
         // Assert
         assertTrue(leftHanded)
-        assertEquals(true, state?.isLeftHandedMode)
+        assertEquals(true, system?.isLeftHandedMode)
     }
 
     @Test

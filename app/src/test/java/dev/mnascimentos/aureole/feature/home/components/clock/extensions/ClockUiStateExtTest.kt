@@ -5,9 +5,10 @@ import dev.mnascimentos.aureole.composable.clock.model.ClockHeaderConfig
 import dev.mnascimentos.aureole.composable.sheets.model.fontPickerKeys
 import dev.mnascimentos.aureole.core.data.model.CLOCK_CARD_THEME_REF
 import dev.mnascimentos.aureole.core.data.model.ClockConfig
+import dev.mnascimentos.aureole.feature.home.components.clock.model.ClockUiState
 import dev.mnascimentos.aureole.feature.home.components.clock.resolveClockConfig
 import dev.mnascimentos.aureole.feature.home.components.clock.resolveClockHazeConfig
-import dev.mnascimentos.aureole.feature.home.model.MainUiState
+import dev.mnascimentos.aureole.feature.home.model.AppearanceUiState
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -15,7 +16,7 @@ import org.junit.Test
 
 private const val CLOCK_A = "clock_a"
 
-class MainUiStateClockExtTest {
+class ClockUiStateExtTest {
 
     private val configA = ClockConfig(
         style = "MINIMAL",
@@ -27,7 +28,7 @@ class MainUiStateClockExtTest {
         textColor = 1,
         backgroundColor = 2
     )
-    private val state = MainUiState(clockFontFamily = "MONOSPACE", clockConfigs = mapOf(CLOCK_A to configA))
+    private val state = ClockUiState(clockFontFamily = "MONOSPACE", clockConfigs = mapOf(CLOCK_A to configA))
 
     @Test
     fun `when the clock has a config, should use it`() {
@@ -56,7 +57,7 @@ class MainUiStateClockExtTest {
     fun `when a config becomes header overrides, should win over every clock field of the state`() {
         val header = configA.toHeaderConfig()
 
-        val resolved = resolveClockConfig(header, MainUiState())
+        val resolved = resolveClockConfig(header, ClockUiState())
 
         assertEquals(configA.style, resolved.style)
         assertEquals(configA.customGreeting, resolved.customGreeting)
@@ -71,32 +72,41 @@ class MainUiStateClockExtTest {
     @Test
     fun `when the header has its own background switch, should not use the one of the state`() {
         val haze = ClockHazeConfig(isBackgroundEnabled = true)
-        val noBackgroundHome = MainUiState()
-        val backgroundHome = MainUiState(clockBackgroundColorRef = CLOCK_CARD_THEME_REF.toJson())
+        val home = AppearanceUiState()
+        val noBackground = ClockUiState()
+        val background = ClockUiState(clockBackgroundColorRef = CLOCK_CARD_THEME_REF.toJson())
 
-        assertTrue(resolveClockHazeConfig(haze, noBackgroundHome, configA.toHeaderConfig()).isBackgroundEnabled)
-        assertFalse(resolveClockHazeConfig(haze, backgroundHome, ClockConfig().toHeaderConfig()).isBackgroundEnabled)
-        assertTrue(resolveClockHazeConfig(haze, backgroundHome, ClockHeaderConfig()).isBackgroundEnabled)
+        assertTrue(resolveClockHazeConfig(haze, home, noBackground, configA.toHeaderConfig()).isBackgroundEnabled)
+        assertFalse(
+            resolveClockHazeConfig(haze, home, background, ClockConfig().toHeaderConfig()).isBackgroundEnabled
+        )
+        assertTrue(resolveClockHazeConfig(haze, home, background, ClockHeaderConfig()).isBackgroundEnabled)
     }
 
     @Test
     fun `the fill picked for a clock wins over the glass of the launcher, where the device can blur`() {
         val glass = ClockConfig(cardFill = "GLASS").toHeaderConfig()
         val solid = ClockConfig(cardFill = "SOLID").toHeaderConfig()
-        val glassOff = MainUiState(isHazeEnabled = false)
-        val glassOn = MainUiState(isHazeEnabled = true)
+        val glassOff = AppearanceUiState(isHazeEnabled = false)
+        val glassOn = AppearanceUiState(isHazeEnabled = true)
+        val clock = ClockUiState()
 
-        assertTrue(resolveClockHazeConfig(ClockHazeConfig(), glassOff, glass).isHazeEnabled)
-        assertFalse(resolveClockHazeConfig(ClockHazeConfig(isHazeEnabled = true), glassOn, solid).isHazeEnabled)
-        assertTrue(resolveClockHazeConfig(ClockHazeConfig(), glassOn, ClockConfig().toHeaderConfig()).isHazeEnabled)
+        assertTrue(resolveClockHazeConfig(ClockHazeConfig(), glassOff, clock, glass).isHazeEnabled)
         assertFalse(
-            resolveClockHazeConfig(ClockHazeConfig(), glassOff.copy(isHazeSupported = false), glass).isHazeEnabled
+            resolveClockHazeConfig(ClockHazeConfig(isHazeEnabled = true), glassOn, clock, solid).isHazeEnabled
+        )
+        assertTrue(
+            resolveClockHazeConfig(ClockHazeConfig(), glassOn, clock, ClockConfig().toHeaderConfig()).isHazeEnabled
+        )
+        assertFalse(
+            resolveClockHazeConfig(ClockHazeConfig(), glassOff.copy(isHazeSupported = false), clock, glass)
+                .isHazeEnabled
         )
     }
 
     @Test
-    fun `the clock in every font keeps size, weight and layout, with no card nor glass, one state per listed font`() {
-        val state = MainUiState(
+    fun `the clock in every font keeps size, weight and layout, with no card, one state per listed font`() {
+        val state = ClockUiState(
             clockFontFamily = "Orbitron",
             clockFontBold = true,
             clockTextSize = "LARGE",
@@ -107,7 +117,7 @@ class MainUiStateClockExtTest {
         val looks = state.inEveryClockFont()
 
         assertEquals(fontPickerKeys(withLauncherFont = true), looks.map { it.clockFontFamily })
-        val bare = state.copy(isHazeEnabled = false, clockBackgroundColor = 0, clockBackgroundColorRef = null)
+        val bare = state.copy(clockBackgroundColor = 0, clockBackgroundColorRef = null)
         assertTrue(looks.all { it == bare.copy(clockFontFamily = it.clockFontFamily) })
         assertFalse(looks.any { it.isClockBackgroundEnabled })
     }

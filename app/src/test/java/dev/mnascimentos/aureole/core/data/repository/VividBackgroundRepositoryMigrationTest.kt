@@ -23,35 +23,36 @@ class VividBackgroundRepositoryMigrationTest {
     fun setUp() {
         val context = ApplicationProvider.getApplicationContext<Context>()
         context.getSharedPreferences("aureole_settings_prefs", Context.MODE_PRIVATE).edit().clear().commit()
+        context.getSharedPreferences(AppearanceSettings.PREFS_NAME, Context.MODE_PRIVATE).edit().clear().commit()
         context.getSharedPreferences("aureole_prefs", Context.MODE_PRIVATE).edit().clear().commit()
         settings = SettingsRepository(context)
     }
 
     @Test
     fun `a Vivid background becomes the default palette, once`() {
-        settings.selectedThemeName = "Custom"
-        settings.manualSeedColor = RecommendedColors[3]
+        settings.appearance.selectedThemeName = "Custom"
+        settings.appearance.manualSeedColor = RecommendedColors[3]
 
-        settings.migrateVividBackground(RecommendedColors)
+        settings.appearance.migrateVividBackground(RecommendedColors)
 
-        assertEquals(frostbitePalette.name, settings.selectedThemeName)
-        assertEquals(resolveThemeSeedColor(frostbitePalette.name), settings.manualSeedColor)
+        assertEquals(frostbitePalette.name, settings.appearance.selectedThemeName)
+        assertEquals(resolveThemeSeedColor(frostbitePalette.name), settings.appearance.manualSeedColor)
 
         // A Vivid color saved after the migration (it can no longer be picked) is left alone.
-        settings.selectedThemeName = "Custom"
-        settings.manualSeedColor = RecommendedColors[3]
-        settings.migrateVividBackground(RecommendedColors)
-        assertEquals("Custom", settings.selectedThemeName)
+        settings.appearance.selectedThemeName = "Custom"
+        settings.appearance.manualSeedColor = RecommendedColors[3]
+        settings.appearance.migrateVividBackground(RecommendedColors)
+        assertEquals("Custom", settings.appearance.selectedThemeName)
     }
 
     @Test
     fun `any other background stays as it is`() {
-        settings.selectedThemeName = "Custom"
-        settings.manualSeedColor = OTHER_COLOR
+        settings.appearance.selectedThemeName = "Custom"
+        settings.appearance.manualSeedColor = OTHER_COLOR
 
-        settings.migrateVividBackground(RecommendedColors)
+        settings.appearance.migrateVividBackground(RecommendedColors)
 
-        assertEquals("Custom", settings.selectedThemeName)
-        assertEquals(OTHER_COLOR, settings.manualSeedColor)
+        assertEquals("Custom", settings.appearance.selectedThemeName)
+        assertEquals(OTHER_COLOR, settings.appearance.manualSeedColor)
     }
 }

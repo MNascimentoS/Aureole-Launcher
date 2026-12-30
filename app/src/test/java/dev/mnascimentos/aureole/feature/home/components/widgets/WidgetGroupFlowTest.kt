@@ -13,7 +13,6 @@ import dev.mnascimentos.aureole.core.data.repository.FolderRepository
 import dev.mnascimentos.aureole.core.data.repository.GridRepository
 import dev.mnascimentos.aureole.core.data.repository.SettingsRepository
 import dev.mnascimentos.aureole.core.data.repository.WidgetRepository
-import dev.mnascimentos.aureole.core.data.repository.areSingleWidgetsMigrated
 import dev.mnascimentos.aureole.feature.home.HomeViewModel
 import dev.mnascimentos.aureole.feature.home.components.onboarding.model.OnboardingUiState
 import dev.mnascimentos.aureole.feature.home.components.overlays.extensions.toggleWidgetStackDots
@@ -22,6 +21,7 @@ import dev.mnascimentos.aureole.feature.home.components.widgets.extensions.cance
 import dev.mnascimentos.aureole.feature.home.components.widgets.extensions.removeWidgetId
 import dev.mnascimentos.aureole.feature.home.components.widgets.extensions.removeWidgetWithUndo
 import dev.mnascimentos.aureole.feature.home.components.widgets.extensions.startAddingWidgetGroup
+import dev.mnascimentos.aureole.feature.home.components.widgets.model.getWidgetIdsForStack
 import dev.mnascimentos.aureole.feature.home.components.widgets.model.isWidgetDotsEnabled
 import dev.mnascimentos.aureole.feature.home.components.widgets.model.widgetDotsKey
 import dev.mnascimentos.aureole.feature.home.extensions.onUndo
@@ -64,7 +64,7 @@ class WidgetGroupFlowTest {
     @Before
     fun setUp() {
         Dispatchers.setMain(UnconfinedTestDispatcher())
-        settingsRepository.isLeftHandedMode = false
+        settingsRepository.system.isLeftHandedMode = false
     }
 
     @After
@@ -102,19 +102,20 @@ class WidgetGroupFlowTest {
         val vm = emptyHome()
 
         vm.startAddingWidgetGroup()
-        assertTrue(vm.uiState.value.showWidgetPicker)
+        assertTrue(vm.widgetsState.value.showWidgetPicker)
         vm.addWidgetId(WIDGET)
 
         val state = vm.uiState.value
+        val widgets = vm.widgetsState.value
         val group = state.gridItems.single()
         assertEquals(LauncherItemType.WIDGET_LIST, group.type)
-        assertEquals(listOf(WIDGET), state.widgetStacks[group.id])
+        assertEquals(listOf(WIDGET), widgets.widgetStacks[group.id])
         assertEquals(listOf(WIDGET), widgetRepository.getWidgetIdsForStack(group.id))
-        assertEquals(false, state.widgetStackDots[widgetDotsKey(group.id, isLandscape = false)])
-        assertEquals(false, state.widgetStackDots[widgetDotsKey(group.id, isLandscape = true)])
+        assertEquals(false, widgets.widgetStackDots[widgetDotsKey(group.id, isLandscape = false)])
+        assertEquals(false, widgets.widgetStackDots[widgetDotsKey(group.id, isLandscape = true)])
         assertFalse(widgetRepository.getWidgetDotsState(widgetDotsKey(group.id, isLandscape = false)))
         assertEquals(group.id, state.editingGridItem?.id)
-        assertFalse(state.isAddingWidgetGroup)
+        assertFalse(widgets.isAddingWidgetGroup)
     }
 
     @Test
@@ -125,19 +126,24 @@ class WidgetGroupFlowTest {
         vm.cancelAddingWidgetGroup()
 
         assertTrue(vm.uiState.value.gridItems.isEmpty())
-        assertFalse(vm.uiState.value.isAddingWidgetGroup)
+        assertFalse(vm.widgetsState.value.isAddingWidgetGroup)
     }
 
     @Test
     fun `a widget added from a group's editor goes to that group, not to a new one`() {
         val vm = emptyHome()
         val group = LauncherItemState(id = "g", type = LauncherItemType.WIDGET_LIST)
-        vm.updateUiState { it.copy(gridItems = listOf(group), widgetStacks = mapOf("g" to listOf(1))) }
+        vm.updateAreas {
+            it.copy(
+                main = it.main.copy(gridItems = listOf(group)),
+                widgets = it.widgets.copy(widgetStacks = mapOf("g" to listOf(1)))
+            )
+        }
 
         vm.addWidgetId(WIDGET, targetStackId = "g")
 
         assertEquals(listOf(group), vm.uiState.value.gridItems)
-        assertEquals(listOf(1, WIDGET), vm.uiState.value.widgetStacks["g"])
+        assertEquals(listOf(1, WIDGET), vm.widgetsState.value.widgetStacks["g"])
     }
 
     @Test
@@ -161,9 +167,9 @@ class WidgetGroupFlowTest {
         assertEquals(LauncherItemType.WIDGET_LIST, gridRepository.getGridItems(isLandscape = true).single().type)
         assertEquals(LauncherItemType.WIDGET_LIST, vm.uiState.value.portraitGridItems.single().type)
         assertEquals(listOf(WIDGET), widgetRepository.getWidgetIdsForStack("old"))
-        assertEquals(listOf(WIDGET), vm.uiState.value.widgetStacks["old"])
-        assertEquals(false, vm.uiState.value.widgetStackDots[widgetDotsKey("old", isLandscape = false)])
-        assertTrue(settingsRepository.areSingleWidgetsMigrated)
+        assertEquals(listOf(WIDGET), vm.widgetsState.value.widgetStacks["old"])
+        assertEquals(false, vm.widgetsState.value.widgetStackDots[widgetDotsKey("old", isLandscape = false)])
+        assertTrue(settingsRepository.widgets.areSingleWidgetsMigrated)
 
         // A layout saved later with the old type (a restore) is not migrated again.
         gridRepository.saveGridItems(listOf(single.copy(id = "late")), isLandscape = false)
@@ -172,7 +178,7 @@ class WidgetGroupFlowTest {
     }
 
     private fun HomeViewModel.dotsOn(groupId: String, isLandscape: Boolean = false): Boolean =
-        uiState.value.widgetStackDots[widgetDotsKey(groupId, isLandscape)] ?: true
+        widgetsState.value.widgetStackDots[widgetDotsKey(groupId, isLandscape)] ?: true
 
     @Test
     fun `the second widget turns the dots on and going back to one turns them off, in both orientations`() {
@@ -195,25 +201,32 @@ class WidgetGroupFlowTest {
     fun `the user's choice holds from two to three widgets and back, until the next turn`() {
         val vm = emptyHome()
         val group = LauncherItemState(id = "g", type = LauncherItemType.WIDGET_LIST)
-        vm.updateUiState { it.copy(gridItems = listOf(group), widgetStacks = mapOf("g" to listOf(1, 2))) }
+        vm.updateAreas {
+            it.copy(
+                main = it.main.copy(gridItems = listOf(group)),
+                widgets = it.widgets.copy(widgetStacks = mapOf("g" to listOf(1, 2)))
+            )
+        }
         vm.addWidgetId(SECOND, targetStackId = "g")
-        assertTrue(vm.uiState.value.isWidgetDotsEnabled("g"))
+        assertTrue(vm.widgetsState.value.isWidgetDotsEnabled("g", isLandscape = false))
 
         vm.toggleWidgetStackDots("g")
         vm.addWidgetId(THIRD, targetStackId = "g")
         vm.removeWidgetId(THIRD, targetStackId = "g")
-        assertFalse(vm.uiState.value.isWidgetDotsEnabled("g"))
+        assertFalse(vm.widgetsState.value.isWidgetDotsEnabled("g", isLandscape = false))
     }
 
     @Test
     fun `undoing the removal of the second widget puts the dots back as they were`() {
         val vm = emptyHome()
         val group = LauncherItemState(id = "g", type = LauncherItemType.WIDGET_LIST)
-        vm.updateUiState {
+        vm.updateAreas {
             it.copy(
-                gridItems = listOf(group),
-                widgetStacks = mapOf("g" to listOf(1, 2)),
-                onboarding = OnboardingUiState(stage = OnboardingStage.COMPLETED)
+                main = it.main.copy(
+                    gridItems = listOf(group),
+                    onboarding = OnboardingUiState(stage = OnboardingStage.COMPLETED)
+                ),
+                widgets = it.widgets.copy(widgetStacks = mapOf("g" to listOf(1, 2)))
             )
         }
 
@@ -221,7 +234,7 @@ class WidgetGroupFlowTest {
         assertFalse(vm.dotsOn("g"))
         vm.onUndo()
 
-        assertEquals(listOf(1, 2), vm.uiState.value.widgetStacks["g"])
+        assertEquals(listOf(1, 2), vm.widgetsState.value.widgetStacks["g"])
         assertTrue(vm.dotsOn("g"))
     }
 
@@ -229,13 +242,18 @@ class WidgetGroupFlowTest {
     fun `an empty group that gets its first widget, as in the onboarding, has its dots off`() {
         val vm = emptyHome()
         val group = LauncherItemState(id = "onboarding", type = LauncherItemType.WIDGET_LIST)
-        vm.updateUiState { it.copy(gridItems = listOf(group), widgetStacks = mapOf("onboarding" to emptyList())) }
+        vm.updateAreas {
+            it.copy(
+                main = it.main.copy(gridItems = listOf(group)),
+                widgets = it.widgets.copy(widgetStacks = mapOf("onboarding" to emptyList()))
+            )
+        }
 
         vm.addWidgetId(WIDGET, targetStackId = "onboarding")
 
         assertFalse(vm.dotsOn("onboarding"))
         assertFalse(vm.dotsOn("onboarding", isLandscape = true))
-        assertFalse(vm.uiState.value.isWidgetDotsEnabled("onboarding"))
+        assertFalse(vm.widgetsState.value.isWidgetDotsEnabled("onboarding", isLandscape = false))
     }
 
     private companion object {

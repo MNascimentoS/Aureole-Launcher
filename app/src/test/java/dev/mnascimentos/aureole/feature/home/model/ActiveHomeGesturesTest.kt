@@ -2,6 +2,7 @@ package dev.mnascimentos.aureole.feature.home.model
 
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import dev.mnascimentos.aureole.feature.home.components.appsdrawer.model.DrawerUiState
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -11,7 +12,7 @@ class ActiveHomeGesturesTest {
 
     @Test
     fun `by default, should have no vertical swipe on`() {
-        val active = MainUiState().activeHomeGestures()
+        val active = DrawerUiState().activeHomeGestures()
 
         assertFalse(active.isSwipeDownOn)
         assertFalse(active.isSwipeUpOn)
@@ -20,8 +21,8 @@ class ActiveHomeGesturesTest {
 
     @Test
     fun `when only one toggle is on, should report just that swipe`() {
-        val down = MainUiState(isSwipeDownNotificationsEnabled = true).activeHomeGestures()
-        val up = MainUiState(isSwipeUpAllAppsEnabled = true).activeHomeGestures()
+        val down = DrawerUiState(isSwipeDownNotificationsEnabled = true).activeHomeGestures()
+        val up = DrawerUiState(isSwipeUpAllAppsEnabled = true).activeHomeGestures()
 
         assertEquals(ActiveHomeGestures(isSwipeDownOn = true, isSwipeUpOn = false), down)
         assertEquals(ActiveHomeGestures(isSwipeDownOn = false, isSwipeUpOn = true), up)

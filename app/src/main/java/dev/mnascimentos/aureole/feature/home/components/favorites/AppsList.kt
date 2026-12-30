@@ -15,7 +15,6 @@ import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -29,15 +28,20 @@ import androidx.compose.ui.unit.toSize
 import androidx.core.graphics.drawable.toDrawable
 import dev.mnascimentos.aureole.R
 import dev.mnascimentos.aureole.composable.LocalHomeUiState
+import dev.mnascimentos.aureole.composable.ProvideHomeUiState
 import dev.mnascimentos.aureole.composable.appitem.AppListSkeletonComponent
 import dev.mnascimentos.aureole.composable.appitem.model.AppItemRowActions
 import dev.mnascimentos.aureole.composable.appitem.model.AppItemRowConfig
 import dev.mnascimentos.aureole.composable.clock.model.ClockHazeConfig
 import dev.mnascimentos.aureole.composable.favorites.model.appsListSections
+import dev.mnascimentos.aureole.composable.homeAppearanceState
+import dev.mnascimentos.aureole.composable.homeClockState
+import dev.mnascimentos.aureole.composable.homeGroupsState
+import dev.mnascimentos.aureole.composable.homeSystemState
+import dev.mnascimentos.aureole.composable.homeWidgetsState
 import dev.mnascimentos.aureole.composable.menu.AureoleMenuSectionLabel
 import dev.mnascimentos.aureole.core.data.model.AppInfo
 import dev.mnascimentos.aureole.core.data.model.OnboardingStage
-import dev.mnascimentos.aureole.core.designsystem.model.LocalLeftHanded
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleDS
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleLauncherTheme
 import dev.mnascimentos.aureole.core.designsystem.utils.AureolePreview
@@ -46,6 +50,8 @@ import dev.mnascimentos.aureole.feature.home.components.appsdrawer.appitem.HomeA
 import dev.mnascimentos.aureole.feature.home.components.clock.HomeClockHeader
 import dev.mnascimentos.aureole.feature.home.components.clock.extensions.isClockBackgroundEnabled
 import dev.mnascimentos.aureole.feature.home.components.common.homeHoldPress
+import dev.mnascimentos.aureole.feature.home.components.containers.model.GroupsUiState
+import dev.mnascimentos.aureole.feature.home.components.containers.model.favoritesOf
 import dev.mnascimentos.aureole.feature.home.components.favorites.extensions.shouldShowLabels
 import dev.mnascimentos.aureole.feature.home.components.favorites.model.AppsListParams
 import dev.mnascimentos.aureole.feature.home.components.favorites.model.FavoritesListConfig
@@ -55,9 +61,9 @@ import dev.mnascimentos.aureole.feature.home.components.favorites.model.Scrollab
 import dev.mnascimentos.aureole.feature.home.components.favorites.model.shouldScrollToFavorites
 import dev.mnascimentos.aureole.feature.home.components.widgets.StackedWidgetSection
 import dev.mnascimentos.aureole.feature.home.components.widgets.model.StackedWidgetConfig
+import dev.mnascimentos.aureole.feature.home.model.HomeAreas
 import dev.mnascimentos.aureole.feature.home.model.LocalHomeActions
 import dev.mnascimentos.aureole.feature.home.model.MainUiState
-import dev.mnascimentos.aureole.feature.home.model.favoritesOf
 import dev.mnascimentos.aureole.feature.home.model.isAppsLoading
 
 private const val PREVIEW_LIST_ID = "preview_list"
@@ -74,11 +80,12 @@ fun AppsList(
     appWidgetHost: AppWidgetHost? = null,
     options: FavoritesListOptions = FavoritesListOptions()
 ) {
+    val groups = homeGroupsState()
     val uiState = LocalHomeUiState.current
     val actions = LocalHomeActions.current
     val containerId = options.containerId
-    val favorites = remember(containerId, uiState.containerFavorites, uiState.favoriteAppPackages) {
-        uiState.favoritesOf(containerId)
+    val favorites = remember(containerId, groups.containerFavorites, groups.favoriteAppPackages) {
+        groups.favoritesOf(containerId)
     }
     // The whole list, also inside a group: the group scrolls, not the list.
     val sections = remember(favorites, uiState.apps, options.showAllApps) {
@@ -88,7 +95,7 @@ fun AppsList(
         sections = sections,
         actions = actions,
         containerId = containerId,
-        isLeftHandedMode = uiState.isLeftHandedMode,
+        isLeftHandedMode = homeSystemState().isLeftHandedMode,
         hasLabels = shouldShowLabels(options.showAllApps, options.showLabels)
     )
     when {
@@ -110,10 +117,12 @@ fun AppsList(
 
 @Composable
 private fun ScrollableAppsList(params: ScrollableAppsListParams) {
+    val appearance = homeAppearanceState()
     val config = params.config
     val uiState = params.uiState
     val actions = params.list.actions
     ScrollToTopOnNewFavorites(config.state, params.list.sections.favorites.size, uiState.onboarding.stage)
+    val widgetsState = homeWidgetsState()
 
     LazyColumn(
         state = config.state,
@@ -132,19 +141,19 @@ private fun ScrollableAppsList(params: ScrollableAppsListParams) {
                     },
                     hazeConfig = ClockHazeConfig(
                         hazeState = config.hazeState,
-                        isHazeEnabled = uiState.isHazeEnabled,
-                        hazeOpacity = uiState.hazeOpacity,
-                        isBackgroundEnabled = uiState.isClockBackgroundEnabled
+                        isHazeEnabled = appearance.isHazeEnabled,
+                        hazeOpacity = appearance.hazeOpacity,
+                        isBackgroundEnabled = homeClockState().isClockBackgroundEnabled
                     ),
                     onLongClick = { actions.onOpenEditClockBottomSheet(null) }
                 )
             }
 
-            if (uiState.isWidgetRowEnabled) {
+            if (widgetsState.isWidgetRowEnabled) {
                 item(key = "stacked_widget_section") {
                     StackedWidgetSection(
                         config = StackedWidgetConfig(
-                            topWidgetIds = uiState.topWidgetIds,
+                            topWidgetIds = widgetsState.topWidgetIds,
                             currentHeightDp = config.currentHeightDp,
                             currentHeightPx = config.currentHeightPx,
                             hazeState = config.hazeState,
@@ -264,16 +273,10 @@ private fun AppsListPreview() {
             icon = 0xFF1B65C0.toInt().toDrawable()
         )
     }
-    val uiState = MainUiState(
-        isLoading = false,
-        apps = apps,
-        containerFavorites = mapOf(PREVIEW_LIST_ID to listOf(apps[1].packageName))
-    )
+    val uiState = MainUiState(isLoading = false, apps = apps)
+    val groups = GroupsUiState(containerFavorites = mapOf(PREVIEW_LIST_ID to listOf(apps[1].packageName)))
     AureoleLauncherTheme {
-        CompositionLocalProvider(
-            LocalHomeUiState provides uiState,
-            LocalLeftHanded provides uiState.isLeftHandedMode
-        ) {
+        ProvideHomeUiState(HomeAreas(uiState, groups = groups)) {
             AppsList(
                 config = FavoritesListConfig(
                     currentHeightDp = FavoritesPreviewMetrics.DefaultHeight,

@@ -9,7 +9,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import dev.mnascimentos.aureole.R
-import dev.mnascimentos.aureole.composable.LocalHomeUiState
 import dev.mnascimentos.aureole.composable.colorpage.AureoleColorRow
 import dev.mnascimentos.aureole.composable.colorpage.ColorPageGrid
 import dev.mnascimentos.aureole.composable.colorpage.colorPageTileName
@@ -20,6 +19,7 @@ import dev.mnascimentos.aureole.composable.colorpage.model.cardColorTiles
 import dev.mnascimentos.aureole.composable.colorpage.model.glassStripOf
 import dev.mnascimentos.aureole.composable.colorpage.model.selectedCardColorTile
 import dev.mnascimentos.aureole.composable.colorpage.model.toCardColorRef
+import dev.mnascimentos.aureole.composable.homeAppearanceState
 import dev.mnascimentos.aureole.composable.menu.AureoleSwitchRow
 import dev.mnascimentos.aureole.composable.menu.model.SwitchRowParams
 import dev.mnascimentos.aureole.composable.sheets.model.ComponentColorRole
@@ -62,11 +62,11 @@ internal fun ColumnScope.GroupAppearanceTab(state: EditContainerState, onOpenCol
  */
 @Composable
 internal fun GroupColorPage(state: EditContainerState, target: GroupColorTarget, onPick: (ThemeColorRef?) -> Unit) {
+    val appearance = homeAppearanceState()
     val isDarkTheme = isSystemInDarkTheme()
-    val uiState = LocalHomeUiState.current
     val saved = state.colorOf(target)
     val tiles = remember(saved, target, isDarkTheme) { cardColorTiles(saved, target.themeRef, isDarkTheme) }
-    val fills = if (uiState.isHazeSupported) groupFills(state, target, uiState.isHazeEnabled) else null
+    val fills = if (appearance.isHazeSupported) groupFills(state, target, appearance.isHazeEnabled) else null
     ColorPageGrid(
         params = ColorPageGridParams(
             label = stringResource(target.colorLabelRes),

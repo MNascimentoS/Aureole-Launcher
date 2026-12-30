@@ -10,26 +10,26 @@ import dev.mnascimentos.aureole.feature.home.model.withAllAppsDrawer
 // --- Settings & Side Panel Actions ---
 
 fun HomeViewModel.toggleLeftHandedMode() {
-    val newValue = !uiState.value.isLeftHandedMode
-    settingsRepository.isLeftHandedMode = newValue
-    updateUiState { it.copy(isLeftHandedMode = newValue) }
+    val newValue = !systemState.value.isLeftHandedMode
+    systemSettings.isLeftHandedMode = newValue
+    updateSystemState { it.copy(isLeftHandedMode = newValue) }
 }
 
 fun HomeViewModel.toggleContainer() {
-    val newValue = !uiState.value.isContainerEnabled
-    settingsRepository.isContainerEnabled = newValue
-    updateUiState { it.copy(isContainerEnabled = newValue) }
+    val newValue = !groupsState.value.isContainerEnabled
+    groupSettings.isContainerEnabled = newValue
+    updateGroupsState { it.copy(isContainerEnabled = newValue) }
 }
 
 fun HomeViewModel.setContainerPosition(position: String) {
-    settingsRepository.containerPosition = position
-    updateUiState { it.copy(containerPosition = position) }
+    groupSettings.containerPosition = position
+    updateGroupsState { it.copy(containerPosition = position) }
 }
 
 fun HomeViewModel.toggleHomeOpensAllApps() {
-    val newValue = !uiState.value.homeButtonOpensAllApps
-    settingsRepository.homeButtonOpensAllApps = newValue
-    updateUiState { it.copy(homeButtonOpensAllApps = newValue) }
+    val newValue = !drawerState.value.homeButtonOpensAllApps
+    drawerSettings.homeButtonOpensAllApps = newValue
+    updateDrawerState { it.copy(homeButtonOpensAllApps = newValue) }
 }
 
 fun HomeViewModel.setShowSettingsDialog(show: Boolean) {
@@ -41,10 +41,11 @@ fun HomeViewModel.setAllAppsDrawerOpen(open: Boolean, source: AllAppsOpenSource 
     if (open) {
         onFolderIntent(FolderViewIntent.CloseFolder)
     }
-    val hadFilter = uiState.value.appliedSearchQuery.isNotEmpty() || uiState.value.searchQuery.isNotEmpty()
-    updateUiState { it.withAllAppsDrawer(open, source) }
+    val drawer = drawerState.value
+    val hadFilter = drawer.appliedSearchQuery.isNotEmpty() || drawer.searchQuery.isNotEmpty()
+    updateDrawerState { it.withAllAppsDrawer(open, source) }
     if (open) {
-        updateUiState { it.copy(searchQuery = "") }
+        updateDrawerState { it.copy(searchQuery = "") }
         applySearchFilter("")
     } else if (hadFilter) {
         // Closing drops the search (withAllAppsDrawer): a search still waiting must not filter again, and the list

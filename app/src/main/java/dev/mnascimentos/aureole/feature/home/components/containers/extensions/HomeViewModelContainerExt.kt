@@ -16,6 +16,7 @@ import dev.mnascimentos.aureole.feature.home.components.containers.model.withEdi
 import dev.mnascimentos.aureole.feature.home.components.containers.model.withEditContainerOpened
 import dev.mnascimentos.aureole.feature.home.components.onboarding.extensions.confirmContainerTaskOnSave
 import dev.mnascimentos.aureole.feature.home.extensions.showUndo
+import dev.mnascimentos.aureole.feature.home.extensions.updateGroupsState
 import dev.mnascimentos.aureole.feature.home.grid.extensions.containerIds
 import dev.mnascimentos.aureole.feature.home.grid.extensions.deleteGridItem
 import dev.mnascimentos.aureole.feature.home.grid.extensions.missingContainerIds
@@ -32,7 +33,7 @@ fun HomeViewModel.loadContainers() {
             .missingContainerIds(panelsMap.keys)
             .forEach { id -> panelsMap[id] = ensureContainer(id) }
 
-        updateUiState { it.copy(containers = panelsMap) }
+        updateGroupsState { it.copy(containers = panelsMap) }
     }
 }
 
@@ -43,8 +44,8 @@ fun HomeViewModel.loadContainers() {
 internal suspend fun HomeViewModel.ensureContainer(id: String): ContainerModel =
     containerRepository.ensureContainerExists(
         panelId = id,
-        position = settingsRepository.containerPosition,
-        isExpandCell = settingsRepository.isContainerExpandCell
+        position = groupSettings.containerPosition,
+        isExpandCell = groupSettings.isContainerExpandCell
     )
 
 /**
@@ -55,17 +56,18 @@ internal suspend fun HomeViewModel.ensureContainer(id: String): ContainerModel =
  */
 internal fun HomeViewModel.dropContainers(items: List<LauncherItemState>): DroppedContainers {
     val state = uiState.value
+    val containers = groupsState.value.containers
     val snapshots = if (state.isGridEditMode) {
         emptyList()
     } else {
-        items.containerIds().filterNot { state.hasItemOnAnyLayout(it) }.mapNotNull { state.containers[it] }
+        items.containerIds().filterNot { state.hasItemOnAnyLayout(it) }.mapNotNull { containers[it] }
     }
     if (snapshots.isEmpty()) return DroppedContainers()
     viewModelScope.launch {
         snapshots.forEach { containerRepository.deleteContainer(it.id) }
         refreshContainers()
     }
-    return DroppedContainers(widgetIds = state.widgetIdsOfGroups(snapshots.map { it.id })) {
+    return DroppedContainers(widgetIds = groupsState.value.widgetIdsOfGroups(snapshots.map { it.id })) {
         viewModelScope.launch {
             snapshots.forEach { containerRepository.saveContainer(it) }
             refreshContainers()
@@ -75,28 +77,28 @@ internal fun HomeViewModel.dropContainers(items: List<LauncherItemState>): Dropp
 
 /** Puts a container just created in the database into the state, so it renders (empty) at once. */
 internal fun HomeViewModel.refreshContainerInState(model: ContainerModel) {
-    updateUiState { it.copy(containers = it.containers + (model.id to model)) }
+    updateGroupsState { it.copy(containers = it.containers + (model.id to model)) }
 }
 
 private suspend fun HomeViewModel.refreshContainers() {
     val containers = containerRepository.getAllContainers().associateBy { it.id }
     val folders = folderRepository.getFolders()
-    updateUiState { it.copy(containers = containers, folders = folders) }
+    updateGroupsState { it.copy(containers = containers, folders = folders) }
 }
 
 fun HomeViewModel.openEditContainerDialog(panelId: String) {
     viewModelScope.launch {
         val panel = containerRepository.getContainer(panelId) ?: ensureContainer(panelId)
-        val currentMap = uiState.value.containers.toMutableMap()
+        val currentMap = groupsState.value.containers.toMutableMap()
         currentMap[panelId] = panel
 
-        updateUiState { it.withEditContainerOpened(panelId).copy(containers = currentMap) }
+        updateGroupsState { it.withEditContainerOpened(panelId).copy(containers = currentMap) }
     }
 }
 
 /** Closes the editor; with a [panelId] it only closes if that container is still the one being edited. */
 fun HomeViewModel.closeEditContainerDialog(panelId: String? = null) {
-    updateUiState { it.withEditContainerClosed(panelId) }
+    updateGroupsState { it.withEditContainerClosed(panelId) }
 }
 
 /**
@@ -106,11 +108,11 @@ fun HomeViewModel.closeEditContainerDialog(panelId: String? = null) {
  * A new group inside a scrolling group has no cell of its own: it leaves with no notice.
  */
 fun HomeViewModel.saveContainerModel(panel: ContainerModel) {
-    val state = uiState.value
-    val isNew = state.editingContainerIsNew && state.editingContainerId == panel.id
-    val outcome = groupCloseOutcome(previous = state.containers[panel.id], saved = panel, isNew = isNew)
+    val groups = groupsState.value
+    val isNew = groups.editingContainerIsNew && groups.editingContainerId == panel.id
+    val outcome = groupCloseOutcome(previous = groups.containers[panel.id], saved = panel, isNew = isNew)
     if (outcome == GroupCloseOutcome.DiscardedEmpty) {
-        val item = state.gridItems.find { it.id == panel.id }
+        val item = uiState.value.gridItems.find { it.id == panel.id }
         discardContainer(panel.id)
         item?.let { showContainerNotAdded(it) }
         return
@@ -124,7 +126,7 @@ fun HomeViewModel.saveContainerModel(panel: ContainerModel) {
                 viewModelScope.launch {
                     containerRepository.saveContainer(outcome.previous)
                     val restoredPanels = containerRepository.getAllContainers().associateBy { it.id }
-                    updateUiState { current -> current.copy(containers = restoredPanels) }
+                    updateGroupsState { current -> current.copy(containers = restoredPanels) }
                 }
             }
             GroupCloseOutcome.Added -> showUndo(TextResource.fromResId(R.string.home_container_added)) {
@@ -137,7 +139,7 @@ fun HomeViewModel.saveContainerModel(panel: ContainerModel) {
 
 /** Takes the group [panelId] off the grid and erases it (a new group closed empty, or the Undo of "added"). */
 private fun HomeViewModel.discardContainer(panelId: String) {
-    releaseWidgets(uiState.value.widgetIdsOfGroups(listOf(panelId)))
+    releaseWidgets(groupsState.value.widgetIdsOfGroups(listOf(panelId)))
     deleteGridItem(panelId)
     viewModelScope.launch {
         containerRepository.deleteContainer(panelId)
@@ -148,7 +150,7 @@ private fun HomeViewModel.discardContainer(panelId: String) {
 private suspend fun HomeViewModel.refreshContainersClosing(panelId: String) {
     val updatedPanels = containerRepository.getAllContainers().associateBy { it.id }
     val updatedFolders = folderRepository.getFolders()
-    updateUiState {
+    updateGroupsState {
         it.copy(containers = updatedPanels, folders = updatedFolders).withEditContainerClosed(panelId)
     }
 }

@@ -4,6 +4,7 @@ import android.content.ComponentName
 import android.graphics.Color
 import android.graphics.drawable.ColorDrawable
 import dev.mnascimentos.aureole.core.data.model.AppInfo
+import dev.mnascimentos.aureole.feature.home.components.appsdrawer.model.DrawerUiState
 import dev.mnascimentos.aureole.feature.home.model.MainUiState
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -50,9 +51,9 @@ class SearchResultForTest {
 
     @Test
     fun `a new list of apps keeps the search typed in the field`() {
-        val searching = MainUiState(searchQuery = "alpha", appliedSearchQuery = "alpha")
+        val searching = DrawerUiState(searchQuery = "alpha", appliedSearchQuery = "alpha")
 
-        val refreshed = searching.withAppsList(apps + app("Alpha Two", "com.d"))
+        val refreshed = searching.withSearchOf(apps + app("Alpha Two", "com.d"))
 
         assertEquals("alpha", refreshed.appliedSearchQuery)
         assertEquals(listOf("Alpha", "Alphabet", "Alpha Two"), refreshed.filteredApps.map { it.label })
@@ -61,11 +62,11 @@ class SearchResultForTest {
 
     @Test
     fun `a new list of apps with no search shows every app and its letters`() {
-        val refreshed = MainUiState().withAppsList(apps)
+        val refreshed = DrawerUiState().withSearchOf(apps)
 
         assertEquals("", refreshed.appliedSearchQuery)
         assertEquals(apps, refreshed.filteredApps)
         assertEquals(listOf('A', 'B'), refreshed.alphabet)
-        assertEquals(apps, refreshed.apps)
+        assertEquals(apps, MainUiState().withAppsList(apps).apps)
     }
 }

@@ -5,6 +5,7 @@ import dev.mnascimentos.aureole.core.data.model.LauncherItemState
 import dev.mnascimentos.aureole.core.data.model.LauncherItemType
 import dev.mnascimentos.aureole.feature.home.HomeViewModel
 import dev.mnascimentos.aureole.feature.home.components.onboarding.extensions.placeNewGridItem
+import dev.mnascimentos.aureole.feature.home.extensions.updateClockState
 import dev.mnascimentos.aureole.feature.home.model.MainUiState
 import kotlinx.coroutines.launch
 
@@ -21,9 +22,9 @@ fun HomeViewModel.addClock(): String? = placeNewGridItem(LauncherItemType.CLOCK,
  * a config in the state keeps it, so the two placement paths that call it for the same clock save it once.
  */
 internal fun HomeViewModel.giveNewClockItsConfig(clockId: String) {
-    if (uiState.value.clockConfigs.containsKey(clockId)) return
+    if (clockState.value.clockConfigs.containsKey(clockId)) return
     val config = clockConfigRepository.defaultConfig()
-    updateUiState { it.copy(clockConfigs = it.clockConfigs + (clockId to config)) }
+    updateClockState { it.copy(clockConfigs = it.clockConfigs + (clockId to config)) }
     viewModelScope.launch { clockConfigRepository.save(clockId, config) }
 }
 
@@ -36,7 +37,7 @@ internal fun HomeViewModel.giveNewClockItsConfig(clockId: String) {
 internal fun HomeViewModel.dropClockConfig(clockId: String): (() -> Unit)? {
     val state = uiState.value
     if (state.isGridEditMode || state.hasItemOnAnyLayout(clockId)) return null
-    val snapshot = state.clockConfigOf(clockId)
+    val snapshot = clockState.value.clockConfigOf(clockId)
     viewModelScope.launch { clockConfigRepository.remove(clockId) }
     return { viewModelScope.launch { clockConfigRepository.save(clockId, snapshot) } }
 }

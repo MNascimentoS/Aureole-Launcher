@@ -22,10 +22,11 @@ import dev.mnascimentos.aureole.feature.home.model.MainUiState
 import java.util.UUID
 
 fun HomeViewModel.setShowAddContainerDialog(show: Boolean) {
+    val isAddingWidgetGroup = widgetsState.value.isAddingWidgetGroup
     updateUiState {
         it.copy(
             showAddContainerDialog = show,
-            targetParentContainerId = if (show || it.isAddingWidgetGroup) it.targetParentContainerId else null
+            targetParentContainerId = if (show || isAddingWidgetGroup) it.targetParentContainerId else null
         )
     }
 }

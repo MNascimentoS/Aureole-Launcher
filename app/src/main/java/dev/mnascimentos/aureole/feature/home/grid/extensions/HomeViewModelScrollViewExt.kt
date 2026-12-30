@@ -49,7 +49,8 @@ fun HomeViewModel.addChildToScrollView(
     if (type == LauncherItemType.SHORTCUTS_CONTAINER) {
         viewModelScope.launch { refreshContainerInState(ensureContainer(childId)) }
     }
-    updateUiState { state ->
+    updateAreas { areas ->
+        val state = areas.main
         val (defaultSpans, defaultMinSpans) = GridDefaults.getDefaultSpanForType(type)
         val newChild = LauncherItemState(
             id = childId,
@@ -77,12 +78,14 @@ fun HomeViewModel.addChildToScrollView(
         } else {
             state.editingGridItem
         }
-        updateActiveGridItemsInState(state, updatedItems).copy(
-            editingGridItem = updatedEditingItem,
-            showAddContainerDialog = false,
-            targetParentContainerId = null,
-            isAddingWidgetGroup = false,
-            gridErrorMessage = null,
+        areas.copy(
+            main = updateActiveGridItemsInState(state, updatedItems).copy(
+                editingGridItem = updatedEditingItem,
+                showAddContainerDialog = false,
+                targetParentContainerId = null,
+                gridErrorMessage = null,
+            ),
+            widgets = areas.widgets.copy(isAddingWidgetGroup = false)
         )
     }
 }

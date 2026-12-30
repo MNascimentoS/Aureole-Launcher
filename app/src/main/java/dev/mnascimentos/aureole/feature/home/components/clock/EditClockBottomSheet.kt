@@ -38,6 +38,8 @@ import dev.mnascimentos.aureole.composable.clock.model.ClockTextSpan
 import dev.mnascimentos.aureole.composable.clock.model.clockTextSpan
 import dev.mnascimentos.aureole.composable.clock.rememberClockTextWidthDp
 import dev.mnascimentos.aureole.composable.clock.scaledLayout
+import dev.mnascimentos.aureole.composable.homeAppearanceState
+import dev.mnascimentos.aureole.composable.homeSystemState
 import dev.mnascimentos.aureole.composable.preview.model.previewFitScale
 import dev.mnascimentos.aureole.composable.sheets.isTabBarDrawn
 import dev.mnascimentos.aureole.composable.sheets.rememberSheetTabBarState
@@ -59,11 +61,14 @@ import dev.mnascimentos.aureole.feature.home.components.clock.extensions.isClock
 import dev.mnascimentos.aureole.feature.home.components.clock.extensions.toHeaderConfig
 import dev.mnascimentos.aureole.feature.home.components.clock.model.ClockSheetPage
 import dev.mnascimentos.aureole.feature.home.components.clock.model.ClockTab
+import dev.mnascimentos.aureole.feature.home.components.clock.model.ClockUiState
 import dev.mnascimentos.aureole.feature.home.components.clock.model.EditClockGreeting
 import dev.mnascimentos.aureole.feature.home.components.clock.model.EditClockOverlayOptions
 import dev.mnascimentos.aureole.feature.home.components.clock.model.EditClockPagerParams
 import dev.mnascimentos.aureole.feature.home.components.clock.model.EditClockPickerOpeners
+import dev.mnascimentos.aureole.feature.home.components.clock.model.EditClockStates
 import dev.mnascimentos.aureole.feature.home.components.clock.model.clockSheetContentKey
+import dev.mnascimentos.aureole.feature.home.model.AppearanceUiState
 import dev.mnascimentos.aureole.feature.home.model.HomeScreenActions
 import dev.mnascimentos.aureole.feature.home.model.MainUiState
 import kotlinx.coroutines.delay
@@ -72,19 +77,19 @@ import kotlinx.coroutines.flow.drop
 private const val DISMISS_DELAY_MS = 300L
 
 @Composable
-fun EditClockBottomSheet(
+internal fun EditClockBottomSheet(
     uiState: MainUiState,
+    clockState: ClockUiState,
     actions: HomeScreenActions,
     onDismissRequest: () -> Unit,
-    modifier: Modifier = Modifier,
     hazeState: HazeState? = null
 ) {
     val overlayState = rememberAureoleEditOverlayState()
     EditClockOverlay(
         uiState = uiState,
+        clockState = clockState,
         actions = actions,
         onDismissRequest = onDismissRequest,
-        modifier = modifier,
         options = remember(hazeState, overlayState) { EditClockOverlayOptions(hazeState, overlayState) }
     )
 }
@@ -94,23 +99,24 @@ fun EditClockBottomSheet(
 @Composable
 internal fun EditClockOverlay(
     uiState: MainUiState,
+    clockState: ClockUiState,
     actions: HomeScreenActions,
     onDismissRequest: () -> Unit,
-    modifier: Modifier = Modifier,
     options: EditClockOverlayOptions = EditClockOverlayOptions()
 ) {
+    val appearance = homeAppearanceState()
     // The editor shows and changes the clock being edited: its clock fields hold that clock's look.
-    val clockState = remember(uiState) { uiState.forClockEditor() }
+    val editedClock = remember(clockState) { clockState.forClockEditor() }
     var isVisible by rememberEditorVisibility(onDismissRequest)
 
-    val savedGreeting = clockState.clockCustomGreeting
+    val savedGreeting = editedClock.clockCustomGreeting
     var tempCustomGreeting by remember(savedGreeting) { mutableStateOf(savedGreeting) }
     val pagerState = rememberClockPagerState(options.initialTab)
     val pageHeights = rememberClockPageHeights()
-    val effectiveHazeState = if (clockState.isHazeEnabled) options.hazeState else null
+    val effectiveHazeState = if (appearance.isHazeEnabled) options.hazeState else null
     var openPage by remember { mutableStateOf(options.initialPage) }
     // The clock may be glass with the glass of the launcher off: its preview always gets what to blur.
-    val preview = clockPreview(clockState, tempCustomGreeting, options.hazeState)
+    val preview = clockPreview(appearance, editedClock, tempCustomGreeting, options.hazeState)
     val greeting = EditClockGreeting(tempCustomGreeting) {
         tempCustomGreeting = it
         actions.onUpdateClockCustomGreeting(it)
@@ -124,12 +130,12 @@ internal fun EditClockOverlay(
     val page = openPage
     val tabBar = rememberSheetTabBarState(isOnTabs = page == null)
     // The color pages and the "Clock font" page replace the tabs inside this sheet.
-    Box(modifier = modifier.fillMaxSize()) {
+    Box(modifier = Modifier.fillMaxSize()) {
         AureoleEditOverlay(
             onDismissRequest = { isVisible = false },
             state = options.overlayState,
             params = AureoleEditOverlayParams(
-                config = clockOverlayConfig(clockState, actions, effectiveHazeState, isVisible).copy(
+                config = clockOverlayConfig(actions, effectiveHazeState, isVisible).copy(
                     // The tab the sheet follows and its height (or the page open): it bounces when it fits at rest;
                     // an expanded sheet starts back to rest as the tab is tapped, with the page.
                     contentKey = page ?: clockSheetContentKey(rememberClockFrontPage(pagerState), pageHeights),
@@ -143,13 +149,13 @@ internal fun EditClockOverlay(
                     hasTabBottomBar = tabBar.isTabBarDrawn
                 ),
                 previewContent = preview,
-                previewReserveContent = clockPreviewReserve(clockState, tempCustomGreeting),
-                bottomBarContent = clockBottomBar(tabBar, clockState, actions, pagerState),
+                previewReserveContent = clockPreviewReserve(appearance, editedClock, tempCustomGreeting),
+                bottomBarContent = clockBottomBar(tabBar, uiState, editedClock, actions, pagerState),
                 sheetContent = {
                     EditClockSheetBody(
                         page = page,
                         pagerState = pagerState,
-                        params = options.pagerParams(clockState, actions, greeting, pickers),
+                        params = options.pagerParams(uiState, editedClock, actions, greeting, pickers),
                         pageHeights = pageHeights,
                         onColorPicked = { role, picked ->
                             // Applied at once; the page stays open, the system back goes back.
@@ -164,7 +170,6 @@ internal fun EditClockOverlay(
 
 @Composable
 private fun clockOverlayConfig(
-    clockState: MainUiState,
     actions: HomeScreenActions,
     hazeState: HazeState?,
     isVisible: Boolean
@@ -174,7 +179,7 @@ private fun clockOverlayConfig(
     showHeaderAction = showsHomeSheetLogo(),
     hazeState = hazeState,
     isVisible = isVisible,
-    isLeftHanded = clockState.isLeftHandedMode,
+    isLeftHanded = homeSystemState().isLeftHandedMode,
     edgeToEdgeContent = true,
     hasTabBottomBar = true,
     // No save button: the sheet closes by dragging, so the handle shows when a release would close it.
@@ -187,21 +192,28 @@ private fun clockOverlayConfig(
 
 /** The clock being edited above the sheet, with the message being typed. */
 private fun clockPreview(
-    clockState: MainUiState,
+    appearance: AppearanceUiState,
+    clockState: ClockUiState,
     tempCustomGreeting: String,
     hazeState: HazeState?
 ): @Composable BoxScope.() -> Unit = {
-    EditClockPreviewCard(uiState = clockState, tempCustomGreeting = tempCustomGreeting, hazeState = hazeState)
+    EditClockPreviewCard(
+        appearance = appearance,
+        clockState = clockState,
+        tempCustomGreeting = tempCustomGreeting,
+        hazeState = hazeState
+    )
 }
 
 /** What the pages of the editor show and change. */
 private fun EditClockOverlayOptions.pagerParams(
-    clockState: MainUiState,
+    uiState: MainUiState,
+    clockState: ClockUiState,
     actions: HomeScreenActions,
     greeting: EditClockGreeting,
     pickers: EditClockPickerOpeners
 ) = EditClockPagerParams(
-    uiState = clockState,
+    states = EditClockStates(uiState, clockState),
     actions = actions,
     isExpanded = overlayState.isExpanded,
     greeting = greeting,
@@ -243,13 +255,14 @@ private fun rememberClockPagerState(initialTab: ClockTab): PagerState {
  */
 @Composable
 internal fun EditClockPreviewCard(
-    uiState: MainUiState,
+    appearance: AppearanceUiState,
+    clockState: ClockUiState,
     tempCustomGreeting: String,
     hazeState: HazeState? = null
 ) {
-    val homeSize = uiState.editingClockSize
-    // The clock fields of uiState hold the edited clock (forClockEditor); all of them, the background too.
-    val config = uiState.defaultClockConfig().toHeaderConfig().copy(customGreeting = tempCustomGreeting)
+    val homeSize = clockState.editingClockSize
+    // The clock fields of clockState hold the edited clock (forClockEditor); all of them, the background too.
+    val config = clockState.defaultClockConfig().toHeaderConfig().copy(customGreeting = tempCustomGreeting)
     val isSideBySide = LocalOverlayLayout.current == OverlayLayout.SIDE_BY_SIDE
     BoxWithConstraints(
         modifier = Modifier
@@ -259,10 +272,10 @@ internal fun EditClockPreviewCard(
     ) {
         // The list header clock (no id) has a free height on the home: no cap, so a bigger text size grows the preview
         // as it grows the home.
-        val hasFreeHeight = uiState.editingClockId == null
+        val hasFreeHeight = clockState.editingClockId == null
         val clockModifier = homeSize?.let { size ->
             val fit = if (isSideBySide) {
-                val focus = previewFocus(uiState, config, size, hasFreeHeight)
+                val focus = previewFocus(clockState, config, size, hasFreeHeight)
                 Modifier.fillLayout(
                     focusStart = focus?.startDp?.dp ?: AureoleDS.dimens.zero,
                     focusWidth = focus?.widthDp?.dp ?: Dp.Unspecified
@@ -278,10 +291,10 @@ internal fun EditClockPreviewCard(
         HomeClockHeader(
             modifier = clockModifier,
             hazeConfig = ClockHazeConfig(
-                isHazeEnabled = uiState.isHazeEnabled,
+                isHazeEnabled = appearance.isHazeEnabled,
                 hazeState = hazeState,
-                hazeOpacity = uiState.hazeOpacity,
-                isBackgroundEnabled = uiState.isClockBackgroundEnabled,
+                hazeOpacity = appearance.hazeOpacity,
+                isBackgroundEnabled = clockState.isClockBackgroundEnabled,
                 blursWallpaperOnly = true
             ),
             config = config
@@ -295,15 +308,15 @@ internal fun EditClockPreviewCard(
  */
 @Composable
 private fun previewFocus(
-    uiState: MainUiState,
+    clockState: ClockUiState,
     config: ClockHeaderConfig,
     size: DpSize,
     hasFreeHeight: Boolean
 ): ClockTextSpan? {
-    val resolved = resolveClockConfig(config, uiState, AureoleDS.colors)
+    val resolved = resolveClockConfig(config, clockState, AureoleDS.colors)
     val textWidth = rememberClockTextWidthDp(resolved, size, hasFreeHeight)
     val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
-    if (uiState.isClockBackgroundEnabled) return null
+    if (clockState.isClockBackgroundEnabled) return null
     return clockTextSpan(
         cardWidthDp = size.width.value,
         sidePaddingDp = AureoleDS.dimens.large.value,
@@ -331,6 +344,7 @@ private fun EditClockBottomSheetContentPreview() {
     AureoleLauncherTheme {
         EditClockBottomSheet(
             uiState = MainUiState(),
+            clockState = ClockUiState(),
             actions = dummyActions,
             onDismissRequest = {}
         )

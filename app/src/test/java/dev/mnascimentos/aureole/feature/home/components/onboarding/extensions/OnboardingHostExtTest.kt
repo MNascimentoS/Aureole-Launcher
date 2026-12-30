@@ -4,11 +4,17 @@ import dev.chrisbanes.haze.HazeState
 import dev.mnascimentos.aureole.core.data.model.GestureCoachStep
 import dev.mnascimentos.aureole.core.data.model.OnboardingStage
 import dev.mnascimentos.aureole.core.data.model.OnboardingTask
+import dev.mnascimentos.aureole.feature.home.components.appsdrawer.model.DrawerUiState
+import dev.mnascimentos.aureole.feature.home.components.clock.model.ClockUiState
 import dev.mnascimentos.aureole.feature.home.components.onboarding.model.AppearancePicker
 import dev.mnascimentos.aureole.feature.home.components.onboarding.model.ChecklistMorph
 import dev.mnascimentos.aureole.feature.home.components.onboarding.model.OnboardingSurface
 import dev.mnascimentos.aureole.feature.home.components.onboarding.model.OnboardingUiState
+import dev.mnascimentos.aureole.feature.home.model.AppearanceUiState
+import dev.mnascimentos.aureole.feature.home.model.HomeAreas
 import dev.mnascimentos.aureole.feature.home.model.MainUiState
+import dev.mnascimentos.aureole.feature.home.model.SystemUiState
+import dev.mnascimentos.aureole.feature.home.model.withAreas
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertSame
@@ -61,18 +67,18 @@ class OnboardingHostExtTest {
     @Test
     fun `host params should carry the home settings the onboarding reads`() {
         val hazeState = HazeState()
-        val uiState = MainUiState(
-            onboarding = OnboardingUiState(stage = OnboardingStage.GESTURES),
+        val uiState = MainUiState(onboarding = OnboardingUiState(stage = OnboardingStage.GESTURES))
+        val drawer = DrawerUiState(isAlphabetScrubberDisabled = true, isAllAppsDrawerOpen = true)
+        val system = SystemUiState(isLeftHandedMode = true)
+        val appearance = AppearanceUiState(
             isHazeEnabled = false,
             hazeOpacity = 0.3f,
-            isAlphabetScrubberDisabled = true,
-            isLeftHandedMode = true,
             selectedThemeName = "Abyss",
-            selectedFontName = "Inter",
-            isAllAppsDrawerOpen = true
+            selectedFontName = "Inter"
         )
 
-        val params = uiState.toOnboardingHostParams(hazeState = hazeState, isTouchExplorationEnabled = true)
+        val params = HomeAreas(uiState, appearance = appearance, drawer = drawer, system = system)
+            .toOnboardingHostParams(hazeState = hazeState, isTouchExplorationEnabled = true)
 
         assertEquals(OnboardingStage.GESTURES, params.onboarding.stage)
         assertSame(hazeState, params.glass.hazeState)
@@ -89,11 +95,17 @@ class OnboardingHostExtTest {
     @Test
     fun `edit hint should show only while a grid task waits in edit mode with no editor on top`() {
         val pending = OnboardingUiState(stage = OnboardingStage.CHECKLIST, pendingTask = OnboardingTask.ADD_CLOCK)
-        fun hint(state: MainUiState) = state.toOnboardingHostParams(hazeState = null, isTouchExplorationEnabled = false)
+        fun hint(state: MainUiState, clock: ClockUiState = ClockUiState()) = state.withAreas(clock = clock)
+            .toOnboardingHostParams(hazeState = null, isTouchExplorationEnabled = false)
             .showEditHint
 
         assertTrue(hint(MainUiState(onboarding = pending, isGridEditMode = true)))
-        assertFalse(hint(MainUiState(onboarding = pending, isGridEditMode = true, showEditClockBottomSheet = true)))
+        assertFalse(
+            hint(
+                MainUiState(onboarding = pending, isGridEditMode = true),
+                ClockUiState(showEditClockBottomSheet = true)
+            )
+        )
         assertFalse(hint(MainUiState(onboarding = pending)))
         assertFalse(hint(MainUiState(onboarding = pending.copy(pendingTask = null), isGridEditMode = true)))
     }

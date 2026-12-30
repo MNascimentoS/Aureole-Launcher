@@ -9,7 +9,9 @@ import androidx.compose.ui.test.performClick
 import dev.mnascimentos.aureole.composable.ProvideHomeUiState
 import dev.mnascimentos.aureole.composable.sheets.model.ConfirmDialogParams
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleLauncherTheme
+import dev.mnascimentos.aureole.feature.home.model.HomeAreas
 import dev.mnascimentos.aureole.feature.home.model.MainUiState
+import dev.mnascimentos.aureole.feature.home.model.SystemUiState
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -46,7 +48,7 @@ class AureoleConfirmDialogTest {
 
     @Composable
     private fun Themed(isLeftHanded: Boolean, content: @Composable () -> Unit) {
-        ProvideHomeUiState(MainUiState(isLeftHandedMode = isLeftHanded)) {
+        ProvideHomeUiState(HomeAreas(MainUiState(), system = SystemUiState(isLeftHandedMode = isLeftHanded))) {
             AureoleLauncherTheme { content() }
         }
     }

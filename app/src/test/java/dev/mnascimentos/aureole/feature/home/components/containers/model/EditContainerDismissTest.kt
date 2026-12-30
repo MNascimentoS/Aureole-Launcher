@@ -1,6 +1,5 @@
 package dev.mnascimentos.aureole.feature.home.components.containers.model
 
-import dev.mnascimentos.aureole.feature.home.model.MainUiState
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -41,7 +40,7 @@ class EditContainerDismissTest {
 
     @Test
     fun `when a new group is opened, should mark it new until it closes`() {
-        val opened = MainUiState().withEditContainerOpened("panel_new", isNew = true)
+        val opened = GroupsUiState().withEditContainerOpened("panel_new", isNew = true)
 
         assertTrue(opened.editingContainerIsNew)
         assertFalse(opened.withEditContainerClosed("panel_new").editingContainerIsNew)
@@ -49,7 +48,7 @@ class EditContainerDismissTest {
 
     @Test
     fun `when opened, should show the editor for the panel and bump the open count`() {
-        val opened = MainUiState().withEditContainerOpened("p1")
+        val opened = GroupsUiState().withEditContainerOpened("p1")
 
         assertTrue(opened.isEditContainerDialogVisible)
         assertEquals("p1", opened.editingContainerId)
@@ -58,7 +57,7 @@ class EditContainerDismissTest {
 
     @Test
     fun `when dismissed from a sub screen and opened again, should open with a new open count`() {
-        val dismissed = MainUiState().withEditContainerOpened("p1").withEditContainerClosed("p1")
+        val dismissed = GroupsUiState().withEditContainerOpened("p1").withEditContainerClosed("p1")
         assertFalse(dismissed.isEditContainerDialogVisible)
         assertNull(dismissed.editingContainerId)
 
@@ -71,14 +70,14 @@ class EditContainerDismissTest {
 
     @Test
     fun `when opened twice without closing, should still change the open count`() {
-        val state = MainUiState().withEditContainerOpened("p1").withEditContainerOpened("p1")
+        val state = GroupsUiState().withEditContainerOpened("p1").withEditContainerOpened("p1")
 
         assertEquals(2, state.editContainerOpenCount)
     }
 
     @Test
     fun `when a late close targets another panel, should keep the reopened editor`() {
-        val reopened = MainUiState().withEditContainerOpened("p2")
+        val reopened = GroupsUiState().withEditContainerOpened("p2")
 
         val after = reopened.withEditContainerClosed("p1")
 
@@ -87,7 +86,7 @@ class EditContainerDismissTest {
 
     @Test
     fun `when closed without a panel id, should close whatever is open`() {
-        val after = MainUiState().withEditContainerOpened("p2").withEditContainerClosed(null)
+        val after = GroupsUiState().withEditContainerOpened("p2").withEditContainerClosed(null)
 
         assertFalse(after.isEditContainerDialogVisible)
         assertNull(after.editingContainerId)

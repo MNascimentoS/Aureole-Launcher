@@ -22,6 +22,7 @@ import dev.mnascimentos.aureole.feature.home.components.favorites.model.Favorite
 import dev.mnascimentos.aureole.feature.home.components.favorites.model.FavoritesListOptions
 import dev.mnascimentos.aureole.feature.home.model.LocalHomeActions
 import dev.mnascimentos.aureole.feature.home.model.MainUiState
+import dev.mnascimentos.aureole.feature.home.model.SystemUiState
 import dev.mnascimentos.aureole.feature.home.model.createDefaultHomeScreenActions
 import dev.mnascimentos.aureole.feature.home.model.isAppsLoading
 import org.junit.Assert.assertFalse
@@ -54,7 +55,7 @@ class AppListSkeletonUsageTest {
             AureoleLauncherTheme {
                 CompositionLocalProvider(
                     LocalHomeUiState provides state,
-                    LocalLeftHanded provides state.isLeftHandedMode,
+                    LocalLeftHanded provides SystemUiState().isLeftHandedMode,
                     LocalHomeActions provides createDefaultHomeScreenActions()
                 ) { content() }
             }

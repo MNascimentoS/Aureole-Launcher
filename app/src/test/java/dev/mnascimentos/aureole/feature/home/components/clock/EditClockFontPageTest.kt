@@ -12,6 +12,7 @@ import androidx.compose.ui.test.performScrollTo
 import dev.mnascimentos.aureole.core.designsystem.model.AureoleEditOverlayState
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleLauncherTheme
 import dev.mnascimentos.aureole.feature.home.components.clock.model.ClockSheetPage
+import dev.mnascimentos.aureole.feature.home.components.clock.model.ClockUiState
 import dev.mnascimentos.aureole.feature.home.components.clock.model.EditClockOverlayOptions
 import dev.mnascimentos.aureole.feature.home.model.HomeScreenActions
 import dev.mnascimentos.aureole.feature.home.model.MainUiState
@@ -41,6 +42,7 @@ class EditClockFontPageTest {
             AureoleLauncherTheme {
                 EditClockOverlay(
                     uiState = MainUiState(),
+                    clockState = ClockUiState(),
                     actions = actions,
                     onDismissRequest = {},
                     options = EditClockOverlayOptions(

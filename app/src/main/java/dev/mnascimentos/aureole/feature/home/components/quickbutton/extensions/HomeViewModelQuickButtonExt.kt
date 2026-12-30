@@ -20,7 +20,7 @@ fun HomeViewModel.onOpenQuickButtonSettings(id: String) {
     val state = uiState.value
     val gridItem = QuickButtonUtils.findItemById(state.gridItems, id)
     val model = gridItem?.quickButtonModel
-        ?: QuickButtonUtils.findQuickButtonInContainers(state.containers.values, id)
+        ?: QuickButtonUtils.findQuickButtonInContainers(groupsState.value.containers.values, id)
         ?: if (gridItem != null) QuickButtonModel(id = id) else return
 
     updateUiState {
@@ -115,7 +115,7 @@ private fun HomeViewModel.applyQuickButtonModel(buttonId: String, change: (Quick
     val model = if (state.activeQuickButtonId == buttonId) state.activeQuickButtonModel else null
     val target = model
         ?: QuickButtonUtils.findItemById(state.gridItems, buttonId)?.quickButtonModel
-        ?: QuickButtonUtils.findQuickButtonInContainers(state.containers.values, buttonId)
+        ?: QuickButtonUtils.findQuickButtonInContainers(groupsState.value.containers.values, buttonId)
         ?: return
     val updated = change(target)
     if (model != null) {
@@ -134,23 +134,26 @@ private fun HomeViewModel.saveQuickButtonModel(activeId: String, activeModel: Qu
     gridRepository.saveGridItems(updatedPortrait, isLandscape = false)
     gridRepository.saveGridItems(updatedLandscape, isLandscape = true)
 
-    val updatedContainers = QuickButtonUtils.updateQuickButtonInContainers(state.containers, activeId, activeModel)
-    if (updatedContainers != state.containers) {
+    val containers = groupsState.value.containers
+    val updatedContainers = QuickButtonUtils.updateQuickButtonInContainers(containers, activeId, activeModel)
+    if (updatedContainers != containers) {
         viewModelScope.launch {
             updatedContainers.values.forEach { container ->
-                if (state.containers[container.id] != container) {
+                if (containers[container.id] != container) {
                     containerRepository.saveContainer(container)
                 }
             }
         }
     }
 
-    updateUiState {
-        it.copy(
-            gridItems = updatedCurrent,
-            portraitGridItems = updatedPortrait,
-            landscapeGridItems = updatedLandscape,
-            containers = updatedContainers
+    updateAreas { areas ->
+        areas.copy(
+            main = areas.main.copy(
+                gridItems = updatedCurrent,
+                portraitGridItems = updatedPortrait,
+                landscapeGridItems = updatedLandscape
+            ),
+            groups = areas.groups.copy(containers = updatedContainers)
         )
     }
 }

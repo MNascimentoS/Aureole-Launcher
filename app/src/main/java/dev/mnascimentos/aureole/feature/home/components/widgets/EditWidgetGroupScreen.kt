@@ -18,7 +18,7 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import dev.mnascimentos.aureole.R
-import dev.mnascimentos.aureole.composable.LocalHomeUiState
+import dev.mnascimentos.aureole.composable.homeSystemState
 import dev.mnascimentos.aureole.composable.menu.AureoleMenuRow
 import dev.mnascimentos.aureole.composable.menu.AureoleSwitchRow
 import dev.mnascimentos.aureole.composable.menu.model.MenuRowParams
@@ -60,7 +60,7 @@ fun EditWidgetGroupScreen(
         draft.sync(params.widgets)
     }
     val scrollState = rememberScrollState()
-    val isLeftHanded = LocalHomeUiState.current.isLeftHandedMode
+    val isLeftHanded = homeSystemState().isLeftHandedMode
     val step = rememberWidgetStep(draft, actions.onReorderWidgets)
 
     if (!isVisible) {

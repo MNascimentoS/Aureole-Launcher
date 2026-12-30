@@ -16,7 +16,10 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import dev.chrisbanes.haze.HazeState
 import dev.mnascimentos.aureole.R
+import dev.mnascimentos.aureole.composable.ProvideHomeUiState
 import dev.mnascimentos.aureole.composable.dialogs.FolderNamePill
+import dev.mnascimentos.aureole.composable.homeAppearanceState
+import dev.mnascimentos.aureole.composable.homeSystemState
 import dev.mnascimentos.aureole.composable.sheets.AureoleAutoSaveOverlay
 import dev.mnascimentos.aureole.composable.sheets.model.AutoSaveOverlayParams
 import dev.mnascimentos.aureole.core.data.model.AppInfo
@@ -34,6 +37,8 @@ import dev.mnascimentos.aureole.feature.home.components.quickbutton.model.QuickB
 import dev.mnascimentos.aureole.feature.home.components.quickbutton.model.displayTitle
 import dev.mnascimentos.aureole.feature.home.components.quickbutton.model.isLowContrast
 import dev.mnascimentos.aureole.feature.home.components.quickbutton.model.normalized
+import dev.mnascimentos.aureole.feature.home.model.AppearanceUiState
+import dev.mnascimentos.aureole.feature.home.model.HomeAreas
 import dev.mnascimentos.aureole.feature.home.model.HomeScreenActions
 import dev.mnascimentos.aureole.feature.home.model.MainUiState
 
@@ -52,6 +57,7 @@ fun QuickButtonAppearanceBottomSheet(
     modifier: Modifier = Modifier,
     hazeState: HazeState? = null
 ) {
+    val appearance = homeAppearanceState()
     val activeModel = uiState.activeQuickButtonModel ?: QuickButtonModel()
     var draft by remember { mutableStateOf(activeModel.appearance) }
 
@@ -70,9 +76,9 @@ fun QuickButtonAppearanceBottomSheet(
             isChanged = { draft.normalized() != activeModel.appearance },
             onCommit = { actions.onUpdateQuickButtonAppearance(draft.normalized()) },
             onDismissRequest = onDismissRequest,
-            isLeftHanded = uiState.isLeftHandedMode,
+            isLeftHanded = homeSystemState().isLeftHandedMode,
             // Item editors have no logo on the title line.
-            hazeState = if (uiState.isHazeEnabled) hazeState else null
+            hazeState = if (appearance.isHazeEnabled) hazeState else null
         ),
         modifier = modifier,
         preview = {
@@ -182,13 +188,12 @@ private fun QuickButtonAppearanceBottomSheetHazeDisabledPreview() {
         onAllAppsDrawerOpen = {}
     )
     AureoleLauncherTheme {
-        QuickButtonAppearanceBottomSheet(
-            uiState = MainUiState(
-                activeQuickButtonModel = QuickButtonModel(),
-                isHazeEnabled = false
-            ),
-            actions = dummyActions,
-            onDismissRequest = {}
-        )
+        ProvideHomeUiState(HomeAreas(MainUiState(), appearance = AppearanceUiState(isHazeEnabled = false))) {
+            QuickButtonAppearanceBottomSheet(
+                uiState = MainUiState(activeQuickButtonModel = QuickButtonModel()),
+                actions = dummyActions,
+                onDismissRequest = {}
+            )
+        }
     }
 }

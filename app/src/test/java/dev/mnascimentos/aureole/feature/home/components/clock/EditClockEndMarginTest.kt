@@ -24,6 +24,7 @@ import androidx.compose.ui.unit.dp
 import dev.mnascimentos.aureole.core.designsystem.model.AureoleEditOverlayState
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleLauncherTheme
 import dev.mnascimentos.aureole.feature.home.components.clock.model.ClockTab
+import dev.mnascimentos.aureole.feature.home.components.clock.model.ClockUiState
 import dev.mnascimentos.aureole.feature.home.components.clock.model.EditClockOverlayOptions
 import dev.mnascimentos.aureole.feature.home.model.MainUiState
 import dev.mnascimentos.aureole.feature.home.model.createDefaultHomeScreenActions
@@ -57,7 +58,8 @@ class EditClockEndMarginTest {
             AureoleLauncherTheme {
                 Box(modifier = Modifier.fillMaxWidth().height(screenHeight)) {
                     EditClockOverlay(
-                        uiState = MainUiState(clockStyle = "TIME_ONLY"),
+                        uiState = MainUiState(),
+                        clockState = ClockUiState(clockStyle = "TIME_ONLY"),
                         actions = createDefaultHomeScreenActions(),
                         onDismissRequest = {},
                         options = EditClockOverlayOptions(overlayState = overlayState, initialTab = ClockTab.FORMAT)

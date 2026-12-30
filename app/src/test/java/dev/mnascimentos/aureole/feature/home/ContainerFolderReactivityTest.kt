@@ -3,7 +3,7 @@ package dev.mnascimentos.aureole.feature.home
 import dev.mnascimentos.aureole.core.data.model.AppFolder
 import dev.mnascimentos.aureole.core.data.model.ContainerModel
 import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.FolderViewIntent
-import dev.mnascimentos.aureole.feature.home.model.MainUiState
+import dev.mnascimentos.aureole.feature.home.components.containers.model.GroupsUiState
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -21,8 +21,8 @@ class ContainerFolderReactivityTest {
     }
 
     @Test
-    fun `when creating folder, should track targetPanelIdForFolder in MainUiState`() {
-        val state = MainUiState(targetPanelIdForFolder = "container_1")
+    fun `when creating folder, should track targetPanelIdForFolder in GroupsUiState`() {
+        val state = GroupsUiState(targetPanelIdForFolder = "container_1")
         assertEquals("container_1", state.targetPanelIdForFolder)
     }
 
@@ -49,12 +49,12 @@ class ContainerFolderReactivityTest {
     }
 
     @Test
-    fun `when folder list is updated, should reactively update containers state map in MainUiState`() {
+    fun `when folder list is updated, should reactively update containers state map in GroupsUiState`() {
         val panelId = "panel_1"
         val initialMap = mapOf(
             panelId to ContainerModel(id = panelId, folders = emptyList())
         )
-        val initialState = MainUiState(containers = initialMap)
+        val initialState = GroupsUiState(containers = initialMap)
         assertTrue(initialState.containers[panelId]?.folders?.isEmpty() == true)
 
         val newFolder = AppFolder(id = "f1", name = "Tools", panelId = panelId)
@@ -72,7 +72,7 @@ class ContainerFolderReactivityTest {
         val panel1 = ContainerModel(id = "panel_1", folders = listOf(folderPanel1))
         val panel2 = ContainerModel(id = "panel_2", folders = emptyList())
 
-        val uiState = MainUiState(
+        val uiState = GroupsUiState(
             containers = mapOf("panel_1" to panel1, "panel_2" to panel2),
             folders = listOf(folderPanel1)
         )

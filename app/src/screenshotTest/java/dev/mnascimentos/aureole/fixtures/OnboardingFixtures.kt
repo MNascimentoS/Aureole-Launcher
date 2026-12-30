@@ -27,7 +27,8 @@ internal fun OnboardingCase(
 ) {
     val current = LocalConfiguration.current
     val isLandscape = current.screenWidthDp > current.screenHeightDp
-    val base = createSampleHomeData().uiState
+    val sample = createSampleHomeData()
+    val base = sample.uiState
     val items = if (isLandscape) GridDefaults.getDefaultGridItems(isLandscape = true) else base.gridItems
     val uiState = edit(
         base.copy(
@@ -42,7 +43,7 @@ internal fun OnboardingCase(
     }
     val context = LocalContext.current
     CompositionLocalProvider(LocalConfiguration provides configuration) {
-        HomeCase(uiState) {
+        HomeCase(uiState, areas = sample.areas) {
             Box(modifier = Modifier.fillMaxSize()) {
                 MainScaffold(appWidgetHost = AppWidgetHost(context, ONBOARDING_HOST_ID), onWidgetSelected = {})
                 overlay()

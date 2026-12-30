@@ -6,13 +6,15 @@ import dev.mnascimentos.aureole.core.data.model.withDetails
 import dev.mnascimentos.aureole.feature.home.HomeViewModel
 import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.FolderViewIntent
 import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.newFolderWidgetsTaken
+import dev.mnascimentos.aureole.feature.home.extensions.updateGroupsState
+import dev.mnascimentos.aureole.feature.home.extensions.updateWidgetsState
 
 fun HomeViewModel.setRenameFolderDialogVisible(visible: Boolean) {
-    updateUiState { it.copy(isRenameFolderDialogVisible = visible) }
+    updateGroupsState { it.copy(isRenameFolderDialogVisible = visible) }
 }
 
 fun HomeViewModel.setAddAppToFolderDialogVisible(visible: Boolean) {
-    updateUiState { it.copy(isAddAppToFolderDialogVisible = visible) }
+    updateGroupsState { it.copy(isAddAppToFolderDialogVisible = visible) }
 }
 
 /**
@@ -21,8 +23,8 @@ fun HomeViewModel.setAddAppToFolderDialogVisible(visible: Boolean) {
  * let them go.
  */
 internal suspend fun HomeViewModel.createNewFolder(intent: FolderViewIntent.SubmitFolderName) {
-    updateUiState { it.newFolderWidgetsTaken(intent.widgetIds) }
-    val targetPanelId = uiState.value.targetPanelIdForFolder
+    updateWidgetsState { it.newFolderWidgetsTaken(intent.widgetIds) }
+    val targetPanelId = groupsState.value.targetPanelIdForFolder
     val newFolder = AppFolder(
         name = intent.details.name,
         panelId = targetPanelId,
@@ -39,7 +41,7 @@ internal suspend fun HomeViewModel.createNewFolder(intent: FolderViewIntent.Subm
     val updatedPanels = containerRepository.getAllContainers().associateBy { it.id }
     val updatedFolders = folderRepository.getFolders()
 
-    updateUiState {
+    updateGroupsState {
         it.copy(
             containers = updatedPanels,
             folders = updatedFolders,
@@ -56,13 +58,13 @@ internal suspend fun HomeViewModel.createNewFolder(intent: FolderViewIntent.Subm
  * that puts both back.
  */
 internal suspend fun HomeViewModel.saveFolder(intent: FolderViewIntent.SaveFolder) {
-    val before = uiState.value.folders.find { it.id == intent.folderId }
+    val before = groupsState.value.folders.find { it.id == intent.folderId }
     val detailsChanged = before?.details() != intent.details
     val appsChanged = before?.appPackageNames != intent.apps
     if (detailsChanged) folderRepository.updateFolderDetails(intent.folderId, intent.details)
     if (appsChanged) folderRepository.updateFolderApps(intent.folderId, intent.apps)
     refreshFoldersAndOpen(intent.folderId)
-    updateUiState { it.copy(isAddAppToFolderDialogVisible = false, isRenameFolderDialogVisible = false) }
+    updateGroupsState { it.copy(isAddAppToFolderDialogVisible = false, isRenameFolderDialogVisible = false) }
     if (before != null && (detailsChanged || appsChanged)) {
         offerFolderUndo {
             folderRepository.updateFolderDetails(before.id, before.details())

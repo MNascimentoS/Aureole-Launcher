@@ -34,7 +34,7 @@ import androidx.compose.ui.platform.LocalViewConfiguration
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import dev.mnascimentos.aureole.composable.LocalHomeUiState
+import dev.mnascimentos.aureole.composable.homeDrawerState
 import dev.mnascimentos.aureole.core.data.model.AppInfo
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleDS
 import dev.mnascimentos.aureole.core.designsystem.utils.LongPressViewConfiguration
@@ -113,7 +113,7 @@ internal fun FolderAppPickerBrowseGrid(
     EdgeAutoScroll(isSelecting = isSelecting, gridState = gridState, pointer = { pointer }, onScrolled = onDragMove)
 
     val letters = remember(shownApps) { letterIndex(shownApps, FIRST_GRID_CELL_INDEX) { it.label } }
-    val showScrubber = letters.isNotEmpty() && !LocalHomeUiState.current.isAlphabetScrubberDisabled
+    val showScrubber = letters.isNotEmpty() && !homeDrawerState().isAlphabetScrubberDisabled
     val gutter = if (showScrubber) FolderPickerMetrics.AlphabetGutter else AureoleDS.dimens.zero
 
     BoxWithConstraints(modifier = modifier.fillMaxWidth()) {

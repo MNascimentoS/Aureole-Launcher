@@ -13,6 +13,7 @@ import dev.mnascimentos.aureole.composable.clock.greetingRes
 import dev.mnascimentos.aureole.composable.clock.hourOfDay
 import dev.mnascimentos.aureole.core.designsystem.model.AureoleEditOverlayState
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleLauncherTheme
+import dev.mnascimentos.aureole.feature.home.components.clock.model.ClockUiState
 import dev.mnascimentos.aureole.feature.home.components.clock.model.EditClockOverlayOptions
 import dev.mnascimentos.aureole.feature.home.model.MainUiState
 import dev.mnascimentos.aureole.feature.home.model.createDefaultHomeScreenActions
@@ -37,7 +38,8 @@ class EditClockMessageHintTest {
         composeTestRule.setContent {
             AureoleLauncherTheme {
                 EditClockOverlay(
-                    uiState = MainUiState(
+                    uiState = MainUiState(),
+                    clockState = ClockUiState(
                         clockStyle = "MSG_ON_BOTTOM",
                         clockMessage = message,
                         clockCustomGreeting = saved

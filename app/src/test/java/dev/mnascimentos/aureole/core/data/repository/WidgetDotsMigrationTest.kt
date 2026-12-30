@@ -21,6 +21,7 @@ class WidgetDotsMigrationTest {
         context = ApplicationProvider.getApplicationContext()
         context.getSharedPreferences("aureole_settings_prefs", Context.MODE_PRIVATE).edit().clear().commit()
         context.getSharedPreferences("aureole_prefs", Context.MODE_PRIVATE).edit().clear().commit()
+        context.getSharedPreferences(WidgetSettings.PREFS_NAME, Context.MODE_PRIVATE).edit().clear().commit()
         settings = SettingsRepository(context)
         widgets = WidgetRepository(context)
     }
@@ -28,24 +29,25 @@ class WidgetDotsMigrationTest {
     private fun saveLegacyGlobal(value: Boolean) {
         context.getSharedPreferences("aureole_settings_prefs", Context.MODE_PRIVATE)
             .edit().putBoolean("show_widget_dots", value).commit()
+        SettingsAreaMigration.migrate(context)
     }
 
     @Test
     fun `when the old global switch was off, answers true once and erases the key`() {
         saveLegacyGlobal(false)
 
-        assertTrue(settings.consumeLegacyWidgetDotsOff())
-        assertFalse(settings.consumeLegacyWidgetDotsOff())
+        assertTrue(settings.widgets.consumeLegacyWidgetDotsOff())
+        assertFalse(settings.widgets.consumeLegacyWidgetDotsOff())
     }
 
     @Test
     fun `when the old global switch was on or never saved, nothing to migrate`() {
-        assertFalse(settings.consumeLegacyWidgetDotsOff())
+        assertFalse(settings.widgets.consumeLegacyWidgetDotsOff())
 
         saveLegacyGlobal(true)
-        assertFalse(settings.consumeLegacyWidgetDotsOff())
+        assertFalse(settings.widgets.consumeLegacyWidgetDotsOff())
         assertFalse(
-            context.getSharedPreferences("aureole_settings_prefs", Context.MODE_PRIVATE).contains("show_widget_dots")
+            context.getSharedPreferences(WidgetSettings.PREFS_NAME, Context.MODE_PRIVATE).contains("show_widget_dots")
         )
     }
 

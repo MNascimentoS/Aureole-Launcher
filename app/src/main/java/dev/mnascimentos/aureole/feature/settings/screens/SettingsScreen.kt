@@ -26,7 +26,8 @@ import dev.mnascimentos.aureole.core.designsystem.utils.AureolePreview
 import dev.mnascimentos.aureole.feature.home.components.containers.folder.FolderSheet
 import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.FolderSheetActions
 import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.FolderSheetParams
-import dev.mnascimentos.aureole.feature.home.model.MainUiState
+import dev.mnascimentos.aureole.feature.home.model.HomeAreas
+import dev.mnascimentos.aureole.feature.home.model.SystemUiState
 import dev.mnascimentos.aureole.feature.settings.SettingsNavGraph
 import dev.mnascimentos.aureole.feature.settings.model.SettingsScreenActions
 import dev.mnascimentos.aureole.feature.settings.model.SettingsUiState
@@ -82,7 +83,7 @@ private fun SettingsDialogsPrimary(
     actions: SettingsScreenActions
 ) {
     if (uiState.showCreateFolderDialog) {
-        ProvideHomeUiState(MainUiState(isLeftHandedMode = uiState.isLeftHandedMode)) {
+        ProvideHomeUiState(HomeAreas(system = SystemUiState(isLeftHandedMode = uiState.isLeftHandedMode))) {
             // A folder made here is in no group, so it has no "Add widget" row.
             FolderSheet(
                 params = FolderSheetParams(allApps = uiState.allApps, isLeftHanded = uiState.isLeftHandedMode),

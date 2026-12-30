@@ -22,6 +22,7 @@ import dev.mnascimentos.aureole.feature.home.components.widgets.model.StackedWid
 import dev.mnascimentos.aureole.feature.home.model.HomeScreenActions
 import dev.mnascimentos.aureole.feature.home.model.LocalHomeActions
 import dev.mnascimentos.aureole.feature.home.model.MainUiState
+import dev.mnascimentos.aureole.feature.home.model.SystemUiState
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -88,7 +89,7 @@ class HomeScreenScrollContentTest {
             AureoleLauncherTheme {
                 CompositionLocalProvider(
                     LocalHomeUiState provides MainUiState(isGridEditMode = true),
-                    LocalLeftHanded provides (MainUiState(isGridEditMode = true)).isLeftHandedMode,
+                    LocalLeftHanded provides SystemUiState().isLeftHandedMode,
                     LocalHomeActions provides actions
                 ) {
                     ScrollViewContainerContent(params = params)
@@ -111,7 +112,7 @@ class HomeScreenScrollContentTest {
             AureoleLauncherTheme {
                 CompositionLocalProvider(
                     LocalHomeUiState provides MainUiState(isGridEditMode = false),
-                    LocalLeftHanded provides (MainUiState(isGridEditMode = false)).isLeftHandedMode,
+                    LocalLeftHanded provides SystemUiState().isLeftHandedMode,
                     LocalHomeActions provides createDefaultActions()
                 ) {
                     ScrollViewContainerContent(params = params)
@@ -136,7 +137,7 @@ class HomeScreenScrollContentTest {
             AureoleLauncherTheme {
                 CompositionLocalProvider(
                     LocalHomeUiState provides MainUiState(isGridEditMode = true),
-                    LocalLeftHanded provides (MainUiState(isGridEditMode = true)).isLeftHandedMode,
+                    LocalLeftHanded provides SystemUiState().isLeftHandedMode,
                     LocalHomeActions provides actions
                 ) {
                     ScrollViewContainerContent(params = params)
@@ -159,7 +160,7 @@ class HomeScreenScrollContentTest {
             AureoleLauncherTheme {
                 CompositionLocalProvider(
                     LocalHomeUiState provides MainUiState(isGridEditMode = false),
-                    LocalLeftHanded provides (MainUiState(isGridEditMode = false)).isLeftHandedMode,
+                    LocalLeftHanded provides SystemUiState().isLeftHandedMode,
                     LocalHomeActions provides createDefaultActions()
                 ) {
                     ScrollViewContainerContent(params = params)
@@ -180,7 +181,7 @@ class HomeScreenScrollContentTest {
             AureoleLauncherTheme {
                 CompositionLocalProvider(
                     LocalHomeUiState provides MainUiState(),
-                    LocalLeftHanded provides (MainUiState()).isLeftHandedMode,
+                    LocalLeftHanded provides SystemUiState().isLeftHandedMode,
                     LocalHomeActions provides createDefaultActions()
                 ) {
                     ScrollViewContainerContent(params = params)
@@ -203,7 +204,7 @@ class HomeScreenScrollContentTest {
             AureoleLauncherTheme {
                 CompositionLocalProvider(
                     LocalHomeUiState provides MainUiState(),
-                    LocalLeftHanded provides (MainUiState()).isLeftHandedMode,
+                    LocalLeftHanded provides SystemUiState().isLeftHandedMode,
                     LocalHomeActions provides createDefaultActions()
                 ) {
                     ScrollViewContainerContent(params = params)
@@ -226,7 +227,7 @@ class HomeScreenScrollContentTest {
             AureoleLauncherTheme {
                 CompositionLocalProvider(
                     LocalHomeUiState provides MainUiState(),
-                    LocalLeftHanded provides (MainUiState()).isLeftHandedMode,
+                    LocalLeftHanded provides SystemUiState().isLeftHandedMode,
                     LocalHomeActions provides createDefaultActions()
                 ) {
                     ScrollViewContainerContent(params = params)

@@ -26,6 +26,7 @@ import dev.mnascimentos.aureole.feature.home.components.containers.model.Contain
 import dev.mnascimentos.aureole.feature.home.model.HomeScreenActions
 import dev.mnascimentos.aureole.feature.home.model.LocalHomeActions
 import dev.mnascimentos.aureole.feature.home.model.MainUiState
+import dev.mnascimentos.aureole.feature.home.model.SystemUiState
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -79,7 +80,7 @@ class ContainerLayoutsTest {
             AureoleLauncherTheme {
                 CompositionLocalProvider(
                     LocalHomeUiState provides MainUiState(),
-                    LocalLeftHanded provides (MainUiState()).isLeftHandedMode,
+                    LocalLeftHanded provides SystemUiState().isLeftHandedMode,
                     LocalHomeActions provides mockHomeScreenActions()
                 ) {
                     ContainerColumn(
@@ -105,7 +106,7 @@ class ContainerLayoutsTest {
             AureoleLauncherTheme {
                 CompositionLocalProvider(
                     LocalHomeUiState provides MainUiState(),
-                    LocalLeftHanded provides (MainUiState()).isLeftHandedMode,
+                    LocalLeftHanded provides SystemUiState().isLeftHandedMode,
                     LocalHomeActions provides mockHomeScreenActions()
                 ) {
                     ContainerColumn(
@@ -134,7 +135,7 @@ class ContainerLayoutsTest {
             AureoleLauncherTheme {
                 CompositionLocalProvider(
                     LocalHomeUiState provides MainUiState(apps = listOf(sampleApp)),
-                    LocalLeftHanded provides (MainUiState(apps = listOf(sampleApp))).isLeftHandedMode,
+                    LocalLeftHanded provides SystemUiState().isLeftHandedMode,
                     LocalHomeActions provides mockHomeScreenActions(
                         onAppClick = { clickedApp = it }
                     )
@@ -172,7 +173,7 @@ class ContainerLayoutsTest {
             AureoleLauncherTheme {
                 CompositionLocalProvider(
                     LocalHomeUiState provides MainUiState(apps = listOf(sampleApp)),
-                    LocalLeftHanded provides (MainUiState(apps = listOf(sampleApp))).isLeftHandedMode,
+                    LocalLeftHanded provides SystemUiState().isLeftHandedMode,
                     LocalHomeActions provides mockHomeScreenActions(
                         onOpenContainerAppBottomSheet = { _, panelId -> appBottomSheetPanelId = panelId }
                     )
@@ -205,7 +206,7 @@ class ContainerLayoutsTest {
             AureoleLauncherTheme {
                 CompositionLocalProvider(
                     LocalHomeUiState provides MainUiState(),
-                    LocalLeftHanded provides (MainUiState()).isLeftHandedMode,
+                    LocalLeftHanded provides SystemUiState().isLeftHandedMode,
                     LocalHomeActions provides mockHomeScreenActions(
                         onOpenContainerFolderBottomSheet = { _, panelId -> folderBottomSheetPanelId = panelId }
                     )
@@ -236,7 +237,7 @@ class ContainerLayoutsTest {
             AureoleLauncherTheme {
                 CompositionLocalProvider(
                     LocalHomeUiState provides MainUiState(apps = listOf(sampleApp)),
-                    LocalLeftHanded provides (MainUiState(apps = listOf(sampleApp))).isLeftHandedMode,
+                    LocalLeftHanded provides SystemUiState().isLeftHandedMode,
                     LocalHomeActions provides mockHomeScreenActions()
                 ) {
                     ContainerRow(
@@ -268,7 +269,7 @@ class ContainerLayoutsTest {
             AureoleLauncherTheme {
                 CompositionLocalProvider(
                     LocalHomeUiState provides MainUiState(),
-                    LocalLeftHanded provides (MainUiState()).isLeftHandedMode,
+                    LocalLeftHanded provides SystemUiState().isLeftHandedMode,
                     LocalHomeActions provides mockHomeScreenActions()
                 ) {
                     ContainerRow(

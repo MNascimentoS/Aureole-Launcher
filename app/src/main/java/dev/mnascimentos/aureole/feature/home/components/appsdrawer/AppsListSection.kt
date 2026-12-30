@@ -30,6 +30,9 @@ import dev.chrisbanes.haze.HazeState
 import dev.mnascimentos.aureole.R
 import dev.mnascimentos.aureole.composable.LocalHomeUiState
 import dev.mnascimentos.aureole.composable.appitem.AppListSkeletonComponent
+import dev.mnascimentos.aureole.composable.homeAppearanceState
+import dev.mnascimentos.aureole.composable.homeDrawerState
+import dev.mnascimentos.aureole.composable.homeSystemState
 import dev.mnascimentos.aureole.core.designsystem.components.AureoleFloatingSearchBar
 import dev.mnascimentos.aureole.core.designsystem.components.AureoleFloatingSearchBarParams
 import dev.mnascimentos.aureole.core.designsystem.components.AureoleSearchBarHazeConfig
@@ -41,9 +44,9 @@ import dev.mnascimentos.aureole.core.designsystem.utils.backdropBlur
 import dev.mnascimentos.aureole.core.designsystem.utils.fadingEdges
 import dev.mnascimentos.aureole.core.designsystem.utils.glassBlurRadius
 import dev.mnascimentos.aureole.feature.home.components.appsdrawer.model.AppsDrawerMetrics
+import dev.mnascimentos.aureole.feature.home.components.appsdrawer.model.DrawerUiState
 import dev.mnascimentos.aureole.feature.home.model.HomeScreenActions
 import dev.mnascimentos.aureole.feature.home.model.LocalHomeActions
-import dev.mnascimentos.aureole.feature.home.model.MainUiState
 import dev.mnascimentos.aureole.feature.home.model.isAppsLoading
 import dev.mnascimentos.aureole.util.headerOffsetHeight
 
@@ -70,21 +73,24 @@ fun AppsListDrawer(
     hazeState: HazeState? = null,
     scrubLetter: () -> Char? = { null },
 ) {
+    val appearance = homeAppearanceState()
     val uiState = LocalHomeUiState.current
+    val drawer = homeDrawerState()
+    val isLeftHanded = homeSystemState().isLeftHandedMode
     val actions = LocalHomeActions.current
-    val startPadding = if (uiState.isLeftHandedMode) AppsDrawerMetrics.HandedOffsetPadding else AureoleDS.dimens.large
-    val endPadding = if (uiState.isLeftHandedMode) AureoleDS.dimens.large else AppsDrawerMetrics.HandedOffsetPadding
+    val startPadding = if (isLeftHanded) AppsDrawerMetrics.HandedOffsetPadding else AureoleDS.dimens.large
+    val endPadding = if (isLeftHanded) AureoleDS.dimens.large else AppsDrawerMetrics.HandedOffsetPadding
 
     val baseBgColor = AureoleDS.colors.background
-    val hasHaze = uiState.isHazeEnabled && (hazeState != null)
+    val hasHaze = appearance.isHazeEnabled && (hazeState != null)
     val blurRadius = glassBlurRadius(AppsDrawerMetrics.HazeBlurRadius)
     val hazeModifier =
-        Modifier.buildDrawerHaze(hasHaze, hazeState, baseBgColor, uiState.hazeOpacity, blurRadius)
+        Modifier.buildDrawerHaze(hasHaze, hazeState, baseBgColor, appearance.hazeOpacity, blurRadius)
     val drawerBgColor = if (hasHaze) Color.Transparent else baseBgColor
 
-    var isSearchExpanded by remember { mutableStateOf(uiState.searchQuery.isNotEmpty()) }
+    var isSearchExpanded by remember { mutableStateOf(drawer.searchQuery.isNotEmpty()) }
 
-    ScrollToTopOnNewSearch(listState, uiState.appliedSearchQuery)
+    ScrollToTopOnNewSearch(listState, drawer.appliedSearchQuery)
 
     BoxWithConstraints(
         modifier = modifier
@@ -93,8 +99,8 @@ fun AppsListDrawer(
             .then(hazeModifier)
             .background(drawerBgColor)
     ) {
-        val topOffsetDp = headerOffsetHeight(maxHeight, uiState.headerOffsetPercent, AureoleDS.dimens.medium)
-        val extraTopPadding = if (uiState.showSearchBarInAllApps && isSearchExpanded) {
+        val topOffsetDp = headerOffsetHeight(maxHeight, appearance.headerOffsetPercent, AureoleDS.dimens.medium)
+        val extraTopPadding = if (drawer.showSearchBarInAllApps && isSearchExpanded) {
             AppsDrawerMetrics.SearchBarExtraTopPadding
         } else {
             AureoleDS.dimens.zero
@@ -115,13 +121,13 @@ fun AppsListDrawer(
             if (uiState.isAppsLoading) {
                 item(key = "apps_loading", contentType = "skeleton") { AppListSkeletonComponent() }
             } else {
-                appsListItems(uiState, actions, scrubLetter)
+                appsListItems(drawer, actions, scrubLetter)
             }
         }
 
-        if (uiState.showSearchBarInAllApps) {
+        if (drawer.showSearchBarInAllApps) {
             AppsDrawerSearchBar(
-                uiState = uiState,
+                drawer = drawer,
                 actions = actions,
                 isSearchExpanded = isSearchExpanded,
                 onExpandedChange = { isSearchExpanded = it },
@@ -159,18 +165,20 @@ private fun AppsListSectionDrawerPreview() {
 
 @Composable
 private fun BoxScope.AppsDrawerSearchBar(
-    uiState: MainUiState,
+    drawer: DrawerUiState,
     actions: HomeScreenActions,
     isSearchExpanded: Boolean,
     onExpandedChange: (Boolean) -> Unit,
     hazeState: HazeState?
 ) {
+    val appearance = homeAppearanceState()
+    val isLeftHanded = homeSystemState().isLeftHandedMode
     val alignModifier = if (isSearchExpanded) {
         Modifier
             .align(Alignment.TopCenter)
             .statusBarsPadding()
     } else {
-        val align = if (uiState.isLeftHandedMode) Alignment.BottomStart else Alignment.BottomEnd
+        val align = if (isLeftHanded) Alignment.BottomStart else Alignment.BottomEnd
         Modifier
             .align(align)
             .navigationBarsPadding()
@@ -183,13 +191,13 @@ private fun BoxScope.AppsDrawerSearchBar(
             .padding(horizontal = AureoleDS.dimens.large, vertical = AureoleDS.dimens.medium),
         contentAlignment = when {
             isSearchExpanded -> Alignment.TopCenter
-            uiState.isLeftHandedMode -> Alignment.BottomStart
+            isLeftHanded -> Alignment.BottomStart
             else -> Alignment.BottomEnd
         }
     ) {
         AureoleFloatingSearchBar(
             state = AureoleSearchBarState(
-                query = uiState.searchQuery,
+                query = drawer.searchQuery,
                 onQueryChange = actions.onSearchQueryChanged,
                 isExpanded = isSearchExpanded,
                 onExpandedChange = onExpandedChange
@@ -198,8 +206,8 @@ private fun BoxScope.AppsDrawerSearchBar(
                 placeholder = stringResource(R.string.home_apps_search_placeholder),
                 hazeConfig = AureoleSearchBarHazeConfig(
                     state = hazeState,
-                    isEnabled = uiState.isHazeEnabled,
-                    opacity = uiState.hazeOpacity
+                    isEnabled = appearance.isHazeEnabled,
+                    opacity = appearance.hazeOpacity
                 )
             )
         )

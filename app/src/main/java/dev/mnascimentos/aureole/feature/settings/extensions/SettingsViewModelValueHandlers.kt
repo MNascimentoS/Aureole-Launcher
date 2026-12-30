@@ -19,9 +19,9 @@ internal fun SettingsViewModel.applySettingValue(value: SettingValue) {
 }
 
 private fun SettingsViewModel.handleManualSeedColor(color: Int) {
-    settingsRepository.manualSeedColor = color
-    settingsRepository.selectedThemeName = "Custom"
-    settingsRepository.clearCustomWallpaper()
+    appearanceSettings.manualSeedColor = color
+    appearanceSettings.selectedThemeName = "Custom"
+    wallpaperSettings.clearCustomWallpaper()
     updateUiState {
         it.copy(
             manualSeedColor = color,
@@ -35,8 +35,8 @@ private fun SettingsViewModel.handleManualSeedColor(color: Int) {
 
 private fun SettingsViewModel.handleSelectedTheme(themeName: String) {
     val surfaceVariantColorArgb = resolveThemeSeedColor(themeName)
-    settingsRepository.selectedThemeName = themeName
-    settingsRepository.manualSeedColor = surfaceVariantColorArgb
+    appearanceSettings.selectedThemeName = themeName
+    appearanceSettings.manualSeedColor = surfaceVariantColorArgb
     updateUiState {
         it.copy(
             selectedThemeName = themeName,
@@ -46,22 +46,22 @@ private fun SettingsViewModel.handleSelectedTheme(themeName: String) {
 }
 
 private fun SettingsViewModel.handleSelectedFont(fontName: String) {
-    settingsRepository.selectedFontName = fontName
+    appearanceSettings.selectedFontName = fontName
     updateUiState { it.copy(selectedFontName = fontName) }
 }
 
 private fun SettingsViewModel.handleWallpaperScaleType(scaleType: String) {
-    settingsRepository.wallpaperScaleType = scaleType
+    wallpaperSettings.wallpaperScaleType = scaleType
     // The saved framing wins over "Image scale"; tapping the row drops it and keeps dim and blur.
-    val adjustments = settingsRepository.wallpaperAdjustments.withoutFraming()
-    settingsRepository.wallpaperAdjustments = adjustments
+    val adjustments = wallpaperSettings.wallpaperAdjustments.withoutFraming()
+    wallpaperSettings.wallpaperAdjustments = adjustments
     updateUiState { it.copy(wallpaperScaleType = scaleType, wallpaperAdjustments = adjustments) }
 }
 
 private fun SettingsViewModel.handleCardsGlass(draft: CardsGlassDraft) {
-    settingsRepository.cornerRadiusDp = draft.radiusDp
-    settingsRepository.isHazeEnabled = draft.isHazeEnabled()
-    settingsRepository.hazeOpacity = draft.opacity
-    if (draft.isHazeEnabled()) settingsRepository.hazeBlurLevel = draft.glass.name
+    appearanceSettings.cornerRadiusDp = draft.radiusDp
+    appearanceSettings.isHazeEnabled = draft.isHazeEnabled()
+    appearanceSettings.hazeOpacity = draft.opacity
+    if (draft.isHazeEnabled()) appearanceSettings.hazeBlurLevel = draft.glass.name
     updateUiState { it.withCardsGlass(draft) }
 }

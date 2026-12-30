@@ -18,8 +18,8 @@ import dev.mnascimentos.aureole.core.data.repository.WidgetRepository
 import dev.mnascimentos.aureole.feature.home.HomeViewModel
 import dev.mnascimentos.aureole.feature.home.components.widgets.extensions.addWidgetId
 import dev.mnascimentos.aureole.feature.home.components.widgets.extensions.setTargetWidgetStackId
+import dev.mnascimentos.aureole.feature.home.components.widgets.model.getWidgetIdsForStack
 import dev.mnascimentos.aureole.feature.home.model.HomeRepositories
-import dev.mnascimentos.aureole.feature.home.model.getWidgetIdsForStack
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
@@ -70,7 +70,7 @@ class WidgetHostManagerTest {
 
         manager.handleWidgetSelected(null)
 
-        assertEquals(-1, viewModel.uiState.value.pendingWidgetId)
+        assertEquals(-1, viewModel.widgetsState.value.pendingWidgetId)
     }
 
     @Test
@@ -93,7 +93,7 @@ class WidgetHostManagerTest {
 
         assertNotNull(bindIntent)
         assertEquals(AppWidgetManager.ACTION_APPWIDGET_BIND, bindIntent?.action)
-        assertEquals(1234, viewModel.uiState.value.pendingWidgetId)
+        assertEquals(1234, viewModel.widgetsState.value.pendingWidgetId)
     }
 
     @Test
@@ -112,7 +112,7 @@ class WidgetHostManagerTest {
 
         manager.completeWidgetConfiguration(777, provider)
 
-        assertTrue(viewModel.uiState.value.getWidgetIdsForStack("top_widgets").contains(777))
+        assertTrue(viewModel.widgetsState.value.getWidgetIdsForStack("top_widgets").contains(777))
     }
 
     @Test
@@ -125,8 +125,8 @@ class WidgetHostManagerTest {
 
         manager.completeWidgetConfiguration(888, null)
 
-        assertTrue(viewModel.uiState.value.getWidgetIdsForStack("top_widgets").contains(888))
-        assertEquals(-1, viewModel.uiState.value.pendingWidgetId)
+        assertTrue(viewModel.widgetsState.value.getWidgetIdsForStack("top_widgets").contains(888))
+        assertEquals(-1, viewModel.widgetsState.value.pendingWidgetId)
     }
 
     @Test
@@ -143,7 +143,7 @@ class WidgetHostManagerTest {
 
         manager.completeWidgetConfiguration(AppWidgetManager.INVALID_APPWIDGET_ID, provider)
 
-        assertEquals(-1, viewModel.uiState.value.pendingWidgetId)
+        assertEquals(-1, viewModel.widgetsState.value.pendingWidgetId)
     }
 
     @Test
@@ -161,7 +161,7 @@ class WidgetHostManagerTest {
 
         manager.handleWidgetSelected(provider)
 
-        assertEquals(-1, viewModel.uiState.value.pendingWidgetId)
+        assertEquals(-1, viewModel.widgetsState.value.pendingWidgetId)
     }
 
     @Test
@@ -179,7 +179,7 @@ class WidgetHostManagerTest {
 
         manager.handleWidgetSelected(provider)
 
-        assertEquals(-1, viewModel.uiState.value.pendingWidgetId)
+        assertEquals(-1, viewModel.widgetsState.value.pendingWidgetId)
     }
 
     @Test
@@ -196,6 +196,6 @@ class WidgetHostManagerTest {
 
         manager.removeWidget(widgetId, "top_widgets")
 
-        assertTrue(!viewModel.uiState.value.getWidgetIdsForStack("top_widgets").contains(widgetId))
+        assertTrue(!viewModel.widgetsState.value.getWidgetIdsForStack("top_widgets").contains(widgetId))
     }
 }

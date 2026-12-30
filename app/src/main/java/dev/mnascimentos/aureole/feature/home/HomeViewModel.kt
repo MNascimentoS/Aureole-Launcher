@@ -5,38 +5,54 @@ import androidx.lifecycle.viewModelScope
 import dev.mnascimentos.aureole.composable.color.model.RecommendedColors
 import dev.mnascimentos.aureole.core.coroutines.LatestJobRunner
 import dev.mnascimentos.aureole.core.data.repository.AppRepository
+import dev.mnascimentos.aureole.core.data.repository.AppearanceSettings
 import dev.mnascimentos.aureole.core.data.repository.ClockConfigRepository
+import dev.mnascimentos.aureole.core.data.repository.ClockSettings
 import dev.mnascimentos.aureole.core.data.repository.ContainerRepository
+import dev.mnascimentos.aureole.core.data.repository.DrawerSettings
 import dev.mnascimentos.aureole.core.data.repository.FavoriteContainerRepository
 import dev.mnascimentos.aureole.core.data.repository.FolderRepository
 import dev.mnascimentos.aureole.core.data.repository.GridRepository
+import dev.mnascimentos.aureole.core.data.repository.GroupSettings
 import dev.mnascimentos.aureole.core.data.repository.SettingsRepository
+import dev.mnascimentos.aureole.core.data.repository.SystemSettings
+import dev.mnascimentos.aureole.core.data.repository.WallpaperSettings
 import dev.mnascimentos.aureole.core.data.repository.WidgetRepository
-import dev.mnascimentos.aureole.core.data.repository.isAllAppsShownWhileScrubbing
-import dev.mnascimentos.aureole.core.data.repository.migrateVividBackground
-import dev.mnascimentos.aureole.core.designsystem.model.glassLevelOf
+import dev.mnascimentos.aureole.core.data.repository.WidgetSettings
 import dev.mnascimentos.aureole.core.undo.UndoController
 import dev.mnascimentos.aureole.feature.home.components.appsdrawer.extensions.updateAppsState
+import dev.mnascimentos.aureole.feature.home.components.appsdrawer.model.DrawerUiState
 import dev.mnascimentos.aureole.feature.home.components.clock.extensions.observeClockConfigs
 import dev.mnascimentos.aureole.feature.home.components.clock.extensions.withClockSettings
+import dev.mnascimentos.aureole.feature.home.components.clock.model.ClockUiState
 import dev.mnascimentos.aureole.feature.home.components.containers.extensions.loadContainers
+import dev.mnascimentos.aureole.feature.home.components.containers.model.GroupsUiState
 import dev.mnascimentos.aureole.feature.home.components.onboarding.extensions.OnboardingReducer
 import dev.mnascimentos.aureole.feature.home.components.onboarding.extensions.confirmPendingTask
 import dev.mnascimentos.aureole.feature.home.components.onboarding.extensions.enableSwipeUpForCoach
 import dev.mnascimentos.aureole.feature.home.components.onboarding.extensions.ensureAppsOnCompletion
+import dev.mnascimentos.aureole.feature.home.components.onboarding.extensions.isAreaTaskEditorOpen
 import dev.mnascimentos.aureole.feature.home.components.onboarding.extensions.preloadWidgetsOnChecklist
 import dev.mnascimentos.aureole.feature.home.components.onboarding.model.toProgress
 import dev.mnascimentos.aureole.feature.home.components.widgets.extensions.loadWidgetSettings
+import dev.mnascimentos.aureole.feature.home.components.widgets.model.WidgetsUiState
+import dev.mnascimentos.aureole.feature.home.extensions.HomeAreasStore
+import dev.mnascimentos.aureole.feature.home.extensions.withAppearanceSettings
+import dev.mnascimentos.aureole.feature.home.extensions.withDrawerSettings
+import dev.mnascimentos.aureole.feature.home.extensions.withGroupSettings
+import dev.mnascimentos.aureole.feature.home.extensions.withSystemSettings
+import dev.mnascimentos.aureole.feature.home.extensions.withWallpaperSettings
 import dev.mnascimentos.aureole.feature.home.grid.extensions.loadGridItemsNow
+import dev.mnascimentos.aureole.feature.home.model.AppearanceUiState
+import dev.mnascimentos.aureole.feature.home.model.HomeAreas
 import dev.mnascimentos.aureole.feature.home.model.HomeRepositories
 import dev.mnascimentos.aureole.feature.home.model.MainUiState
+import dev.mnascimentos.aureole.feature.home.model.SystemUiState
+import dev.mnascimentos.aureole.feature.home.model.WallpaperUiState
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 class HomeViewModel(
@@ -47,35 +63,79 @@ class HomeViewModel(
     internal val appRepository: AppRepository = repositories.appRepository
     internal val widgetRepository: WidgetRepository = repositories.widgetRepository
     internal val settingsRepository: SettingsRepository = repositories.settingsRepository
+    internal val clockSettings: ClockSettings = repositories.clockSettings
+    internal val groupSettings: GroupSettings = repositories.groupSettings
+    internal val widgetSettings: WidgetSettings = repositories.widgetSettings
+    internal val appearanceSettings: AppearanceSettings = repositories.appearanceSettings
+    internal val wallpaperSettings: WallpaperSettings = repositories.wallpaperSettings
+    internal val drawerSettings: DrawerSettings = repositories.drawerSettings
+    internal val systemSettings: SystemSettings = repositories.systemSettings
     internal val folderRepository: FolderRepository = repositories.folderRepository
     internal val favoriteContainerRepository: FavoriteContainerRepository = repositories.favoriteContainerRepository
     internal val containerRepository: ContainerRepository = repositories.containerRepository
     internal val gridRepository: GridRepository = repositories.gridRepository
     internal val clockConfigRepository: ClockConfigRepository = repositories.clockConfigRepository
 
-    private val _uiState = MutableStateFlow(MainUiState())
-    val uiState: StateFlow<MainUiState> = _uiState.asStateFlow()
+    private val store = HomeAreasStore { previous, next ->
+        OnboardingReducer.reduce(
+            previous = previous,
+            next = next,
+            isAreaEditorOpen = next.isAreaTaskEditorOpen
+        )
+    }
+
+    /** Apps, grid, quick button and onboarding. */
+    val uiState: StateFlow<MainUiState> = store.mainState
+
+    /** The clock area: clock looks and the clock editor. */
+    val clockState: StateFlow<ClockUiState> = store.clockState
+
+    /** The widget area: stacks, widget row, picker, popup and dots. */
+    val widgetsState: StateFlow<WidgetsUiState> = store.widgetsState
+
+    /** The groups area: app groups, favorites, folders and their dialogs and sheets. */
+    val groupsState: StateFlow<GroupsUiState> = store.groupsState
+
+    /** The appearance area: theme, font, colors, glass, icons, sheet handle, corners and header offset. */
+    val appearanceState: StateFlow<AppearanceUiState> = store.appearanceState
+
+    /** The wallpaper area: the background photo and its fit and adjustments. */
+    val wallpaperState: StateFlow<WallpaperUiState> = store.wallpaperState
+
+    /** The apps drawer area: open state, search, alphabet scrubber, list buttons and the gestures that open it. */
+    val drawerState: StateFlow<DrawerUiState> = store.drawerState
+
+    /** The system area: in-app update, release notes, hand mode and app version. */
+    val systemState: StateFlow<SystemUiState> = store.systemState
+
+    /** Every area as it is now. */
+    internal val areas: HomeAreas
+        get() = store.value
 
     internal fun updateUiState(transform: (MainUiState) -> MainUiState) {
-        val previous = _uiState.value
-        val before = previous.onboarding.toProgress()
-        _uiState.update { current -> OnboardingReducer.reduce(previous = current, next = transform(current)) }
-        val after = _uiState.value.onboarding.toProgress()
-        // Persisted outside update {}, whose lambda may run more than once.
+        updateAreas { it.copy(main = transform(it.main)) }
+    }
+
+    /** Changes several areas in one step: a view never sees one of them changed and the other not yet. */
+    internal fun updateAreas(transform: (HomeAreas) -> HomeAreas) {
+        val previous = store.update(transform)
+        val before = previous.main.onboarding.toProgress()
+        val after = store.value.main.onboarding.toProgress()
+        // Persisted outside the update, which holds a lock.
         if (after != before) settingsRepository.onboarding.write(after)
         confirmPendingTask(previous)
-        enableSwipeUpForCoach(previous)
-        ensureAppsOnCompletion(previous)
-        preloadWidgetsOnChecklist(previous)
+        enableSwipeUpForCoach(previous.main)
+        ensureAppsOnCompletion(previous.main)
+        preloadWidgetsOnChecklist(previous.main)
     }
 
     /** Publishes the controller's current offer (or none) to [uiState]. */
     internal fun syncUndoState() {
-        _uiState.update { it.copy(undoSnackbar = undoController.state.value) }
+        store.updateRaw { it.copy(main = it.main.copy(undoSnackbar = undoController.state.value)) }
     }
 
     val pendingWidgetId: Int
-        get() = _uiState.value.pendingWidgetId
+        get() = store.value.widgets.pendingWidgetId
 
     internal var activeVersionCode: Int = 0
     internal var searchJob: Job? = null
@@ -87,7 +147,8 @@ class HomeViewModel(
         internal set
 
     init {
-        migrateClockConfigs()
+        // Gives each clock already on the grid the clock look of the settings, once, off the main thread.
+        viewModelScope.launch(Dispatchers.IO) { clockConfigRepository.ensureMigrated() }
         observeClockConfigs()
         loadSettings()
         observeAppsFlow()
@@ -96,11 +157,6 @@ class HomeViewModel(
         loadContainers()
         loadWidgetSettings()
         syncApps()
-    }
-
-    /** Gives each clock already on the grid the clock look of the settings, once, off the main thread. */
-    private fun migrateClockConfigs() {
-        viewModelScope.launch(Dispatchers.IO) { clockConfigRepository.ensureMigrated() }
     }
 
     private fun observeAppsFlow() {
@@ -126,60 +182,30 @@ class HomeViewModel(
     }
 
     fun loadSettings() {
-        settingsRepository.migrateVividBackground(RecommendedColors)
+        appearanceSettings.migrateVividBackground(RecommendedColors)
         viewModelScope.launch {
             favoriteContainerRepository.migrateLegacyShowAllApps()
             val containerFavsMap = favoriteContainerRepository.getAllContainerFavorites()
             val savedFolders = folderRepository.getFolders()
-            _uiState.update {
-                it.withClockSettings(settingsRepository).copy(
-                    isLeftHandedMode = settingsRepository.isLeftHandedMode,
-                    isContainerEnabled = settingsRepository.isContainerEnabled,
-                    isContainerBackgroundEnabled = settingsRepository.isContainerBackgroundEnabled,
-                    isContainerExpandCell = settingsRepository.isContainerExpandCell,
-                    showContainerAddFolderButton = settingsRepository.showContainerAddFolderButton,
-                    containerPosition = settingsRepository.containerPosition,
-                    showFolderLabels = settingsRepository.showFolderLabels,
-                    homeButtonOpensAllApps = settingsRepository.homeButtonOpensAllApps,
-                    isWidgetRowEnabled = settingsRepository.isWidgetRowEnabled,
-                    favoriteAppPackages = settingsRepository.favoriteAppPackages,
-                    containerFavorites = containerFavsMap,
-                    folders = savedFolders,
-                    isCustomWallpaperSet = settingsRepository.isCustomWallpaperSet,
-                    customWallpaperPath = settingsRepository.customWallpaperPath,
-                    wallpaperScaleType = settingsRepository.wallpaperScaleType,
-                    wallpaperAdjustments = settingsRepository.wallpaperAdjustments,
-                    isDynamicWallpaperEnabled = settingsRepository.isDynamicWallpaperEnabled,
-                    manualSeedColor = settingsRepository.manualSeedColor,
-                    selectedThemeName = settingsRepository.selectedThemeName,
-                    selectedFontName = settingsRepository.selectedFontName,
-                    isHazeEnabled = settingsRepository.isHazeEnabled,
-                    isHazeSupported = settingsRepository.isHazeSupported,
-                    hazeOpacity = settingsRepository.hazeOpacity,
-                    glassLevel = glassLevelOf(settingsRepository.hazeBlurLevel),
-                    isInAppUpdateEnabled = settingsRepository.isInAppUpdateEnabled,
-                    isThemedAppIconsEnabled = settingsRepository.isThemedAppIconsEnabled,
-                    isSheetHandleHidden = settingsRepository.isSheetHandleHidden,
-                    isAlphabetScrubberDisabled = settingsRepository.isAlphabetScrubberDisabled,
-                    isAllAppsShownWhileScrubbing = settingsRepository.isAllAppsShownWhileScrubbing,
-                    isSwipeDownNotificationsEnabled = settingsRepository.isSwipeDownNotificationsEnabled,
-                    isSwipeUpAllAppsEnabled = settingsRepository.isSwipeUpAllAppsEnabled,
-                    showSettingsButtonInAllApps = settingsRepository.showSettingsButtonInAllApps,
-                    settingsButtonPosition = settingsRepository.settingsButtonPosition,
-                    showSearchBarInAllApps = settingsRepository.showSearchBarInAllApps,
-                    searchIconPosition = settingsRepository.searchIconPosition,
-                    headerOffsetPercent = settingsRepository.headerOffsetPercent,
-                    cornerRadiusDp = settingsRepository.cornerRadiusDp
+            store.updateRaw { areas ->
+                areas.copy(
+                    wallpaper = areas.wallpaper.withWallpaperSettings(wallpaperSettings),
+                    drawer = areas.drawer.withDrawerSettings(drawerSettings),
+                    system = areas.system.withSystemSettings(systemSettings),
+                    groups = areas.groups.withGroupSettings(groupSettings, containerFavsMap, savedFolders),
+                    appearance = areas.appearance.withAppearanceSettings(appearanceSettings),
+                    clock = areas.clock.withClockSettings(clockSettings),
+                    widgets = areas.widgets.copy(isWidgetRowEnabled = widgetSettings.isWidgetRowEnabled)
                 )
             }
         }
     }
 
     fun setShowUpdateAvailableDialog(visible: Boolean) {
-        _uiState.update { it.copy(showUpdateAvailableDialog = visible) }
+        store.updateRaw { it.copy(system = it.system.copy(showUpdateAvailableDialog = visible)) }
     }
 
     fun setShowUpdateDownloadedDialog(visible: Boolean) {
-        _uiState.update { it.copy(showUpdateDownloadedDialog = visible) }
+        store.updateRaw { it.copy(system = it.system.copy(showUpdateDownloadedDialog = visible)) }
     }
 }

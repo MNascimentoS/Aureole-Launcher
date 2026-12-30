@@ -10,7 +10,7 @@ import androidx.compose.ui.test.onNodeWithText
 import dev.chrisbanes.haze.HazeState
 import dev.mnascimentos.aureole.composable.clock.model.ClockHazeConfig
 import dev.mnascimentos.aureole.composable.clock.model.ResolvedClockConfig
-import dev.mnascimentos.aureole.core.data.repository.SettingsRepository
+import dev.mnascimentos.aureole.core.data.repository.ClockSettings
 import dev.mnascimentos.aureole.core.designsystem.model.GlassLevel
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleLauncherTheme
 import dev.mnascimentos.aureole.core.designsystem.utils.LocalGlassLevel
@@ -30,12 +30,12 @@ class ClockHeaderRecompositionTest {
     val composeTestRule = createComposeRule()
 
     private val defaultConfig = ResolvedClockConfig(
-        style = SettingsRepository.DEFAULT_CLOCK_STYLE,
+        style = ClockSettings.DEFAULT_CLOCK_STYLE,
         customGreeting = "",
-        alignment = SettingsRepository.DEFAULT_CLOCK_ALIGNMENT,
-        fontFamily = SettingsRepository.DEFAULT_CLOCK_FONT_FAMILY,
-        timeFormat = SettingsRepository.DEFAULT_CLOCK_TIME_FORMAT,
-        dateFormat = SettingsRepository.DEFAULT_CLOCK_DATE_FORMAT,
+        alignment = ClockSettings.DEFAULT_CLOCK_ALIGNMENT,
+        fontFamily = ClockSettings.DEFAULT_CLOCK_FONT_FAMILY,
+        timeFormat = ClockSettings.DEFAULT_CLOCK_TIME_FORMAT,
+        dateFormat = ClockSettings.DEFAULT_CLOCK_DATE_FORMAT,
         textColor = 0,
         backgroundColor = 0
     )

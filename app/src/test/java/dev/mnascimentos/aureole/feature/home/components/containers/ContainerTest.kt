@@ -7,14 +7,18 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import dev.chrisbanes.haze.HazeState
+import dev.mnascimentos.aureole.composable.LocalHomeAreaStates
 import dev.mnascimentos.aureole.composable.LocalHomeUiState
 import dev.mnascimentos.aureole.core.data.model.AppInfo
 import dev.mnascimentos.aureole.core.designsystem.model.LocalLeftHanded
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleLauncherTheme
 import dev.mnascimentos.aureole.feature.home.components.containers.model.ContainerConfig
+import dev.mnascimentos.aureole.feature.home.model.AppearanceUiState
 import dev.mnascimentos.aureole.feature.home.model.HomeScreenActions
 import dev.mnascimentos.aureole.feature.home.model.LocalHomeActions
 import dev.mnascimentos.aureole.feature.home.model.MainUiState
+import dev.mnascimentos.aureole.feature.home.model.SystemUiState
+import dev.mnascimentos.aureole.feature.home.model.homeAreaStatesOf
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -177,13 +181,15 @@ class ContainerTest {
     @Test
     fun `when rendering Container with background and hazeState enabled, should apply haze effect`() {
         val hazeState = HazeState()
-        val uiState = MainUiState(apps = listOf(sampleApp), isHazeEnabled = true, hazeOpacity = 0.5f)
+        val uiState = MainUiState(apps = listOf(sampleApp))
+        val appearance = AppearanceUiState(isHazeEnabled = true, hazeOpacity = 0.5f)
 
         composeTestRule.setContent {
             AureoleLauncherTheme {
                 CompositionLocalProvider(
                     LocalHomeUiState provides uiState,
-                    LocalLeftHanded provides uiState.isLeftHandedMode,
+                    LocalHomeAreaStates provides homeAreaStatesOf(appearance = appearance),
+                    LocalLeftHanded provides SystemUiState().isLeftHandedMode,
                     LocalHomeActions provides mockActions()
                 ) {
                     Container(
@@ -222,7 +228,7 @@ class ContainerTest {
             AureoleLauncherTheme {
                 CompositionLocalProvider(
                     LocalHomeUiState provides MainUiState(apps = listOf(sampleApp)),
-                    LocalLeftHanded provides (MainUiState(apps = listOf(sampleApp))).isLeftHandedMode,
+                    LocalLeftHanded provides SystemUiState().isLeftHandedMode,
                     LocalHomeActions provides mockActions()
                 ) {
                     Container(

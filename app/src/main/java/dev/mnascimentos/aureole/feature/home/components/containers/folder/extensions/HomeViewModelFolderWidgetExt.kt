@@ -11,6 +11,8 @@ import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.
 import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.withWidget
 import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.withoutWidget
 import dev.mnascimentos.aureole.feature.home.extensions.showUndo
+import dev.mnascimentos.aureole.feature.home.extensions.updateGroupsState
+import dev.mnascimentos.aureole.feature.home.extensions.updateWidgetsState
 import kotlinx.coroutines.launch
 
 /**
@@ -19,10 +21,10 @@ import kotlinx.coroutines.launch
  * False when the picker was not opened for a folder, so the widget goes where it went before.
  */
 internal fun HomeViewModel.takeWidgetForFolder(widgetId: Int): Boolean {
-    val folderId = uiState.value.targetWidgetFolderId ?: return false
-    updateUiState { it.copy(targetWidgetFolderId = null) }
+    val folderId = widgetsState.value.targetWidgetFolderId ?: return false
+    updateWidgetsState { it.copy(targetWidgetFolderId = null) }
     if (folderId == NEW_FOLDER_DRAFT_ID) {
-        updateUiState { it.withNewFolderWidget(widgetId) }
+        updateWidgetsState { it.withNewFolderWidget(widgetId) }
     } else {
         viewModelScope.launch { addWidgetToFolder(folderId, widgetId) }
     }
@@ -62,19 +64,19 @@ internal suspend fun HomeViewModel.removeWidgetFromFolder(folderId: String, widg
 
 /** Queues [ids] for the widget host to delete: no folder shows them anymore. */
 internal fun HomeViewModel.releaseWidgets(ids: List<Int>) {
-    updateUiState { it.releasingWidgets(ids) }
+    updateWidgetsState { it.releasingWidgets(ids) }
 }
 
 /** The widget host deleted [ids]. */
 fun HomeViewModel.onWidgetIdsReleased(ids: List<Int>) {
-    updateUiState { it.widgetsReleased(ids) }
+    updateWidgetsState { it.widgetsReleased(ids) }
 }
 
 /** Reloads folders and groups; the folder on screen ([folderId]) follows, without opening or closing anything. */
 private suspend fun HomeViewModel.refreshActiveFolder(folderId: String) {
     val updatedFolders = folderRepository.getFolders()
     val updatedPanels = containerRepository.getAllContainers().associateBy { it.id }
-    updateUiState { state ->
+    updateGroupsState { state ->
         val active = state.activeFolder
         state.copy(
             containers = updatedPanels,

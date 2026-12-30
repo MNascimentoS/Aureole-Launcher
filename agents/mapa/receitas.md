@@ -30,11 +30,11 @@ Exemplo de chave: `home_app_menu_uninstall`.
 - Mapeamento Material só em `AureoleTheme.kt` (`buildDarkColorScheme`/`buildLightColorScheme`), se precisar de role Material.
 
 ## Nova preferência persistida
-Exemplo: `clockTextColorRef` em `M/core/data/repository/SettingsRepository.kt`.
-1. Constante `KEY_X` e `DEFAULT_X` no `companion object` do repositório.
+Exemplo: `clockTextColorRef` em `M/core/data/repository/ClockSettings.kt`. Cada área tem a sua classe e o seu arquivo de prefs (`SettingsRepository` só as entrega).
+1. Constante `KEY_X` e `DEFAULT_X` no `companion object` da classe da área.
 2. Propriedade `var x: T get() = prefs.getX(KEY_X, DEFAULT_X) set(v) = prefs.edit { putX(KEY_X, v) }`.
-3. Se o reset deve limpar: `resetClockSettings` ou `performFactoryReset`/`wipeLocalData`. Migração de valor antigo: `SettingsRepositoryMigrations.kt`.
-4. Exponha pelo UiState (`MainUiState` ou `SettingsUiState`), lendo no ViewModel (ex.: `clock/extensions/HomeViewModelClockSheetExt.kt`).
+3. Se o reset deve limpar: `resetClockSettings` ou `performFactoryReset`/`wipeLocalData`. Arquivo de prefs novo: entra em `SettingsAreaMigration.areaPrefsNames` (reset e regras de backup). Chave antiga que muda de arquivo: `SettingsAreaMigration` (copia, confere, marca, limpa) e teste por chave.
+4. Exponha pelo UiState da área (`ClockUiState`, `GroupsUiState`, … ou `SettingsUiState`), lendo no ViewModel (ex.: `clock/extensions/HomeViewModelClockSheetExt.kt`).
 5. Cor do usuário: guarde `ThemeColorRef.toJson()`, leia com `parseThemeColorRef` (teste `ThemeColorRefTest`). Classe própria de prefs: `OnboardingPreferences.kt` + `OnboardingPreferencesTest`.
 
 ## Novo screenshot test

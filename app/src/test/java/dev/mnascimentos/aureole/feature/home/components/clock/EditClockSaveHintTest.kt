@@ -6,6 +6,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import dev.mnascimentos.aureole.core.data.model.OnboardingStage
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleLauncherTheme
+import dev.mnascimentos.aureole.feature.home.components.clock.model.ClockUiState
 import dev.mnascimentos.aureole.feature.home.components.onboarding.model.OnboardingUiState
 import dev.mnascimentos.aureole.feature.home.model.MainUiState
 import dev.mnascimentos.aureole.feature.home.model.createDefaultHomeScreenActions
@@ -24,11 +25,16 @@ class EditClockSaveHintTest {
 
     private var dismissCount = 0
 
-    private fun setSheet(uiState: MainUiState) {
+    private fun setSheet(uiState: MainUiState, clockState: ClockUiState = ClockUiState()) {
         val actions = createDefaultHomeScreenActions().copy(onDismissClockSaveHint = { dismissCount++ })
         composeTestRule.setContent {
             AureoleLauncherTheme {
-                EditClockBottomSheet(uiState = uiState, actions = actions, onDismissRequest = {})
+                EditClockBottomSheet(
+                    uiState = uiState,
+                    clockState = clockState,
+                    actions = actions,
+                    onDismissRequest = {}
+                )
             }
         }
         composeTestRule.mainClock.advanceTimeBy(500L)
@@ -55,10 +61,8 @@ class EditClockSaveHintTest {
     @Test
     fun `when the notice was dismissed, should not show it in the onboarding`() {
         setSheet(
-            MainUiState(
-                onboarding = OnboardingUiState(stage = OnboardingStage.CHECKLIST),
-                isClockSaveHintDismissed = true
-            )
+            MainUiState(onboarding = OnboardingUiState(stage = OnboardingStage.CHECKLIST)),
+            ClockUiState(isClockSaveHintDismissed = true)
         )
 
         composeTestRule.onNodeWithText(HINT).assertDoesNotExist()

@@ -14,7 +14,10 @@ import dev.mnascimentos.aureole.composable.appitem.model.AppItemRowActions
 import dev.mnascimentos.aureole.composable.appitem.model.AppItemRowConfig
 import dev.mnascimentos.aureole.core.data.model.AppInfo
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleLauncherTheme
+import dev.mnascimentos.aureole.feature.home.model.AppearanceUiState
+import dev.mnascimentos.aureole.feature.home.model.HomeAreas
 import dev.mnascimentos.aureole.feature.home.model.MainUiState
+import dev.mnascimentos.aureole.feature.home.model.SystemUiState
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -36,11 +39,13 @@ class AppItemRowTest {
 
     @Test
     fun `when rendering AppItemRow in standard right-handed mode, should display app label`() {
-        val uiState = MainUiState(isLeftHandedMode = false, isThemedAppIconsEnabled = false)
+        val uiState = MainUiState()
+        val uiStateAreas = HomeAreas(uiState, system = SystemUiState(isLeftHandedMode = false))
+        val appearance = AppearanceUiState(isThemedAppIconsEnabled = false)
 
         composeTestRule.setContent {
             AureoleLauncherTheme {
-                ProvideHomeUiState(uiState) {
+                ProvideHomeUiState(uiStateAreas.copy(appearance = appearance)) {
                     HomeAppItemRow(
                         app = sampleApp,
                         onClick = {}
@@ -54,11 +59,13 @@ class AppItemRowTest {
 
     @Test
     fun `when rendering AppItemRow in left-handed mode, should display app label`() {
-        val uiState = MainUiState(isLeftHandedMode = true, isThemedAppIconsEnabled = false)
+        val uiState = MainUiState()
+        val uiStateAreas = HomeAreas(uiState, system = SystemUiState(isLeftHandedMode = true))
+        val appearance = AppearanceUiState(isThemedAppIconsEnabled = false)
 
         composeTestRule.setContent {
             AureoleLauncherTheme {
-                ProvideHomeUiState(uiState) {
+                ProvideHomeUiState(uiStateAreas.copy(appearance = appearance)) {
                     HomeAppItemRow(
                         app = sampleApp,
                         onClick = {}
@@ -72,11 +79,13 @@ class AppItemRowTest {
 
     @Test
     fun `when rendering AppItemRow with themed app icons enabled, should display app label`() {
-        val uiState = MainUiState(isLeftHandedMode = false, isThemedAppIconsEnabled = true)
+        val uiState = MainUiState()
+        val uiStateAreas = HomeAreas(uiState, system = SystemUiState(isLeftHandedMode = false))
+        val appearance = AppearanceUiState(isThemedAppIconsEnabled = true)
 
         composeTestRule.setContent {
             AureoleLauncherTheme {
-                ProvideHomeUiState(uiState) {
+                ProvideHomeUiState(uiStateAreas.copy(appearance = appearance)) {
                     HomeAppItemRow(
                         app = sampleApp,
                         onClick = {}

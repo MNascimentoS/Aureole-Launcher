@@ -31,6 +31,7 @@ import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.
 import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.FolderSheetActions
 import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.FolderSheetParams
 import dev.mnascimentos.aureole.feature.home.model.MainUiState
+import dev.mnascimentos.aureole.feature.home.model.SystemUiState
 import dev.mnascimentos.aureole.testing.closeOverlayWithBack
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -74,7 +75,7 @@ class FolderAppPickerGridTest {
             CompositionLocalProvider(
                 LocalHapticFeedback provides fakeHaptics,
                 LocalHomeUiState provides MainUiState(),
-                LocalLeftHanded provides (MainUiState()).isLeftHandedMode
+                LocalLeftHanded provides SystemUiState().isLeftHandedMode
             ) {
                 AureoleLauncherTheme {
                     FolderSheet(

@@ -15,17 +15,17 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performTouchInput
-import dev.mnascimentos.aureole.composable.LocalHomeUiState
 import dev.mnascimentos.aureole.composable.ProvideHomeUiState
-import dev.mnascimentos.aureole.core.designsystem.model.LocalLeftHanded
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleLauncherTheme
 import dev.mnascimentos.aureole.feature.home.HomeScreen
+import dev.mnascimentos.aureole.feature.home.components.appsdrawer.model.DrawerUiState
 import dev.mnascimentos.aureole.feature.home.components.scrubber.model.ScrubberCallbacks
 import dev.mnascimentos.aureole.feature.home.components.scrubber.model.ScrubberMotion
 import dev.mnascimentos.aureole.feature.home.components.scrubber.model.ScrubberOptions
 import dev.mnascimentos.aureole.feature.home.components.scrubber.model.letterCenterY
 import dev.mnascimentos.aureole.feature.home.components.scrubber.model.letterIndexAt
 import dev.mnascimentos.aureole.feature.home.components.scrubber.model.scrubberBoundsFor
+import dev.mnascimentos.aureole.feature.home.model.HomeAreas
 import dev.mnascimentos.aureole.feature.home.model.LocalHomeActions
 import dev.mnascimentos.aureole.feature.home.model.MainUiState
 import dev.mnascimentos.aureole.feature.home.model.createDefaultHomeScreenActions
@@ -61,7 +61,9 @@ class ScrubberHomeHandoffTest {
         var selected: Char? = null
         composeTestRule.setContent {
             AureoleLauncherTheme {
-                ProvideHomeUiState(MainUiState(isAllAppsDrawerOpen = true, alphabet = ALPHABET)) {
+                ProvideHomeUiState(
+                    HomeAreas(MainUiState(), drawer = DrawerUiState(isAllAppsDrawerOpen = true, alphabet = ALPHABET))
+                ) {
                     Box(
                         modifier = Modifier
                             .fillMaxSize()
@@ -108,7 +110,7 @@ class ScrubberHomeHandoffTest {
 
     @Test
     fun `pulling in from the home edge opens the drawer on P, follows the finger to Z and stays open on release`() =
-        assertEdgeScrubSurvivesTheDrawerOpening(MainUiState())
+        assertEdgeScrubSurvivesTheDrawerOpening(DrawerUiState())
 
     /**
      * With a home swipe on, opening the drawer takes the vertical detector off the home. That must not restart the
@@ -116,33 +118,31 @@ class ScrubberHomeHandoffTest {
      */
     @Test
     fun `the edge scrub keeps the letter when the swipe down is on and the drawer opens`() =
-        assertEdgeScrubSurvivesTheDrawerOpening(MainUiState(isSwipeDownNotificationsEnabled = true))
+        assertEdgeScrubSurvivesTheDrawerOpening(DrawerUiState(isSwipeDownNotificationsEnabled = true))
 
     @Test
     fun `the edge scrub keeps the letter when both home swipes are on and the drawer opens`() =
         assertEdgeScrubSurvivesTheDrawerOpening(
-            MainUiState(isSwipeDownNotificationsEnabled = true, isSwipeUpAllAppsEnabled = true)
+            DrawerUiState(isSwipeDownNotificationsEnabled = true, isSwipeUpAllAppsEnabled = true)
         )
 
-    private fun assertEdgeScrubSurvivesTheDrawerOpening(base: MainUiState) {
-        var uiState by mutableStateOf(
+    private fun assertEdgeScrubSurvivesTheDrawerOpening(base: DrawerUiState) {
+        val uiState = MainUiState(isLoading = false)
+        var drawer by mutableStateOf(
             base.copy(
-                isLoading = false,
                 alphabet = ALPHABET,
                 letterIndexMap = ALPHABET.withIndex().associate { (index, char) -> char to index }
             )
         )
         val actions = createDefaultHomeScreenActions().copy(
-            onAllAppsDrawerOpenFromEdge = { uiState = uiState.copy(isAllAppsDrawerOpen = true) }
+            onAllAppsDrawerOpenFromEdge = { drawer = drawer.copy(isAllAppsDrawerOpen = true) }
         )
         composeTestRule.setContent {
             AureoleLauncherTheme {
-                CompositionLocalProvider(
-                    LocalHomeUiState provides uiState,
-                    LocalLeftHanded provides uiState.isLeftHandedMode,
-                    LocalHomeActions provides actions
-                ) {
-                    HomeScreen(appWidgetHost = null)
+                ProvideHomeUiState(HomeAreas(uiState, drawer = drawer)) {
+                    CompositionLocalProvider(LocalHomeActions provides actions) {
+                        HomeScreen(appWidgetHost = null)
+                    }
                 }
             }
         }
@@ -161,7 +161,7 @@ class ScrubberHomeHandoffTest {
         }
         settle(SETTLE_MS + ScrubberMotion.BADGE_ENTER_MS)
 
-        assertTrue(uiState.isAllAppsDrawerOpen)
+        assertTrue(drawer.isAllAppsDrawerOpen)
         assertEquals("strip and badge both show P", 2, textCount("P"))
 
         composeTestRule.onRoot().performTouchInput {
@@ -175,7 +175,7 @@ class ScrubberHomeHandoffTest {
         composeTestRule.onRoot().performTouchInput { up() }
         settle(SETTLE_MS + ScrubberMotion.BADGE_EXIT_MS * 2L)
 
-        assertTrue(uiState.isAllAppsDrawerOpen)
+        assertTrue(drawer.isAllAppsDrawerOpen)
         assertEquals("the badge fades out on release", 1, textCount("Z"))
     }
 

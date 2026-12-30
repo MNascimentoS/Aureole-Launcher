@@ -11,9 +11,9 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import dev.mnascimentos.aureole.R
-import dev.mnascimentos.aureole.composable.LocalHomeUiState
 import dev.mnascimentos.aureole.composable.dialogs.model.FolderFormDraft
 import dev.mnascimentos.aureole.composable.dialogs.model.toDetails
+import dev.mnascimentos.aureole.composable.homeSystemState
 import dev.mnascimentos.aureole.composable.preview.AureolePreviewFrame
 import dev.mnascimentos.aureole.core.data.model.AppInfo
 import dev.mnascimentos.aureole.core.data.model.QuickButtonModel
@@ -93,7 +93,7 @@ internal fun ColumnScope.GroupFolderPage(
         FolderSheetTab.APPS -> FolderAppPickerPanel(
             allApps = allApps,
             selectedPackages = selected,
-            isLeftHandedMode = LocalHomeUiState.current.isLeftHandedMode
+            isLeftHandedMode = homeSystemState().isLeftHandedMode
         )
         FolderSheetTab.LOOK -> FolderSheetLookTab(
             draft = draft,

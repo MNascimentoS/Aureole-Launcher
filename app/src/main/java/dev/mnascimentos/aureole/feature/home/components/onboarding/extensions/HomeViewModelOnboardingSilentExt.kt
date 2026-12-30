@@ -62,7 +62,7 @@ internal fun HomeViewModel.placeSilently(type: LauncherItemType): String? {
             items = state.gridItems,
             limits = state.gridLimits,
             isLandscape = state.isLandscape,
-            isLeftHanded = settingsRepository.isLeftHandedMode
+            isLeftHanded = systemSettings.isLeftHandedMode
         )
     ) ?: return null
     updateUiState { updateActiveGridItemsInState(it, it.gridItems + item) }
@@ -85,8 +85,8 @@ private fun HomeViewModel.saveOnboardingContainer(id: String) {
         containerRepository.saveContainer(
             onboardingContainerModel(
                 id = id,
-                position = settingsRepository.containerPosition,
-                isExpandCell = settingsRepository.isContainerExpandCell
+                position = groupSettings.containerPosition,
+                isExpandCell = groupSettings.isContainerExpandCell
             )
         )
         loadContainers()

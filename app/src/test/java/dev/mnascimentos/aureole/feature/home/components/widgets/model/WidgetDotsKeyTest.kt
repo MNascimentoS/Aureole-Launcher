@@ -1,6 +1,5 @@
 package dev.mnascimentos.aureole.feature.home.components.widgets.model
 
-import dev.mnascimentos.aureole.feature.home.model.MainUiState
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
@@ -29,12 +28,12 @@ class WidgetDotsKeyTest {
     fun `when dots are off only in landscape, should read each orientation on its own`() {
         val dots = mapOf("widgets" to true, "widgets_landscape" to false)
 
-        assertTrue(MainUiState(widgetStackDots = dots, isLandscape = false).isWidgetDotsEnabled("widgets"))
-        assertFalse(MainUiState(widgetStackDots = dots, isLandscape = true).isWidgetDotsEnabled("widgets"))
+        assertTrue(WidgetsUiState(widgetStackDots = dots).isWidgetDotsEnabled("widgets", isLandscape = false))
+        assertFalse(WidgetsUiState(widgetStackDots = dots).isWidgetDotsEnabled("widgets", isLandscape = true))
     }
 
     @Test
     fun `when nothing is saved, should be on`() {
-        assertTrue(MainUiState(isLandscape = true).isWidgetDotsEnabled("widgets"))
+        assertTrue(WidgetsUiState().isWidgetDotsEnabled("widgets", isLandscape = true))
     }
 }

@@ -12,6 +12,7 @@ import dev.mnascimentos.aureole.core.designsystem.utils.AureolePreview
 import dev.mnascimentos.aureole.feature.home.model.HomeScreenActions
 import dev.mnascimentos.aureole.feature.home.model.LocalHomeActions
 import dev.mnascimentos.aureole.feature.home.model.MainUiState
+import dev.mnascimentos.aureole.feature.home.model.SystemUiState
 
 @Composable
 fun HomeScreenFolderOverlays(
@@ -65,7 +66,7 @@ private fun HomeScreenFolderOverlaysPreview() {
     AureoleLauncherTheme {
         CompositionLocalProvider(
             LocalHomeUiState provides MainUiState(),
-            LocalLeftHanded provides (MainUiState()).isLeftHandedMode,
+            LocalLeftHanded provides SystemUiState().isLeftHandedMode,
             LocalHomeActions provides mockActions
         ) {
             HomeScreenFolderOverlays(hazeState = hazeState)

@@ -22,12 +22,15 @@ import androidx.compose.ui.unit.Density
 import dev.chrisbanes.haze.HazeState
 import dev.mnascimentos.aureole.composable.ProvideHomeUiState
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleLauncherTheme
+import dev.mnascimentos.aureole.feature.home.components.appsdrawer.model.DrawerUiState
 import dev.mnascimentos.aureole.feature.home.model.AllAppsOpenSource
 import dev.mnascimentos.aureole.feature.home.model.AppsDrawerOverlayConfig
+import dev.mnascimentos.aureole.feature.home.model.HomeAreas
 import dev.mnascimentos.aureole.feature.home.model.HomeDragParams
 import dev.mnascimentos.aureole.feature.home.model.HomeOverlaysConfig
 import dev.mnascimentos.aureole.feature.home.model.MainUiState
 import dev.mnascimentos.aureole.feature.home.model.ScrubberOverlayConfig
+import dev.mnascimentos.aureole.feature.home.model.SystemUiState
 import dev.mnascimentos.aureole.feature.home.model.createDefaultHomeScreenActions
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.TestScope
@@ -50,10 +53,14 @@ class HomeOverlaysTest {
 
     @Test
     fun `when home overlays content is rendered and scrubber is enabled, should display scrubber letters`() {
-        val uiState = MainUiState(
-            isAllAppsDrawerOpen = false,
-            isAlphabetScrubberDisabled = false,
-            alphabet = listOf('A', 'B', 'C')
+        val uiState = MainUiState()
+        val uiStateAreas = HomeAreas(
+            uiState,
+            drawer = DrawerUiState(
+                isAllAppsDrawerOpen = false,
+                isAlphabetScrubberDisabled = false,
+                alphabet = listOf('A', 'B', 'C')
+            )
         )
 
         val config = HomeOverlaysConfig(
@@ -69,7 +76,7 @@ class HomeOverlaysTest {
 
         composeTestRule.setContent {
             AureoleLauncherTheme {
-                ProvideHomeUiState(uiState) {
+                ProvideHomeUiState(uiStateAreas) {
                     Box(modifier = Modifier.fillMaxSize()) {
                         HomeOverlaysContent(config = config)
                     }
@@ -83,10 +90,14 @@ class HomeOverlaysTest {
 
     @Test
     fun `when scrubber is disabled, home overlays content should not render scrubber letters`() {
-        val uiState = MainUiState(
-            isAllAppsDrawerOpen = false,
-            isAlphabetScrubberDisabled = true,
-            alphabet = listOf('A', 'B', 'C')
+        val uiState = MainUiState()
+        val uiStateAreas = HomeAreas(
+            uiState,
+            drawer = DrawerUiState(
+                isAllAppsDrawerOpen = false,
+                isAlphabetScrubberDisabled = true,
+                alphabet = listOf('A', 'B', 'C')
+            )
         )
 
         val config = HomeOverlaysConfig(
@@ -102,7 +113,7 @@ class HomeOverlaysTest {
 
         composeTestRule.setContent {
             AureoleLauncherTheme {
-                ProvideHomeUiState(uiState) {
+                ProvideHomeUiState(uiStateAreas) {
                     Box(modifier = Modifier.fillMaxSize()) {
                         HomeOverlaysContent(config = config)
                     }
@@ -165,11 +176,15 @@ class HomeOverlaysTest {
 
     @Test
     fun `when scrubber overlay is rendered with left handed mode, should render alphabet letters`() {
-        val uiState = MainUiState(
-            isAllAppsDrawerOpen = false,
-            isAlphabetScrubberDisabled = false,
-            isLeftHandedMode = true,
-            alphabet = listOf('X', 'Y', 'Z')
+        val uiState = MainUiState()
+        val uiStateAreas = HomeAreas(
+            uiState,
+            drawer = DrawerUiState(
+                isAllAppsDrawerOpen = false,
+                isAlphabetScrubberDisabled = false,
+                alphabet = listOf('X', 'Y', 'Z')
+            ),
+            system = SystemUiState(isLeftHandedMode = true)
         )
 
         val config = ScrubberOverlayConfig(
@@ -183,7 +198,7 @@ class HomeOverlaysTest {
 
         composeTestRule.setContent {
             AureoleLauncherTheme {
-                ProvideHomeUiState(uiState) {
+                ProvideHomeUiState(uiStateAreas) {
                     ScrubberOverlay(config = config)
                 }
             }
@@ -194,18 +209,22 @@ class HomeOverlaysTest {
 
     @Test
     fun `a finger on the alphabet reports its letter, and lifting it reports none`() {
-        val uiState = MainUiState(
-            isAllAppsDrawerOpen = true,
-            isAlphabetScrubberDisabled = false,
-            alphabet = listOf('X', 'Y', 'Z'),
-            letterIndexMap = mapOf('X' to 0, 'Y' to 1, 'Z' to 2)
+        val uiState = MainUiState()
+        val uiStateAreas = HomeAreas(
+            uiState,
+            drawer = DrawerUiState(
+                isAllAppsDrawerOpen = true,
+                isAlphabetScrubberDisabled = false,
+                alphabet = listOf('X', 'Y', 'Z'),
+                letterIndexMap = mapOf('X' to 0, 'Y' to 1, 'Z' to 2)
+            )
         )
         val reported = mutableListOf<Char?>()
         var touchY by mutableFloatStateOf(-1f)
 
         composeTestRule.setContent {
             AureoleLauncherTheme {
-                ProvideHomeUiState(uiState) {
+                ProvideHomeUiState(uiStateAreas) {
                     ScrubberOverlay(
                         config = ScrubberOverlayConfig(
                             uiState = uiState,
@@ -233,18 +252,22 @@ class HomeOverlaysTest {
 
     @Test
     fun `with every app kept while scrubbing, a finger on the alphabet reports no letter to the list`() {
-        val uiState = MainUiState(
-            isAllAppsDrawerOpen = true,
-            isAllAppsShownWhileScrubbing = true,
-            alphabet = listOf('X', 'Y', 'Z'),
-            letterIndexMap = mapOf('X' to 0, 'Y' to 1, 'Z' to 2)
+        val uiState = MainUiState()
+        val uiStateAreas = HomeAreas(
+            uiState,
+            drawer = DrawerUiState(
+                isAllAppsDrawerOpen = true,
+                isAllAppsShownWhileScrubbing = true,
+                alphabet = listOf('X', 'Y', 'Z'),
+                letterIndexMap = mapOf('X' to 0, 'Y' to 1, 'Z' to 2)
+            )
         )
         val reported = mutableListOf<Char?>()
         var touchY by mutableFloatStateOf(-1f)
 
         composeTestRule.setContent {
             AureoleLauncherTheme {
-                ProvideHomeUiState(uiState) {
+                ProvideHomeUiState(uiStateAreas) {
                     ScrubberOverlay(
                         config = ScrubberOverlayConfig(
                             uiState = uiState,

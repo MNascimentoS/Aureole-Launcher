@@ -67,8 +67,11 @@ private fun StraightContainersCase() {
         scrollOrientation = ScrollOrientation.VERTICAL,
         children = listOf(containerItem("c3", 0), containerItem("c4", 0))
     )
-    val uiState = createSampleHomeData().uiState.copy(
-        gridItems = listOf(containerItem("c1", 0), containerItem("c2", CONTAINER_COLS + 1), group),
+    val sampleData = createSampleHomeData()
+    val uiState = sampleData.uiState.copy(
+        gridItems = listOf(containerItem("c1", 0), containerItem("c2", CONTAINER_COLS + 1), group)
+    )
+    val groups = sampleData.groups.copy(
         containers = mapOf(
             "c1" to containerModel("c1", "Trabalho", "com.example.phone", "com.example.messages"),
             "c2" to containerModel("c2", "Midia", "com.example.camera"),
@@ -76,7 +79,11 @@ private fun StraightContainersCase() {
             "c4" to containerModel("c4", "Sistema", "com.example.settings", "com.example.phone")
         )
     )
-    HomeScreenCase(uiState, AureoleDimens.forCornerRadius(STRAIGHT_RADIUS_DP))
+    HomeScreenCase(
+        uiState,
+        AureoleDimens.forCornerRadius(STRAIGHT_RADIUS_DP),
+        areas = sampleData.areas.copy(groups = groups)
+    )
 }
 
 /**

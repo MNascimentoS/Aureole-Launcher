@@ -5,57 +5,62 @@ import dev.mnascimentos.aureole.feature.home.components.appsdrawer.extensions.on
 import dev.mnascimentos.aureole.feature.home.components.containers.extensions.closeEditContainerDialog
 import dev.mnascimentos.aureole.feature.home.components.containers.folder.extensions.onFolderIntent
 import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.FolderViewIntent
+import dev.mnascimentos.aureole.feature.home.components.containers.model.GroupsUiState
 import dev.mnascimentos.aureole.feature.home.components.favorites.extensions.setShowFavoritePicker
 import dev.mnascimentos.aureole.feature.home.components.onboarding.extensions.onOnboardingBack
 import dev.mnascimentos.aureole.feature.home.components.overlays.extensions.closeWidgetStackBottomSheet
 import dev.mnascimentos.aureole.feature.home.components.overlays.extensions.dismissReleaseNotes
 import dev.mnascimentos.aureole.feature.home.components.widgets.extensions.closeWidgetPopup
 import dev.mnascimentos.aureole.feature.home.components.widgets.extensions.setShowWidgetPicker
+import dev.mnascimentos.aureole.feature.home.components.widgets.model.WidgetsUiState
 import dev.mnascimentos.aureole.feature.home.grid.extensions.closeEditGridItem
 import dev.mnascimentos.aureole.feature.home.grid.extensions.saveGridEditMode
 import dev.mnascimentos.aureole.feature.home.grid.extensions.setShowAddContainerDialog
-import dev.mnascimentos.aureole.feature.home.model.MainUiState
+import dev.mnascimentos.aureole.feature.home.model.HomeAreas
 import dev.mnascimentos.aureole.feature.home.model.isHomeOverlayActive
 
-fun handleBackNavigation(uiState: MainUiState, viewModel: HomeViewModel) {
+fun handleBackNavigation(areas: HomeAreas, viewModel: HomeViewModel) {
     // Editors opened from the checklist sit above it, so they close first.
-    if (!uiState.isHomeOverlayActive && viewModel.onOnboardingBack()) return
-    handleHomeBackNavigation(uiState, viewModel)
+    if (!areas.isHomeOverlayActive && viewModel.onOnboardingBack()) return
+    handleHomeBackNavigation(areas, viewModel)
 }
 
-private fun handleHomeBackNavigation(uiState: MainUiState, viewModel: HomeViewModel) {
-    if (uiState.showReleaseNotesBottomSheet) {
+private fun handleHomeBackNavigation(areas: HomeAreas, viewModel: HomeViewModel) {
+    val uiState = areas.main
+    val widgets = areas.widgets
+    val groups = areas.groups
+    if (areas.system.showReleaseNotesBottomSheet) {
         viewModel.dismissReleaseNotes()
-    } else if (uiState.showWidgetPicker) {
+    } else if (widgets.showWidgetPicker) {
         viewModel.setShowWidgetPicker(show = false)
-    } else if (handleWidgetBackNavigation(uiState, viewModel)) {
+    } else if (handleWidgetBackNavigation(widgets, viewModel)) {
         return
-    } else if (handleFolderBackNavigation(uiState, viewModel)) {
+    } else if (handleFolderBackNavigation(groups, viewModel)) {
         return
-    } else if (uiState.isAllAppsDrawerOpen) {
+    } else if (areas.drawer.isAllAppsDrawerOpen) {
         viewModel.setAllAppsDrawerOpen(open = false)
-    } else if (uiState.searchQuery.isNotEmpty()) {
+    } else if (areas.drawer.searchQuery.isNotEmpty()) {
         viewModel.onSearchQueryChanged("")
-    } else if (uiState.activeWidgetStackBottomSheet != null) {
+    } else if (widgets.activeWidgetStackBottomSheet != null) {
         viewModel.closeWidgetStackBottomSheet()
-    } else if (uiState.showFavoritePickerDialog) {
+    } else if (groups.showFavoritePickerDialog) {
         viewModel.setShowFavoritePicker(show = false)
     } else if (uiState.showAddContainerDialog) {
         viewModel.setShowAddContainerDialog(false)
     } else if (uiState.editingGridItem != null) {
         viewModel.closeEditGridItem()
-    } else if (uiState.isEditContainerDialogVisible) {
+    } else if (groups.isEditContainerDialogVisible) {
         viewModel.closeEditContainerDialog()
     } else if (uiState.isGridEditMode) {
         viewModel.saveGridEditMode()
     }
 }
 
-private fun handleFolderBackNavigation(uiState: MainUiState, viewModel: HomeViewModel): Boolean {
-    val isFolderActive = uiState.isCreateFolderDialogVisible ||
-        uiState.isAddAppToFolderDialogVisible ||
-        uiState.isRenameFolderDialogVisible ||
-        uiState.activeFolder != null
+private fun handleFolderBackNavigation(groups: GroupsUiState, viewModel: HomeViewModel): Boolean {
+    val isFolderActive = groups.isCreateFolderDialogVisible ||
+        groups.isAddAppToFolderDialogVisible ||
+        groups.isRenameFolderDialogVisible ||
+        groups.activeFolder != null
     if (isFolderActive) {
         viewModel.onFolderIntent(FolderViewIntent.CloseFolder)
         return true
@@ -63,8 +68,8 @@ private fun handleFolderBackNavigation(uiState: MainUiState, viewModel: HomeView
     return false
 }
 
-private fun handleWidgetBackNavigation(uiState: MainUiState, viewModel: HomeViewModel): Boolean {
-    if (uiState.showWidgetPopup || uiState.showWidgetResizeDialog) {
+private fun handleWidgetBackNavigation(widgets: WidgetsUiState, viewModel: HomeViewModel): Boolean {
+    if (widgets.showWidgetPopup || widgets.showWidgetResizeDialog) {
         viewModel.closeWidgetPopup()
         return true
     }

@@ -31,8 +31,11 @@ internal fun OrientedCase(content: @Composable () -> Unit) {
     }
 }
 
-/** O estado da home deitada: `isLandscape` e, se faltar, a grade de paisagem tirada da de retrato. */
-internal fun MainUiState.inLandscape(): MainUiState = copy(
+/**
+ * O estado da home deitada: `isLandscape` e, se faltar, a grade de paisagem tirada da de retrato, na mão
+ * [isLeftHanded].
+ */
+internal fun MainUiState.inLandscape(isLeftHanded: Boolean = false): MainUiState = copy(
     isLandscape = true,
-    landscapeGridItems = landscapeGridItems.ifEmpty { landscapeFromPortrait(gridItems, isLeftHandedMode) }
+    landscapeGridItems = landscapeGridItems.ifEmpty { landscapeFromPortrait(gridItems, isLeftHanded) }
 )

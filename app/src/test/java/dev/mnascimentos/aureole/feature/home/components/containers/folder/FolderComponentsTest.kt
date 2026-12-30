@@ -19,6 +19,7 @@ import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
 import androidx.core.graphics.drawable.toDrawable
 import dev.chrisbanes.haze.HazeState
+import dev.mnascimentos.aureole.composable.LocalHomeAreaStates
 import dev.mnascimentos.aureole.composable.LocalHomeUiState
 import dev.mnascimentos.aureole.composable.ProvideHomeUiState
 import dev.mnascimentos.aureole.core.data.model.AppFolder
@@ -36,9 +37,13 @@ import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.
 import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.FolderSheetTab
 import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.GridFolderPopupParams
 import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.OpenedFolderPopupConfig
+import dev.mnascimentos.aureole.feature.home.components.containers.model.GroupsUiState
+import dev.mnascimentos.aureole.feature.home.model.HomeAreas
 import dev.mnascimentos.aureole.feature.home.model.LocalHomeActions
 import dev.mnascimentos.aureole.feature.home.model.MainUiState
+import dev.mnascimentos.aureole.feature.home.model.SystemUiState
 import dev.mnascimentos.aureole.feature.home.model.createDefaultHomeScreenActions
+import dev.mnascimentos.aureole.feature.home.model.homeAreaStatesOf
 import dev.mnascimentos.aureole.testing.closeOverlayWithBack
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -502,7 +507,7 @@ class FolderComponentsTest {
         var clickedApp: AppInfo? = null
 
         composeTestRule.setContent {
-            ProvideHomeUiState(MainUiState(isLeftHandedMode = true)) {
+            ProvideHomeUiState(HomeAreas(MainUiState(), system = SystemUiState(isLeftHandedMode = true))) {
                 AureoleLauncherTheme {
                     OpenedFolderAppList(
                         appsInFolder = listOf(sampleApp),
@@ -563,11 +568,14 @@ class FolderComponentsTest {
 
         composeTestRule.setContent {
             CompositionLocalProvider(
-                LocalHomeUiState provides MainUiState(
-                    isCreateFolderDialogVisible = true,
-                    activeFolder = sampleFolder,
-                    isAddAppToFolderDialogVisible = false,
-                    isRenameFolderDialogVisible = false
+                LocalHomeUiState provides MainUiState(),
+                LocalHomeAreaStates provides homeAreaStatesOf(
+                    groups = GroupsUiState(
+                        isCreateFolderDialogVisible = true,
+                        activeFolder = sampleFolder,
+                        isAddAppToFolderDialogVisible = false,
+                        isRenameFolderDialogVisible = false
+                    )
                 ),
                 LocalHomeActions provides actions
             ) {

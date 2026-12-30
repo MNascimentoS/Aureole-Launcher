@@ -11,7 +11,7 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.toSize
 import dev.chrisbanes.haze.HazeState
-import dev.mnascimentos.aureole.composable.LocalHomeUiState
+import dev.mnascimentos.aureole.composable.homeGroupsState
 import dev.mnascimentos.aureole.core.data.model.LauncherItemState
 import dev.mnascimentos.aureole.core.data.model.LauncherItemType
 import dev.mnascimentos.aureole.feature.home.components.clock.ClockContainer
@@ -25,21 +25,18 @@ import dev.mnascimentos.aureole.feature.home.components.quickbutton.GridQuickBut
 import dev.mnascimentos.aureole.feature.home.components.widgets.StackedWidgetSection
 import dev.mnascimentos.aureole.feature.home.model.GridItemContentParams
 import dev.mnascimentos.aureole.feature.home.model.LocalHomeActions
-import dev.mnascimentos.aureole.feature.home.model.MainUiState
 
 /** The clock [item] of the grid, drawn with the config saved for its id. */
 @Composable
 fun GridClockContent(
     item: LauncherItemState,
     hazeState: HazeState?,
-    uiState: MainUiState,
     modifier: Modifier = Modifier
 ) {
     ClockContainer(
         modifier = modifier.fillMaxSize(),
         clockId = item.id.takeIf { it.isNotBlank() },
-        hazeState = hazeState,
-        uiState = uiState
+        hazeState = hazeState
     )
 }
 
@@ -73,12 +70,12 @@ fun GridAppsListContent(
 fun GridContainerContent(
     item: LauncherItemState,
     hazeState: HazeState?,
-    uiState: MainUiState,
     modifier: Modifier = Modifier,
     isInScrollView: Boolean = false
 ) {
+    val groups = homeGroupsState()
     val actions = LocalHomeActions.current
-    val containerConfig = uiState.containerConfigFor(item, if (isInScrollView) null else hazeState)
+    val containerConfig = groups.containerConfigFor(item, if (isInScrollView) null else hazeState)
     val density = LocalDensity.current
     // The editor preview draws this group at the size it has here.
     Box(
@@ -90,7 +87,7 @@ fun GridContainerContent(
         Container(
             config = containerConfig,
             onFolderClick = { folder, topYPx ->
-                if (uiState.openedFolderId == folder.id) {
+                if (groups.openedFolderId == folder.id) {
                     actions.onFolderIntent(FolderViewIntent.CloseFolder)
                 } else {
                     actions.onFolderIntent(FolderViewIntent.OpenFolder(folder.id, topYPx))
@@ -123,16 +120,14 @@ fun GridWidgetListContent(
 @Composable
 fun GridItemContent(params: GridItemContentParams) {
     val item = params.item
-    val uiState = LocalHomeUiState.current
     val actions = LocalHomeActions.current
     when (item.safeType) {
-        LauncherItemType.CLOCK -> GridClockContent(item, params.hazeState, uiState)
+        LauncherItemType.CLOCK -> GridClockContent(item, params.hazeState)
         // A saved all apps list is migrated on load; the branch only keeps the when exhaustive.
         LauncherItemType.APPS_LIST, LauncherItemType.ALL_APPS_LIST -> GridAppsListContent(params)
         LauncherItemType.SHORTCUTS_CONTAINER -> GridContainerContent(
             item,
             params.hazeState,
-            uiState,
             isInScrollView = params.isInScrollView
         )
         // A saved single widget is migrated on load; the branch only keeps the when exhaustive.

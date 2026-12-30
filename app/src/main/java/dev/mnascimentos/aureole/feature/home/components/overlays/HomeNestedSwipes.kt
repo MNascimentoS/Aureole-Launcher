@@ -7,6 +7,8 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
+import dev.mnascimentos.aureole.composable.homeDrawerState
+import dev.mnascimentos.aureole.composable.rememberFromHomeAreas
 import dev.mnascimentos.aureole.feature.home.model.HomeScreenActions
 import dev.mnascimentos.aureole.feature.home.model.MainUiState
 import dev.mnascimentos.aureole.feature.home.model.NestedSwipe
@@ -23,9 +25,10 @@ import dev.mnascimentos.aureole.feature.home.model.opensNotifications
 @Composable
 internal fun rememberSwipeDownNested(uiState: MainUiState, actions: HomeScreenActions): NestedSwipe {
     val density = LocalDensity.current
+    val drawer = homeDrawerState()
     val canOpen = SwipeDownConditions(
-        isEnabled = uiState.isSwipeDownNotificationsEnabled,
-        isOverlayActive = uiState.isOverlayActive,
+        isEnabled = drawer.isSwipeDownNotificationsEnabled,
+        isOverlayActive = rememberFromHomeAreas(uiState) { it.isOverlayActive },
         isEditing = uiState.isGridEditMode
     ).opensNotifications()
     val currentCanOpen by rememberUpdatedState(canOpen)
@@ -36,16 +39,17 @@ internal fun rememberSwipeDownNested(uiState: MainUiState, actions: HomeScreenAc
     val connection = remember(tracker) {
         swipeNestedConnection(tracker, canOpen = { currentCanOpen }, onOpen = { currentOnExpand() })
     }
-    val isOn = uiState.activeHomeGestures().isSwipeDownOn
+    val isOn = drawer.activeHomeGestures().isSwipeDownOn
     return NestedSwipe(canOpen, if (isOn) Modifier.homeSwipeNestedScroll(tracker, connection) else Modifier)
 }
 
 @Composable
 internal fun rememberSwipeUpNested(uiState: MainUiState, actions: HomeScreenActions): NestedSwipe {
     val density = LocalDensity.current
+    val drawer = homeDrawerState()
     val canOpen = SwipeUpConditions(
-        isEnabled = uiState.isSwipeUpAllAppsEnabled,
-        isOverlayActive = uiState.isOverlayActive,
+        isEnabled = drawer.isSwipeUpAllAppsEnabled,
+        isOverlayActive = rememberFromHomeAreas(uiState) { it.isOverlayActive },
         isEditing = uiState.isGridEditMode
     ).opensAllApps()
     val currentCanOpen by rememberUpdatedState(canOpen)
@@ -59,6 +63,6 @@ internal fun rememberSwipeUpNested(uiState: MainUiState, actions: HomeScreenActi
     val connection = remember(tracker) {
         swipeNestedConnection(tracker, canOpen = { currentCanOpen }, onOpen = { currentOnOpen() })
     }
-    val isOn = uiState.activeHomeGestures().isSwipeUpOn
+    val isOn = drawer.activeHomeGestures().isSwipeUpOn
     return NestedSwipe(canOpen, if (isOn) Modifier.homeSwipeNestedScroll(tracker, connection) else Modifier)
 }

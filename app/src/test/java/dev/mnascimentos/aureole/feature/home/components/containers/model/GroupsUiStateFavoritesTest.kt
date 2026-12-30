@@ -1,4 +1,4 @@
-package dev.mnascimentos.aureole.feature.home.model
+package dev.mnascimentos.aureole.feature.home.components.containers.model
 
 import dev.mnascimentos.aureole.core.data.repository.FavoriteContainerRepository
 import dev.mnascimentos.aureole.feature.home.grid.GridDefaults
@@ -7,9 +7,9 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-class MainUiStateFavoritesTest {
+class GroupsUiStateFavoritesTest {
 
-    private val state = MainUiState(
+    private val state = GroupsUiState(
         favoriteAppPackages = listOf("global"),
         containerFavorites = mapOf("list_a" to listOf("a"), "empty" to emptyList())
     )

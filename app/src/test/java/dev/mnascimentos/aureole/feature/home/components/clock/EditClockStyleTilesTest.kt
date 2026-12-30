@@ -19,7 +19,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleLauncherTheme
 import dev.mnascimentos.aureole.feature.home.components.clock.model.CLOCK_LAYOUT_TIME_BAR_TAG
-import dev.mnascimentos.aureole.feature.home.model.MainUiState
+import dev.mnascimentos.aureole.feature.home.components.clock.model.ClockUiState
 import dev.mnascimentos.aureole.feature.home.model.createDefaultHomeScreenActions
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -68,7 +68,7 @@ class EditClockStyleTilesTest {
             AureoleLauncherTheme {
                 Column {
                     EditClockAlignmentSection(
-                        uiState = MainUiState(clockAlignment = "END"),
+                        clockState = ClockUiState(clockAlignment = "END"),
                         actions = createDefaultHomeScreenActions()
                     )
                     EditClockStyleCards(selectedKey = "DATE_ON_TOP", onSelect = {})

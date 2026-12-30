@@ -14,7 +14,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.SubcomposeLayout
 import androidx.compose.ui.unit.Constraints
 import dev.mnascimentos.aureole.feature.home.components.clock.extensions.inEveryClockFont
-import dev.mnascimentos.aureole.feature.home.model.MainUiState
+import dev.mnascimentos.aureole.feature.home.components.clock.model.ClockUiState
+import dev.mnascimentos.aureole.feature.home.model.AppearanceUiState
 import kotlinx.coroutines.delay
 
 /** After this the sheet is open, and its own pages are in (`EditClockPager`). */
@@ -26,10 +27,11 @@ private const val RESERVE_DELAY_MS = 700L
  * expanded sheet on every page, so picking a font does not move the sheet.
  */
 internal fun clockPreviewReserve(
-    clockState: MainUiState,
+    appearance: AppearanceUiState,
+    clockState: ClockUiState,
     tempCustomGreeting: String
 ): @Composable BoxScope.() -> Unit = {
-    ClockPreviewReserve(clockState = clockState, tempCustomGreeting = tempCustomGreeting)
+    ClockPreviewReserve(appearance = appearance, clockState = clockState, tempCustomGreeting = tempCustomGreeting)
 }
 
 /**
@@ -41,8 +43,10 @@ internal fun clockPreviewReserve(
  * so they hold neither its opening nor a change of size back. Meanwhile the last height known stays.
  */
 @Composable
-private fun ClockPreviewReserve(clockState: MainUiState, tempCustomGreeting: String) {
+private fun ClockPreviewReserve(appearance: AppearanceUiState, clockState: ClockUiState, tempCustomGreeting: String) {
     val looks = remember(clockState) { clockState.inEveryClockFont() }
+    // Measured with no glass: it does not change the height.
+    val bare = remember(appearance) { appearance.copy(isHazeEnabled = false) }
     val heights = remember(looks, tempCustomGreeting) { mutableMapOf<Constraints, List<Int>>() }
     val lastTallest = remember { IntArray(1) }
     var isSheetOpen by remember { mutableStateOf(false) }
@@ -63,7 +67,11 @@ private fun ClockPreviewReserve(clockState: MainUiState, tempCustomGreeting: Str
         val known = heights[constraints].orEmpty()
         if (turn > 0 && isSheetOpen && known.size < looks.size) {
             val height = subcompose(known.size) {
-                EditClockPreviewCard(uiState = looks[known.size], tempCustomGreeting = tempCustomGreeting)
+                EditClockPreviewCard(
+                    appearance = bare,
+                    clockState = looks[known.size],
+                    tempCustomGreeting = tempCustomGreeting
+                )
             }.maxOfOrNull { it.measure(constraints).height } ?: 0
             heights[constraints] = known + height
         }

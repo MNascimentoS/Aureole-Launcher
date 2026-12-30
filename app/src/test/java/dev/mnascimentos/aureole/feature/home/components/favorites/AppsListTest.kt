@@ -14,16 +14,20 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.unit.dp
 import androidx.core.graphics.drawable.toDrawable
+import dev.mnascimentos.aureole.composable.LocalHomeAreaStates
 import dev.mnascimentos.aureole.composable.LocalHomeUiState
 import dev.mnascimentos.aureole.core.data.model.AppInfo
 import dev.mnascimentos.aureole.core.designsystem.model.LocalLeftHanded
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleLauncherTheme
+import dev.mnascimentos.aureole.feature.home.components.containers.model.GroupsUiState
 import dev.mnascimentos.aureole.feature.home.components.favorites.model.FavoritesListConfig
 import dev.mnascimentos.aureole.feature.home.components.favorites.model.FavoritesListOptions
 import dev.mnascimentos.aureole.feature.home.model.HomeScreenActions
 import dev.mnascimentos.aureole.feature.home.model.LocalHomeActions
 import dev.mnascimentos.aureole.feature.home.model.MainUiState
+import dev.mnascimentos.aureole.feature.home.model.SystemUiState
 import dev.mnascimentos.aureole.feature.home.model.createDefaultHomeScreenActions
+import dev.mnascimentos.aureole.feature.home.model.homeAreaStatesOf
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -50,13 +54,16 @@ class AppsListTest {
     private fun render(
         uiState: MainUiState,
         options: FavoritesListOptions,
-        actions: HomeScreenActions = createDefaultHomeScreenActions()
+        actions: HomeScreenActions = createDefaultHomeScreenActions(),
+        groups: GroupsUiState = GroupsUiState(),
+        system: SystemUiState = SystemUiState()
     ) {
         composeTestRule.setContent {
             AureoleLauncherTheme {
                 CompositionLocalProvider(
                     LocalHomeUiState provides uiState,
-                    LocalLeftHanded provides uiState.isLeftHandedMode,
+                    LocalHomeAreaStates provides homeAreaStatesOf(groups = groups, system = system),
+                    LocalLeftHanded provides system.isLeftHandedMode,
                     LocalHomeActions provides actions
                 ) {
                     AppsList(
@@ -72,11 +79,9 @@ class AppsListTest {
         }
     }
 
-    private fun listState(favorites: List<String>) = MainUiState(
-        isLoading = false,
-        apps = listOf(favoriteApp, otherApp),
-        containerFavorites = mapOf(LIST_ID to favorites)
-    )
+    private val listState = MainUiState(isLoading = false, apps = listOf(favoriteApp, otherApp))
+
+    private fun listGroups(favorites: List<String>) = GroupsUiState(containerFavorites = mapOf(LIST_ID to favorites))
 
     private fun listOptions(showAllApps: Boolean, isInsideScrollView: Boolean = false) = FavoritesListOptions(
         containerId = LIST_ID,
@@ -87,8 +92,7 @@ class AppsListTest {
 
     @Test
     fun `when rendering the list without apps, should display empty hint in scrollable mode`() {
-        val uiState = MainUiState(favoriteAppPackages = emptyList(), apps = emptyList())
-
+        val uiState = MainUiState(apps = emptyList())
         render(uiState, FavoritesListOptions(isInsideScrollView = false))
 
         composeTestRule.onNodeWithText("Tap to select Favorites").assertExists()
@@ -96,14 +100,18 @@ class AppsListTest {
 
     @Test
     fun `when it shows all apps with favorites, should list the favorites on top under both labels`() {
-        render(listState(listOf(favoriteApp.packageName)), listOptions(showAllApps = true))
+        render(listState, listOptions(showAllApps = true), groups = listGroups(listOf(favoriteApp.packageName)))
 
         assertFavoritesThenAllApps()
     }
 
     @Test
     fun `when it shows all apps with favorites inside a scroll view, should list them the same way`() {
-        render(listState(listOf(favoriteApp.packageName)), listOptions(showAllApps = true, isInsideScrollView = true))
+        render(
+            listState,
+            listOptions(showAllApps = true, isInsideScrollView = true),
+            groups = listGroups(listOf(favoriteApp.packageName))
+        )
 
         assertFavoritesThenAllApps()
     }
@@ -119,7 +127,7 @@ class AppsListTest {
 
     @Test
     fun `when it shows all apps without favorites, should show only the all apps label`() {
-        render(listState(emptyList()), listOptions(showAllApps = true))
+        render(listState, listOptions(showAllApps = true), groups = listGroups(emptyList()))
 
         composeTestRule.onNodeWithText("FAVORITES").assertDoesNotExist()
         composeTestRule.onNodeWithText("ALL APPS").assertExists()
@@ -129,7 +137,7 @@ class AppsListTest {
 
     @Test
     fun `when it shows only favorites, should list them without labels`() {
-        render(listState(listOf(favoriteApp.packageName)), listOptions(showAllApps = false))
+        render(listState, listOptions(showAllApps = false), groups = listGroups(listOf(favoriteApp.packageName)))
 
         composeTestRule.onNodeWithText(FAV_LABEL).assertExists()
         composeTestRule.onNodeWithText(OTHER_LABEL).assertDoesNotExist()
@@ -139,7 +147,7 @@ class AppsListTest {
 
     @Test
     fun `when it shows only favorites and has none, should show the hint inside a scroll view too`() {
-        render(listState(emptyList()), listOptions(showAllApps = false, isInsideScrollView = true))
+        render(listState, listOptions(showAllApps = false, isInsideScrollView = true), groups = listGroups(emptyList()))
 
         composeTestRule.onNodeWithText("Tap to select Favorites").assertExists()
         composeTestRule.onNodeWithText(FAV_LABEL).assertDoesNotExist()
@@ -151,7 +159,7 @@ class AppsListTest {
         val actions = createDefaultHomeScreenActions().copy(
             onToggleFavoriteWithContainer = { pkg, listId -> toggled += pkg to listId }
         )
-        render(listState(emptyList()), listOptions(showAllApps = true), actions)
+        render(listState, listOptions(showAllApps = true), actions, listGroups(emptyList()))
 
         composeTestRule.onNodeWithText(OTHER_LABEL).performTouchInput { longClick() }
         composeTestRule.onNodeWithText("Add to favorites").performClick()
@@ -174,12 +182,10 @@ class AppsListTest {
     }
 
     private fun renderLeftHanded(isInsideScrollView: Boolean) {
-        val uiState = MainUiState(
-            apps = listOf(favoriteApp),
-            favoriteAppPackages = listOf(favoriteApp.packageName),
-            isLeftHandedMode = true
-        )
-        render(uiState, FavoritesListOptions(isInsideScrollView = isInsideScrollView))
+        val uiState = MainUiState(apps = listOf(favoriteApp))
+        val groups = GroupsUiState(favoriteAppPackages = listOf(favoriteApp.packageName))
+        val system = SystemUiState(isLeftHandedMode = true)
+        render(uiState, FavoritesListOptions(isInsideScrollView = isInsideScrollView), groups = groups, system = system)
     }
 
     private fun assertIconAfterLabel() {

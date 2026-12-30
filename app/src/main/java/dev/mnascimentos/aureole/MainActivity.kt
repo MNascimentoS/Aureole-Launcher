@@ -16,7 +16,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
@@ -40,8 +42,9 @@ import dev.mnascimentos.aureole.feature.home.HomeViewModel
 import dev.mnascimentos.aureole.feature.home.MainRoute
 import dev.mnascimentos.aureole.feature.home.components.onboarding.model.isBlocking
 import dev.mnascimentos.aureole.feature.home.extensions.setAllAppsDrawerOpen
+import dev.mnascimentos.aureole.feature.home.model.AppearanceUiState
 import dev.mnascimentos.aureole.feature.home.model.GestureExclusion
-import dev.mnascimentos.aureole.feature.home.model.MainUiState
+import dev.mnascimentos.aureole.feature.home.model.HomeAreas
 import dev.mnascimentos.aureole.feature.home.model.gestureExclusion
 import dev.mnascimentos.aureole.feature.home.model.gestureExclusionRects
 import org.koin.androidx.viewmodel.ext.android.viewModel
@@ -90,7 +93,7 @@ class MainActivity : ComponentActivity() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             window.isNavigationBarContrastEnforced = false
             window.decorView.addOnLayoutChangeListener { view, _, _, _, _, _, _, _, _ ->
-                applyGestureExclusion(view, viewModel.uiState.value.gestureExclusion())
+                applyGestureExclusion(view, viewModel.areas.gestureExclusion())
             }
         }
     }
@@ -111,39 +114,54 @@ class MainActivity : ComponentActivity() {
 
     private fun setupContent() {
         setContent(parent = motionCompositionContext()) {
-            val uiState by viewModel.uiState.collectAsState()
-            val exclusion = uiState.gestureExclusion()
+            val mainState = viewModel.uiState.collectAsState()
+            // The main, clock, widget, groups, drawer and system areas are read only through the exclusion: a change
+            // of them alone does not compose the root again; the appearance makes the theme.
+            val clockState = viewModel.clockState.collectAsState()
+            val widgetsState = viewModel.widgetsState.collectAsState()
+            val groupsState = viewModel.groupsState.collectAsState()
+            val drawerState = viewModel.drawerState.collectAsState()
+            val systemState = viewModel.systemState.collectAsState()
+            val appearance by viewModel.appearanceState.collectAsState()
+            val exclusion by remember(mainState, clockState, widgetsState, groupsState, drawerState, systemState) {
+                derivedStateOf {
+                    HomeAreas(
+                        main = mainState.value,
+                        clock = clockState.value,
+                        widgets = widgetsState.value,
+                        groups = groupsState.value,
+                        drawer = drawerState.value,
+                        system = systemState.value
+                    ).gestureExclusion()
+                }
+            }
 
             LaunchedEffect(exclusion) {
                 updateGestureExclusion(exclusion)
             }
 
-            MainActivityRootContent(
-                uiState = uiState
-            )
+            MainActivityRootContent(appearance = appearance)
         }
     }
 
     @Composable
-    private fun MainActivityRootContent(
-        uiState: MainUiState
-    ) {
+    private fun MainActivityRootContent(appearance: AppearanceUiState) {
         val hazeState = rememberHazeState()
         val isDarkTheme = isSystemInDarkTheme()
-        val palette = getPaletteByName(uiState.selectedThemeName, isDarkTheme, uiState.manualSeedColor)
+        val palette = getPaletteByName(appearance.selectedThemeName, isDarkTheme, appearance.manualSeedColor)
 
         CompositionLocalProvider(
             LocalHazeState provides hazeState,
-            LocalGlassLevel provides uiState.glassLevel
+            LocalGlassLevel provides appearance.glassLevel
         ) {
             AureoleLauncherTheme(
                 config = AureoleThemeConfig(
                     darkTheme = isDarkTheme,
-                    isDynamicWallpaperEnabled = uiState.isDynamicWallpaperEnabled,
+                    isDynamicWallpaperEnabled = appearance.isDynamicWallpaperEnabled,
                     aureoleColors = palette.colors,
-                    aureoleFontName = uiState.selectedFontName,
-                    aureoleDimens = AureoleDimens.forCornerRadius(uiState.cornerRadiusDp)
-                        .withSheetHandleHidden(uiState.isSheetHandleHidden)
+                    aureoleFontName = appearance.selectedFontName,
+                    aureoleDimens = AureoleDimens.forCornerRadius(appearance.cornerRadiusDp)
+                        .withSheetHandleHidden(appearance.isSheetHandleHidden)
                 )
             ) {
                 MainRoute(
@@ -163,13 +181,14 @@ class MainActivity : ComponentActivity() {
         super.onNewIntent(intent)
         if (intent.action == Intent.ACTION_MAIN && intent.hasCategory(Intent.CATEGORY_HOME)) {
             val state = viewModel.uiState.value
+            val drawer = viewModel.drawerState.value
             if (wasInBackground) {
                 viewModel.setAllAppsDrawerOpen(false)
                 wasInBackground = false
             } else if (state.onboarding.isBlocking) {
                 return
-            } else if (state.homeButtonOpensAllApps) {
-                viewModel.setAllAppsDrawerOpen(!state.isAllAppsDrawerOpen)
+            } else if (drawer.homeButtonOpensAllApps) {
+                viewModel.setAllAppsDrawerOpen(!drawer.isAllAppsDrawerOpen)
             } else {
                 viewModel.setAllAppsDrawerOpen(false)
             }

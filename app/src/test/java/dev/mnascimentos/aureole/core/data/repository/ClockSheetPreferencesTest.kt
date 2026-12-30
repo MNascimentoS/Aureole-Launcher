@@ -28,48 +28,48 @@ class ClockSheetPreferencesTest {
 
     @After
     fun tearDown() {
-        repository.resetClockSettings()
-        repository.prefs.edit { remove("clock_save_hint_dismissed") }
+        repository.clock.resetClockSettings()
+        repository.clock.prefs.edit { remove("clock_save_hint_dismissed") }
     }
 
     @Test
     fun `when never dismissed, should show the notice`() {
-        assertFalse(repository.isClockSaveHintDismissed)
+        assertFalse(repository.clock.isClockSaveHintDismissed)
     }
 
     @Test
     fun `when dismissed, should remember it in a new repository`() {
-        repository.isClockSaveHintDismissed = true
+        repository.clock.isClockSaveHintDismissed = true
 
-        assertTrue(SettingsRepository(RuntimeEnvironment.getApplication()).isClockSaveHintDismissed)
+        assertTrue(SettingsRepository(RuntimeEnvironment.getApplication()).clock.isClockSaveHintDismissed)
     }
 
     @Test
     fun `when the old switch was off, should read no card and delete the switch`() {
-        repository.prefs.edit { putBoolean(KEY_ENABLED, false).putString(KEY_REF, savedRef) }
+        repository.clock.prefs.edit { putBoolean(KEY_ENABLED, false).putString(KEY_REF, savedRef) }
 
-        assertNull(repository.clockBackgroundColorRef)
-        assertFalse(repository.isClockBackgroundEnabled)
-        assertFalse(repository.prefs.contains(KEY_ENABLED))
+        assertNull(repository.clock.clockBackgroundColorRef)
+        assertFalse(repository.clock.isClockBackgroundEnabled)
+        assertFalse(repository.clock.prefs.contains(KEY_ENABLED))
     }
 
     @Test
     fun `when the old switch was on, should keep the color or take the theme card`() {
-        repository.prefs.edit { putBoolean(KEY_ENABLED, true).putString(KEY_REF, savedRef) }
-        assertEquals(savedRef, repository.clockBackgroundColorRef)
+        repository.clock.prefs.edit { putBoolean(KEY_ENABLED, true).putString(KEY_REF, savedRef) }
+        assertEquals(savedRef, repository.clock.clockBackgroundColorRef)
 
-        repository.prefs.edit { putBoolean(KEY_ENABLED, true).remove(KEY_REF) }
-        assertEquals(CLOCK_CARD_THEME_REF.toJson(), repository.clockBackgroundColorRef)
-        assertTrue(repository.isClockBackgroundEnabled)
+        repository.clock.prefs.edit { putBoolean(KEY_ENABLED, true).remove(KEY_REF) }
+        assertEquals(CLOCK_CARD_THEME_REF.toJson(), repository.clock.clockBackgroundColorRef)
+        assertTrue(repository.clock.isClockBackgroundEnabled)
     }
 
     @Test
     fun `when the settings switch the card, should save the theme card or none, never the old switch`() {
-        repository.isClockBackgroundEnabled = true
-        assertEquals(CLOCK_CARD_THEME_REF.toJson(), repository.clockBackgroundColorRef)
+        repository.clock.isClockBackgroundEnabled = true
+        assertEquals(CLOCK_CARD_THEME_REF.toJson(), repository.clock.clockBackgroundColorRef)
 
-        repository.isClockBackgroundEnabled = false
-        assertNull(repository.clockBackgroundColorRef)
-        assertFalse(repository.prefs.contains(KEY_ENABLED))
+        repository.clock.isClockBackgroundEnabled = false
+        assertNull(repository.clock.clockBackgroundColorRef)
+        assertFalse(repository.clock.prefs.contains(KEY_ENABLED))
     }
 }

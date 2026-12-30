@@ -3,6 +3,7 @@ package dev.mnascimentos.aureole.feature.home.components.minihome.model
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import dev.mnascimentos.aureole.core.data.model.LauncherItemState
+import dev.mnascimentos.aureole.feature.home.components.containers.model.GroupsUiState
 import dev.mnascimentos.aureole.feature.home.model.MainUiState
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -54,8 +55,7 @@ class HomeMiniatureFrameTest {
         val state = MainUiState(
             gridItems = listOf(LauncherItemState(id = "now")),
             landscapeGridItems = landscape,
-            isGridEditMode = true,
-            openedFolderId = "folder"
+            isGridEditMode = true
         )
 
         val miniature = state.miniatureState(isLandscape = true)
@@ -63,7 +63,7 @@ class HomeMiniatureFrameTest {
         assertEquals(landscape, miniature.gridItems)
         assertTrue(miniature.isLandscape)
         assertFalse(miniature.isGridEditMode)
-        assertNull(miniature.openedFolderId)
+        assertNull(GroupsUiState(openedFolderId = "folder").miniatureGroups().openedFolderId)
     }
 
     @Test

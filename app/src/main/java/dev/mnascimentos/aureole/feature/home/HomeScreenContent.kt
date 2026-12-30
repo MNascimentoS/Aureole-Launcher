@@ -17,6 +17,7 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import dev.chrisbanes.haze.HazeState
 import dev.mnascimentos.aureole.composable.LocalHomeUiState
+import dev.mnascimentos.aureole.composable.homeWidgetsState
 import dev.mnascimentos.aureole.core.data.model.LauncherItemState
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleDS
 import dev.mnascimentos.aureole.feature.home.components.HomeTopGrabZone
@@ -88,7 +89,7 @@ internal fun MainHomeLayout(
     )
 
     val stackedWidgetConfig = StackedWidgetConfig(
-        topWidgetIds = uiState.topWidgetIds,
+        topWidgetIds = homeWidgetsState().topWidgetIds,
         currentHeightDp = currentHeightDp,
         currentHeightPx = currentHeightPx,
         hazeState = hazeState

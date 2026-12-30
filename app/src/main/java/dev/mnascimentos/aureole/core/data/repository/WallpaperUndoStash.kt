@@ -16,7 +16,7 @@ private const val STASHED_LOCK_IMAGE_NAME = "lock_wallpaper_undo.png"
  */
 class WallpaperUndoStash(
     private val context: Context,
-    private val settings: SettingsRepository,
+    private val settings: WallpaperSettings,
     private val systemWallpaper: () -> SystemWallpaper
 ) {
     private val stashedFile get() = File(context.filesDir, STASHED_WALLPAPER_NAME)

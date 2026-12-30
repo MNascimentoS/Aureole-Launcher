@@ -52,7 +52,7 @@ private fun PadraoScreenshotTest() {
         widgetGroups = listOf(group),
         expandedAppIds = setOf(CALENDAR_ID)
     )
-    HomeBehindCase(createSampleHomeData().uiState) {
+    HomeBehindCase(createSampleHomeData().uiState, areas = createSampleHomeData().areas) {
         WidgetSelectorScreen(
             params = WidgetSelectorScreenParams(state = state, onIntent = {}, onWidgetSelected = {}, onDismiss = {})
         )
@@ -71,7 +71,10 @@ private fun PadraoScreenshotTest() {
 @AureolePreview
 @AureoleLandscapePreview
 @Composable
-private fun GrupoScreenshotTest() = HomeBehindCase(createSampleHomeData().uiState) {
+private fun GrupoScreenshotTest() = HomeBehindCase(
+    createSampleHomeData().uiState,
+    areas = createSampleHomeData().areas
+) {
     EditWidgetGroupScreen(
         params = EditWidgetGroupParams(
             item = LauncherItemState(
@@ -105,7 +108,10 @@ private fun GrupoScreenshotTest() = HomeBehindCase(createSampleHomeData().uiStat
 @PreviewTest
 @AureolePreview
 @Composable
-private fun UmWidgetScreenshotTest() = HomeBehindCase(createSampleHomeData().uiState) {
+private fun UmWidgetScreenshotTest() = HomeBehindCase(
+    createSampleHomeData().uiState,
+    areas = createSampleHomeData().areas
+) {
     EditWidgetGroupScreen(
         params = EditWidgetGroupParams(
             item = LauncherItemState(id = "widget_group_1", type = LauncherItemType.WIDGET_LIST),

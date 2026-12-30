@@ -11,6 +11,8 @@ import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.
 import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.pickingWidgetFor
 import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.withoutNewFolderWidget
 import dev.mnascimentos.aureole.feature.home.extensions.showUndo
+import dev.mnascimentos.aureole.feature.home.extensions.updateGroupsState
+import dev.mnascimentos.aureole.feature.home.extensions.updateWidgetsState
 import kotlinx.coroutines.launch
 
 fun HomeViewModel.onFolderIntent(intent: FolderViewIntent) {
@@ -22,7 +24,7 @@ fun HomeViewModel.onFolderIntent(intent: FolderViewIntent) {
 internal suspend fun HomeViewModel.handleFolderIntent(intent: FolderViewIntent) {
     when (intent) {
         is FolderViewIntent.OpenCreateFolderDialog -> {
-            updateUiState {
+            updateGroupsState {
                 it.copy(
                     isCreateFolderDialogVisible = true,
                     targetPanelIdForFolder = intent.panelId,
@@ -34,9 +36,9 @@ internal suspend fun HomeViewModel.handleFolderIntent(intent: FolderViewIntent) 
         is FolderViewIntent.CloseFolder -> closeFolder()
         is FolderViewIntent.LaunchApp -> launchAppFromFolder(intent.packageName)
         is FolderViewIntent.AddAppToFolder -> {
-            val targetFolder = uiState.value.folders.find { it.id == intent.folderId }
-                ?: uiState.value.activeFolder
-            updateUiState {
+            val targetFolder = groupsState.value.folders.find { it.id == intent.folderId }
+                ?: groupsState.value.activeFolder
+            updateGroupsState {
                 it.copy(
                     isAddAppToFolderDialogVisible = true,
                     activeFolder = targetFolder ?: it.activeFolder
@@ -45,9 +47,9 @@ internal suspend fun HomeViewModel.handleFolderIntent(intent: FolderViewIntent) 
         }
         is FolderViewIntent.SaveFolder -> saveFolder(intent)
         is FolderViewIntent.DeleteFolder -> removeFolderWithUndo(intent.folderId)
-        is FolderViewIntent.AddWidgetToFolder -> updateUiState { it.pickingWidgetFor(intent.folderId) }
+        is FolderViewIntent.AddWidgetToFolder -> updateWidgetsState { it.pickingWidgetFor(intent.folderId) }
         is FolderViewIntent.RemoveFolderWidget -> if (intent.folderId == NEW_FOLDER_DRAFT_ID) {
-            updateUiState { it.withoutNewFolderWidget(intent.widgetId) }
+            updateWidgetsState { it.withoutNewFolderWidget(intent.widgetId) }
         } else {
             removeWidgetFromFolder(intent.folderId, intent.widgetId)
         }
@@ -55,9 +57,9 @@ internal suspend fun HomeViewModel.handleFolderIntent(intent: FolderViewIntent) 
 }
 
 private fun HomeViewModel.openFolder(intent: FolderViewIntent.OpenFolder) {
-    val active = OpenedFolderOverlayUtils.folderToOpen(uiState.value.folders, intent.folderId)
+    val active = OpenedFolderOverlayUtils.folderToOpen(groupsState.value.folders, intent.folderId)
 
-    updateUiState {
+    updateGroupsState {
         it.copy(
             openedFolderId = intent.folderId,
             activeFolder = active,
@@ -67,9 +69,10 @@ private fun HomeViewModel.openFolder(intent: FolderViewIntent.OpenFolder) {
 }
 
 private fun HomeViewModel.closeFolder() {
-    updateUiState {
-        // A new folder's sheet closed empty lets the widgets picked for it go (a created one already took them).
-        it.discardingNewFolderWidgets().copy(
+    // A new folder's sheet closed empty lets the widgets picked for it go (a created one already took them).
+    updateWidgetsState { it.discardingNewFolderWidgets() }
+    updateGroupsState {
+        it.copy(
             openedFolderId = null,
             activeFolder = null,
             isAddAppToFolderDialogVisible = false,
@@ -96,7 +99,7 @@ internal suspend fun HomeViewModel.refreshFoldersAndOpen(folderId: String) {
     val updatedFolders = folderRepository.getFolders()
     val updatedPanels = containerRepository.getAllContainers().associateBy { it.id }
     val active = updatedFolders.find { it.id == folderId }
-    updateUiState {
+    updateGroupsState {
         it.copy(
             containers = updatedPanels,
             folders = updatedFolders,
@@ -109,7 +112,7 @@ internal suspend fun HomeViewModel.refreshFoldersAndOpen(folderId: String) {
 internal suspend fun HomeViewModel.refreshFolders() {
     val updatedFolders = folderRepository.getFolders()
     val updatedPanels = containerRepository.getAllContainers().associateBy { it.id }
-    updateUiState {
+    updateGroupsState {
         it.copy(
             containers = updatedPanels,
             folders = updatedFolders
@@ -119,7 +122,7 @@ internal suspend fun HomeViewModel.refreshFolders() {
 
 fun HomeViewModel.removeAppFromFolder(folderId: String, packageName: String) {
     viewModelScope.launch {
-        val folder = uiState.value.folders.find { it.id == folderId } ?: return@launch
+        val folder = groupsState.value.folders.find { it.id == folderId } ?: return@launch
         val originalPackages = folder.appPackageNames
         val index = originalPackages.indexOf(packageName)
         val newAppPackages = originalPackages.filterNot { it == packageName }

@@ -32,7 +32,7 @@ import dev.mnascimentos.aureole.fixtures.createSampleHomeData
 @Composable
 private fun PadraoScreenshotTest() {
     val sampleData = createSampleHomeData()
-    HomeBehindCase(sampleData.uiState) {
+    HomeBehindCase(sampleData.uiState, areas = sampleData.areas) {
         FavoriteAppsDialog(
             config = FavoriteAppsDialogConfig(
                 allApps = sampleData.apps,

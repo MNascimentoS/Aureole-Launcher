@@ -17,6 +17,7 @@ import dev.mnascimentos.aureole.core.designsystem.utils.AureolePreview
 import dev.mnascimentos.aureole.feature.home.components.clock.EditClockOverlay
 import dev.mnascimentos.aureole.feature.home.components.clock.model.ClockSheetPage
 import dev.mnascimentos.aureole.feature.home.components.clock.model.ClockTab
+import dev.mnascimentos.aureole.feature.home.components.clock.model.ClockUiState
 import dev.mnascimentos.aureole.feature.home.components.clock.model.EditClockOverlayOptions
 import dev.mnascimentos.aureole.fixtures.HomeBehindCase
 import dev.mnascimentos.aureole.fixtures.createSampleHomeData
@@ -28,9 +29,10 @@ private const val FIXED_NOW_MILLIS = 1_794_418_140_000L
 @Composable
 private fun EditClockCase(tab: ClockTab = ClockTab.STYLE, page: ClockSheetPage? = null) {
     val sampleData = createSampleHomeData()
-    HomeBehindCase(sampleData.uiState) {
+    HomeBehindCase(sampleData.uiState, areas = sampleData.areas) {
         EditClockOverlay(
             uiState = sampleData.uiState,
+            clockState = ClockUiState(),
             actions = sampleData.actions,
             onDismissRequest = {},
             options = EditClockOverlayOptions(

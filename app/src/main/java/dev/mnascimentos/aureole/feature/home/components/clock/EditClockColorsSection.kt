@@ -18,10 +18,10 @@ import dev.mnascimentos.aureole.core.data.model.CLOCK_CARD_THEME_REF
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleDS
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleLauncherTheme
 import dev.mnascimentos.aureole.core.designsystem.utils.AureolePreview
+import dev.mnascimentos.aureole.feature.home.components.clock.model.ClockUiState
 import dev.mnascimentos.aureole.feature.home.components.clock.model.clockColorRefFor
 import dev.mnascimentos.aureole.feature.home.components.clock.model.clockColorTitleRes
 import dev.mnascimentos.aureole.feature.home.components.clock.model.selectedClockColorTile
-import dev.mnascimentos.aureole.feature.home.model.MainUiState
 
 /**
  * Colors tab of the clock: the "Text color" and "Card color" rows, always both, each with a dot of
@@ -30,18 +30,22 @@ import dev.mnascimentos.aureole.feature.home.model.MainUiState
  */
 @Composable
 internal fun EditClockColorsSection(
-    uiState: MainUiState,
+    clockState: ClockUiState,
     onOpenColorPicker: (ComponentColorRole) -> Unit = {}
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(AureoleDS.dimens.xSmall)) {
-        EditClockColorRow(uiState = uiState, role = ComponentColorRole.TEXT, onClick = onOpenColorPicker)
-        EditClockColorRow(uiState = uiState, role = ComponentColorRole.CARD, onClick = onOpenColorPicker)
+        EditClockColorRow(clockState = clockState, role = ComponentColorRole.TEXT, onClick = onOpenColorPicker)
+        EditClockColorRow(clockState = clockState, role = ComponentColorRole.CARD, onClick = onOpenColorPicker)
     }
 }
 
 @Composable
-private fun EditClockColorRow(uiState: MainUiState, role: ComponentColorRole, onClick: (ComponentColorRole) -> Unit) {
-    val selected = clockColorRefFor(uiState, role)
+private fun EditClockColorRow(
+    clockState: ClockUiState,
+    role: ComponentColorRole,
+    onClick: (ComponentColorRole) -> Unit
+) {
+    val selected = clockColorRefFor(clockState, role)
     val tile = selectedClockColorTile(selected, role, isSystemInDarkTheme())
     val color = selected?.resolve(AureoleDS.colors) ?: clockDefaultColor(role)
     AureoleColorRow(
@@ -65,7 +69,7 @@ internal fun clockDefaultColor(role: ComponentColorRole): Color = when (role) {
 private fun EditClockColorsSectionPreview() {
     AureoleLauncherTheme {
         Column(modifier = Modifier.background(AureoleDS.colors.surface).padding(AureoleDS.dimens.medium)) {
-            EditClockColorsSection(uiState = MainUiState(clockTextColor = PREVIEW_OLD_COLOR))
+            EditClockColorsSection(clockState = ClockUiState(clockTextColor = PREVIEW_OLD_COLOR))
         }
     }
 }

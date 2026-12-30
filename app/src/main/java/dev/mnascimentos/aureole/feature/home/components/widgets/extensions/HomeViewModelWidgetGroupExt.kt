@@ -2,10 +2,10 @@ package dev.mnascimentos.aureole.feature.home.components.widgets.extensions
 
 import dev.mnascimentos.aureole.core.data.model.LauncherItemState
 import dev.mnascimentos.aureole.core.data.model.LauncherItemType
-import dev.mnascimentos.aureole.core.data.repository.areSingleWidgetsMigrated
 import dev.mnascimentos.aureole.feature.home.HomeViewModel
 import dev.mnascimentos.aureole.feature.home.components.widgets.model.migrateSingleWidgets
 import dev.mnascimentos.aureole.feature.home.components.widgets.model.widgetDotsKey
+import dev.mnascimentos.aureole.feature.home.extensions.updateWidgetsState
 import dev.mnascimentos.aureole.feature.home.grid.extensions.addGridItem
 import dev.mnascimentos.aureole.feature.home.grid.extensions.getGridRepository
 import dev.mnascimentos.aureole.feature.home.grid.model.GridItemSpec
@@ -16,7 +16,7 @@ import dev.mnascimentos.aureole.feature.home.model.MainUiState
  * the bind or configure screen, adds nothing.
  */
 fun HomeViewModel.startAddingWidgetGroup() {
-    updateUiState { it.copy(isAddingWidgetGroup = true, targetWidgetStackId = null, showWidgetPicker = true) }
+    updateWidgetsState { it.copy(isAddingWidgetGroup = true, targetWidgetStackId = null, showWidgetPicker = true) }
 }
 
 /**
@@ -24,7 +24,12 @@ fun HomeViewModel.startAddingWidgetGroup() {
  * closed.
  */
 fun HomeViewModel.cancelAddingWidgetGroup() {
-    updateUiState { it.copy(isAddingWidgetGroup = false, targetParentContainerId = null, targetWidgetFolderId = null) }
+    updateAreas {
+        it.copy(
+            main = it.main.copy(targetParentContainerId = null),
+            widgets = it.widgets.copy(isAddingWidgetGroup = false, targetWidgetFolderId = null)
+        )
+    }
 }
 
 /**
@@ -36,12 +41,15 @@ internal fun HomeViewModel.addWidgetGroup(widgetId: Int) {
     val ids = listOf(widgetId)
     widgetRepository.saveWidgetIdsForStack(groupId, ids)
     widgetRepository.turnDotsOff(listOf(groupId))
-    updateUiState { state ->
-        state.copy(
-            widgetStacks = state.widgetStacks + (groupId to ids),
-            widgetStackDots = state.widgetStackDots + dotsOff(groupId),
-            targetWidgetStackId = null,
-            editingGridItem = state.findGridItem(groupId)
+    updateAreas { areas ->
+        val widgets = areas.widgets
+        areas.copy(
+            main = areas.main.copy(editingGridItem = areas.main.findGridItem(groupId)),
+            widgets = widgets.copy(
+                widgetStacks = widgets.widgetStacks + (groupId to ids),
+                widgetStackDots = widgets.widgetStackDots + dotsOff(groupId),
+                targetWidgetStackId = null
+            )
         )
     }
 }
@@ -51,7 +59,7 @@ internal fun HomeViewModel.addWidgetGroup(widgetId: Int) {
  * same id, cell and size, the widget in the group's list and its dots off, in portrait and landscape.
  */
 internal fun HomeViewModel.migrateSingleWidgetsOnce() {
-    if (settingsRepository.areSingleWidgetsMigrated) return
+    if (widgetSettings.areSingleWidgetsMigrated) return
     val state = uiState.value
     val portrait = state.portraitGridItems.migrateSingleWidgets()
     val landscape = state.landscapeGridItems.migrateSingleWidgets()
@@ -66,7 +74,7 @@ internal fun HomeViewModel.migrateSingleWidgetsOnce() {
             migrated.copy(gridItems = if (it.isLandscape) landscape.items else portrait.items)
         }
     }
-    settingsRepository.areSingleWidgetsMigrated = true
+    widgetSettings.areSingleWidgetsMigrated = true
 }
 
 /** The item [id] on the active grid or inside one of its scroll groups. */

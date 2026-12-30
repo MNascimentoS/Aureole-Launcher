@@ -22,7 +22,9 @@ import dev.mnascimentos.aureole.core.data.model.ClockConfig
 import dev.mnascimentos.aureole.core.data.model.LauncherItemState
 import dev.mnascimentos.aureole.core.data.model.LauncherItemType
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleLauncherTheme
+import dev.mnascimentos.aureole.feature.home.components.clock.model.ClockUiState
 import dev.mnascimentos.aureole.feature.home.components.content.GridClockContent
+import dev.mnascimentos.aureole.feature.home.model.HomeAreas
 import dev.mnascimentos.aureole.feature.home.model.LocalHomeActions
 import dev.mnascimentos.aureole.feature.home.model.MainUiState
 import dev.mnascimentos.aureole.feature.home.model.createDefaultHomeScreenActions
@@ -46,8 +48,8 @@ class ClockPerItemRenderTest {
     private val greetingOf = { text: String -> ClockConfig(style = "CUSTOM_GREETING", customGreeting = text) }
 
     /** The default look (the clock fields of the state) greets with its own text. */
-    private val homeState = MainUiState(
-        isLoading = false,
+    private val homeState = MainUiState(isLoading = false)
+    private val clockArea = ClockUiState(
         clockStyle = "CUSTOM_GREETING",
         clockCustomGreeting = "Default clock",
         clockConfigs = mapOf(CLOCK_A to greetingOf("Clock A"), CLOCK_B to greetingOf("Clock B"))
@@ -56,11 +58,10 @@ class ClockPerItemRenderTest {
     private fun clockItem(id: String) = LauncherItemState(id = id, type = LauncherItemType.CLOCK)
 
     @Composable
-    private fun GridClock(id: String, uiState: MainUiState = homeState) {
+    private fun GridClock(id: String) {
         GridClockContent(
             item = clockItem(id),
             hazeState = null,
-            uiState = uiState,
             modifier = Modifier.height(CLOCK_HEIGHT_DP.dp)
         )
     }
@@ -69,7 +70,7 @@ class ClockPerItemRenderTest {
     fun `when two clocks have their own config, should draw each one with its own`() {
         composeTestRule.setContent {
             AureoleLauncherTheme {
-                ProvideHomeUiState(homeState) {
+                ProvideHomeUiState(HomeAreas(homeState, clock = clockArea)) {
                     Column {
                         GridClock(CLOCK_A)
                         GridClock(CLOCK_B)
@@ -87,7 +88,7 @@ class ClockPerItemRenderTest {
     fun `when a clock has no config, should draw it with the default look`() {
         composeTestRule.setContent {
             AureoleLauncherTheme {
-                ProvideHomeUiState(homeState) { GridClock("clock_without_config") }
+                ProvideHomeUiState(HomeAreas(homeState, clock = clockArea)) { GridClock("clock_without_config") }
             }
         }
 
@@ -102,7 +103,7 @@ class ClockPerItemRenderTest {
 
         composeTestRule.setContent {
             AureoleLauncherTheme {
-                ProvideHomeUiState(homeState) {
+                ProvideHomeUiState(HomeAreas(homeState, clock = clockArea)) {
                     CompositionLocalProvider(LocalHomeActions provides actions) { GridClock(CLOCK_B) }
                 }
             }
@@ -115,7 +116,7 @@ class ClockPerItemRenderTest {
 
     @Test
     fun `when the editor opens for clock B, should show the config of clock B`() {
-        val editing = homeState.copy(
+        val editing = clockArea.copy(
             showEditClockBottomSheet = true,
             editingClockId = CLOCK_B,
             clockStyle = "TIME_ONLY"
@@ -123,9 +124,10 @@ class ClockPerItemRenderTest {
 
         composeTestRule.setContent {
             AureoleLauncherTheme {
-                ProvideHomeUiState(editing) {
+                ProvideHomeUiState(HomeAreas(homeState, clock = editing)) {
                     EditClockBottomSheet(
-                        uiState = editing,
+                        uiState = homeState,
+                        clockState = editing,
                         actions = createDefaultHomeScreenActions(),
                         onDismissRequest = {}
                     )

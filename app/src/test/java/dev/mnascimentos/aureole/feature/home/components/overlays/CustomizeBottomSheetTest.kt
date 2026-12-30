@@ -12,6 +12,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.unit.dp
+import dev.mnascimentos.aureole.composable.ProvideHomeUiState
 import dev.mnascimentos.aureole.core.data.model.LauncherItemState
 import dev.mnascimentos.aureole.core.data.model.LauncherItemType
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleLauncherTheme
@@ -52,13 +53,14 @@ class CustomizeBottomSheetTest {
         if (isShowcase) composeTestRule.mainClock.autoAdvance = false
         composeTestRule.setContent {
             AureoleLauncherTheme {
-                CustomizeBottomSheet(
-                    uiState = uiState,
-                    actions = actions,
-                    onDismissRequest = onDismiss,
-                    // The real settings need their view model; their pages are in CustomizeSettingsPageTest.
-                    options = CustomizeSheetOptions(isShowcase = isShowcase, settings = {})
-                )
+                ProvideHomeUiState(uiState) {
+                    CustomizeBottomSheet(
+                        actions = actions,
+                        onDismissRequest = onDismiss,
+                        // The real settings need their view model; their pages are in CustomizeSettingsPageTest.
+                        options = CustomizeSheetOptions(isShowcase = isShowcase, settings = {})
+                    )
+                }
             }
         }
     }

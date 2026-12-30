@@ -35,6 +35,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import dev.chrisbanes.haze.HazeState
+import dev.mnascimentos.aureole.composable.homeDrawerState
+import dev.mnascimentos.aureole.composable.homeSystemState
+import dev.mnascimentos.aureole.composable.rememberFromHomeAreas
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleLauncherTheme
 import dev.mnascimentos.aureole.core.designsystem.utils.AureolePreview
 import dev.mnascimentos.aureole.feature.home.components.appsdrawer.AppsListDrawer
@@ -62,11 +65,13 @@ fun BoxScope.HomeOverlaysContent(
 ) {
     val scrubLetter = remember { mutableStateOf<Char?>(null) }
     val readScrubLetter = remember(scrubLetter) { { scrubLetter.value } }
+    val drawer = homeDrawerState()
+    val isLeftHanded = homeSystemState().isLeftHandedMode
     AppsDrawerOverlay(
         config = AppsDrawerOverlayConfig(
-            isAllAppsDrawerOpen = config.uiState.isAllAppsDrawerOpen,
-            openSource = config.uiState.allAppsOpenSource,
-            isLeftHandedMode = config.uiState.isLeftHandedMode,
+            isAllAppsDrawerOpen = drawer.isAllAppsDrawerOpen,
+            openSource = drawer.allAppsOpenSource,
+            isLeftHandedMode = isLeftHanded,
             listState = config.listState,
             hazeState = config.hazeState,
             onClose = config.actions.onAllAppsDrawerClose,
@@ -76,8 +81,8 @@ fun BoxScope.HomeOverlaysContent(
         modifier = modifier
     )
 
-    if (!config.uiState.isAlphabetScrubberDisabled && !WindowInsets.isImeVisible) {
-        val scrubberAlign = if (config.uiState.isLeftHandedMode) {
+    if (!drawer.isAlphabetScrubberDisabled && !WindowInsets.isImeVisible) {
+        val scrubberAlign = if (isLeftHanded) {
             Alignment.BottomStart
         } else {
             Alignment.BottomEnd
@@ -193,14 +198,15 @@ fun ScrubberOverlay(
     val onScrubLetterChange by rememberUpdatedState(config.onScrubLetterChange)
     // The alphabet can leave mid scrub (the keyboard opens): the list goes back to all the apps.
     DisposableEffect(Unit) { onDispose { onScrubLetterChange(null) } }
+    val drawer = homeDrawerState()
 
     CurvedAlphabetScrubber(
-        alphabet = config.uiState.alphabet,
+        alphabet = drawer.alphabet,
         options = ScrubberOptions(
-            isAlwaysVisible = config.uiState.isAllAppsDrawerOpen,
-            isGestureEnabled = config.uiState.isAllAppsDrawerOpen,
+            isAlwaysVisible = drawer.isAllAppsDrawerOpen,
+            isGestureEnabled = drawer.isAllAppsDrawerOpen,
             externalTouchY = config.externalTouchY(),
-            isHintVisible = config.uiState.isScrubberHintVisible,
+            isHintVisible = rememberFromHomeAreas(config.uiState) { it.isScrubberHintVisible },
             // Above the search button whatever the height of the navigation bar.
             bottomPadding = homeScrubberBottomPadding(
                 WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
@@ -210,16 +216,16 @@ fun ScrubberOverlay(
         callbacks = ScrubberCallbacks(
             onLetterSelected = { letter ->
                 config.actions.onboarding.onAlphabetScrubbed()
-                if (!config.uiState.isAllAppsDrawerOpen) {
+                if (!drawer.isAllAppsDrawerOpen) {
                     config.actions.onAllAppsDrawerOpenFromEdge()
                 }
                 // While the finger is on the alphabet the list shows only the apps of its letter, unless the
                 // Behavior setting keeps them all.
-                if (!config.uiState.isAllAppsShownWhileScrubbing) {
-                    scrubLetter = scrubLetterFor(letter, scrubLetter, config.uiState.letterIndexMap)
+                if (!drawer.isAllAppsShownWhileScrubbing) {
+                    scrubLetter = scrubLetterFor(letter, scrubLetter, drawer.letterIndexMap)
                     onScrubLetterChange(scrubLetter)
                 }
-                config.uiState.letterIndexMap[letter]?.let { targetIndex ->
+                drawer.letterIndexMap[letter]?.let { targetIndex ->
                     if (targetIndex != lastScrolledIndex) {
                         lastScrolledIndex = targetIndex
                         config.coroutineScope.launch {
@@ -229,7 +235,7 @@ fun ScrubberOverlay(
                 }
             },
             onInteractionStarted = {
-                if (!config.uiState.isAllAppsDrawerOpen) {
+                if (!drawer.isAllAppsDrawerOpen) {
                     config.actions.onAllAppsDrawerOpenFromEdge()
                 }
             },
