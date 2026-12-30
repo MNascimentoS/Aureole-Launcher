@@ -9,7 +9,7 @@ Caminhos relativos a `app/src/main/java/dev/mnascimentos/aureole/` (`M/`). Não 
 | ContainerRepository | Containers ("Grupo de apps e pastas" na UI) e itens (apps, pastas, quick buttons) no Room; mapeamento entidade ↔ modelo em `ContainerEntityMapping.kt`; grupo novo nasce com `newContainerColors` |
 | FavoriteContainerRepository | Favoritos por container no Room |
 | FolderRepository | Pastas no Room; migra o JSON legado das prefs |
-| GridRepository | Layout da grade em JSON por orientação (prefs) |
+| GridRepository | Layout da grade em JSON por orientação (prefs); `readGridItems` devolve `Read`, `LastGood` ou `Default` e guarda o último layout bom e o JSON ilegível (chaves em `aureole_grid_prefs`) |
 | ClockConfigRepository | Config de relógio por item (JSON por `itemId`); `configs` é StateFlow |
 | SettingsRepository | Fachada: entrega a classe de cada área (`clock`, `groups`, `widgets`, `appearance`, `wallpaper`, `drawer`, `system`, `secretGame`) e o `onboarding`; guarda `checkDefaultLauncher`, o reset de fábrica e o `systemWallpaper` que os testes trocam. Nenhuma preferência é lida dele |
 | ClockSettings | Visual do relógio dos ajustes (o de todo relógio sem config própria e o de um relógio novo), `resetClockSettings`, extensões de `ClockSheetPreferences.kt` (aviso do editor, tamanho, preenchimento do cartão); `SettingsRepository.clock` |
@@ -57,7 +57,7 @@ Caminhos relativos a `app/src/main/java/dev/mnascimentos/aureole/` (`M/`). Não 
 | aureole_group_settings_prefs | GroupSettings | container_enabled, container_background_enabled, container_expand_cell, show_container_add_folder_button, container_position, show_folder_labels, favorite_apps (CSV), show_all_apps_on_home (legado, apagado ao ler), container_tips_seen (dicas do primeiro grupo vistas/puladas; `GroupsUiState.isContainerTipsSeen`), migrated_from_settings_prefs |
 | aureole_widget_settings_prefs | WidgetSettings | widget_row_enabled, show_widget_dots (legado, apagado ao ler), single_widgets_migrated (widget de um item vira grupo "Widgets" uma vez), migrated_from_settings_prefs |
 | aureole_settings_prefs | OnboardingPreferences | onboarding_stage, onboarding_completed_steps/tasks, onboarding_skipped_tasks (CSV), onboarding_checklist_collapsed, onboarding_applied_preset (nome do `LayoutPreset`, ausente = nenhum). `CHOOSE_PALETTE`/`CHOOSE_FONT` antigos viram `CHOOSE_VISUAL` na leitura (`migrateOnboardingTasks`, `core/data/model/OnboardingTaskMigration.kt`) |
-| aureole_grid_prefs | GridRepository | grid_items_json (legado), grid_items_portrait_json, grid_items_landscape_json |
+| aureole_grid_prefs | GridRepository | grid_items_json (legado), grid_items_portrait_json, grid_items_landscape_json, grid_items_portrait_last_good_json / grid_items_landscape_last_good_json (último layout lido sem erro), grid_items_portrait_unreadable_json / grid_items_landscape_unreadable_json (cópia do JSON ilegível, nunca sobrescrita por salvar; `resetToDefault` apaga só os "últimos bons") |
 | aureole_prefs | WidgetRepository | top_widget_ids_list, widget_ids_stack_<id>, widget_row_height, widget_dots_stack_<key> |
 | aureole_clock_prefs | ClockConfigRepository | clock_config_<itemId> (JSON; `style` = chave de `ClockLayout`, `message`; estilo antigo lido por `withMigratedLayout`; `fontFamily` + `isFontBold`, fonte antiga lida por `withMigratedFont`; `textSize` (chave de `ClockTextSize`, sem o campo ou desconhecida = MEDIUM); `isBackgroundEnabled` antigo vira `backgroundColorRef` por `withMigratedCard` (`core/data/model/ClockCardMigration.kt`) e não é mais escrito), migrated_from_globals |
 | aureole_folders_prefs | FolderRepository | folders_list (legado, removido após migrar) |
@@ -93,3 +93,5 @@ Caminhos relativos a `app/src/main/java/dev/mnascimentos/aureole/` (`M/`). Não 
 | core/search/SearchRanking | `normalizeForSearch`, `rankByQuery` |
 | core/coroutines/LatestJobRunner | Mantém só o job mais recente |
 | core/undo/UndoController | Ver `componentes.md` |
+| core/launch/AppLauncher | Ponto único para abrir app, atalho do app, assistente e atalho do sistema (`AndroidLaunchSystem`, `LaunchModels.kt`); trata intent nulo, `ActivityNotFoundException` e `SecurityException` e devolve `Opened`, `Uninstalled` ou `Failed`; quem chama mostra o aviso (`LaunchNotice`) |
+| core/save/SaveOrOfferRetry | `saveOrOfferRetry`: grava e só então atualiza a tela; recusa vira non-fatal e aviso com "Try again" |

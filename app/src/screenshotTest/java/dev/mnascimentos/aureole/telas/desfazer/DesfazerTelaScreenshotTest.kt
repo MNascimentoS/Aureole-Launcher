@@ -42,7 +42,8 @@ private fun PadraoScreenshotTest() = OrientedCase {
 /**
  * Aviso sem botão.
  *
- * Aviso de que a home foi restaurada de uma cópia: 52 dp, sem "Desfazer".
+ * Aviso de que a home foi restaurada de uma cópia: 52 dp, sem "Desfazer". O mesmo layout, só mensagem e barra, serve
+ * aos avisos como "Couldn't open Browser" ou "This app was uninstalled".
  *
  * @en Notice without button
  */
@@ -57,6 +58,31 @@ private fun AvisoScreenshotTest() = OrientedCase {
                 id = 1,
                 message = TextResource.fromString("Your home was restored from a backup."),
                 hasAction = false
+            ),
+            isLeftHanded = false,
+            onUndo = {},
+            onTimeout = {},
+        )
+    }
+}
+
+/**
+ * Tentar de novo.
+ *
+ * Gravação recusada: "Couldn't save favorites" com o botão "Try again".
+ *
+ * @en Try again
+ */
+@PreviewTest
+@AureolePreview
+@Composable
+private fun TentarDeNovoScreenshotTest() = OrientedCase {
+    AureoleLauncherTheme {
+        AureoleUndoSnackbar(
+            state = UndoSnackbarState(
+                id = 3,
+                message = TextResource.fromString("Couldn't save favorites"),
+                actionLabel = TextResource.fromString("Try again"),
             ),
             isLeftHanded = false,
             onUndo = {},
