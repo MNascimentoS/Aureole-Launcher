@@ -55,34 +55,49 @@ jobs:
         id: unit_tests
         run: ./gradlew testDebugUnitTest jacocoTestCoverageVerification
 
-      # ---- Full Report (para branch ou PR de release/*) ----
-      - name: Full Report - Build, Coverage & Lint
+      # ---- Gates da Play (workflow_dispatch e PR de release/*): a mesma condição do deploy_internal ----
+      - name: Lint & Detekt Gate
+        id: lint_gate
+        if: ${{ !cancelled() && (github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && startsWith(github.head_ref, 'release/'))) }}
+        timeout-minutes: 25
+        run: ./gradlew lintDebug detekt --continue
+
+      - name: Screenshot Gate
+        id: screenshot_gate
+        if: ${{ !cancelled() && (github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && startsWith(github.head_ref, 'release/'))) }}
+        timeout-minutes: 25
+        run: ./gradlew validateDebugScreenshotTest
+
+      - name: Full Report - Build & Coverage
         id: full_report
-        if: ${{ !cancelled() && github.event_name == 'pull_request' && startsWith(github.head_ref, 'release/') }}
-        continue-on-error: true
+        if: ${{ !cancelled() && (github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && startsWith(github.head_ref, 'release/'))) }}
         timeout-minutes: 25
         run: >
-          ./gradlew assembleRelease jacocoTestReport lintDebug detekt
+          ./gradlew assembleRelease jacocoTestReport
           -x testDebugUnitTest --continue
 
       - name: Full Report - Metadata
-        if: ${{ !cancelled() && github.event_name == 'pull_request' && startsWith(github.head_ref, 'release/') }}
+        if: ${{ !cancelled() && (github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && startsWith(github.head_ref, 'release/'))) }}
         continue-on-error: true
         env:
           HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
           HEAD_REF: ${{ github.head_ref || github.ref_name }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
           TESTS: ${{ steps.unit_tests.outcome }}
-          REPORTS: ${{ steps.full_report.outcome }}
+          LINT_GATE: ${{ steps.lint_gate.outcome }}
+          SCREENSHOT_GATE: ${{ steps.screenshot_gate.outcome }}
+          FULL_REPORT: ${{ steps.full_report.outcome }}
         run: |
           mkdir -p app/build/full-report
+          REPORTS=failure
+          if [ "$LINT_GATE" = success ] && [ "$SCREENSHOT_GATE" = success ] && [ "$FULL_REPORT" = success ]; then REPORTS=success; fi
           jq -n --arg head_sha "$HEAD_SHA" --arg merge_sha "$GITHUB_SHA" --arg branch "$HEAD_REF" \
             --arg pr "$PR_NUMBER" --arg tests "$TESTS" --arg reports "$REPORTS" --arg run_id "$GITHUB_RUN_ID" \
             '{head_sha: $head_sha, merge_sha: $merge_sha, branch: $branch, pr: $pr, tests: $tests, reports: $reports, run_id: $run_id}' \
             > app/build/full-report/meta.json
 
       - name: Full Report - Upload
-        if: ${{ !cancelled() && github.event_name == 'pull_request' && startsWith(github.head_ref, 'release/') }}
+        if: ${{ !cancelled() && (github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && startsWith(github.head_ref, 'release/'))) }}
         continue-on-error: true
         uses: actions/upload-artifact@v4
         with:
@@ -96,6 +111,8 @@ jobs:
             app/build/test-results/testDebugUnitTest/*.xml
             app/build/reports/lint-results-debug.xml
             app/build/reports/detekt/detekt.txt
+            app/build/reports/screenshotTest/
+            app/build/outputs/screenshotTest-results/
             app/build/outputs/apk/release/*.apk
 
   deploy_internal:
@@ -144,10 +161,13 @@ jobs:
           bundler-cache: true
 
       - name: Decode Android Release Keystore
-        if: ${{ env.KEYSTORE_BASE64 != '' }}
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
         run: |
+          if [ -z "$KEYSTORE_BASE64" ]; then
+            echo "::error::Secret KEYSTORE_BASE64 ausente: o envio exige a assinatura de release."
+            exit 1
+          fi
           echo "$KEYSTORE_BASE64" | base64 --decode > release.keystore
 
       - name: Create Google Play Service Account JSON
@@ -162,6 +182,7 @@ jobs:
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          RELEASE_CERT_SHA256: ${{ secrets.RELEASE_CERT_SHA256 }}
         run: |
           bundle exec fastlane internal version_name:"${{ steps.extract_version.outputs.VERSION_NAME }}"
 
