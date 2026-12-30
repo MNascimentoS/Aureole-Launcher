@@ -4,11 +4,20 @@ import android.content.Context
 import dev.mnascimentos.aureole.core.data.model.WallpaperAdjustments
 import java.io.File
 
-private const val STASHED_WALLPAPER_NAME = "custom_wallpaper_undo.jpg"
-private const val STASHED_SYSTEM_NAME = "system_wallpaper_undo.jpg"
-private const val STASHED_ADJUSTMENTS_NAME = "wallpaper_adjustments_undo.json"
-private const val LOCK_IMAGE_NAME = "lock_wallpaper.png"
-private const val STASHED_LOCK_IMAGE_NAME = "lock_wallpaper_undo.png"
+internal const val STASHED_WALLPAPER_NAME = "custom_wallpaper_undo.jpg"
+internal const val STASHED_SYSTEM_NAME = "system_wallpaper_undo.jpg"
+internal const val STASHED_ADJUSTMENTS_NAME = "wallpaper_adjustments_undo.json"
+internal const val LOCK_IMAGE_NAME = "lock_wallpaper.png"
+internal const val STASHED_LOCK_IMAGE_NAME = "lock_wallpaper_undo.png"
+
+/** Every file the undo of the background and the lock screen image keep in `filesDir`. */
+internal val WALLPAPER_STASH_FILE_NAMES = listOf(
+    STASHED_WALLPAPER_NAME,
+    STASHED_SYSTEM_NAME,
+    STASHED_ADJUSTMENTS_NAME,
+    LOCK_IMAGE_NAME,
+    STASHED_LOCK_IMAGE_NAME
+)
 
 /**
  * Lets "Restore background" be undone: the custom wallpaper file is moved aside instead of deleted, and moved back

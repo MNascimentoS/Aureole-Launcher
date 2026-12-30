@@ -27,8 +27,8 @@ import com.google.android.play.core.appupdate.AppUpdateInfo
 import com.google.android.play.core.appupdate.AppUpdateManager
 import com.google.android.play.core.appupdate.AppUpdateManagerFactory
 import dev.chrisbanes.haze.rememberHazeState
-import dev.mnascimentos.aureole.core.data.LocalDataWiper
 import dev.mnascimentos.aureole.core.data.backup.model.DatabaseRecoveryState
+import dev.mnascimentos.aureole.core.data.repository.WidgetRepository
 import dev.mnascimentos.aureole.core.designsystem.model.TextResource
 import dev.mnascimentos.aureole.core.designsystem.palette.getPaletteByName
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleDimens
@@ -79,7 +79,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
 
         appWidgetManager = AppWidgetManager.getInstance(this)
-        appWidgetHost = AppWidgetHost(this, APPWIDGET_HOST_ID)
+        appWidgetHost = AppWidgetHost(this, WidgetRepository.APPWIDGET_HOST_ID)
 
         appUpdateManager = AppUpdateManagerFactory.create(this)
 
@@ -225,9 +225,5 @@ class MainActivity : ComponentActivity() {
                 viewModel.setAllAppsDrawerOpen(false)
             }
         }
-    }
-
-    companion object {
-        private const val APPWIDGET_HOST_ID = LocalDataWiper.APPWIDGET_HOST_ID
     }
 }

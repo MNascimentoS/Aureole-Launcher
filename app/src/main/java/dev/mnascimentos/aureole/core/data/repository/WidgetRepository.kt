@@ -157,6 +157,9 @@ class WidgetRepository(private val context: Context) {
         private const val CELL_MARGIN_ESTIMATE_DP = 30
         private const val CELL_SIZE_ESTIMATE_DP = 70.0
         internal const val PREFS_NAME = "aureole_prefs"
+
+        /** The id of the app's one `AppWidgetHost`; the reset releases every widget id held under it. */
+        const val APPWIDGET_HOST_ID = 1024
         internal const val KEY_TOP_WIDGET_IDS = "top_widget_ids_list"
         internal const val KEY_WIDGET_IDS_PREFIX = "widget_ids_stack"
         private const val KEY_WIDGET_ROW_HEIGHT = "widget_row_height"

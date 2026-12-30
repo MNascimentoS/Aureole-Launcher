@@ -49,6 +49,7 @@ import dev.mnascimentos.aureole.composable.undo.AureoleUndoSnackbar
 import dev.mnascimentos.aureole.core.data.model.ContainerModel
 import dev.mnascimentos.aureole.core.data.model.LauncherItemType
 import dev.mnascimentos.aureole.core.data.model.OnboardingStage
+import dev.mnascimentos.aureole.core.data.repository.WidgetRepository
 import dev.mnascimentos.aureole.core.designsystem.model.asString
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleDS
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleLauncherTheme
@@ -96,8 +97,6 @@ import dev.mnascimentos.aureole.feature.home.model.isHoldDemo
 import dev.mnascimentos.aureole.feature.home.model.isHoldTutorial
 import dev.mnascimentos.aureole.feature.home.model.isOverlayActive
 import dev.mnascimentos.aureole.feature.home.model.toCallbacks
-
-private const val DEFAULT_APP_WIDGET_HOST_ID = 1024
 
 @Composable
 private fun rememberDrawerDrag(): DrawerDragState {
@@ -286,7 +285,8 @@ private fun BoxScope.HomeScreenBody(
         // No global spinner: the grid comes from preferences at once, and app lists show their own
         // skeleton until the first app sync lands (FUE-24).
         Box(modifier = Modifier.fillMaxSize().drawerPullScale(config.drawerDrag).customizeRecede(customizeMotion)) {
-            val widgetHost = config.appWidgetHost ?: AppWidgetHost(LocalContext.current, DEFAULT_APP_WIDGET_HOST_ID)
+            val context = LocalContext.current
+            val widgetHost = config.appWidgetHost ?: AppWidgetHost(context, WidgetRepository.APPWIDGET_HOST_ID)
             val homeActions = config.actions.copy(holdController = holdController, customizeMotion = customizeMotion)
             CompositionLocalProvider(LocalHomeActions provides homeActions) {
                 MainHomeLayout(
@@ -433,6 +433,6 @@ private fun HomeEditContainerOverlay(config: HomeOverlaysConfig) {
 private fun HomeScreenPreview() {
     val context = LocalContext.current
     AureoleLauncherTheme {
-        HomeScreen(appWidgetHost = AppWidgetHost(context, DEFAULT_APP_WIDGET_HOST_ID))
+        HomeScreen(appWidgetHost = AppWidgetHost(context, WidgetRepository.APPWIDGET_HOST_ID))
     }
 }

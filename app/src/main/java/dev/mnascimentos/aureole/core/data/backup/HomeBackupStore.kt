@@ -138,9 +138,9 @@ internal class HomeBackupStore(
         const val PREFERENCES_FILE = "preferences.json"
         const val WALLPAPER_FILE = "wallpaper.jpg"
         const val MANIFEST_FILE = "manifest.json"
-        private const val RESTORE_PENDING_FILE = "restore-pending"
-        private const val STAGING_SUFFIX = ".new"
-        private const val PREVIOUS_SUFFIX = ".old"
+        const val RESTORE_PENDING_FILE = "restore-pending"
+        const val STAGING_SUFFIX = ".new"
+        const val PREVIOUS_SUFFIX = ".old"
         private val DATABASE_SUFFIXES = listOf("", "-wal", "-shm")
 
         /** The database file and the `-wal` and `-shm` that go with it. */
