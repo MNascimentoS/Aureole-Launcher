@@ -6,6 +6,7 @@ import dev.mnascimentos.aureole.core.data.model.ReleaseNoteVersion
 object ReleaseNotesRepository {
 
     fun getReleaseNotes(): List<ReleaseNoteVersion> = listOf(
+        ReleaseNoteVersion(versionName = "0.9.87", sections = releaseNotes0987),
         ReleaseNoteVersion(versionName = "0.9.38", sections = releaseNotes0938),
         ReleaseNoteVersion(versionName = "0.9.30", sections = releaseNotes0930),
         ReleaseNoteVersion(versionName = "0.9.24", sections = releaseNotes0924),

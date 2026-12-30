@@ -14,7 +14,7 @@ class ReleaseNotesRepositoryTest {
     @Test
     fun `lists only the 0_9 versions, newest first`() {
         assertEquals(
-            listOf("0.9.38", "0.9.30", "0.9.24", "0.9.20", "0.9.18", "0.9.13"),
+            listOf("0.9.87", "0.9.38", "0.9.30", "0.9.24", "0.9.20", "0.9.18", "0.9.13"),
             notes.map { it.versionName }
         )
         val names = notes.map { it.versionName }

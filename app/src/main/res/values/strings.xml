@@ -826,6 +826,31 @@
     <string name="home_save_retry">Try again</string>
 
     <!-- Release notes: one block per version, newest first -->
+    <string name="release_notes_0987_section_1">New</string>
+    <string name="release_notes_0987_1_title">Clock in landscape</string>
+    <string name="release_notes_0987_1_description">The clock editor now works in landscape, and the font has its own page, with a live preview of the clock.</string>
+    <string name="release_notes_0987_2_title">Themed icons</string>
+    <string name="release_notes_0987_2_description">App icons follow your theme colors and stay steady when you switch themes or restart the launcher.</string>
+    <string name="release_notes_0987_3_title">Widget hub</string>
+    <string name="release_notes_0987_3_description">A new Widgets hub shows each widget as a card with a preview. Tap + to add it right away, or open the preview first.</string>
+    <string name="release_notes_0987_4_title">Folders on the home</string>
+    <string name="release_notes_0987_4_description">Create and edit a folder on a single screen. An open folder can show a widget at the top.</string>
+    <string name="release_notes_0987_5_title">Secret game</string>
+    <string name="release_notes_0987_5_description">A hidden game with levels, scores, sounds, music and fireworks. Find out how to open it!</string>
+    <string name="release_notes_0987_section_2">Improvements</string>
+    <string name="release_notes_0987_6_title">Customize in four lines</string>
+    <string name="release_notes_0987_6_description">The Customize screen is now a simple four-line list, with a reference of everything you can change.</string>
+    <string name="release_notes_0987_7_title">One group for your widgets</string>
+    <string name="release_notes_0987_7_description">Widgets live in a single group. Deleting a group frees its widgets instead of removing them.</string>
+    <string name="release_notes_0987_8_title">Cleaner containers</string>
+    <string name="release_notes_0987_8_description">The Items, Layout and Appearance tabs are shorter and clearer, and the preview stays pinned at the top.</string>
+    <string name="release_notes_0987_9_title">Clear notices when opening apps</string>
+    <string name="release_notes_0987_9_description">If an app can\'t be opened, you now see a notice saying why instead of nothing happening.</string>
+    <string name="release_notes_0987_section_3">Fixes</string>
+    <string name="release_notes_0987_10_title">Your data survives updates</string>
+    <string name="release_notes_0987_10_description">Updates no longer lose your settings, groups or widgets when the launcher migrates its data.</string>
+    <string name="release_notes_0987_11_title">Clean reset</string>
+    <string name="release_notes_0987_11_description">Resetting the launcher and removing widgets now clears everything, leaving no leftovers behind.</string>
     <string name="release_notes_0938_section_1">New</string>
     <string name="release_notes_0938_1_title">Save on close, with Undo</string>
     <string name="release_notes_0938_1_description">Background, palette, font, color, quick button, cards and glass, folder and folder apps no longer have a confirm button: what you changed is saved when the window closes, by tapping outside, going back or dragging down. If something changed, Undo shows up.</string>

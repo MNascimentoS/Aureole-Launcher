@@ -844,6 +844,31 @@
     <string name="home_save_retry">Tentar de novo</string>
 
     <!-- Release notes: one block per version, newest first -->
+    <string name="release_notes_0987_section_1">Novidades</string>
+    <string name="release_notes_0987_1_title">Relógio em paisagem</string>
+    <string name="release_notes_0987_1_description">O editor do relógio agora funciona em paisagem, e a fonte tem uma página própria, com prévia ao vivo do relógio.</string>
+    <string name="release_notes_0987_2_title">Ícones temáticos</string>
+    <string name="release_notes_0987_2_description">Os ícones dos apps seguem as cores do tema e ficam estáveis ao trocar de tema ou reiniciar o launcher.</string>
+    <string name="release_notes_0987_3_title">Hub de widgets</string>
+    <string name="release_notes_0987_3_description">O novo Hub de widgets mostra cada widget num cartão com prévia. Toque no + para adicionar na hora ou abra a prévia antes.</string>
+    <string name="release_notes_0987_4_title">Pastas na tela inicial</string>
+    <string name="release_notes_0987_4_description">Crie e edite uma pasta numa tela só. A pasta aberta pode mostrar um widget no topo.</string>
+    <string name="release_notes_0987_5_title">Jogo secreto</string>
+    <string name="release_notes_0987_5_description">Um jogo escondido com níveis, pontuação, sons, música e fogos. Descubra como abrir!</string>
+    <string name="release_notes_0987_section_2">Melhorias</string>
+    <string name="release_notes_0987_6_title">Personalizar em quatro linhas</string>
+    <string name="release_notes_0987_6_description">A tela Personalizar virou uma lista simples de quatro linhas, com uma referência de tudo o que dá para mudar.</string>
+    <string name="release_notes_0987_7_title">Um grupo só para os widgets</string>
+    <string name="release_notes_0987_7_description">Os widgets ficam num grupo único. Excluir um grupo libera os widgets dele em vez de removê-los.</string>
+    <string name="release_notes_0987_8_title">Containers mais enxutos</string>
+    <string name="release_notes_0987_8_description">As abas Itens, Layout e Aparência ficaram mais curtas e claras, e a prévia fica presa no topo.</string>
+    <string name="release_notes_0987_9_title">Avisos claros ao abrir apps</string>
+    <string name="release_notes_0987_9_description">Se um app não abre, agora aparece um aviso dizendo o motivo, em vez de nada acontecer.</string>
+    <string name="release_notes_0987_section_3">Correções</string>
+    <string name="release_notes_0987_10_title">Seus dados sobrevivem às atualizações</string>
+    <string name="release_notes_0987_10_description">As atualizações não perdem mais suas configurações, grupos nem widgets quando o launcher migra os dados.</string>
+    <string name="release_notes_0987_11_title">Redefinição limpa</string>
+    <string name="release_notes_0987_11_description">Redefinir o launcher e remover widgets agora apaga tudo, sem deixar sobras.</string>
     <string name="release_notes_0938_section_1">Novidades</string>
     <string name="release_notes_0938_1_title">Salvar ao Fechar, com Desfazer</string>
     <string name="release_notes_0938_1_description">Fundo, paleta, fonte, cor, botão rápido, cartões e vidro, pasta e apps da pasta não têm mais botão de confirmar: o que você mudou é salvo ao fechar a janela, por toque fora, voltar ou arrastando para baixo. Se algo mudou, aparece o Desfazer.</string>
