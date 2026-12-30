@@ -1,13 +1,18 @@
 package dev.mnascimentos.aureole.feature.home.grid.model
 
 import dev.mnascimentos.aureole.core.data.model.LauncherItemState
+import dev.mnascimentos.aureole.core.data.repository.GridSource
 import dev.mnascimentos.aureole.feature.home.grid.GridEngineUtils
 import dev.mnascimentos.aureole.feature.home.model.MainUiState
 
-/** The two layouts read from disk by one load, before they reach the UI state. */
+/**
+ * The two layouts read from disk by one load, before they reach the UI state. [source] is where the layout of the
+ * orientation on screen came from.
+ */
 data class LoadedGrid(
     val portrait: List<LauncherItemState>,
-    val landscape: List<LauncherItemState>
+    val landscape: List<LauncherItemState>,
+    val source: GridSource = GridSource.Read
 )
 
 /** What a grid orientation update decided: the next state and, only when the items changed, what to save. */

@@ -19,27 +19,30 @@ private const val GROUP_FILL_ALPHA = 0.45f
 /**
  * A labeled group of rows on a card, the building block of the Appearance, Behavior and Advanced sections. Every
  * label has `large` space above it, so the groups read apart; the first ([isFirst]) has `small`, as the rows of the
- * Customize sheet do under its title.
+ * Customize sheet do under its title. Without a [label], the card keeps `medium` space above it.
  */
 @Composable
 internal fun SettingsSectionGroup(
-    label: String,
+    label: String?,
     modifier: Modifier = Modifier,
     isFirst: Boolean = false,
     content: @Composable () -> Unit
 ) {
     Column(modifier = modifier.fillMaxWidth()) {
-        SheetSectionLabel(
-            text = label,
-            modifier = Modifier
-                .padding(
-                    start = AureoleDS.dimens.xxSmall,
-                    top = if (isFirst) AureoleDS.dimens.small else AureoleDS.dimens.large,
-                    bottom = AureoleDS.dimens.xSmall
-                )
-        )
+        if (label != null) {
+            SheetSectionLabel(
+                text = label,
+                modifier = Modifier
+                    .padding(
+                        start = AureoleDS.dimens.xxSmall,
+                        top = if (isFirst) AureoleDS.dimens.small else AureoleDS.dimens.large,
+                        bottom = AureoleDS.dimens.xSmall
+                    )
+            )
+        }
         Column(
             modifier = Modifier
+                .padding(top = if (label == null) AureoleDS.dimens.medium else AureoleDS.dimens.zero)
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(AureoleDS.dimens.radiusMedium))
                 .background(AureoleDS.colors.surfaceVariant.copy(alpha = GROUP_FILL_ALPHA))

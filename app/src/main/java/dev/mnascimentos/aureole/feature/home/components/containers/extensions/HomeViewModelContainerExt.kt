@@ -15,6 +15,7 @@ import dev.mnascimentos.aureole.feature.home.components.containers.model.widgetI
 import dev.mnascimentos.aureole.feature.home.components.containers.model.withEditContainerClosed
 import dev.mnascimentos.aureole.feature.home.components.containers.model.withEditContainerOpened
 import dev.mnascimentos.aureole.feature.home.components.onboarding.extensions.confirmContainerTaskOnSave
+import dev.mnascimentos.aureole.feature.home.extensions.saveOrOfferRetry
 import dev.mnascimentos.aureole.feature.home.extensions.showUndo
 import dev.mnascimentos.aureole.feature.home.extensions.updateGroupsState
 import dev.mnascimentos.aureole.feature.home.grid.extensions.containerIds
@@ -63,14 +64,12 @@ internal fun HomeViewModel.dropContainers(items: List<LauncherItemState>): Dropp
         items.containerIds().filterNot { state.hasItemOnAnyLayout(it) }.mapNotNull { containers[it] }
     }
     if (snapshots.isEmpty()) return DroppedContainers()
-    viewModelScope.launch {
+    saveGroups(place = "groups_delete") {
         snapshots.forEach { containerRepository.deleteContainer(it.id) }
-        refreshContainers()
     }
     return DroppedContainers(widgetIds = groupsState.value.widgetIdsOfGroups(snapshots.map { it.id })) {
-        viewModelScope.launch {
+        saveGroups(place = "groups_restore") {
             snapshots.forEach { containerRepository.saveContainer(it) }
-            refreshContainers()
         }
     }
 }
@@ -80,14 +79,8 @@ internal fun HomeViewModel.refreshContainerInState(model: ContainerModel) {
     updateGroupsState { it.copy(containers = it.containers + (model.id to model)) }
 }
 
-private suspend fun HomeViewModel.refreshContainers() {
-    val containers = containerRepository.getAllContainers().associateBy { it.id }
-    val folders = folderRepository.getFolders()
-    updateGroupsState { it.copy(containers = containers, folders = folders) }
-}
-
 fun HomeViewModel.openEditContainerDialog(panelId: String) {
-    viewModelScope.launch {
+    saveOrOfferRetry(place = "group_open") {
         val panel = containerRepository.getContainer(panelId) ?: ensureContainer(panelId)
         val currentMap = groupsState.value.containers.toMutableMap()
         currentMap[panelId] = panel
@@ -118,22 +111,29 @@ fun HomeViewModel.saveContainerModel(panel: ContainerModel) {
         return
     }
     confirmContainerTaskOnSave(hasItems = panel.items.isNotEmpty())
-    viewModelScope.launch {
+    saveOrOfferRetry(
+        place = "group_save",
+        onFailed = { refreshContainersClosing(panel.id) },
+        onSaved = {
+            refreshContainersClosing(panel.id)
+            offerGroupSaved(panel.id, outcome)
+        },
+    ) {
         containerRepository.saveContainer(panel)
-        refreshContainersClosing(panel.id)
-        when (outcome) {
-            is GroupCloseOutcome.Updated -> showUndo(TextResource.fromResId(R.string.home_container_saved)) {
-                viewModelScope.launch {
-                    containerRepository.saveContainer(outcome.previous)
-                    val restoredPanels = containerRepository.getAllContainers().associateBy { it.id }
-                    updateGroupsState { current -> current.copy(containers = restoredPanels) }
-                }
+    }
+}
+
+private fun HomeViewModel.offerGroupSaved(panelId: String, outcome: GroupCloseOutcome) {
+    when (outcome) {
+        is GroupCloseOutcome.Updated -> showUndo(TextResource.fromResId(R.string.home_container_saved)) {
+            saveGroups(place = "group_undo") {
+                containerRepository.saveContainer(outcome.previous)
             }
-            GroupCloseOutcome.Added -> showUndo(TextResource.fromResId(R.string.home_container_added)) {
-                discardContainer(panel.id)
-            }
-            else -> Unit
         }
+        GroupCloseOutcome.Added -> showUndo(TextResource.fromResId(R.string.home_container_added)) {
+            discardContainer(panelId)
+        }
+        else -> Unit
     }
 }
 
@@ -141,16 +141,11 @@ fun HomeViewModel.saveContainerModel(panel: ContainerModel) {
 private fun HomeViewModel.discardContainer(panelId: String) {
     releaseWidgets(groupsState.value.widgetIdsOfGroups(listOf(panelId)))
     deleteGridItem(panelId)
-    viewModelScope.launch {
+    saveOrOfferRetry(
+        place = "group_discard",
+        onFailed = { refreshContainersClosing(panelId) },
+        onSaved = { refreshContainersClosing(panelId) },
+    ) {
         containerRepository.deleteContainer(panelId)
-        refreshContainersClosing(panelId)
-    }
-}
-
-private suspend fun HomeViewModel.refreshContainersClosing(panelId: String) {
-    val updatedPanels = containerRepository.getAllContainers().associateBy { it.id }
-    val updatedFolders = folderRepository.getFolders()
-    updateGroupsState {
-        it.copy(containers = updatedPanels, folders = updatedFolders).withEditContainerClosed(panelId)
     }
 }

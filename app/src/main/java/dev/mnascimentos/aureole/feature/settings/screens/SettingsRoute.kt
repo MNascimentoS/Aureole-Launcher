@@ -9,6 +9,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
 import dev.mnascimentos.aureole.R
+import dev.mnascimentos.aureole.feature.backup.model.BackupSheetParams
 import dev.mnascimentos.aureole.feature.settings.SettingsViewModel
 import dev.mnascimentos.aureole.feature.settings.extensions.SettingsIntentUtils
 import dev.mnascimentos.aureole.feature.settings.extensions.changeFont
@@ -38,7 +39,8 @@ import dev.mnascimentos.aureole.feature.settings.model.SettingsUiState
 fun SettingsRoute(
     uiState: SettingsUiState,
     viewModel: SettingsViewModel,
-    onFinish: () -> Unit
+    onFinish: () -> Unit,
+    backup: BackupSheetParams = BackupSheetParams()
 ) {
     val context = LocalContext.current
     val photoPicker = rememberSettingsPhotoPicker { viewModel.setCustomWallpaper(it) }
@@ -48,7 +50,8 @@ fun SettingsRoute(
 
     SettingsScreen(
         uiState = uiState,
-        actions = actions
+        actions = actions,
+        backup = backup
     )
 }
 

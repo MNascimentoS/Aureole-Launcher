@@ -356,6 +356,8 @@ fun ContainerQuickButtonItem(
         }
     }
 
+    val title = quickButtonModel.displayTitle(appInfo?.label)
+
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = modifier
@@ -370,7 +372,7 @@ fun ContainerQuickButtonItem(
             QuickButtonGridItem(
                 model = quickButtonModel,
                 callbacks = QuickButtonGridItemCallbacks(
-                    onAction = { runQuickButtonAction(context, actions, it) },
+                    onAction = { runQuickButtonAction(context, actions, it, title) },
                     onLongPress = { actions.onOpenQuickButtonSettings(quickButtonModel.id) }
                 ),
                 style = QuickButtonGridItemStyle(
@@ -381,10 +383,8 @@ fun ContainerQuickButtonItem(
             )
         }
 
-        if (quickButtonModel.appearance.showLabel) {
-            ContainerFolderLabel(name = quickButtonModel.displayTitle(appInfo?.label))
-        } else if (config.showFolderLabels) {
-            ContainerFolderLabel(name = quickButtonModel.displayTitle(appInfo?.label))
+        if (quickButtonModel.appearance.showLabel || config.showFolderLabels) {
+            ContainerFolderLabel(name = title)
         }
     }
 }

@@ -272,7 +272,8 @@ private fun AreaSections(
             dialogActions = SettingsAdvancedDialogActions(
                 onNavigateToContributors = open(SettingsChildKind.CONTRIBUTORS),
                 onNavigateToLicenses = onNavigateToLicenses,
-                onOpenReleaseNotesDialog = open(SettingsChildKind.RELEASE_NOTES)
+                onOpenReleaseNotesDialog = open(SettingsChildKind.RELEASE_NOTES),
+                onOpenBackup = open(SettingsChildKind.BACKUP)
             )
         )
     }

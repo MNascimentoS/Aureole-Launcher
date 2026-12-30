@@ -29,7 +29,7 @@ class SystemSettings(private val context: Context) {
         const val PREFS_NAME = "aureole_system_settings_prefs"
         private const val KEY_LEFT_HANDED_MODE = "left_handed_mode"
         private const val KEY_IN_APP_UPDATE_ENABLED = "in_app_update_enabled"
-        private const val KEY_LAST_SEEN_VERSION_CODE = "last_seen_version_code"
+        internal const val KEY_LAST_SEEN_VERSION_CODE = "last_seen_version_code"
 
         /** Every key this file took over from the old settings file. */
         internal val MIGRATED_KEYS: Set<String> = setOf(

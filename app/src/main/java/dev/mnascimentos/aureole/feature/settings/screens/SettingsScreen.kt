@@ -23,6 +23,7 @@ import dev.mnascimentos.aureole.core.designsystem.model.asString
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleDS
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleLauncherTheme
 import dev.mnascimentos.aureole.core.designsystem.utils.AureolePreview
+import dev.mnascimentos.aureole.feature.backup.model.BackupSheetParams
 import dev.mnascimentos.aureole.feature.home.components.containers.folder.FolderSheet
 import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.FolderSheetActions
 import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.FolderSheetParams
@@ -36,7 +37,8 @@ import dev.mnascimentos.aureole.feature.settings.model.SettingsUiState
 fun SettingsScreen(
     uiState: SettingsUiState,
     actions: SettingsScreenActions,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    backup: BackupSheetParams = BackupSheetParams()
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
 
@@ -51,7 +53,8 @@ fun SettingsScreen(
     Box(modifier = modifier.fillMaxSize()) {
         SettingsNavGraph(
             uiState = uiState,
-            actions = actions
+            actions = actions,
+            backup = backup
         )
 
         SettingsDialogs(uiState = uiState, actions = actions)

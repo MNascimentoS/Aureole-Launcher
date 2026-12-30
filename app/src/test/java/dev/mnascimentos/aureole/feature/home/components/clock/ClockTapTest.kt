@@ -12,6 +12,9 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleLauncherTheme
+import dev.mnascimentos.aureole.core.launch.AndroidLaunchSystem
+import dev.mnascimentos.aureole.core.launch.AppLauncher
+import dev.mnascimentos.aureole.core.telemetry.DefaultTelemetryLogger
 import dev.mnascimentos.aureole.feature.home.model.LocalHomeActions
 import dev.mnascimentos.aureole.feature.home.model.createDefaultHomeScreenActions
 import org.junit.Assert.assertEquals
@@ -34,7 +37,11 @@ class ClockTapTest {
     private var editorOpened = false
 
     private fun showClock() {
-        val actions = createDefaultHomeScreenActions().copy(onOpenEditClockBottomSheet = { editorOpened = true })
+        val launcher = AppLauncher(AndroidLaunchSystem(application), DefaultTelemetryLogger())
+        val actions = createDefaultHomeScreenActions().copy(
+            onOpenEditClockBottomSheet = { editorOpened = true },
+            onLaunch = { launcher.launch(it.target, it.place) }
+        )
         composeTestRule.setContent {
             AureoleLauncherTheme {
                 CompositionLocalProvider(LocalHomeActions provides actions) { ClockContainer() }

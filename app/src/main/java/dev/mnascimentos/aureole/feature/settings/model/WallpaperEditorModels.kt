@@ -5,6 +5,7 @@ import androidx.compose.ui.geometry.Offset
 import dev.mnascimentos.aureole.R
 import dev.mnascimentos.aureole.core.data.model.WallpaperAdjustments
 import dev.mnascimentos.aureole.core.designsystem.model.OverlayHostSpec
+import dev.mnascimentos.aureole.feature.backup.model.BackupSheetParams
 import kotlin.math.roundToInt
 
 /**
@@ -61,7 +62,8 @@ data class BackgroundPhotoCard(
  * @property host Width and backdrop decided by the host.
  */
 data class ChildSheetLinks(
-    val host: OverlayHostSpec = OverlayHostSpec()
+    val host: OverlayHostSpec = OverlayHostSpec(),
+    val backup: BackupSheetParams = BackupSheetParams()
 )
 
 /** Name of [tab] in the sheet. */

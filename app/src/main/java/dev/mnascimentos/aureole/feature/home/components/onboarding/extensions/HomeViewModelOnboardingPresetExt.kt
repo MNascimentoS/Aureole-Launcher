@@ -16,6 +16,7 @@ import dev.mnascimentos.aureole.feature.home.components.onboarding.model.PresetP
 import dev.mnascimentos.aureole.feature.home.components.onboarding.model.applyingPreset
 import dev.mnascimentos.aureole.feature.home.components.onboarding.model.planAll
 import dev.mnascimentos.aureole.feature.home.components.onboarding.model.undoingPreset
+import dev.mnascimentos.aureole.feature.home.extensions.saveOrOfferRetry
 import dev.mnascimentos.aureole.feature.home.extensions.updateClockState
 import dev.mnascimentos.aureole.feature.home.grid.extensions.loadGridItemsNow
 import kotlinx.coroutines.launch
@@ -80,7 +81,7 @@ private fun HomeViewModel.savePresetContent(plan: LayoutPresetPlan, placement: P
         updateContainerFavorites(id, plan.favorites)
     }
     val containerId = placement.containerId?.takeIf { plan.groupKind != PresetGroupKind.NONE } ?: return
-    viewModelScope.launch {
+    saveOrOfferRetry(place = "preset_group", onFailed = { loadContainers() }, onSaved = { loadContainers() }) {
         containerRepository.saveContainer(
             presetContainerModel(
                 plan = plan,
@@ -89,7 +90,6 @@ private fun HomeViewModel.savePresetContent(plan: LayoutPresetPlan, placement: P
                 isExpandCell = groupSettings.isContainerExpandCell
             )
         )
-        loadContainers()
     }
 }
 
@@ -124,10 +124,9 @@ private fun HomeViewModel.undoPreset(before: OnboardingUiState, placement: Prese
             clock = clock.copy(clockConfigs = placement.clockId?.let { clock.clockConfigs - it } ?: clock.clockConfigs)
         )
     }
-    viewModelScope.launch {
+    saveOrOfferRetry(place = "preset_undo", onFailed = { loadContainers() }, onSaved = { loadContainers() }) {
         placement.clockId?.let { clockConfigRepository.remove(it) }
         placement.appsListId?.let { favoriteContainerRepository.deleteContainer(it) }
         placement.containerId?.let { containerRepository.deleteContainer(it) }
-        loadContainers()
     }
 }

@@ -6,12 +6,14 @@ import dev.mnascimentos.aureole.feature.home.HomeViewModel
 import dev.mnascimentos.aureole.feature.home.components.containers.extensions.loadContainers
 import dev.mnascimentos.aureole.feature.home.components.onboarding.extensions.abandonPendingTask
 import dev.mnascimentos.aureole.feature.home.components.onboarding.extensions.keepingCreatedAppsList
+import dev.mnascimentos.aureole.feature.home.extensions.showNotice
 import dev.mnascimentos.aureole.feature.home.grid.GridEngineUtils
 import dev.mnascimentos.aureole.feature.home.grid.model.GridLimits
 import dev.mnascimentos.aureole.feature.home.grid.model.LoadedGrid
 import dev.mnascimentos.aureole.feature.home.grid.model.isMeasureChange
 import dev.mnascimentos.aureole.feature.home.grid.model.withLoadedGrid
 import dev.mnascimentos.aureole.feature.home.grid.model.withMeasuredLimits
+import dev.mnascimentos.aureole.feature.home.model.gridNoticeFor
 import kotlinx.coroutines.withContext
 
 internal fun HomeViewModel.getGridRepository(): GridRepository {
@@ -39,14 +41,21 @@ internal fun HomeViewModel.loadGridItemsNow(isLandscape: Boolean = false) {
 
 private fun HomeViewModel.readGridLayouts(isLandscape: Boolean): LoadedGrid {
     val isLeftHanded = systemSettings.isLeftHandedMode
-    val portraitItems = getGridRepository().getGridItems(isLandscape = false, isLeftHanded = isLeftHanded)
-    val landscapeItems = getGridRepository().getGridItems(isLandscape = true, isLeftHanded = isLeftHanded)
-        .let { saved -> if (isLandscape) orFirstLandscapeLayout(saved, portraitItems, isLeftHanded) else saved }
-    return LoadedGrid(portraitItems, landscapeItems)
+    val portrait = getGridRepository().readGridItems(isLandscape = false, isLeftHanded = isLeftHanded)
+    val landscape = getGridRepository().readGridItems(isLandscape = true, isLeftHanded = isLeftHanded)
+    val landscapeItems = landscape.items.let { saved ->
+        if (isLandscape) orFirstLandscapeLayout(saved, portrait.items, isLeftHanded) else saved
+    }
+    return LoadedGrid(portrait.items, landscapeItems, if (isLandscape) landscape.source else portrait.source)
 }
 
 private fun HomeViewModel.applyLoadedGrid(loaded: LoadedGrid, isLandscape: Boolean) {
     updateUiState { it.withLoadedGrid(loaded, isLandscape) }
+    // Said once per launch, even when the same unreadable layout is read again.
+    gridNoticeFor(loaded.source)?.takeIf { !isLayoutNoticeShown }?.let { notice ->
+        isLayoutNoticeShown = true
+        showNotice(notice)
+    }
     // A reset or the default layout can bring a container that has no entity yet.
     val hasMissingContainer = (loaded.portrait + loaded.landscape)
         .missingContainerIds(groupsState.value.containers.keys)

@@ -1,20 +1,19 @@
 package dev.mnascimentos.aureole.feature.home.components.containers.extensions
 
 import androidx.compose.ui.unit.DpSize
-import androidx.lifecycle.viewModelScope
 import dev.mnascimentos.aureole.core.data.repository.isContainerTipsSeen
 import dev.mnascimentos.aureole.feature.home.HomeViewModel
 import dev.mnascimentos.aureole.feature.home.components.containers.model.withContainerSize
 import dev.mnascimentos.aureole.feature.home.components.containers.model.withEditContainerOpened
+import dev.mnascimentos.aureole.feature.home.extensions.saveOrOfferRetry
 import dev.mnascimentos.aureole.feature.home.extensions.updateGroupsState
-import kotlinx.coroutines.launch
 
 /**
  * Opens "Customize group" right away on the group [panelId] just added from "Add component": closing it
  * empty takes it off the grid, closing it with items says it was added.
  */
 fun HomeViewModel.openNewContainerEditor(panelId: String) {
-    viewModelScope.launch {
+    saveOrOfferRetry(place = "group_new") {
         val panel = ensureContainer(panelId)
         updateGroupsState {
             it.withEditContainerOpened(panelId, isNew = true).copy(containers = it.containers + (panelId to panel))

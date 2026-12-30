@@ -46,3 +46,7 @@ Before finishing complex changes, validate using:
 - A ViewModel does not need its own unit test (Robolectric in CI made them flaky). Any logic that must be tested lives **outside the ViewModel** (repository, use case, manager or pure function in `model/`/`extensions/`) and has its own unit test. <!-- verifica: logica-testada -->
 - Keep in the ViewModel only the wiring (collect a flow, call a pure function, save through a repository). Repositories are tested on their own; screens with Compose UI tests or screenshots.
 - Existing ViewModel tests stay while they are stable. A ViewModel test that fails intermittently is not retried or relaxed: replace it with a JVM test of the same logic (extracting the logic if needed) and delete it.
+
+## 7. Database Versions Need a Migration
+- Toda version nova do `AppDatabase` traz, no mesmo commit, a `Migration` do passo, o schema exportado em `app/schemas/` e o teste do passo em `AppDatabaseMigrationStepsTest` (`MigrationTestHelper`, com dados gravados na version antiga). O teste-guarda falha se faltar `Migration` ou schema para a version do `@Database`.
+- Nunca voltar a um fallback destrutivo para versions já publicadas: se a migração falhar, a cópia feita antes (`core/data/backup/`) restaura a home.

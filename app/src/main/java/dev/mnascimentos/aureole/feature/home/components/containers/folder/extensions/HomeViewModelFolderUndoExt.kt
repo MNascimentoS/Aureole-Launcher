@@ -1,12 +1,11 @@
 package dev.mnascimentos.aureole.feature.home.components.containers.folder.extensions
 
-import androidx.lifecycle.viewModelScope
 import dev.mnascimentos.aureole.R
 import dev.mnascimentos.aureole.core.data.model.AppFolder
 import dev.mnascimentos.aureole.core.designsystem.model.TextResource
 import dev.mnascimentos.aureole.feature.home.HomeViewModel
+import dev.mnascimentos.aureole.feature.home.extensions.saveOrOfferRetry
 import dev.mnascimentos.aureole.feature.home.extensions.showUndo
-import kotlinx.coroutines.launch
 
 /** Deletes the folder and offers "Undo", which puts the folder back with its apps. */
 internal suspend fun HomeViewModel.removeFolderWithUndo(folderId: String) {
@@ -18,7 +17,7 @@ internal suspend fun HomeViewModel.removeFolderWithUndo(folderId: String) {
         message = TextResource.fromResId(R.string.home_undo_folder_removed),
         onDiscard = { releaseWidgets(folder.widgetIds) }
     ) {
-        viewModelScope.launch { restoreFolder(folder) }
+        saveOrOfferRetry(place = "folder_restore", onFailed = { refreshFolders() }) { restoreFolder(folder) }
     }
 }
 
@@ -31,9 +30,8 @@ private suspend fun HomeViewModel.restoreFolder(folder: AppFolder) {
 /** Offers "Undo" for a folder edit; [restore] writes the previous values back and the folders are reloaded. */
 internal fun HomeViewModel.offerFolderUndo(restore: suspend () -> Unit) {
     showUndo(TextResource.fromResId(R.string.undo_folder_changed)) {
-        viewModelScope.launch {
+        saveOrOfferRetry(place = "folder_undo", onFailed = { refreshFolders() }, onSaved = { refreshFolders() }) {
             restore()
-            refreshFolders()
         }
     }
 }

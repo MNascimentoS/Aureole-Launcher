@@ -11,6 +11,7 @@ import dev.mnascimentos.aureole.core.data.model.QuickButtonAppearance
 import dev.mnascimentos.aureole.core.data.model.QuickButtonShortcuts
 import dev.mnascimentos.aureole.core.data.model.ScrollOrientation
 import dev.mnascimentos.aureole.core.designsystem.palette.ThemeColorRef
+import dev.mnascimentos.aureole.core.launch.LaunchRequest
 import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.FolderViewIntent
 import dev.mnascimentos.aureole.feature.home.components.onboarding.model.OnboardingActions
 import dev.mnascimentos.aureole.feature.home.grid.model.GridGestureTracker
@@ -21,6 +22,8 @@ data class HomeScreenActions(
     val onRemoveWidgetClick: (Int, String?) -> Unit = { _, _ -> },
     val onReorderWidgets: (List<Int>, String?) -> Unit = { _, _ -> },
     val onAppClick: (AppInfo) -> Unit,
+    /** Opens an app, app shortcut, assistant or system shortcut through the one safe place, with its notice. */
+    val onLaunch: (LaunchRequest) -> Unit = {},
     val onExpandNotificationShade: () -> Unit,
     val onFolderIntent: (FolderViewIntent) -> Unit,
     val onSetAddAppToFolderDialogVisible: (Boolean) -> Unit,

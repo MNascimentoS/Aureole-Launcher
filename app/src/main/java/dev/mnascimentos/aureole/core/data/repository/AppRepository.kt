@@ -10,6 +10,12 @@ import dev.mnascimentos.aureole.core.data.db.AppInfoEntity
 import dev.mnascimentos.aureole.core.data.model.AppInfo
 import dev.mnascimentos.aureole.core.data.model.PresetCatalog
 import dev.mnascimentos.aureole.core.data.model.planAppSync
+import dev.mnascimentos.aureole.core.launch.AndroidLaunchSystem
+import dev.mnascimentos.aureole.core.launch.AppLauncher
+import dev.mnascimentos.aureole.core.launch.LaunchPlace
+import dev.mnascimentos.aureole.core.launch.LaunchResult
+import dev.mnascimentos.aureole.core.launch.LaunchTarget
+import dev.mnascimentos.aureole.core.telemetry.DefaultTelemetryLogger
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOn
@@ -19,7 +25,8 @@ import kotlinx.coroutines.withContext
 class AppRepository(
     private val context: Context,
     private val dao: AppInfoDao = AppDatabase.getInstance(context).appInfoDao(),
-    private val iconCache: IconCache = IconCache(context)
+    private val iconCache: IconCache = IconCache(context),
+    private val appLauncher: AppLauncher = AppLauncher(AndroidLaunchSystem(context), DefaultTelemetryLogger()),
 ) {
 
     val appsFlow: Flow<List<AppInfo>> = dao.getAppsFlow().map { entities ->
@@ -154,17 +161,10 @@ class AppRepository(
         dao.deleteApp(packageName)
     }
 
-    fun launchApp(packageName: String, activityName: String) {
-        val componentName = ComponentName(packageName, activityName)
-        launchApp(componentName)
-    }
+    /** Opens [packageName] on [activityName]; a failure is answered, never thrown. */
+    fun launchApp(packageName: String, activityName: String): LaunchResult =
+        launch(LaunchTarget.App(packageName, activityName), LaunchPlace.Home)
 
-    fun launchApp(componentName: ComponentName) {
-        val intent = Intent(Intent.ACTION_MAIN).apply {
-            addCategory(Intent.CATEGORY_LAUNCHER)
-            component = componentName
-            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED
-        }
-        context.startActivity(intent)
-    }
+    /** Opens [target]; see [AppLauncher]. */
+    fun launch(target: LaunchTarget, place: LaunchPlace): LaunchResult = appLauncher.launch(target, place)
 }

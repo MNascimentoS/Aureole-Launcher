@@ -48,6 +48,7 @@ import dev.mnascimentos.aureole.feature.home.model.HomeAreas
 import dev.mnascimentos.aureole.feature.home.model.HomeScreenActions
 import dev.mnascimentos.aureole.feature.home.model.LocalHomeActions
 import dev.mnascimentos.aureole.feature.home.model.MainUiState
+import dev.mnascimentos.aureole.feature.home.model.launchAppShortcut
 
 fun LazyListScope.appsListItems(
     drawer: DrawerUiState,
@@ -86,7 +87,8 @@ fun LazyListScope.appsListItems(
                     onToggleFavorite = { actions.onToggleFavorite(it) },
                     onEditFavoritesClick = { actions.onOpenFavoritePicker(null) },
                     onAppInfoClick = { actions.onAppInfoClick(it) },
-                    onUninstallClick = { actions.onUninstallAppClick(it) }
+                    onUninstallClick = { actions.onUninstallAppClick(it) },
+                    onShortcutClick = { actions.launchAppShortcut(it) }
                 )
             )
         }

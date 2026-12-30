@@ -27,6 +27,8 @@ import com.google.android.play.core.appupdate.AppUpdateInfo
 import com.google.android.play.core.appupdate.AppUpdateManager
 import com.google.android.play.core.appupdate.AppUpdateManagerFactory
 import dev.chrisbanes.haze.rememberHazeState
+import dev.mnascimentos.aureole.core.data.backup.model.DatabaseRecoveryState
+import dev.mnascimentos.aureole.core.designsystem.model.TextResource
 import dev.mnascimentos.aureole.core.designsystem.palette.getPaletteByName
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleDimens
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleLauncherTheme
@@ -42,16 +44,21 @@ import dev.mnascimentos.aureole.feature.home.HomeViewModel
 import dev.mnascimentos.aureole.feature.home.MainRoute
 import dev.mnascimentos.aureole.feature.home.components.onboarding.model.isBlocking
 import dev.mnascimentos.aureole.feature.home.extensions.setAllAppsDrawerOpen
+import dev.mnascimentos.aureole.feature.home.extensions.showNotice
 import dev.mnascimentos.aureole.feature.home.model.AppearanceUiState
 import dev.mnascimentos.aureole.feature.home.model.GestureExclusion
 import dev.mnascimentos.aureole.feature.home.model.HomeAreas
 import dev.mnascimentos.aureole.feature.home.model.gestureExclusion
 import dev.mnascimentos.aureole.feature.home.model.gestureExclusionRects
+import dev.mnascimentos.aureole.feature.recovery.RecoveryViewModel
+import dev.mnascimentos.aureole.feature.recovery.model.RecoveryActions
+import dev.mnascimentos.aureole.feature.recovery.screens.RecoveryErrorScreen
 import org.koin.androidx.viewmodel.ext.android.viewModel
 
 class MainActivity : ComponentActivity() {
 
     internal val viewModel: HomeViewModel by viewModel()
+    private val recoveryViewModel: RecoveryViewModel by viewModel()
 
     internal lateinit var appWidgetManager: AppWidgetManager
     internal lateinit var appWidgetHost: AppWidgetHost
@@ -164,15 +171,39 @@ class MainActivity : ComponentActivity() {
                         .withSheetHandleHidden(appearance.isSheetHandleHidden)
                 )
             ) {
-                MainRoute(
-                    viewModel = viewModel,
-                    appWidgetHost = appWidgetHost,
-                    appWidgetManager = appWidgetManager,
-                    appUpdateManager = appUpdateManager,
-                    cachedAppUpdateInfo = cachedAppUpdateInfo
-                )
+                RecoveryGate()
             }
         }
+    }
+
+    /** The error screen while the home could not be restored; the home otherwise, with the notice after a restore. */
+    @Composable
+    private fun RecoveryGate() {
+        val recovery by recoveryViewModel.recoveryState.collectAsState()
+        val recoveryUi by recoveryViewModel.uiState.collectAsState()
+        if (recovery == DatabaseRecoveryState.Failed) {
+            RecoveryErrorScreen(
+                state = recoveryUi,
+                actions = RecoveryActions(
+                    onTryAgain = recoveryViewModel::onTryAgain,
+                    onStartFresh = recoveryViewModel::onStartFresh
+                )
+            )
+            return
+        }
+        LaunchedEffect(recovery) {
+            if (recovery == DatabaseRecoveryState.Restored) {
+                viewModel.showNotice(TextResource.fromResId(R.string.home_restored_notice))
+                recoveryViewModel.onRestoredNoticeShown()
+            }
+        }
+        MainRoute(
+            viewModel = viewModel,
+            appWidgetHost = appWidgetHost,
+            appWidgetManager = appWidgetManager,
+            appUpdateManager = appUpdateManager,
+            cachedAppUpdateInfo = cachedAppUpdateInfo
+        )
     }
 
     private var wasInBackground = false

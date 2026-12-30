@@ -65,6 +65,7 @@ import dev.mnascimentos.aureole.feature.home.model.HomeAreas
 import dev.mnascimentos.aureole.feature.home.model.LocalHomeActions
 import dev.mnascimentos.aureole.feature.home.model.MainUiState
 import dev.mnascimentos.aureole.feature.home.model.isAppsLoading
+import dev.mnascimentos.aureole.feature.home.model.launchAppShortcut
 
 private const val PREVIEW_LIST_ID = "preview_list"
 
@@ -244,6 +245,7 @@ private fun AppsListRow(app: AppInfo, isFavorite: Boolean, list: AppsListParams)
             onEditFavoritesClick = { actions.onOpenFavoritePicker(list.containerId) },
             onAppInfoClick = { actions.onAppInfoClick(it) },
             onUninstallClick = { actions.onUninstallAppClick(it) },
+            onShortcutClick = { actions.launchAppShortcut(it) },
             // A row of a list on the home holds like every component; the drawer keeps its long press.
             press = homeHoldPress()
         )

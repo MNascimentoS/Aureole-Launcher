@@ -1,8 +1,6 @@
 package dev.mnascimentos.aureole.feature.home.components.quickbutton
 
-import android.content.ActivityNotFoundException
 import android.content.Context
-import android.content.Intent
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -22,17 +20,19 @@ import dev.mnascimentos.aureole.core.data.model.LauncherItemState
 import dev.mnascimentos.aureole.core.data.model.QuickButtonModel
 import dev.mnascimentos.aureole.core.data.model.ShortcutAction
 import dev.mnascimentos.aureole.core.data.model.ShortcutType
+import dev.mnascimentos.aureole.core.designsystem.model.TextResource
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleLauncherTheme
 import dev.mnascimentos.aureole.core.designsystem.utils.AureolePreview
+import dev.mnascimentos.aureole.core.launch.LaunchPlace
+import dev.mnascimentos.aureole.core.launch.LaunchRequest
+import dev.mnascimentos.aureole.core.launch.LaunchTarget
 import dev.mnascimentos.aureole.feature.home.components.containers.folder.ContainerFolderLabel
 import dev.mnascimentos.aureole.feature.home.components.quickbutton.model.QuickButtonGridItemCallbacks
 import dev.mnascimentos.aureole.feature.home.components.quickbutton.model.QuickButtonGridItemStyle
 import dev.mnascimentos.aureole.feature.home.components.quickbutton.model.displayTitle
 import dev.mnascimentos.aureole.feature.home.components.quickbutton.model.quickButtonGlassOf
-import dev.mnascimentos.aureole.feature.home.components.quickbutton.model.systemIntentFor
 import dev.mnascimentos.aureole.feature.home.model.HomeScreenActions
 import dev.mnascimentos.aureole.util.IntentUtils
-import timber.log.Timber
 
 @Composable
 fun GridQuickButtonContent(
@@ -54,6 +54,8 @@ fun GridQuickButtonContent(
         }
     }
 
+    val title = model.displayTitle(appInfo?.label)
+
     Column(
         modifier = modifier.fillMaxSize(),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -63,7 +65,7 @@ fun GridQuickButtonContent(
             QuickButtonGridItem(
                 model = model,
                 callbacks = QuickButtonGridItemCallbacks(
-                    onAction = { runQuickButtonAction(context, actions, it) },
+                    onAction = { runQuickButtonAction(context, actions, it, title) },
                     onLongPress = { actions.onOpenQuickButtonSettings(item.id) }
                 ),
                 style = QuickButtonGridItemStyle(
@@ -73,57 +75,32 @@ fun GridQuickButtonContent(
             )
         }
         if (model.appearance.showLabel) {
-            ContainerFolderLabel(name = model.displayTitle(appInfo?.label))
+            ContainerFolderLabel(name = title)
         }
     }
 }
 
-/** Runs what a tap on a quick button does: [action] is its click shortcut. */
-internal fun runQuickButtonAction(context: Context, actions: HomeScreenActions, action: ShortcutAction) {
+/**
+ * Runs what a tap on a quick button does: [action] is its click shortcut and [title] the button's name, for the
+ * notice when what it opens does not open.
+ */
+internal fun runQuickButtonAction(
+    context: Context,
+    actions: HomeScreenActions,
+    action: ShortcutAction,
+    title: String,
+) {
+    val launch = { target: LaunchTarget ->
+        actions.onLaunch(LaunchRequest(target, LaunchPlace.QuickButton, TextResource.fromString(title)))
+    }
     when (action.type) {
         ShortcutType.ALL_APPS -> actions.onAllAppsDrawerOpen()
-        ShortcutType.ASSISTANT -> launchVoiceAssistant(context)
         ShortcutType.SETTINGS -> actions.onSettingsClick()
         ShortcutType.NOTIFICATIONS -> IntentUtils.expandNotificationShade(context)
-        ShortcutType.OPEN_APP -> launchAppPackage(context, action.target)
-        ShortcutType.SYSTEM_INTENT -> launchSystemIntent(context, action.target)
         ShortcutType.NONE -> Unit
-    }
-}
-
-internal fun launchVoiceAssistant(context: Context) {
-    val intent = Intent(Intent.ACTION_VOICE_COMMAND).apply {
-        flags = Intent.FLAG_ACTIVITY_NEW_TASK
-    }
-    try {
-        context.startActivity(intent)
-    } catch (e: ActivityNotFoundException) {
-        Timber.tag("QuickButton").w(e, "Could not launch assistant")
-    }
-}
-
-internal fun launchAppPackage(context: Context, target: String) {
-    if (target.isEmpty()) return
-    try {
-        val launchIntent = context.packageManager.getLaunchIntentForPackage(target)
-        if (launchIntent != null) {
-            context.startActivity(launchIntent)
-        }
-    } catch (e: ActivityNotFoundException) {
-        Timber.tag("QuickButton").w(e, "Could not launch app $target")
-    }
-}
-
-internal fun launchSystemIntent(context: Context, target: String) {
-    val intent = systemIntentFor(target)?.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-    if (intent == null) {
-        Timber.tag("QuickButton").w("Unknown system shortcut target: %s", target)
-        return
-    }
-    try {
-        context.startActivity(intent)
-    } catch (e: ActivityNotFoundException) {
-        Timber.tag("QuickButton").w(e, "Could not launch system intent $target")
+        ShortcutType.ASSISTANT -> launch(LaunchTarget.Assistant)
+        ShortcutType.OPEN_APP -> if (action.target.isNotEmpty()) launch(LaunchTarget.App(action.target))
+        ShortcutType.SYSTEM_INTENT -> launch(LaunchTarget.SystemIntent(action.target))
     }
 }
 

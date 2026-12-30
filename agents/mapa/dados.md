@@ -9,7 +9,7 @@ Caminhos relativos a `app/src/main/java/dev/mnascimentos/aureole/` (`M/`). Não 
 | ContainerRepository | Containers ("Grupo de apps e pastas" na UI) e itens (apps, pastas, quick buttons) no Room; mapeamento entidade ↔ modelo em `ContainerEntityMapping.kt`; grupo novo nasce com `newContainerColors` |
 | FavoriteContainerRepository | Favoritos por container no Room |
 | FolderRepository | Pastas no Room; migra o JSON legado das prefs |
-| GridRepository | Layout da grade em JSON por orientação (prefs) |
+| GridRepository | Layout da grade em JSON por orientação (prefs); `readGridItems` devolve `Read`, `LastGood` ou `Default` e guarda o último layout bom e o JSON ilegível (chaves em `aureole_grid_prefs`) |
 | ClockConfigRepository | Config de relógio por item (JSON por `itemId`); `configs` é StateFlow |
 | SettingsRepository | Fachada: entrega a classe de cada área (`clock`, `groups`, `widgets`, `appearance`, `wallpaper`, `drawer`, `system`, `secretGame`) e o `onboarding`; guarda `checkDefaultLauncher`, o reset de fábrica e o `systemWallpaper` que os testes trocam. Nenhuma preferência é lida dele |
 | ClockSettings | Visual do relógio dos ajustes (o de todo relógio sem config própria e o de um relógio novo), `resetClockSettings`, extensões de `ClockSheetPreferences.kt` (aviso do editor, tamanho, preenchimento do cartão); `SettingsRepository.clock` |
@@ -23,13 +23,14 @@ Caminhos relativos a `app/src/main/java/dev/mnascimentos/aureole/` (`M/`). Não 
 | SettingsAreaMigration | Copia uma vez as chaves de cada área de `aureole_settings_prefs` para o arquivo da área, no `AureoleApplication.onCreate`; confere a cópia, marca a área (`migrated_from_settings_prefs`) e só então apaga as chaves do arquivo antigo; idempotente |
 | WidgetRepository | IDs de widgets, altura da linha, dots por stack; `cachedAvailableWidgets` em memória (`preloadAvailableWidgets`), o seletor abre nela e atualiza por trás |
 | OnboardingPreferences | Progresso do onboarding (recebe `prefsProvider`; fica no arquivo antigo `aureole_settings_prefs`) |
+| HomeBackupRepository | Cópias da home inteira (`core/data/backup/`): `latestBackup` (só a última: a manual/"Before restore" de `db-backup/latest/` ou a de antes da atualização, a mais nova), `backUpNow`, `restore` (copia antes a home em uso como "Before restore"; se falhar no meio, volta essa cópia), `export`/`import` de `.aureole` (`Uri` de `CreateDocument`/`OpenDocument` ou stream; importada fica em `db-backup/imported/` até restaurar); `onRestored` recarrega o `ClockConfigRepository` e marca `AppDatabase.markRestored` (aviso da home) |
 | ReleaseNotesRepository | `object` com notas de versão (`ReleaseNotesData*.kt`) |
 | WallpaperUndoStash, LockScreenWallpaper, SystemWallpaper | Desfazer de wallpaper, wallpaper da tela de bloqueio, interface sobre `WallpaperManager` |
 - Auxiliares: `AppsListMigration`, `ClockConfigMigration`, `ContainerItemMapper`.
 - Fluxo de preferência: o ViewModel lê o repositório e põe no UiState (não há Flow direto da pref).
 
 ## Room (`core/data/db/`)
-- `AppDatabase`: version 8, `exportSchema = true`, arquivo `aureole_app_database.db`, `RoomConverters`. Schemas em `app/schemas/` (`3.json` a `8.json`).
+- `AppDatabase`: version 9, `exportSchema = true`, arquivo `aureole_app_database.db`, `RoomConverters`. Schemas em `app/schemas/` (`3.json` a `9.json`).
 - Entities: `AppInfoEntity`, `FavoriteContainerEntity`, `ContainerFavoriteItemEntity` (em db/); `ContainerEntity`, `ContainerItemEntity`, `FolderEntity`, `FolderItemEntity` (em `core/data/model/`).
 - Tabelas: `app_info`, `containers`, `container_items`, `favorite_containers`, `container_favorite_items`, `folders`, `folder_items`.
 - DAOs: `AppInfoDao`, `ContainerDao`, `FavoriteContainerDao`, `FolderDao`.
@@ -42,7 +43,7 @@ Caminhos relativos a `app/src/main/java/dev/mnascimentos/aureole/` (`M/`). Não 
 | 6→7 | `containers` ganha `item_fill` (padrão 'LAUNCHER') |
 | 7→8 | `folders` ganha `widget_ids` (padrão ''): host ids dos widgets da pasta, em ordem, separados por vírgula (`encodeWidgetIds`/`parseWidgetIds` em `core/data/model/FolderWidgetIds.kt`; `AppFolder.widgetIds`). Gravado à parte (`FolderDao.updateFolderLayout` com `FolderLayoutUpdate`); `ContainerRepository.saveContainer` mantém os gravados, então uma cópia antiga da pasta não os apaga |
 | 8→9 | `folders` ganha `opens_expanded` (padrão 1, `AppFolder.opensExpanded`): como a pasta abre (Expanded = popup grande no centro, Popup = lista ao lado), separado de `display_as_grid` (só o visual fechado). Migra de `display_as_grid OR containers.is_grid_folder_enabled` do grupo; o popup lê só a pasta |
-- Sem 1→2: versões abaixo de 2 caem em `fallbackToDestructiveMigration(dropAllTables = true)`.
+- Sem 1→2: só a version 1 cai em `fallbackToDestructiveMigrationFrom(dropAllTables = true, 1)`; as demais nunca apagam o banco. Se uma migração falha, `DatabaseOpenGuard` restaura da cópia feita antes (ver `core/data/backup/` abaixo). Toda version nova exige `Migration`, schema exportado e teste do passo (`agents/aureole_testing.md` §7).
 
 ## Preferências (constantes `KEY_*` no `companion object` de cada repositório)
 | Arquivo de prefs | Dono | Chaves (resumo) |
@@ -56,7 +57,7 @@ Caminhos relativos a `app/src/main/java/dev/mnascimentos/aureole/` (`M/`). Não 
 | aureole_group_settings_prefs | GroupSettings | container_enabled, container_background_enabled, container_expand_cell, show_container_add_folder_button, container_position, show_folder_labels, favorite_apps (CSV), show_all_apps_on_home (legado, apagado ao ler), container_tips_seen (dicas do primeiro grupo vistas/puladas; `GroupsUiState.isContainerTipsSeen`), migrated_from_settings_prefs |
 | aureole_widget_settings_prefs | WidgetSettings | widget_row_enabled, show_widget_dots (legado, apagado ao ler), single_widgets_migrated (widget de um item vira grupo "Widgets" uma vez), migrated_from_settings_prefs |
 | aureole_settings_prefs | OnboardingPreferences | onboarding_stage, onboarding_completed_steps/tasks, onboarding_skipped_tasks (CSV), onboarding_checklist_collapsed, onboarding_applied_preset (nome do `LayoutPreset`, ausente = nenhum). `CHOOSE_PALETTE`/`CHOOSE_FONT` antigos viram `CHOOSE_VISUAL` na leitura (`migrateOnboardingTasks`, `core/data/model/OnboardingTaskMigration.kt`) |
-| aureole_grid_prefs | GridRepository | grid_items_json (legado), grid_items_portrait_json, grid_items_landscape_json |
+| aureole_grid_prefs | GridRepository | grid_items_json (legado), grid_items_portrait_json, grid_items_landscape_json, grid_items_portrait_last_good_json / grid_items_landscape_last_good_json (último layout lido sem erro), grid_items_portrait_unreadable_json / grid_items_landscape_unreadable_json (cópia do JSON ilegível, nunca sobrescrita por salvar; `resetToDefault` apaga só os "últimos bons") |
 | aureole_prefs | WidgetRepository | top_widget_ids_list, widget_ids_stack_<id>, widget_row_height, widget_dots_stack_<key> |
 | aureole_clock_prefs | ClockConfigRepository | clock_config_<itemId> (JSON; `style` = chave de `ClockLayout`, `message`; estilo antigo lido por `withMigratedLayout`; `fontFamily` + `isFontBold`, fonte antiga lida por `withMigratedFont`; `textSize` (chave de `ClockTextSize`, sem o campo ou desconhecida = MEDIUM); `isBackgroundEnabled` antigo vira `backgroundColorRef` por `withMigratedCard` (`core/data/model/ClockCardMigration.kt`) e não é mais escrito), migrated_from_globals |
 | aureole_folders_prefs | FolderRepository | folders_list (legado, removido após migrar) |
@@ -87,7 +88,10 @@ Caminhos relativos a `app/src/main/java/dev/mnascimentos/aureole/` (`M/`). Não 
 | core/data/cache/IconCache | LruCache de 100 + PNG em `cacheDir`; é a `ThemedGlyphSource` dos apps: o glifo temático de cada um fica em `ThemedGlyphStore` (`cache/ThemedGlyphStore.kt`, `<pacote>.glyph5.png` + memória), desenhado uma vez do ícone do sistema por `ThemedGlyphRenderer`; regra pura em `core/data/model/ThemedGlyph.kt` (o que se destaca do fundo, placa descontada, segundo tom) com `GlyphPalette`, `GlyphCut` e `GlyphTones` |
 | core/image/ | `BlurredWallpaperCache`, `StackBlur`, `WallpaperPreviewBlur`, `PreviewBlurMath`, `WallpaperRenderer` |
 | core/network/ | `ApiClient` (TLS pinning), `SpkiPinValidator`, `model/TlsPinConfig.kt` |
-| core/telemetry/TelemetryLogger | Interface + `DefaultTelemetryLogger` |
+| core/data/backup/ | Cópia da home antes de migrar (`HomeBackupStore`, `filesDir/db-backup/before-update/`: banco + `-wal`/`-shm`, `preferences.json` de `PreferencesSnapshot`, `wallpaper.jpg`, `manifest.json` de `HomeBackupManifest`; só a última). `DatabaseOpenGuard` abre o `AppDatabase`: copia quando o arquivo está numa version mais antiga, força a migração e, se falhar, abre um banco novo e traz as linhas coluna a coluna (`DatabaseRowRestorer`). Estado em `AppDatabase.recovery` (`DatabaseRecoveryState`: Unchanged, Restored, Failed); `AppDatabase.retryRestore`/`startFresh`; restauração que falhou repete na próxima abertura (`restore-pending`). `HomeBackupStore` tem vagas (`before-update`, `latest`, `imported`) e grava em duas etapas (`stage`/`commitStaged`). `HomeRestorer` põe a cópia de volta: banco (migrado numa base temporária; se falhar, coluna a coluna), preferências (`PreferencesSnapshot.write`, mantendo `last_seen_version_code`), foto e widgets sem provider fora (`withBoundWidgetsOnly`). `HomeBackupArchive`: o zip `.aureole` (só nomes conhecidos, até 256 MB); `exportFileName` = `aureole-backup-AAAA-MM-DD.aureole` |
+| core/telemetry/TelemetryLogger | Interface + `DefaultTelemetryLogger`; `logDatabaseRecovery` manda non-fatal (`DatabaseRecoveryException`) só com versions e tipo do erro |
 | core/search/SearchRanking | `normalizeForSearch`, `rankByQuery` |
 | core/coroutines/LatestJobRunner | Mantém só o job mais recente |
 | core/undo/UndoController | Ver `componentes.md` |
+| core/launch/AppLauncher | Ponto único para abrir app, atalho do app, assistente e atalho do sistema (`AndroidLaunchSystem`, `LaunchModels.kt`); trata intent nulo, `ActivityNotFoundException` e `SecurityException` e devolve `Opened`, `Uninstalled` ou `Failed`; quem chama mostra o aviso (`LaunchNotice`) |
+| core/save/SaveOrOfferRetry | `saveOrOfferRetry`: grava e só então atualiza a tela; recusa vira non-fatal e aviso com "Try again" |
