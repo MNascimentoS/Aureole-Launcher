@@ -102,28 +102,6 @@ android {
     }
 }
 
-// Region: Release signing guard
-// bundleRelease (o que vai à Play) exige keystore e as três variáveis; assembleRelease segue com a chave de debug.
-val verifyReleaseSigning by tasks.registering {
-    val keystoreFile = rootProject.file("release.keystore")
-    doLast {
-        val missing = buildList {
-            if (!keystoreFile.exists()) add("release.keystore")
-            listOf("KEYSTORE_PASSWORD", "KEY_ALIAS", "KEY_PASSWORD").forEach { name ->
-                if (System.getenv(name).isNullOrEmpty()) add(name)
-            }
-        }
-        if (missing.isNotEmpty()) {
-            throw GradleException(
-                "bundleRelease exige a assinatura de release. Faltando: ${missing.joinToString(", ")}"
-            )
-        }
-    }
-}
-tasks.configureEach {
-    if (name == "bundleRelease") dependsOn(verifyReleaseSigning)
-}
-
 // Region: Kotlin Compilation
 tasks.withType<KotlinCompile>().configureEach {
     compilerOptions {
@@ -161,6 +139,12 @@ jacoco {
 
 // A hung test (e.g. runBlocking deadlock on the Robolectric main thread) fails the task instead of stalling the build.
 val testTaskTimeoutMinutes = 10L
+
+// Tolerância de 0,1% de diferença por tela antes de barrar a entrega (D-01 B). Esta versão do plugin de telas não tem
+// `imageDifferenceThreshold` no DSL; o limite vive na entrada da task de validação.
+tasks.withType<com.android.compose.screenshot.tasks.PreviewScreenshotValidationTask>().configureEach {
+    testEngineInput.threshold.set(0.001f)
+}
 
 // The screenshot tasks render every reference in one worker, which holds on to the images: about 180 of them no
 // longer fit the default 512 MB heap.
@@ -364,4 +348,30 @@ dependencies {
     // Debugging Tools
     debugImplementation(libs.androidx.compose.ui.test.manifest)
     debugImplementation(libs.androidx.compose.ui.tooling)
+}
+
+val verifyReleaseSigning = tasks.register("verifyReleaseSigning") {
+    group = "verification"
+    description = "Falha se faltar o keystore ou as variáveis de assinatura do release."
+    val keystoreFile = rootProject.file("release.keystore")
+    val keystoreExists = keystoreFile.exists()
+    val envNames = listOf("KEYSTORE_PASSWORD", "KEY_ALIAS", "KEY_PASSWORD")
+    val missingEnv = envNames.filter { System.getenv(it).isNullOrBlank() }
+    doLast {
+        val missing = buildList {
+            if (!keystoreExists) add("release.keystore")
+            addAll(missingEnv)
+        }
+        if (missing.isNotEmpty()) {
+            throw GradleException(
+                "Assinatura de release incompleta, falta: ${missing.joinToString(", ")}"
+            )
+        }
+    }
+}
+
+tasks.configureEach {
+    if (name == "bundleRelease") {
+        dependsOn(verifyReleaseSigning)
+    }
 }

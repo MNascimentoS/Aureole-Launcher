@@ -131,9 +131,9 @@ As regras completas estão em [`ARCHITECTURE.md`](ARCHITECTURE.md) e em [`agents
 ./gradlew :app:jacocoTestReport              # cobertura (app/build/reports/jacoco/)
 ```
 
-Pré-requisitos: Android Studio recente e JDK 17.
+No CI (`deploy_internal.yml`), lint, detekt, screenshots (tolerância de 0,1%) e o build de release barram o envio à Play. `bundleRelease` exige o keystore e as três variáveis de assinatura (`assembleRelease` segue livre), e o envio exige o secret `RELEASE_CERT_SHA256`, que confere a digital do certificado do AAB.
 
-No CI, lint e detekt barram o caminho da Play (PR de `release/*` e run manual). O `bundleRelease` exige o keystore e as três variáveis; o `assembleRelease` não.
+Pré-requisitos: Android Studio recente e JDK 17.
 
 ### Site
 

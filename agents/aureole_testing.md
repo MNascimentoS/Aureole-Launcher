@@ -21,8 +21,10 @@ Before finishing complex changes, validate using:
 - Detekt and lint are fixed in the code, never silenced: no `@Suppress`, no detekt baseline, no new `tools:ignore` or `severity="ignore"` in `app/lint.xml`, no relaxed rule or threshold. The only accepted exceptions are the ones already in the repo (build-tool version notices in `lint.xml`; protected permissions in the manifest), each with a comment saying why.
 - `detekt --auto-correct` counts the fixes it applies as issues in that same run: when it reformats something, run it again; the second run must report 0.
 
-- In CI (`deploy_internal.yml`, job `pr_check`) lint and detekt are a blocking step, "Lint & Detekt Gate" (`./gradlew lintDebug detekt --continue`), with no `continue-on-error`: a failure blocks the Play path (release PRs and manual runs). No build, lint or detekt step may use `continue-on-error`.
-- `./gradlew bundleRelease` requires the keystore: it fails, listing what is missing, without `release.keystore` or without `KEYSTORE_PASSWORD`, `KEY_ALIAS` and `KEY_PASSWORD` (empty counts as missing). `./gradlew assembleRelease` does not require it and falls back to the debug key.
+## 3.1 CI gates on the Play path
+- In `deploy_internal.yml`, lint, detekt, `validateDebugScreenshotTest` and the release build block the deploy: none of them has `continue-on-error`. Screenshots tolerate up to **0.1%** of difference.
+- `./gradlew bundleRelease` needs the release keystore and its three variables (`verifyReleaseSigning` lists what is missing, without values); `assembleRelease` is unaffected.
+- Upload to Play needs the GitHub secret `RELEASE_CERT_SHA256`: the Fastfile reads the AAB certificate and aborts if its SHA-256 differs or is the debug one.
 
 ## 4. Coverage Rules
 - The build fails below **85% line coverage**, **70% instruction coverage** or **60% logic branch coverage**.
