@@ -2,6 +2,9 @@ package dev.mnascimentos.aureole.feature.home.components.widgets.extensions
 
 import androidx.lifecycle.viewModelScope
 import dev.mnascimentos.aureole.core.data.model.LauncherItemState
+import dev.mnascimentos.aureole.core.data.repository.dropStack
+import dev.mnascimentos.aureole.core.data.repository.getAllSavedWidgetIds
+import dev.mnascimentos.aureole.core.data.repository.restoreStack
 import dev.mnascimentos.aureole.core.designsystem.model.TextResource
 import dev.mnascimentos.aureole.feature.home.HomeViewModel
 import dev.mnascimentos.aureole.feature.home.components.containers.folder.extensions.releaseWidgets

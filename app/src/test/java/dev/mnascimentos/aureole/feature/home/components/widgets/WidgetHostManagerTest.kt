@@ -179,5 +179,4 @@ class WidgetHostManagerTest {
 
         assertEquals(-1, viewModel.widgetsState.value.pendingWidgetId)
     }
-
 }

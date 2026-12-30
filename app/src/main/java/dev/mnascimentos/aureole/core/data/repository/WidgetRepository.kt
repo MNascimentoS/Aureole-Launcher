@@ -2,10 +2,10 @@ package dev.mnascimentos.aureole.core.data.repository
 
 import android.appwidget.AppWidgetManager
 import android.content.Context
+import android.content.SharedPreferences
 import android.content.pm.PackageManager
 import android.os.Build
 import androidx.core.content.edit
-import dev.mnascimentos.aureole.core.data.model.SavedWidgetStack
 import dev.mnascimentos.aureole.feature.home.components.widgets.model.WidgetAppGroup
 import dev.mnascimentos.aureole.feature.home.components.widgets.model.WidgetVariant
 import dev.mnascimentos.aureole.feature.home.components.widgets.model.widgetDotsKey
@@ -14,6 +14,10 @@ import kotlinx.coroutines.withContext
 import timber.log.Timber
 
 class WidgetRepository(private val context: Context) {
+
+    /** The preference file of the widget ids, for the helpers in `WidgetRepositoryStackDrop.kt`. */
+    internal val prefs: SharedPreferences
+        get() = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
 
     fun getSavedWidgetIds(): List<Int> {
         val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
@@ -44,43 +48,6 @@ class WidgetRepository(private val context: Context) {
                 putString(KEY_TOP_WIDGET_IDS, ids.joinToString(","))
             }
         }
-    }
-
-    /** Every widget id some saved group or the widget row holds, including groups no longer on the grid. */
-    fun getAllSavedWidgetIds(): Set<Int> {
-        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-        return prefs.all
-            .filterKeys { it == KEY_TOP_WIDGET_IDS || it.startsWith("${KEY_WIDGET_IDS_PREFIX}_") }
-            .values
-            .flatMap { value -> (value as? String).orEmpty().split(",").mapNotNull { it.toIntOrNull() } }
-            .toSet()
-    }
-
-    /**
-     * Erases the widget ids and the dots (portrait and landscape) of the group [stackId] and returns what it had,
-     * for [restoreStack] to write back.
-     */
-    fun dropStack(stackId: String): SavedWidgetStack {
-        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-        val dotsKeys = listOf(widgetDotsKey(stackId, isLandscape = false), widgetDotsKey(stackId, isLandscape = true))
-        val saved = SavedWidgetStack(
-            stackId = stackId,
-            widgetIds = getWidgetIdsForStack(stackId),
-            dots = dotsKeys
-                .filter { prefs.contains("${KEY_WIDGET_DOTS_PREFIX}_$it") }
-                .associateWith { prefs.getBoolean("${KEY_WIDGET_DOTS_PREFIX}_$it", true) }
-        )
-        prefs.edit {
-            remove("${KEY_WIDGET_IDS_PREFIX}_$stackId")
-            dotsKeys.forEach { remove("${KEY_WIDGET_DOTS_PREFIX}_$it") }
-        }
-        return saved
-    }
-
-    /** Writes back a group erased by [dropStack]. */
-    fun restoreStack(saved: SavedWidgetStack) {
-        saveWidgetIdsForStack(saved.stackId, saved.widgetIds)
-        saved.dots.forEach { (key, value) -> setWidgetDotsState(key, value) }
     }
 
     fun getSavedWidgetRowHeight(): Float {
@@ -193,7 +160,7 @@ class WidgetRepository(private val context: Context) {
         internal const val KEY_TOP_WIDGET_IDS = "top_widget_ids_list"
         internal const val KEY_WIDGET_IDS_PREFIX = "widget_ids_stack"
         private const val KEY_WIDGET_ROW_HEIGHT = "widget_row_height"
-        private const val KEY_WIDGET_DOTS_PREFIX = "widget_dots_stack"
+        internal const val KEY_WIDGET_DOTS_PREFIX = "widget_dots_stack"
         private const val DEFAULT_WIDGET_ROW_HEIGHT = 160f
     }
 }
