@@ -30,6 +30,8 @@ import dev.mnascimentos.aureole.R
 import dev.mnascimentos.aureole.composable.actions.AureolePrimaryActionButton
 import dev.mnascimentos.aureole.composable.menu.AureoleMenuSheet
 import dev.mnascimentos.aureole.composable.menu.model.MenuSheetParams
+import dev.mnascimentos.aureole.composable.sheets.model.VersionChips
+import dev.mnascimentos.aureole.composable.sheets.model.currentReleaseVersionName
 import dev.mnascimentos.aureole.composable.sheets.model.initialReleaseVersionName
 import dev.mnascimentos.aureole.composable.sheets.model.resolveReleaseVersion
 import dev.mnascimentos.aureole.core.data.model.ReleaseNoteVersion
@@ -46,19 +48,24 @@ private val LANDSCAPE_BUTTON_MIN_WIDTH = 140.dp
 
 /**
  * "What's new": the notes of one version as cards, with the version chips and the "Understood" button in the
- * bottom bar, within reach of the thumb. Opens on the current version; tapping a chip swaps the cards and scrolls
+ * bottom bar, within reach of the thumb. Opens on the current version, the newest note not above
+ * [installedVersionName] (marked "Current"), else on the newest; tapping a chip swaps the cards and scrolls
  * them back to the top. In landscape the sheet rests tall (90% of the safe height) whoever opens it, home or settings,
  * so the cards are not squeezed into a short sheet.
  */
 @Composable
 fun ReleaseNotesBottomSheet(
+    installedVersionName: String,
     onDismissRequest: () -> Unit,
     modifier: Modifier = Modifier,
     host: OverlayHostSpec = OverlayHostSpec(),
     allVersions: List<ReleaseNoteVersion> = remember { ReleaseNotesRepository.getReleaseNotes() }
 ) {
-    var selectedName by remember { mutableStateOf(initialReleaseVersionName(allVersions)) }
-    val selected = resolveReleaseVersion(allVersions, selectedName) ?: return
+    var selectedName by remember { mutableStateOf(initialReleaseVersionName(allVersions, installedVersionName)) }
+    val selected = resolveReleaseVersion(allVersions, selectedName, installedVersionName) ?: return
+    val currentName = remember(allVersions, installedVersionName) {
+        currentReleaseVersionName(allVersions, installedVersionName)
+    }
 
     AureoleMenuSheet(
         title = stringResource(R.string.settings_advanced_release_notes_whats_new),
@@ -70,7 +77,7 @@ fun ReleaseNotesBottomSheet(
             bottomBar = {
                 ReleaseNotesBottomBar(
                     versions = allVersions,
-                    selected = selected,
+                    chips = VersionChips(selected = selected.versionName, current = currentName),
                     onSelect = { selectedName = it.versionName },
                     onUnderstood = onDismissRequest
                 )
@@ -84,7 +91,7 @@ fun ReleaseNotesBottomSheet(
 @Composable
 private fun ReleaseNotesBottomBar(
     versions: List<ReleaseNoteVersion>,
-    selected: ReleaseNoteVersion,
+    chips: VersionChips,
     onSelect: (ReleaseNoteVersion) -> Unit,
     onUnderstood: () -> Unit,
     modifier: Modifier = Modifier
@@ -107,7 +114,7 @@ private fun ReleaseNotesBottomBar(
             if (hasChips) {
                 VersionChipsRow(
                     versions = versions,
-                    selected = selected,
+                    chips = chips,
                     onSelect = onSelect,
                     modifier = Modifier.weight(1f)
                 )
@@ -121,7 +128,7 @@ private fun ReleaseNotesBottomBar(
         verticalArrangement = Arrangement.spacedBy(AureoleDS.dimens.small)
     ) {
         if (versions.size > 1) {
-            VersionChipsRow(versions = versions, selected = selected, onSelect = onSelect)
+            VersionChipsRow(versions = versions, chips = chips, onSelect = onSelect)
         }
         understood(Modifier.fillMaxWidth())
     }
@@ -130,7 +137,7 @@ private fun ReleaseNotesBottomBar(
 @Composable
 private fun VersionChipsRow(
     versions: List<ReleaseNoteVersion>,
-    selected: ReleaseNoteVersion,
+    chips: VersionChips,
     onSelect: (ReleaseNoteVersion) -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -143,7 +150,8 @@ private fun VersionChipsRow(
         items(items = versions, key = { it.versionName }, contentType = { "version_chip" }) { version ->
             VersionChip(
                 version = version,
-                isSelected = version.versionName == selected.versionName,
+                isCurrent = version.versionName == chips.current,
+                isSelected = version.versionName == chips.selected,
                 onSelect = { onSelect(version) }
             )
         }
@@ -153,11 +161,12 @@ private fun VersionChipsRow(
 @Composable
 private fun VersionChip(
     version: ReleaseNoteVersion,
+    isCurrent: Boolean,
     isSelected: Boolean,
     onSelect: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val label = if (version.isCurrent) {
+    val label = if (isCurrent) {
         stringResource(R.string.settings_advanced_release_notes_version_current, version.versionName)
     } else {
         stringResource(R.string.settings_advanced_release_notes_version_past, version.versionName)
@@ -192,6 +201,6 @@ private fun VersionChip(
 @Composable
 private fun ReleaseNotesBottomSheetPreview() {
     AureoleLauncherTheme {
-        ReleaseNotesBottomSheet(onDismissRequest = {})
+        ReleaseNotesBottomSheet(installedVersionName = "0.9.38.1", onDismissRequest = {})
     }
 }

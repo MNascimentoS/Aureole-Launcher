@@ -25,11 +25,17 @@ class SystemSettings(private val context: Context) {
         get() = prefs.getInt(KEY_LAST_SEEN_VERSION_CODE, 0)
         set(value) = prefs.edit { putInt(KEY_LAST_SEEN_VERSION_CODE, value) }
 
+    /** "x.y.z" of the last release note seen (opened on its own or skipped); null before any. */
+    var lastSeenReleaseNotesVersion: String?
+        get() = prefs.getString(KEY_LAST_SEEN_RELEASE_NOTES_VERSION, null)
+        set(value) = prefs.edit { putString(KEY_LAST_SEEN_RELEASE_NOTES_VERSION, value) }
+
     companion object {
         const val PREFS_NAME = "aureole_system_settings_prefs"
         private const val KEY_LEFT_HANDED_MODE = "left_handed_mode"
         private const val KEY_IN_APP_UPDATE_ENABLED = "in_app_update_enabled"
         internal const val KEY_LAST_SEEN_VERSION_CODE = "last_seen_version_code"
+        internal const val KEY_LAST_SEEN_RELEASE_NOTES_VERSION = "last_seen_release_notes_version"
 
         /** Every key this file took over from the old settings file. */
         internal val MIGRATED_KEYS: Set<String> = setOf(

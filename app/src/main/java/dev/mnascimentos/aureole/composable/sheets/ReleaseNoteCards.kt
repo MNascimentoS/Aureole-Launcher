@@ -16,9 +16,9 @@ import dev.mnascimentos.aureole.R
 import dev.mnascimentos.aureole.composable.menu.AureoleMenuSectionLabel
 import dev.mnascimentos.aureole.composable.sheets.model.showsSectionTitles
 import dev.mnascimentos.aureole.core.data.model.ReleaseNoteItem
-import dev.mnascimentos.aureole.core.data.model.ReleaseNoteSection
 import dev.mnascimentos.aureole.core.data.model.ReleaseNoteType
 import dev.mnascimentos.aureole.core.data.model.ReleaseNoteVersion
+import dev.mnascimentos.aureole.core.data.repository.ReleaseNotesRepository
 import dev.mnascimentos.aureole.core.designsystem.components.AureoleText
 import dev.mnascimentos.aureole.core.designsystem.components.AureoleTextFormatParams
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleDS
@@ -38,7 +38,7 @@ internal fun ReleaseNotesBody(version: ReleaseNoteVersion, modifier: Modifier = 
         val showTitles = showsSectionTitles(version.sections)
         version.sections.forEach { section ->
             if (showTitles) {
-                AureoleMenuSectionLabel(text = section.title)
+                AureoleMenuSectionLabel(text = stringResource(section.title))
             }
             section.items.forEach { item -> ReleaseNoteItemCard(item = item) }
         }
@@ -57,12 +57,12 @@ private fun ReleaseNoteItemCard(item: ReleaseNoteItem, modifier: Modifier = Modi
     ) {
         TypeBadge(type = item.type)
         AureoleText(
-            text = item.title,
+            text = stringResource(item.title),
             color = AureoleDS.colors.onSurfaceHigh,
             format = AureoleTextFormatParams(style = AureoleDS.typography.titleSmall, fontWeight = FontWeight.Bold)
         )
         AureoleText(
-            text = item.description,
+            text = stringResource(item.description),
             color = AureoleDS.colors.onSurfaceMedium,
             format = AureoleTextFormatParams(style = AureoleDS.typography.bodyMedium)
         )
@@ -98,23 +98,7 @@ private fun TypeBadge(type: ReleaseNoteType, modifier: Modifier = Modifier) {
 private fun ReleaseNotesBodyPreview() {
     AureoleLauncherTheme {
         ReleaseNotesBody(
-            version = ReleaseNoteVersion(
-                versionName = "0.9.13",
-                releaseDate = "",
-                sections = listOf(
-                    ReleaseNoteSection(
-                        title = "Section",
-                        items = listOf(
-                            ReleaseNoteItem("Guided first steps", "A quick tour shows what matters."),
-                            ReleaseNoteItem(
-                                "Easier settings",
-                                "What you use most is closer.",
-                                ReleaseNoteType.IMPROVEMENT
-                            )
-                        )
-                    )
-                )
-            ),
+            version = ReleaseNotesRepository.getReleaseNotes().first(),
             modifier = Modifier.padding(AureoleDS.dimens.medium)
         )
     }
