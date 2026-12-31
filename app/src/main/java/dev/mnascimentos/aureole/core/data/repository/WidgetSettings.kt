@@ -9,7 +9,7 @@ import androidx.core.content.edit
  * preferences file; the keys came from the old settings file ([SettingsAreaMigration]). The widget ids, heights
  * and dots stay in [WidgetRepository].
  */
-class WidgetSettings(private val context: Context) {
+class WidgetSettings(private val context: Context) : WidgetMigrationFlags {
 
     internal val prefs: SharedPreferences
         get() = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
@@ -22,7 +22,7 @@ class WidgetSettings(private val context: Context) {
      * Whether the one-widget items of the home were already turned into "Widgets" groups: the
      * migration runs once, on the first start after the update.
      */
-    var areSingleWidgetsMigrated: Boolean
+    override var areSingleWidgetsMigrated: Boolean
         get() = prefs.getBoolean(KEY_SINGLE_WIDGETS_MIGRATED, false)
         set(value) = prefs.edit { putBoolean(KEY_SINGLE_WIDGETS_MIGRATED, value) }
 
@@ -30,7 +30,7 @@ class WidgetSettings(private val context: Context) {
      * One-time migration of the removed global widget indicator switch: returns true when it was saved as off,
      * and always erases the key so this answers only once.
      */
-    fun consumeLegacyWidgetDotsOff(): Boolean {
+    override fun consumeLegacyWidgetDotsOff(): Boolean {
         if (!prefs.contains(KEY_LEGACY_SHOW_WIDGET_DOTS)) return false
         val wasOff = !prefs.getBoolean(KEY_LEGACY_SHOW_WIDGET_DOTS, true)
         prefs.edit { remove(KEY_LEGACY_SHOW_WIDGET_DOTS) }

@@ -14,6 +14,7 @@ import dev.mnascimentos.aureole.feature.home.components.clock.extensions.withClo
 import dev.mnascimentos.aureole.feature.home.components.clock.model.clockUndoTarget
 import dev.mnascimentos.aureole.feature.home.extensions.HomeAreasHolder
 import dev.mnascimentos.aureole.feature.home.extensions.HomeUndoOffers
+import dev.mnascimentos.aureole.feature.home.extensions.offerUndo
 import dev.mnascimentos.aureole.feature.home.extensions.updateClockState
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope

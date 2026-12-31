@@ -1,7 +1,6 @@
 package dev.mnascimentos.aureole.feature.home.extensions
 
 import dev.mnascimentos.aureole.feature.home.HomeViewModel
-import dev.mnascimentos.aureole.feature.home.components.appsdrawer.extensions.applySearchFilter
 import dev.mnascimentos.aureole.feature.home.components.containers.folder.extensions.onFolderIntent
 import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.FolderViewIntent
 import dev.mnascimentos.aureole.feature.home.model.AllAppsOpenSource
@@ -46,12 +45,12 @@ fun HomeViewModel.setAllAppsDrawerOpen(open: Boolean, source: AllAppsOpenSource 
     updateDrawerState { it.withAllAppsDrawer(open, source) }
     if (open) {
         updateDrawerState { it.copy(searchQuery = "") }
-        applySearchFilter("")
+        drawerArea.applySearchFilter("")
     } else if (hadFilter) {
         // Closing drops the search (withAllAppsDrawer): a search still waiting must not filter again, and the list
         // and the alphabet go back to every app.
-        searchJob?.cancel()
-        applySearchFilter("")
+        drawerArea.cancelPendingSearch()
+        drawerArea.applySearchFilter("")
     }
 }
 

@@ -4,7 +4,6 @@ import dev.mnascimentos.aureole.R
 import dev.mnascimentos.aureole.core.designsystem.model.TextResource
 import dev.mnascimentos.aureole.feature.home.HomeViewModel
 import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.NEW_FOLDER_DRAFT_ID
-import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.releasingWidgets
 import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.widgetsReleased
 import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.withNewFolderWidget
 import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.withWidget
@@ -61,9 +60,7 @@ internal suspend fun HomeViewModel.removeWidgetFromFolder(folderId: String, widg
 }
 
 /** Queues [ids] for the widget host to delete: no folder shows them anymore. */
-internal fun HomeViewModel.releaseWidgets(ids: List<Int>) {
-    updateWidgetsState { it.releasingWidgets(ids) }
-}
+internal fun HomeViewModel.releaseWidgets(ids: List<Int>) = widgetArea.release.releaseWidgets(ids)
 
 /** The widget host deleted [ids]. */
 fun HomeViewModel.onWidgetIdsReleased(ids: List<Int>) {

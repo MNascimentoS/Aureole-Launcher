@@ -19,11 +19,13 @@ import dev.mnascimentos.aureole.core.data.repository.SettingsRepository
 import dev.mnascimentos.aureole.core.data.repository.SystemSettings
 import dev.mnascimentos.aureole.core.data.repository.WallpaperSettings
 import dev.mnascimentos.aureole.core.data.repository.WidgetRepository
+import dev.mnascimentos.aureole.core.data.repository.WidgetRepositoryStackStorage
 import dev.mnascimentos.aureole.core.data.repository.WidgetSettings
 import dev.mnascimentos.aureole.core.telemetry.DefaultTelemetryLogger
 import dev.mnascimentos.aureole.core.telemetry.TelemetryLogger
 import dev.mnascimentos.aureole.core.undo.UndoController
 import dev.mnascimentos.aureole.feature.home.components.appsdrawer.extensions.updateAppsState
+import dev.mnascimentos.aureole.feature.home.components.appsdrawer.DrawerAreaLogic
 import dev.mnascimentos.aureole.feature.home.components.appsdrawer.model.DrawerUiState
 import dev.mnascimentos.aureole.feature.home.components.clock.ClockAreaLogic
 import dev.mnascimentos.aureole.feature.home.components.clock.extensions.withClockSettings
@@ -34,10 +36,15 @@ import dev.mnascimentos.aureole.feature.home.components.onboarding.extensions.co
 import dev.mnascimentos.aureole.feature.home.components.onboarding.extensions.enableSwipeUpForCoach
 import dev.mnascimentos.aureole.feature.home.components.onboarding.extensions.ensureAppsOnCompletion
 import dev.mnascimentos.aureole.feature.home.components.onboarding.extensions.preloadWidgetsOnChecklist
+import dev.mnascimentos.aureole.feature.home.components.overlays.OverlaySheetLogic
+import dev.mnascimentos.aureole.feature.home.components.overlays.SystemAreaLogic
+import dev.mnascimentos.aureole.feature.home.components.widgets.area.WidgetArea
 import dev.mnascimentos.aureole.feature.home.components.widgets.extensions.loadWidgetSettings
 import dev.mnascimentos.aureole.feature.home.components.widgets.model.HomeReads
 import dev.mnascimentos.aureole.feature.home.components.widgets.model.WidgetsUiState
 import dev.mnascimentos.aureole.feature.home.extensions.HomeAreasHolder
+import dev.mnascimentos.aureole.feature.home.extensions.HomeUndoOffers
+import dev.mnascimentos.aureole.feature.home.extensions.HomeWidgetLinks
 import dev.mnascimentos.aureole.feature.home.extensions.showUndo
 import dev.mnascimentos.aureole.feature.home.extensions.withAppearanceSettings
 import dev.mnascimentos.aureole.feature.home.extensions.withDrawerSettings
@@ -53,7 +60,6 @@ import dev.mnascimentos.aureole.feature.home.model.SystemUiState
 import dev.mnascimentos.aureole.feature.home.model.WallpaperUiState
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
@@ -101,15 +107,39 @@ class HomeViewModel(
         }
     )
 
+    /** The undo offers of the areas: none during the onboarding (the change is final at once). */
+    private val undoOffers = HomeUndoOffers { message, onDiscard, undo ->
+        showUndo(message, onDiscard = onDiscard, undo = undo)
+    }
+
     /** The clock area: the look of each clock, the settings clock look and the clock editor. */
     internal val clock = ClockAreaLogic(
         holder = areasHolder,
         configs = clockConfigRepository,
         look = clockSettings,
-        undo = { message, undo -> showUndo(message, undo = undo) },
+        undo = undoOffers,
         scope = viewModelScope,
         ioDispatcher = Dispatchers.IO
     )
+
+    /** The widget area: widget groups and row, dots, picker, popup and the widget ids let go. */
+    internal val widgetArea = WidgetArea(
+        holder = areasHolder,
+        storage = WidgetRepositoryStackStorage(widgetRepository),
+        flags = widgetSettings,
+        links = HomeWidgetLinks(this),
+        undo = undoOffers,
+        scope = viewModelScope
+    )
+
+    /** The apps drawer area: the list of apps and its search. */
+    internal val drawerArea = DrawerAreaLogic(areasHolder, viewModelScope)
+
+    /** The sheets over the groups of the home. */
+    internal val overlays = OverlaySheetLogic(areasHolder)
+
+    /** The system area: release notes and the in-app update dialogs. */
+    internal val system = SystemAreaLogic(areasHolder, systemSettings)
 
     /** Apps, grid, quick button and onboarding. */
     val uiState: StateFlow<MainUiState> = areasHolder.mainState
@@ -155,9 +185,6 @@ class HomeViewModel(
 
     val pendingWidgetId: Int
         get() = areasHolder.areas.widgets.pendingWidgetId
-
-    internal var activeVersionCode: Int = 0
-    internal var searchJob: Job? = null
 
     /** Grid loads: a new one cancels the previous, so a late portrait read never overwrites landscape. */
     internal val gridLoads = LatestJobRunner(viewModelScope)
@@ -215,11 +242,7 @@ class HomeViewModel(
         }
     }
 
-    fun setShowUpdateAvailableDialog(visible: Boolean) {
-        areasHolder.updateRaw { it.copy(system = it.system.copy(showUpdateAvailableDialog = visible)) }
-    }
+    fun setShowUpdateAvailableDialog(visible: Boolean) = system.setShowUpdateAvailableDialog(visible)
 
-    fun setShowUpdateDownloadedDialog(visible: Boolean) {
-        areasHolder.updateRaw { it.copy(system = it.system.copy(showUpdateDownloadedDialog = visible)) }
-    }
+    fun setShowUpdateDownloadedDialog(visible: Boolean) = system.setShowUpdateDownloadedDialog(visible)
 }

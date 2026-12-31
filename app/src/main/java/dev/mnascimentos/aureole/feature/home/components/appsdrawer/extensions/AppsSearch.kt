@@ -1,30 +1,10 @@
 package dev.mnascimentos.aureole.feature.home.components.appsdrawer.extensions
 
-import androidx.lifecycle.viewModelScope
 import dev.mnascimentos.aureole.core.data.model.AppInfo
-import dev.mnascimentos.aureole.feature.home.HomeViewModel
 import dev.mnascimentos.aureole.feature.home.components.appsdrawer.model.DrawerUiState
 import dev.mnascimentos.aureole.feature.home.components.containers.model.GroupsUiState
-import dev.mnascimentos.aureole.feature.home.extensions.updateDrawerState
 import dev.mnascimentos.aureole.feature.home.model.MainUiState
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
 import java.text.Normalizer
-
-/**
- * How long the search waits for the next letter before filtering. Filtering a few hundred apps takes a few
- * milliseconds, so the wait is almost all the delay the person sees: short, so results follow the typing.
- */
-private const val SEARCH_DEBOUNCE_MS = 100L
-
-fun HomeViewModel.onSearchQueryChanged(query: String) {
-    updateDrawerState { it.copy(searchQuery = query) }
-    searchJob?.cancel()
-    searchJob = viewModelScope.launch {
-        delay(SEARCH_DEBOUNCE_MS)
-        applySearchFilter(query)
-    }
-}
 
 private val COMBINING_MARKS = Regex("\\p{InCombiningDiacriticalMarks}+")
 
@@ -76,18 +56,6 @@ internal fun searchResultFor(allApps: List<AppInfo>, query: String): AppsSearchR
         )
     }
 
-internal fun HomeViewModel.applySearchFilter(query: String) {
-    val result = searchResultFor(uiState.value.apps, query)
-    updateDrawerState {
-        it.copy(
-            appliedSearchQuery = result.appliedQuery,
-            filteredApps = result.filteredApps,
-            alphabet = result.alphabet,
-            letterIndexMap = result.letterIndexMap
-        )
-    }
-}
-
 private fun filterAppsByQuery(allApps: List<AppInfo>, query: String): List<AppInfo> {
     val normalizedQuery = query.removeAccents().lowercase().trim()
     val queryTerms = normalizedQuery.split("\\s+".toRegex())
@@ -109,16 +77,6 @@ private fun filterAppsByQuery(allApps: List<AppInfo>, query: String): List<AppIn
             app.searchLabel.startsWith(normalizedQuery) -> 1
             else -> 2
         }
-    }
-}
-
-fun HomeViewModel.updateAppsState(apps: List<AppInfo>) {
-    updateAreas {
-        it.copy(
-            main = it.main.withAppsList(apps),
-            drawer = it.drawer.withSearchOf(apps),
-            groups = it.groups.withFavoriteAppsOf(apps)
-        )
     }
 }
 
