@@ -24,7 +24,7 @@ Before finishing complex changes, validate using:
 ## 3.1 CI gates on the Play path
 - In `deploy_internal.yml`, lint, detekt, `validateDebugScreenshotTest` and the release build block the deploy: none of them has `continue-on-error`. Screenshots tolerate up to **0.1%** of difference.
 - `./gradlew bundleRelease` needs the release keystore and its three variables (`verifyReleaseSigning` lists what is missing, without values); `assembleRelease` is unaffected.
-- Upload to Play needs the GitHub secret `RELEASE_CERT_SHA256`: the Fastfile reads the AAB certificate and aborts if its SHA-256 differs or is the debug one.
+- Before the upload to Play, the Fastfile reads the AAB certificate and aborts if it is the debug one.
 
 ## 4. Coverage Rules
 - The build fails below **85% line coverage**, **70% instruction coverage** or **60% logic branch coverage**.
