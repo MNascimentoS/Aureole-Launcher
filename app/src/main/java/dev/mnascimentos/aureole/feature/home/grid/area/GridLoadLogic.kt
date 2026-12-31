@@ -46,7 +46,7 @@ class GridLoadLogic(private val deps: GridAreaDeps) {
         applyLoadedGrid(readGridLayouts(isLandscape), isLandscape)
     }
 
-    /** Fits the layouts to the grid measured as [maxCols] by [maxRows]; only a layout not in memory is read from disk. */
+    /** Fits the layouts to the grid measured as [maxCols] by [maxRows]; only a layout not in memory is read. */
     fun updateGridItemsOrientation(maxCols: Int, maxRows: Int) {
         val limits = GridLimits(maxCols, maxRows)
         val measuredLandscape = (maxCols == GridEngineUtils.LANDSCAPE_MAX_COLS)

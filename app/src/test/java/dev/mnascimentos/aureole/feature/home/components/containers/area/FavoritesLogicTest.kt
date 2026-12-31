@@ -111,7 +111,11 @@ class FavoritesLogicTest {
     fun `the switches of a list apply at once and save only the layouts they changed`() = runTest {
         val f = fixture()
         val list = LauncherItemState(id = LIST, type = LauncherItemType.APPS_LIST, showAllApps = false)
-        f.holder.updateAreas { it.copy(main = it.main.copy(gridItems = listOf(list), portraitGridItems = listOf(list))) }
+        f.holder.updateAreas {
+            it.copy(
+                main = it.main.copy(gridItems = listOf(list), portraitGridItems = listOf(list))
+            )
+        }
 
         f.area.favorites.setShowAllApps(LIST, true)
         assertEquals(true, f.holder.mainState.value.portraitGridItems.single().showAllApps)

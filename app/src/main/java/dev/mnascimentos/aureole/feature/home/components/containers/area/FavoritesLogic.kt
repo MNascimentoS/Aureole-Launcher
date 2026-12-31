@@ -82,7 +82,7 @@ class FavoritesLogic(private val deps: GroupsAreaDeps) {
      */
     fun setShowAllApps(itemId: String, show: Boolean) = applyListSwitch { it.withShowAllApps(itemId, show) }
 
-    /** Labels switch of the apps list [itemId]: applies at once in both orientations and saves the layouts it changed. */
+    /** Labels switch of the apps list [itemId]: applies at once in both orientations, saving the layouts it changed. */
     fun setShowLabels(itemId: String, show: Boolean) = applyListSwitch { it.withShowLabels(itemId, show) }
 
     /**

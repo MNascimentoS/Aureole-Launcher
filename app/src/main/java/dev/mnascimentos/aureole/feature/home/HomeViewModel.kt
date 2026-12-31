@@ -31,8 +31,8 @@ import dev.mnascimentos.aureole.core.data.repository.WidgetSettings
 import dev.mnascimentos.aureole.core.telemetry.DefaultTelemetryLogger
 import dev.mnascimentos.aureole.core.telemetry.TelemetryLogger
 import dev.mnascimentos.aureole.core.undo.UndoController
-import dev.mnascimentos.aureole.feature.home.components.appsdrawer.extensions.updateAppsState
 import dev.mnascimentos.aureole.feature.home.components.appsdrawer.DrawerAreaLogic
+import dev.mnascimentos.aureole.feature.home.components.appsdrawer.extensions.updateAppsState
 import dev.mnascimentos.aureole.feature.home.components.appsdrawer.model.DrawerUiState
 import dev.mnascimentos.aureole.feature.home.components.clock.ClockAreaLogic
 import dev.mnascimentos.aureole.feature.home.components.clock.extensions.withClockSettings

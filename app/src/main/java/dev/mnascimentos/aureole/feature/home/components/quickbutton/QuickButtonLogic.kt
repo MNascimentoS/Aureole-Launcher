@@ -88,12 +88,21 @@ class QuickButtonLogic(private val deps: GridAreaDeps) {
         val previous = state.activeQuickButtonModel?.shortcuts ?: return
         val buttonId = state.activeQuickButtonId
         if (buttonId == null) {
-            // A model without a button id is only kept in state: nothing to save and nothing to undo.
-            holder.updateMain { current ->
-                current.copy(activeQuickButtonModel = current.activeQuickButtonModel?.copy(shortcuts = shortcuts))
-            }
-            return
+            keepShortcutsInState(shortcuts)
+        } else {
+            saveShortcuts(buttonId, previous, shortcuts)
         }
+    }
+
+    private fun keepShortcutsInState(shortcuts: QuickButtonShortcuts) {
+        // A model without a button id is only kept in state: nothing to save and nothing to undo.
+        holder.updateMain { current ->
+            current.copy(activeQuickButtonModel = current.activeQuickButtonModel?.copy(shortcuts = shortcuts))
+        }
+    }
+
+    private fun saveShortcuts(buttonId: String, previous: QuickButtonShortcuts, shortcuts: QuickButtonShortcuts) {
+        val state = holder.mainState.value
         applyQuickButtonModel(buttonId) { it.copy(shortcuts = shortcuts) }
         val changed = changedShortcut(previous, shortcuts) ?: return
         val appLabel = state.apps.find { it.packageName == changed.target }?.label

@@ -10,6 +10,7 @@ import dev.mnascimentos.aureole.core.data.repository.GridStorage
  * recorded ([hasLayout]: a layout saved before the test), and [resets] counts the resets to the default layouts
  * (which put [defaultLayout] back on both).
  */
+@Suppress("LongParameterList")
 class FakeGridStorage(
     var portrait: List<LauncherItemState> = emptyList(),
     var landscape: List<LauncherItemState> = emptyList(),

@@ -7,13 +7,13 @@ import dev.mnascimentos.aureole.core.data.repository.FavoritesStorage
 import dev.mnascimentos.aureole.core.data.repository.GridStorage
 import dev.mnascimentos.aureole.core.data.repository.GroupPrefs
 import dev.mnascimentos.aureole.core.data.repository.OnboardingStorage
-import dev.mnascimentos.aureole.feature.home.components.onboarding.extensions.homeReturnSettleMillis as systemReturnSettleMillis
 import dev.mnascimentos.aureole.feature.home.components.onboarding.extensions.onboardingHomePeekMillis
 import dev.mnascimentos.aureole.feature.home.components.onboarding.model.OnboardingUiState
 import dev.mnascimentos.aureole.feature.home.extensions.HomeAreasHolder
 import dev.mnascimentos.aureole.feature.home.extensions.HomeFeedback
 import dev.mnascimentos.aureole.feature.home.grid.area.updateMain
 import kotlinx.coroutines.CoroutineScope
+import dev.mnascimentos.aureole.feature.home.components.onboarding.extensions.homeReturnSettleMillis as systemReturnSettleMillis
 
 /**
  * What every part of the onboarding works with: the areas of [holder]; the progress and settings it keeps

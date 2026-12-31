@@ -94,7 +94,11 @@ class GroupsStateLogic(private val deps: GroupsAreaDeps) {
             state.copy(
                 containers = updatedPanels,
                 folders = updatedFolders,
-                activeFolder = if (active?.id == folderId) updatedFolders.find { it.id == folderId } ?: active else active
+                activeFolder = if (active?.id == folderId) {
+                    updatedFolders.find { it.id == folderId } ?: active
+                } else {
+                    active
+                }
             )
         }
     }
