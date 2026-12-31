@@ -2,7 +2,6 @@ package dev.mnascimentos.aureole.feature.home.components.favorites.extensions
 
 import dev.mnascimentos.aureole.core.data.model.LauncherItemState
 import dev.mnascimentos.aureole.core.data.model.LauncherItemType
-import dev.mnascimentos.aureole.feature.home.HomeViewModel
 import dev.mnascimentos.aureole.feature.home.model.MainUiState
 
 /** The "Favorites" and "All apps" labels show only on a list that shows all apps, and only when not turned off. */
@@ -42,15 +41,3 @@ fun MainUiState.withShowLabels(itemId: String, show: Boolean): MainUiState = cop
     cachedPortraitGridItems = cachedPortraitGridItems?.withShowLabels(itemId, show),
     cachedLandscapeGridItems = cachedLandscapeGridItems?.withShowLabels(itemId, show)
 )
-
-/** Labels switch of the apps list [itemId]: applies at once in both orientations and saves the layouts it changed. */
-fun HomeViewModel.setShowLabels(itemId: String, show: Boolean) {
-    val before = uiState.value
-    val after = before.withShowLabels(itemId, show)
-    if (after == before) return
-    updateUiState { it.withShowLabels(itemId, show) }
-    listOf(false, true).forEach { isLandscape ->
-        val saved = after.savedGridItems(isLandscape)
-        if (saved !== before.savedGridItems(isLandscape)) gridRepository.saveGridItems(saved, isLandscape)
-    }
-}

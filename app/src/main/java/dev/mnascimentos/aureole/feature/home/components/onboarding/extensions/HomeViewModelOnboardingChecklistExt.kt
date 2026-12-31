@@ -2,7 +2,6 @@ package dev.mnascimentos.aureole.feature.home.components.onboarding.extensions
 
 import dev.mnascimentos.aureole.core.data.model.OnboardingStage
 import dev.mnascimentos.aureole.core.data.model.OnboardingTask
-import dev.mnascimentos.aureole.core.designsystem.palette.resolveThemeSeedColor
 import dev.mnascimentos.aureole.feature.home.HomeViewModel
 import dev.mnascimentos.aureole.feature.home.components.onboarding.model.AppearancePicker
 import dev.mnascimentos.aureole.feature.home.components.onboarding.model.OnboardingSignal
@@ -49,12 +48,7 @@ fun HomeViewModel.closeVisualSheet(tapped: VisualChoice) {
 }
 
 /** Applies the palette right away so the whole home re-themes behind the picker. */
-fun HomeViewModel.selectPalette(themeName: String) {
-    val seedColor = resolveThemeSeedColor(themeName)
-    appearanceSettings.selectedThemeName = themeName
-    appearanceSettings.manualSeedColor = seedColor
-    updateAppearanceState { it.copy(selectedThemeName = themeName, manualSeedColor = seedColor) }
-}
+fun HomeViewModel.selectPalette(themeName: String) = appearance.selectPalette(themeName)
 
 /** Turns the themed icons on or off, as the "Themed icons" switch of the settings does. */
 fun HomeViewModel.setThemedAppIcons(enabled: Boolean) {
@@ -62,10 +56,8 @@ fun HomeViewModel.setThemedAppIcons(enabled: Boolean) {
     updateAppearanceState { it.copy(isThemedAppIconsEnabled = enabled) }
 }
 
-fun HomeViewModel.selectFont(fontName: String) {
-    appearanceSettings.selectedFontName = fontName
-    updateAppearanceState { it.copy(selectedFontName = fontName) }
-}
+/** Applies and saves the font [fontName]. */
+fun HomeViewModel.selectFont(fontName: String) = appearance.selectFont(fontName)
 
 fun HomeViewModel.setChecklistExpanded(expanded: Boolean) {
     updateOnboarding(OnboardingStage.CHECKLIST) { copy(isChecklistExpanded = expanded) }

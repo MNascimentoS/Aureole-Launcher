@@ -10,11 +10,15 @@ import dev.mnascimentos.aureole.core.data.repository.AppearanceSettings
 import dev.mnascimentos.aureole.core.data.repository.ClockConfigRepository
 import dev.mnascimentos.aureole.core.data.repository.ClockSettings
 import dev.mnascimentos.aureole.core.data.repository.ContainerRepository
+import dev.mnascimentos.aureole.core.data.repository.ContainerRepositoryStorage
 import dev.mnascimentos.aureole.core.data.repository.DrawerSettings
 import dev.mnascimentos.aureole.core.data.repository.FavoriteContainerRepository
+import dev.mnascimentos.aureole.core.data.repository.FavoritesRepositoryStorage
 import dev.mnascimentos.aureole.core.data.repository.FolderRepository
+import dev.mnascimentos.aureole.core.data.repository.FolderRepositoryStorage
 import dev.mnascimentos.aureole.core.data.repository.GridRepository
 import dev.mnascimentos.aureole.core.data.repository.GroupSettings
+import dev.mnascimentos.aureole.core.data.repository.GroupSettingsPrefs
 import dev.mnascimentos.aureole.core.data.repository.SettingsRepository
 import dev.mnascimentos.aureole.core.data.repository.SystemSettings
 import dev.mnascimentos.aureole.core.data.repository.WallpaperSettings
@@ -30,6 +34,8 @@ import dev.mnascimentos.aureole.feature.home.components.appsdrawer.model.DrawerU
 import dev.mnascimentos.aureole.feature.home.components.clock.ClockAreaLogic
 import dev.mnascimentos.aureole.feature.home.components.clock.extensions.withClockSettings
 import dev.mnascimentos.aureole.feature.home.components.clock.model.ClockUiState
+import dev.mnascimentos.aureole.feature.home.components.containers.area.GroupsArea
+import dev.mnascimentos.aureole.feature.home.components.containers.area.GroupsAreaDeps
 import dev.mnascimentos.aureole.feature.home.components.containers.extensions.loadContainers
 import dev.mnascimentos.aureole.feature.home.components.containers.model.GroupsUiState
 import dev.mnascimentos.aureole.feature.home.components.onboarding.extensions.confirmPendingTask
@@ -42,10 +48,12 @@ import dev.mnascimentos.aureole.feature.home.components.widgets.area.WidgetArea
 import dev.mnascimentos.aureole.feature.home.components.widgets.extensions.loadWidgetSettings
 import dev.mnascimentos.aureole.feature.home.components.widgets.model.HomeReads
 import dev.mnascimentos.aureole.feature.home.components.widgets.model.WidgetsUiState
+import dev.mnascimentos.aureole.feature.home.extensions.AppearanceAreaLogic
 import dev.mnascimentos.aureole.feature.home.extensions.HomeAreasHolder
+import dev.mnascimentos.aureole.feature.home.extensions.HomeFeedback
+import dev.mnascimentos.aureole.feature.home.extensions.HomeGroupsLinks
 import dev.mnascimentos.aureole.feature.home.extensions.HomeUndoOffers
 import dev.mnascimentos.aureole.feature.home.extensions.HomeWidgetLinks
-import dev.mnascimentos.aureole.feature.home.extensions.showUndo
 import dev.mnascimentos.aureole.feature.home.extensions.withAppearanceSettings
 import dev.mnascimentos.aureole.feature.home.extensions.withDrawerSettings
 import dev.mnascimentos.aureole.feature.home.extensions.withGroupSettings
@@ -107,10 +115,11 @@ class HomeViewModel(
         }
     )
 
+    /** The snackbar: the undo offers of the areas (none during the onboarding), notices and "Try again". */
+    internal val feedback = HomeFeedback(areasHolder, undoController, telemetry, viewModelScope)
+
     /** The undo offers of the areas: none during the onboarding (the change is final at once). */
-    private val undoOffers = HomeUndoOffers { message, onDiscard, undo ->
-        showUndo(message, onDiscard = onDiscard, undo = undo)
-    }
+    private val undoOffers: HomeUndoOffers = feedback
 
     /** The clock area: the look of each clock, the settings clock look and the clock editor. */
     internal val clock = ClockAreaLogic(
@@ -140,6 +149,24 @@ class HomeViewModel(
 
     /** The system area: release notes and the in-app update dialogs. */
     internal val system = SystemAreaLogic(areasHolder, systemSettings)
+
+    /** The appearance area: the palette and the font picked on the home, with their undos. */
+    internal val appearance = AppearanceAreaLogic(areasHolder, appearanceSettings, undoOffers)
+
+    /** The groups area: app groups and their editor, folders and the favorites of the apps lists. */
+    internal val groups = GroupsArea(
+        GroupsAreaDeps(
+            holder = areasHolder,
+            containers = ContainerRepositoryStorage(containerRepository),
+            folders = FolderRepositoryStorage(folderRepository),
+            favorites = FavoritesRepositoryStorage(favoriteContainerRepository, groupSettings),
+            prefs = GroupSettingsPrefs(groupSettings),
+            links = HomeGroupsLinks(this),
+            undo = undoOffers,
+            saves = feedback,
+            scope = viewModelScope
+        )
+    )
 
     /** Apps, grid, quick button and onboarding. */
     val uiState: StateFlow<MainUiState> = areasHolder.mainState
@@ -179,9 +206,7 @@ class HomeViewModel(
     }
 
     /** Publishes the controller's current offer (or none) to [uiState]. */
-    internal fun syncUndoState() {
-        areasHolder.updateRaw { it.copy(main = it.main.copy(undoSnackbar = undoController.state.value)) }
-    }
+    internal fun syncUndoState() = feedback.syncUndoState()
 
     val pendingWidgetId: Int
         get() = areasHolder.areas.widgets.pendingWidgetId

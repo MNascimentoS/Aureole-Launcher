@@ -11,7 +11,7 @@ import dev.mnascimentos.aureole.core.designsystem.utils.HazeUtils
  * The look of the app: theme, font, colors, glass, themed icons, sheet handle, corners, header position and
  * animations. It has its own preferences file; the keys came from the old settings file ([SettingsAreaMigration]).
  */
-class AppearanceSettings(private val context: Context) {
+class AppearanceSettings(private val context: Context) : AppearanceThemeStorage {
 
     internal val prefs: SharedPreferences
         get() = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
@@ -59,15 +59,15 @@ class AppearanceSettings(private val context: Context) {
         get() = prefs.getBoolean(KEY_USE_WALLPAPER_COLORS, false)
         set(value) = prefs.edit { putBoolean(KEY_USE_WALLPAPER_COLORS, value) }
 
-    var manualSeedColor: Int
+    override var manualSeedColor: Int
         get() = prefs.getInt(KEY_MANUAL_SEED_COLOR, DEFAULT_SEED_COLOR)
         set(value) = prefs.edit { putInt(KEY_MANUAL_SEED_COLOR, value) }
 
-    var selectedThemeName: String
+    override var selectedThemeName: String
         get() = prefs.getString(KEY_SELECTED_THEME, DEFAULT_THEME) ?: DEFAULT_THEME
         set(value) = prefs.edit { putString(KEY_SELECTED_THEME, value) }
 
-    var selectedFontName: String
+    override var selectedFontName: String
         get() = prefs.getString(KEY_SELECTED_FONT, DEFAULT_FONT) ?: DEFAULT_FONT
         set(value) = prefs.edit { putString(KEY_SELECTED_FONT, value) }
 
