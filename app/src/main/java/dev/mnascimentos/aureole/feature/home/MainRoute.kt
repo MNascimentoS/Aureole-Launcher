@@ -36,6 +36,8 @@ import dev.mnascimentos.aureole.feature.home.model.HomeScreenActions
 import dev.mnascimentos.aureole.feature.home.model.LocalHomeActions
 import dev.mnascimentos.aureole.feature.home.model.areasWith
 import dev.mnascimentos.aureole.feature.home.model.isOverlayActive
+import dev.mnascimentos.aureole.util.NotificationShade
+import org.koin.compose.koinInject
 import timber.log.Timber
 
 @Composable
@@ -218,8 +220,17 @@ private fun rememberHomeActions(
     val defaultHomeLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.StartActivityForResult()
     ) { viewModel.refreshDefaultLauncherStatus() }
+    val notificationShade = koinInject<NotificationShade>()
 
-    return remember(context, viewModel, appUpdateManager, updateLauncher, cachedAppUpdateInfo, defaultHomeLauncher) {
+    return remember(
+        context,
+        viewModel,
+        appUpdateManager,
+        updateLauncher,
+        cachedAppUpdateInfo,
+        defaultHomeLauncher,
+        notificationShade
+    ) {
         HomeActionsFactory(
             context = context,
             viewModel = viewModel,
@@ -227,6 +238,6 @@ private fun rememberHomeActions(
             updateActivityResultLauncher = updateLauncher,
             cachedAppUpdateInfo = cachedAppUpdateInfo,
             launchDefaultHomeRequest = { intent -> defaultHomeLauncher.launch(intent) }
-        ).createHomeActions()
+        ).apply { this.notificationShade = notificationShade }.createHomeActions()
     }
 }

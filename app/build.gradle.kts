@@ -38,6 +38,7 @@ android {
         } else {
             "0.1.$gitCommitCount"
         }
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
     signingConfigs {
@@ -90,6 +91,11 @@ android {
             isIncludeAndroidResources = true
         }
     }
+
+    // The gesture tests are written once and run in both places: on the computer (Robolectric, inside
+    // testDebugUnitTest) and on an emulator or phone (connectedDebugAndroidTest), with the real gesture.
+    sourceSets["test"].kotlin.directories.add("src/sharedTest/java")
+    sourceSets["androidTest"].kotlin.directories.add("src/sharedTest/java")
 
     // MigrationTestHelper reads the exported Room schemas as assets; Robolectric only sees the merged debug assets.
     sourceSets["debug"].assets.srcDir("$projectDir/schemas")
@@ -150,9 +156,13 @@ tasks.withType<com.android.compose.screenshot.tasks.PreviewScreenshotValidationT
 // longer fit the default 512 MB heap.
 val screenshotTestHeap = "1g"
 
+// The Robolectric suite (3000+ tests, gestures included) keeps a lot alive in one JVM; at the default heap the garbage
+// collector slows the late gesture tests past their wait.
+val unitTestHeap = "2g"
+
 tasks.withType<Test>().configureEach {
     timeout.set(Duration.ofMinutes(testTaskTimeoutMinutes))
-    if (name.contains("ScreenshotTest")) maxHeapSize = screenshotTestHeap
+    maxHeapSize = if (name.contains("ScreenshotTest")) screenshotTestHeap else unitTestHeap
     configure<JacocoTaskExtension> {
         isIncludeNoLocationClasses = true
         excludes = listOf("jdk.internal.*")
@@ -341,6 +351,14 @@ dependencies {
     testImplementation(libs.koin.test)
     testImplementation(composeBom)
     testImplementation(libs.androidx.compose.ui.test.junit4)
+    testImplementation(libs.androidx.test.ext.junit)
+
+    // Testing - Gesture tests on an emulator or phone (connectedDebugAndroidTest)
+    androidTestImplementation(composeBom)
+    androidTestImplementation(libs.androidx.compose.ui.test.junit4)
+    androidTestImplementation(libs.androidx.test.runner)
+    androidTestImplementation(libs.androidx.test.rules)
+    androidTestImplementation(libs.androidx.test.ext.junit)
 
     // Testing - Screenshot Tests
     screenshotTestImplementation(libs.screenshot.validation.api)
