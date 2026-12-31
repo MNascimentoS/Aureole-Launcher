@@ -24,6 +24,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.zIndex
 import dev.mnascimentos.aureole.core.data.model.LauncherItemState
 import dev.mnascimentos.aureole.core.data.model.LauncherItemType
@@ -49,6 +50,10 @@ import dev.mnascimentos.aureole.feature.home.model.LocalHomeActions
 
 private const val LIFTED_Z_INDEX = 10f
 private const val LIFTED_SCALE = 1.02f
+private const val GRID_CELL_TAG_PREFIX = "grid_cell_"
+
+/** The test tag of the grid cell that holds the item [itemId], to find a component of the home in a test. */
+fun gridCellTag(itemId: String): String = GRID_CELL_TAG_PREFIX + itemId
 
 @Composable
 fun DynamicGridContainer(
@@ -256,6 +261,7 @@ private fun GridItemCellBox(config: CellBoxConfig) {
         modifier = Modifier
             .offset(x = metrics.leftDp, y = metrics.topDp)
             .size(width = metrics.currentWidthDp, height = metrics.currentHeightDp)
+            .testTag(gridCellTag(params.item.id))
             .zIndex(if (isLifted) LIFTED_Z_INDEX else 1f)
             // A component just added from the Customize flies in from its preview.
             .homeLanding(customizeMotion)
