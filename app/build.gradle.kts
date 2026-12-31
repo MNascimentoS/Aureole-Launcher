@@ -38,6 +38,7 @@ android {
         } else {
             "0.1.$gitCommitCount"
         }
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
     signingConfigs {
@@ -90,6 +91,11 @@ android {
             isIncludeAndroidResources = true
         }
     }
+
+    // The gesture tests are written once and run in both places: on the computer (Robolectric, inside
+    // testDebugUnitTest) and on an emulator or phone (connectedDebugAndroidTest), with the real gesture.
+    sourceSets["test"].kotlin.directories.add("src/sharedTest/java")
+    sourceSets["androidTest"].kotlin.directories.add("src/sharedTest/java")
 
     // MigrationTestHelper reads the exported Room schemas as assets; Robolectric only sees the merged debug assets.
     sourceSets["debug"].assets.srcDir("$projectDir/schemas")
@@ -340,6 +346,14 @@ dependencies {
     testImplementation(libs.koin.test)
     testImplementation(composeBom)
     testImplementation(libs.androidx.compose.ui.test.junit4)
+    testImplementation(libs.androidx.test.ext.junit)
+
+    // Testing - Gesture tests on an emulator or phone (connectedDebugAndroidTest)
+    androidTestImplementation(composeBom)
+    androidTestImplementation(libs.androidx.compose.ui.test.junit4)
+    androidTestImplementation(libs.androidx.test.runner)
+    androidTestImplementation(libs.androidx.test.rules)
+    androidTestImplementation(libs.androidx.test.ext.junit)
 
     // Testing - Screenshot Tests
     screenshotTestImplementation(libs.screenshot.validation.api)
