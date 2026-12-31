@@ -35,5 +35,8 @@ fun ComposeTestRule.awaitNoText(text: String, timeoutMillis: Long = GESTURE_WAIT
     waitFor(timeoutMillis) { !onAllNodesWithText(text, useUnmergedTree = true).exists() }
 }
 
+/** Whether some node carries [tag] now. */
+fun ComposeTestRule.hasTag(tag: String): Boolean = onAllNodesWithTag(tag, useUnmergedTree = true).exists()
+
 private fun SemanticsNodeInteractionCollection.exists(): Boolean =
     fetchSemanticsNodes(atLeastOneRootRequired = false).isNotEmpty()

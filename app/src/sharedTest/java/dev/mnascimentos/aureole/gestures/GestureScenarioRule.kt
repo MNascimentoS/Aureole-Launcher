@@ -6,6 +6,7 @@ import dev.mnascimentos.aureole.core.data.cache.IconCache
 import dev.mnascimentos.aureole.core.data.repository.AppRepository
 import dev.mnascimentos.aureole.core.launch.AppLauncher
 import dev.mnascimentos.aureole.di.appModule
+import dev.mnascimentos.aureole.util.NotificationShade
 import org.junit.rules.TestRule
 import org.junit.runner.Description
 import org.junit.runners.model.Statement
@@ -17,17 +18,21 @@ import org.koin.dsl.module
 
 /**
  * Wraps the Activity rule (put it as the outer rule of a `RuleChain`): before the Activity opens, writes the fixed
- * home of [GestureScenario] and starts Koin again with the made-up apps in place of the installed ones; after the
+ * home of [GestureScenario] (then [prepare], for what a test class changes on it) and starts Koin again with the
+ * made-up apps in place of the installed ones and [shade] in place of the system notification shade; after the
  * test, erases what it wrote and stops Koin, so no repository keeps the data of one test into the next.
  */
-class GestureScenarioRule : TestRule {
+class GestureScenarioRule(private val prepare: (Context) -> Unit = {}) : TestRule {
+
+    /** What the swipe down asked of the notification shade: a test never pulls the real one over the screen. */
+    val shade = RecordingNotificationShade()
 
     val context: Context
         get() = ApplicationProvider.getApplicationContext()
 
     override fun apply(base: Statement, description: Description): Statement = object : Statement() {
         override fun evaluate() {
-            GestureScenario.seed(context)
+            GestureScenario.seed(context, prepare)
             startWithFixedApps()
             try {
                 base.evaluate()
@@ -49,6 +54,7 @@ class GestureScenarioRule : TestRule {
                     appLauncher = get<AppLauncher>()
                 )
             }
+            single<NotificationShade> { shade }
         }
         val app = context
         startKoin {

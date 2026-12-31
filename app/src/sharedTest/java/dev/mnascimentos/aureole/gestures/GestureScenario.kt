@@ -20,15 +20,15 @@ import kotlinx.coroutines.runBlocking
 
 /**
  * The fixed home every gesture test starts from, the same on the computer and on a phone: an apps list with four
- * made-up apps and, beside it, a group holding one app and one folder. No clock, so nothing depends on the time, and
+ * made-up apps, each on its own letter of the alphabet, and, beside it, a group holding one app and one folder. No clock, so nothing depends on the time, and
  * the onboarding is already done, so no welcome covers the home.
  */
 object GestureScenario {
 
-    const val APP_ALPHA = "Gesture Alpha"
-    const val APP_BRAVO = "Gesture Bravo"
-    const val APP_CHARLIE = "Gesture Charlie"
-    const val APP_DELTA = "Gesture Delta"
+    const val APP_ALPHA = "Alpha"
+    const val APP_BRAVO = "Bravo"
+    const val APP_CHARLIE = "Charlie"
+    const val APP_DELTA = "Delta"
     const val FOLDER_NAME = "Gesture Folder"
     const val FOLDER_ID = "gesture_folder"
     const val GROUP_ID = GridDefaults.CONTAINER_ITEM_ID
@@ -78,10 +78,10 @@ object GestureScenario {
         )
     )
 
-    fun packageOf(label: String): String = PACKAGE_PREFIX + label.substringAfter(' ').lowercase()
+    fun packageOf(label: String): String = PACKAGE_PREFIX + label.lowercase()
 
     /** Erases everything the home keeps, then writes the fixed home. */
-    fun seed(context: Context) {
+    fun seed(context: Context, prepare: (Context) -> Unit = {}) {
         clear(context)
         val settings = SettingsRepository(context)
         settings.onboarding.write(OnboardingProgress(stage = OnboardingStage.COMPLETED))
@@ -100,6 +100,7 @@ object GestureScenario {
                 )
             )
         }
+        prepare(context)
     }
 
     /** Erases the database and every preference file of the launcher, so the next test starts clean. */
