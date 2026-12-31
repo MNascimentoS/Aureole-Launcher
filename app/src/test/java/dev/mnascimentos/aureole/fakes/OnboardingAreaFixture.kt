@@ -55,11 +55,13 @@ class OnboardingAreaFixture(
         }
     )
     val feedback = HomeFeedback(holder, controller, FakeTelemetry(), scope)
+    val home = FakeHomeState(grid, containers, favorites, feedback)
 
     val gridArea = GridArea(
         GridAreaDeps(
             holder = holder,
             grid = grid,
+            home = home,
             containers = containers,
             links = gridAreaLinks,
             onboarding = { onboarding.items.completeLayoutOnOwnSave() },
@@ -89,8 +91,7 @@ class OnboardingAreaFixture(
             holder = holder,
             storage = storage,
             grid = grid,
-            containers = containers,
-            favorites = favorites,
+            home = home,
             groupPrefs = FakeGroupPrefs(),
             clockConfigs = clockConfigs,
             gridLinks = gridLinks,

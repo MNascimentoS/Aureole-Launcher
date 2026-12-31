@@ -16,6 +16,7 @@ import dev.mnascimentos.aureole.core.data.repository.FavoriteContainerRepository
 import dev.mnascimentos.aureole.core.data.repository.FolderRepository
 import dev.mnascimentos.aureole.core.data.repository.SettingsRepository
 import dev.mnascimentos.aureole.core.data.repository.WidgetRepository
+import dev.mnascimentos.aureole.fakes.homeStateRepository
 import dev.mnascimentos.aureole.fakes.loadedGridRepository
 import dev.mnascimentos.aureole.feature.home.HomeViewModel
 import dev.mnascimentos.aureole.feature.home.components.onboarding.model.AppearancePicker
@@ -87,6 +88,7 @@ class OnboardingActionsFactoryTest {
         Dispatchers.setMain(UnconfinedTestDispatcher())
         val settingsRepository = SettingsRepository(context)
         settingsRepository.system.isLeftHandedMode = false
+        val gridRepository = loadedGridRepository(context)
         viewModel = HomeViewModel(
             HomeRepositories(
                 appRepository = AppRepository(context),
@@ -95,10 +97,11 @@ class OnboardingActionsFactoryTest {
                 folderRepository = FolderRepository(context),
                 favoriteContainerRepository = FavoriteContainerRepository(context, settingsRepository),
                 containerRepository = ContainerRepository(context),
-                gridRepository = loadedGridRepository(context),
+                gridRepository = gridRepository,
+                homeStateRepository = homeStateRepository(context, gridRepository, settingsRepository),
                 clockConfigRepository = ClockConfigRepository(
                     context,
-                    loadedGridRepository(context),
+                    gridRepository,
                     settingsRepository
                 )
             ),

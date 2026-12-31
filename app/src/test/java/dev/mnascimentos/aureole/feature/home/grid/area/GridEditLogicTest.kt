@@ -1,13 +1,17 @@
 package dev.mnascimentos.aureole.feature.home.grid.area
 
+import dev.mnascimentos.aureole.core.data.model.AppFolder
+import dev.mnascimentos.aureole.core.data.model.ContainerModel
 import dev.mnascimentos.aureole.core.data.model.LauncherItemState
 import dev.mnascimentos.aureole.core.data.model.LauncherItemType
 import dev.mnascimentos.aureole.core.data.model.OnboardingTask
 import dev.mnascimentos.aureole.core.designsystem.model.TextResource
 import dev.mnascimentos.aureole.fakes.GridAreaFixture
+import dev.mnascimentos.aureole.feature.home.extensions.updateGroupsState
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -101,6 +105,60 @@ class GridEditLogicTest {
         assertEquals(listOf(false, true), f.grid.saves.map { it.second })
         assertEquals(4, f.grid.lastSaved(isLandscape = false)?.single()?.row)
         assertEquals(1, f.layoutSaves)
+    }
+
+    private fun GridAreaFixture.withGroups(vararg ids: String) {
+        val models = ids.associateWith { id ->
+            val folder = AppFolder(id = "f_$id", name = "F", panelId = id, widgetIds = listOf(id.length))
+            ContainerModel(id = id, folders = listOf(folder))
+        }
+        containers.containers.putAll(models)
+        holder.updateGroupsState { it.copy(containers = it.containers + models) }
+    }
+
+    private fun group(id: String) =
+        LauncherItemState(id = id, type = LauncherItemType.SHORTCUTS_CONTAINER, colSpan = 2, rowSpan = 2)
+
+    @Test
+    fun `saving the edit erases the group it took and creates the one it added in one save`() = runTest {
+        val f = fixture()
+        f.withLayout(group("old"))
+        f.withGroups("old")
+        f.area.edit.enterGridEditMode()
+        f.area.items.deleteGridItem("old")
+        f.holder.updateAreas {
+            val items = listOf(group("added"))
+            it.copy(main = it.main.copy(gridItems = items, portraitGridItems = items))
+        }
+        assertTrue(f.home.changes.isEmpty())
+
+        f.area.edit.saveGridEditMode()
+        runCurrent()
+
+        val change = f.home.changes.single()
+        assertEquals(listOf("old") to listOf("added"), change.deletedGroups to change.newGroups)
+        assertEquals(setOf("added"), f.containers.containers.keys)
+        assertEquals(listOf(3), f.links.released)
+    }
+
+    @Test
+    fun `cancelling the edit keeps the group it took and erases only the one it added`() = runTest {
+        val f = fixture()
+        f.withLayout(group("old"))
+        f.withGroups("old", "added")
+        f.area.edit.enterGridEditMode()
+        f.holder.updateAreas {
+            val items = listOf(group("added"))
+            it.copy(main = it.main.copy(gridItems = items, portraitGridItems = items))
+        }
+
+        f.area.edit.cancelGridEditMode()
+        runCurrent()
+
+        assertEquals(listOf("old"), f.main.gridItems.map { it.id })
+        assertEquals(setOf("old"), f.containers.containers.keys)
+        assertEquals(listOf(5), f.links.released)
+        assertTrue(f.grid.saves.isEmpty())
     }
 
     @Test

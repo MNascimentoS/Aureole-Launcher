@@ -1,14 +1,19 @@
 package dev.mnascimentos.aureole.feature.home.grid.area
 
 import dev.mnascimentos.aureole.R
+import dev.mnascimentos.aureole.core.data.model.AppFolder
+import dev.mnascimentos.aureole.core.data.model.ContainerModel
 import dev.mnascimentos.aureole.core.data.model.LauncherItemState
 import dev.mnascimentos.aureole.core.data.model.LauncherItemType
+import dev.mnascimentos.aureole.core.data.repository.HomeChange
 import dev.mnascimentos.aureole.core.designsystem.model.TextResource
 import dev.mnascimentos.aureole.fakes.GridAreaFixture
+import dev.mnascimentos.aureole.feature.home.extensions.updateGroupsState
 import dev.mnascimentos.aureole.feature.home.grid.model.GridItemSpec
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
@@ -23,6 +28,26 @@ class GridItemLogicTest {
     private fun TestScope.fixture() = GridAreaFixture(backgroundScope, StandardTestDispatcher(testScheduler))
 
     private val filler = LauncherItemState(id = "filler", type = LauncherItemType.APPS_LIST, colSpan = 20, rowSpan = 30)
+
+    private val group = LauncherItemState(id = "group", type = LauncherItemType.SHORTCUTS_CONTAINER)
+    private val list = LauncherItemState(id = "list", type = LauncherItemType.APPS_LIST)
+    private val scroll = LauncherItemState(
+        id = "scroll",
+        type = LauncherItemType.SCROLL_VIEW,
+        colSpan = 4,
+        rowSpan = 2,
+        children = listOf(group, list)
+    )
+
+    /** The content of [scroll]: a group with a widget in its folder and the favorites of a list. */
+    private fun GridAreaFixture.withGroup() {
+        val folder = AppFolder(id = "f", name = "F", panelId = "group", widgetIds = listOf(1))
+        val model = ContainerModel(id = "group", folders = listOf(folder))
+        containers.containers["group"] = model
+        holder.updateGroupsState {
+            it.copy(containers = mapOf("group" to model), containerFavorites = mapOf("list" to listOf("a")))
+        }
+    }
 
     @Test
     fun `a new item takes a free slot and enters the edit, keeping the layout to restore`() = runTest {
@@ -86,26 +111,86 @@ class GridItemLogicTest {
     }
 
     @Test
-    fun `removing a list drops its favorites, holds the widgets and undo brings everything back`() = runTest {
+    fun `removing a scrolling group erases what it held in the same save and undo brings everything back`() = runTest {
         val f = fixture()
-        f.withLayout(filler)
-        f.links.containerWidgets = listOf(1)
+        f.withLayout(scroll)
+        f.withGroup()
         f.links.groupWidgets = listOf(2)
 
-        f.area.items.removeGridItemWithUndo("filler")
+        f.area.items.removeGridItemWithUndo("scroll")
+        runCurrent()
 
         assertTrue(f.main.gridItems.isEmpty())
-        assertEquals(listOf("filler"), f.links.droppedLists)
-        assertEquals(listOf(listOf(filler)), f.links.droppedItems)
+        val erase = HomeChange(
+            portrait = emptyList(),
+            deletedGroups = listOf("group"),
+            deletedFavorites = listOf("list")
+        )
+        assertEquals(listOf(erase), f.home.changes)
+        assertEquals(listOf("list"), f.links.forgottenLists)
+        assertTrue(f.containers.containers.isEmpty())
         assertEquals(
             TextResource.fromResId(R.string.home_undo_component_removed) to listOf(1, 2),
             f.links.heldForUndo.single()
         )
 
         f.links.widgetUndos.last().invoke()
+        runCurrent()
 
-        assertEquals(listOf(filler), f.main.gridItems)
-        assertEquals(listOf("favorites:filler", "containers", "widgets"), f.links.restored)
+        assertEquals(listOf(scroll), f.main.gridItems)
+        assertEquals(listOf(scroll), f.home.changes.last().portrait)
+        assertEquals(setOf("group"), f.containers.containers.keys)
+        assertEquals(listOf("a"), f.favorites.lists["list"])
+        assertEquals(setOf("favorites:list", "widgets"), f.links.restored.toSet())
+    }
+
+    @Test
+    fun `a group still on the other orientation keeps its content`() = runTest {
+        val f = fixture()
+        f.withLayout(scroll)
+        f.withGroup()
+        f.holder.updateRaw { it.copy(main = it.main.copy(landscapeGridItems = listOf(scroll))) }
+
+        f.area.items.removeGridItemWithUndo("scroll")
+        runCurrent()
+
+        assertEquals(listOf(HomeChange(portrait = emptyList())), f.home.changes)
+        assertTrue("group" in f.containers.containers)
+    }
+
+    @Test
+    fun `undoing after the edit was saved brings the group back with its content`() = runTest {
+        val f = fixture()
+        f.withLayout(scroll)
+        f.withGroup()
+        f.area.edit.enterGridEditMode()
+        f.area.items.removeGridItemWithUndo("scroll")
+        assertTrue(f.home.changes.isEmpty())
+        f.area.edit.saveGridEditMode()
+        runCurrent()
+        assertTrue(f.containers.containers.isEmpty())
+
+        f.links.widgetUndos.last().invoke()
+        runCurrent()
+
+        assertEquals(listOf(scroll), f.grid.lastSaved(isLandscape = false))
+        assertTrue("group" in f.containers.containers)
+    }
+
+    @Test
+    fun `a refused removal keeps the group and offers to try again`() = runTest {
+        val f = fixture()
+        f.withLayout(scroll)
+        f.withGroup()
+        f.containers.failWrites = true
+
+        f.area.items.deleteGridItem("scroll")
+        runCurrent()
+
+        assertTrue("group" in f.containers.containers)
+        assertTrue(f.links.forgottenLists.isEmpty())
+        assertTrue(f.links.released.isEmpty())
+        assertEquals(TextResource.fromResId(R.string.home_save_retry), f.snackbar?.actionLabel)
     }
 
     @Test
@@ -116,7 +201,7 @@ class GridItemLogicTest {
         f.area.items.removeGridItemWithUndo("clock")
 
         assertEquals(listOf("clock"), f.links.droppedClocks)
-        assertTrue(f.links.droppedLists.isEmpty())
+        assertTrue(f.links.forgottenLists.isEmpty())
     }
 
     @Test

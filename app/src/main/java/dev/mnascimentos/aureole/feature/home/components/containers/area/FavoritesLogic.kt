@@ -12,8 +12,6 @@ import dev.mnascimentos.aureole.feature.home.components.favorites.model.toggleFa
 import dev.mnascimentos.aureole.feature.home.extensions.offerUndo
 import dev.mnascimentos.aureole.feature.home.extensions.updateGroupsState
 import dev.mnascimentos.aureole.feature.home.model.MainUiState
-import kotlinx.coroutines.launch
-import timber.log.Timber
 
 /** The apps lists of the home: their favorites, the favorites sheet and the switches of each list. */
 class FavoritesLogic(private val deps: GroupsAreaDeps) {
@@ -68,7 +66,7 @@ class FavoritesLogic(private val deps: GroupsAreaDeps) {
             place = "favorites",
             message = TextResource.fromResId(R.string.home_save_favorites_failed),
             onSaved = {
-                applyContainerFavorites(containerId, newFavorites)
+                showFavorites(containerId, newFavorites)
                 onSaved()
             },
         ) {
@@ -85,26 +83,16 @@ class FavoritesLogic(private val deps: GroupsAreaDeps) {
     /** Labels switch of the apps list [itemId]: applies at once in both orientations, saving the layouts it changed. */
     fun setShowLabels(itemId: String, show: Boolean) = applyListSwitch { it.withShowLabels(itemId, show) }
 
-    /**
-     * Erases the saved favorites of the list [listId] (its row and, for the legacy list, the global favorites) and
-     * returns what puts them back. The delete is immediate and the undo restores a snapshot, instead of deleting when
-     * the 4 s offer expires: [dev.mnascimentos.aureole.core.undo.UndoController] has no expiry callback and a newer
-     * offer silently drops the older one, so a delayed delete would leave orphan rows behind.
-     */
-    fun dropFavoritesList(listId: String): () -> Unit {
-        val previous = holder.groupsState.value.favoritesOf(listId)
-        val isLegacy = isLegacyFavoritesId(listId)
-        deps.scope.launch {
-            runCatching { deps.favorites.deleteFavorites(listId) }.onFailure { Timber.e(it) }
-            if (isLegacy) deps.favorites.legacyFavorites = emptyList()
-            holder.updateGroupsState {
-                it.copy(
-                    favoriteAppPackages = if (isLegacy) emptyList() else it.favoriteAppPackages,
-                    containerFavorites = it.containerFavorites - listId
-                )
-            }
+    /** The lists [listIds] were erased with their items: their favorites (the global ones, for the legacy list) go. */
+    fun forgetFavorites(listIds: Collection<String>) {
+        val isLegacy = listIds.any { isLegacyFavoritesId(it) }
+        if (isLegacy) deps.favorites.legacyFavorites = emptyList()
+        holder.updateGroupsState {
+            it.copy(
+                favoriteAppPackages = if (isLegacy) emptyList() else it.favoriteAppPackages,
+                containerFavorites = it.containerFavorites - listIds.toSet()
+            )
         }
-        return { updateContainerFavorites(listId, previous) }
     }
 
     /** Applies [change] to the main area and saves each orientation whose saved layout it changed. */
@@ -119,7 +107,8 @@ class FavoritesLogic(private val deps: GroupsAreaDeps) {
         }
     }
 
-    private fun applyContainerFavorites(containerId: String, newFavorites: List<String>) {
+    /** Shows [newFavorites], just saved, as the favorites of [containerId]. */
+    fun showFavorites(containerId: String, newFavorites: List<String>) {
         val updatedMap = holder.groupsState.value.containerFavorites.toMutableMap()
         updatedMap[containerId] = newFavorites
         // The global favorites follow the legacy list only; another list must not overwrite them.

@@ -34,7 +34,7 @@ class GridRepository(
 ) {
 
     private val codec = GridLayoutCodec()
-    private val memory = HomeLayoutMemory(dao, queue, GridLayoutImport(context, dao) { recovery.value }, recovery)
+    internal val memory = HomeLayoutMemory(dao, queue, GridLayoutImport(context, dao) { recovery.value }, recovery)
 
     /** Whether the saved layouts are in memory. */
     val isLoaded: Boolean get() = memory.isLoaded
@@ -98,7 +98,7 @@ class GridRepository(
     }
 
     /**
-     * Writes the layouts as they are in memory when its turn comes, so repeating a refused write never brings an
+     * Writes the layouts as they are in memory now, in its turn, so repeating a refused write never brings an
      * older layout back. Fails when the layouts were not read yet.
      */
     fun writeLayouts(): Deferred<Unit> = memory.write()

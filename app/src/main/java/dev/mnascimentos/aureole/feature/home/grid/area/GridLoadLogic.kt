@@ -4,7 +4,9 @@ import dev.mnascimentos.aureole.core.coroutines.LatestJobRunner
 import dev.mnascimentos.aureole.core.data.model.LauncherItemState
 import dev.mnascimentos.aureole.core.data.model.OnboardingStage
 import dev.mnascimentos.aureole.core.data.repository.GridSource
+import dev.mnascimentos.aureole.core.data.repository.HomeChange
 import dev.mnascimentos.aureole.feature.home.grid.GridEngineUtils
+import dev.mnascimentos.aureole.feature.home.grid.extensions.containerIds
 import dev.mnascimentos.aureole.feature.home.grid.extensions.landscapeFromPortrait
 import dev.mnascimentos.aureole.feature.home.grid.extensions.missingContainerIds
 import dev.mnascimentos.aureole.feature.home.grid.model.GridLimits
@@ -175,7 +177,9 @@ class GridLoadLogic(private val deps: GridAreaDeps) {
         val isOnboardingDone = holder.mainState.value.onboarding.stage == OnboardingStage.COMPLETED
         if (!isFirstOpen || portrait.isEmpty() || !isOnboardingDone) return saved
         return landscapeFromPortrait(portrait, isLeftHanded).also {
-            grid.saveGridItems(it, isLandscape = true)
+            // The groups of a portrait never saved are the default ones, which may not exist yet.
+            val newGroups = if (grid.hasSavedLayout()) emptyList() else it.containerIds()
+            deps.home.save(place = "grid", change = HomeChange(landscape = it, newGroups = newGroups))
         }
     }
 }

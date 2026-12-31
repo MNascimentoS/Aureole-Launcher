@@ -12,7 +12,7 @@ import kotlinx.coroutines.flow.first
  * through [queue]. Nothing changes or is written before it was read.
  */
 internal class HomeLayoutMemory(
-    private val dao: HomeLayoutDao,
+    val dao: HomeLayoutDao,
     private val queue: HomeWriteQueue,
     private val layoutImport: GridLayoutImport,
     private val recovery: StateFlow<DatabaseRecoveryState>
@@ -20,6 +20,10 @@ internal class HomeLayoutMemory(
 
     @Volatile
     private var layouts: Map<String, HomeLayoutEntity>? = null
+
+    /** How many times the table was read: a write asked for before the last read is about another home. */
+    @Volatile
+    private var reads = 0
 
     /** Whether the table is in memory. */
     val isLoaded: Boolean get() = layouts != null
@@ -40,7 +44,12 @@ internal class HomeLayoutMemory(
     }.await()
 
     private suspend fun readLayouts() {
-        if (layoutImport.run()) layouts = dao.getLayouts().associateBy { it.orientation }
+        if (!layoutImport.run()) return
+        val rows = dao.getLayouts().associateBy { it.orientation }
+        synchronized(this) {
+            layouts = rows
+            reads++
+        }
     }
 
     /** One orientation; with nothing in it when it was never saved, null while the table was not read. */
@@ -71,11 +80,30 @@ internal class HomeLayoutMemory(
             }
         }
 
-    /** Writes the layouts as they are when its turn comes; fails when the table was not read yet. */
-    fun write(): Deferred<Unit> = queue.enqueue {
-        dao.saveLayouts(checkNotNull(layouts) { "The layouts were not read yet" }.values.toList())
+    /**
+     * Writes the layouts as they are now, in its turn: a later change, whose groups are not saved yet, never goes with
+     * them. [together] runs the save given to it with whatever has to be written along. Fails when the table was not
+     * read yet; does nothing when it was read again meanwhile (a restored home is not overwritten by the old one).
+     */
+    @Synchronized
+    fun write(together: suspend (saveLayouts: suspend () -> Unit) -> Unit = { it() }): Deferred<Unit> {
+        val rows = layouts
+        val read = reads
+        return queue.enqueue {
+            checkNotNull(rows) { "The layouts were not read yet" }
+            if (read == reads) together { dao.saveLayouts(rows.values.toList()) }
+        }
     }
 
-    private fun orientationOf(isLandscape: Boolean) =
-        if (isLandscape) HomeLayoutEntity.LANDSCAPE else HomeLayoutEntity.PORTRAIT
+    /** Runs [work] in its turn, after every write already asked for. */
+    fun inLine(work: suspend () -> Unit): Deferred<Unit> = queue.enqueue(work)
 }
+
+/** Both orientations as they are in the table, with nothing in the ones never saved. */
+internal suspend fun HomeLayoutDao.storedLayouts(): List<HomeLayoutEntity> {
+    val rows = getLayouts().associateBy { it.orientation }
+    return listOf(false, true).map { orientationOf(it) }.map { rows[it] ?: HomeLayoutEntity(it) }
+}
+
+private fun orientationOf(isLandscape: Boolean) =
+    if (isLandscape) HomeLayoutEntity.LANDSCAPE else HomeLayoutEntity.PORTRAIT

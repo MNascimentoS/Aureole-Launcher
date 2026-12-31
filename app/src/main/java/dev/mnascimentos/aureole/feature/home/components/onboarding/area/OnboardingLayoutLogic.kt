@@ -3,12 +3,14 @@ package dev.mnascimentos.aureole.feature.home.components.onboarding.area
 import dev.mnascimentos.aureole.core.data.model.LauncherItemState
 import dev.mnascimentos.aureole.core.data.model.LauncherItemType
 import dev.mnascimentos.aureole.core.data.model.OnboardingStage
+import dev.mnascimentos.aureole.core.data.repository.HomeChange
 import dev.mnascimentos.aureole.feature.home.components.containers.model.GroupsUiState
 import dev.mnascimentos.aureole.feature.home.components.onboarding.extensions.hasFavorites
 import dev.mnascimentos.aureole.feature.home.components.onboarding.extensions.onboardingLandscapeLayout
 import dev.mnascimentos.aureole.feature.home.grid.GridDefaults
 import dev.mnascimentos.aureole.feature.home.grid.GridEngineUtils
 import dev.mnascimentos.aureole.feature.home.grid.area.updateMain
+import dev.mnascimentos.aureole.feature.home.grid.extensions.containerIds
 import dev.mnascimentos.aureole.feature.home.grid.extensions.withNewGridItemInEditMode
 import dev.mnascimentos.aureole.feature.home.grid.model.GridItemSpec
 import dev.mnascimentos.aureole.feature.home.grid.model.GridLimits
@@ -34,18 +36,29 @@ class OnboardingLayoutLogic(private val deps: OnboardingAreaDeps) {
     /**
      * Leaving the checklist with nothing built must not leave the home empty: portrait gets the default layout and
      * landscape the onboarding one (the default, with the portrait widgets and settings). A layout that already has
-     * items is never touched.
+     * items is never touched. The default group is created in the same save.
      */
     fun applyDefaultLayoutWhereEmpty() {
         val state = holder.mainState.value
         val isLeftHanded = deps.grid.isLeftHandedSaved()
-        val portrait = state.portraitGridItems.ifEmpty {
+        val newPortrait = if (state.portraitGridItems.isEmpty()) {
             GridDefaults.getDefaultGridItems(isLandscape = false, isLeftHanded = isLeftHanded)
-                .also { deps.grid.saveGridItems(it, isLandscape = false) }
+        } else {
+            null
         }
-        if (state.landscapeGridItems.isEmpty()) {
-            deps.grid.saveGridItems(onboardingLandscapeLayout(portrait, isLeftHanded), isLandscape = true)
+        val newLandscape = if (state.landscapeGridItems.isEmpty()) {
+            onboardingLandscapeLayout(newPortrait ?: state.portraitGridItems, isLeftHanded)
+        } else {
+            null
         }
+        deps.home.save(
+            place = "grid",
+            change = HomeChange(
+                portrait = newPortrait,
+                landscape = newLandscape,
+                newGroups = (newPortrait.orEmpty() + newLandscape.orEmpty()).containerIds().distinct()
+            )
+        )
         deps.gridLinks.loadGridItemsNow(state.isLandscape)
     }
 

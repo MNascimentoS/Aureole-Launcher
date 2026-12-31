@@ -5,6 +5,8 @@ import dev.mnascimentos.aureole.core.data.model.LauncherItemType
 import dev.mnascimentos.aureole.core.data.model.ScrollOrientation
 import dev.mnascimentos.aureole.feature.home.grid.GridDefaults
 import dev.mnascimentos.aureole.feature.home.grid.extensions.updateActiveGridItemsInState
+import dev.mnascimentos.aureole.feature.home.grid.model.contentLeftBy
+import dev.mnascimentos.aureole.feature.home.grid.model.layoutToSave
 import dev.mnascimentos.aureole.feature.home.model.MainUiState
 import kotlinx.coroutines.launch
 import java.util.UUID
@@ -16,7 +18,7 @@ private const val MAX_CHILD_SPAN = 3
  * change applies to the group on the layout and to the one open in its sheet, and is saved unless the grid is
  * being edited.
  */
-class ScrollViewLogic(private val deps: GridAreaDeps) {
+class ScrollViewLogic(private val deps: GridAreaDeps, private val content: GridContentLogic) {
     private val holder get() = deps.holder
 
     /** Opens "Add component" to add a child to the scrolling group [parentId]. */
@@ -26,20 +28,17 @@ class ScrollViewLogic(private val deps: GridAreaDeps) {
 
     fun updateScrollViewOrientation(parentId: String, orientation: ScrollOrientation) {
         holder.updateMain { state ->
-            state.withParentChanged(parentId) { it.copy(scrollOrientation = orientation) }
+            state.withParentSaved(parentId) { it.copy(scrollOrientation = orientation) }
         }
     }
 
-    /** Adds a child of [type] to the scrolling group [parentId]; a group of apps also gets its entity. */
+    /** Adds a child of [type] to the scrolling group [parentId]; a group of apps is created in the same save. */
     fun addChildToScrollView(
         parentId: String,
         type: LauncherItemType,
         widgetId: Int? = null,
         childId: String = UUID.randomUUID().toString()
     ) {
-        if (type == LauncherItemType.SHORTCUTS_CONTAINER) {
-            deps.scope.launch { deps.links.ensureContainerShown(childId) }
-        }
         holder.updateAreas { areas ->
             val (defaultSpans, defaultMinSpans) = GridDefaults.getDefaultSpanForType(type)
             val newChild = LauncherItemState(
@@ -63,12 +62,25 @@ class ScrollViewLogic(private val deps: GridAreaDeps) {
                 widgets = areas.widgets.copy(isAddingWidgetGroup = false)
             )
         }
+        saveNewChild(childId, isGroup = type == LauncherItemType.SHORTCUTS_CONTAINER)
+    }
+
+    private fun saveNewChild(childId: String, isGroup: Boolean) {
+        val layout = holder.mainState.value.layoutToSave()
+        when {
+            !isGroup -> deps.home.save(place = "grid", change = layout)
+            // The edit saves its layout, with the new groups, only when it ends; the group shows from now on.
+            layout.isEmpty -> deps.scope.launch { deps.links.ensureContainerShown(childId) }
+            else -> deps.home.save(place = "grid", change = layout.copy(newGroups = listOf(childId))) {
+                deps.links.ensureContainerShown(childId)
+            }
+        }
     }
 
     /** Resizes the child [childId] of [parentId], never below one cell. */
     fun resizeChildInScrollView(parentId: String, childId: String, newColSpan: Int, newRowSpan: Int) {
         holder.updateMain { state ->
-            state.withParentChanged(parentId) { parent ->
+            state.withParentSaved(parentId) { parent ->
                 parent.copy(
                     children = parent.safeChildren.map { child ->
                         if (child.id == childId) {
@@ -83,7 +95,7 @@ class ScrollViewLogic(private val deps: GridAreaDeps) {
     }
 
     /** Takes the child [childId] off [parentId]; a group of apps or "Widgets" group it was is
-     * erased and its widgets let go. */
+     * erased in the same save and its widgets let go. */
     fun removeChildFromScrollView(parentId: String, childId: String) {
         val removed = holder.mainState.value.gridItems.find { it.id == parentId }
             ?.safeChildren?.find { it.id == childId }
@@ -92,12 +104,10 @@ class ScrollViewLogic(private val deps: GridAreaDeps) {
                 parent.copy(children = parent.safeChildren.filterNot { it.id == childId })
             }
         }
-        if (removed != null) {
-            val links = deps.links
-            links.releaseWidgets(
-                links.dropContainers(listOf(removed)).widgetIds + links.dropWidgetGroups(listOf(removed)).widgetIds
-            )
-        }
+        val taken = listOfNotNull(removed)
+        val left = holder.areas.contentLeftBy(taken)
+        content.erase(holder.mainState.value.layoutToSave(), left) { deps.links.releaseWidgets(left.widgetIds) }
+        deps.links.releaseWidgets(deps.links.dropWidgetGroups(taken).widgetIds)
     }
 
     /** Moves the child [childId] of [parentId] one place up or down; nothing at the ends. */
@@ -116,17 +126,22 @@ class ScrollViewLogic(private val deps: GridAreaDeps) {
 
             val itemToMove = children.removeAt(index)
             children.add(newIndex, itemToMove)
-            state.withParentChanged(parentId) { it.copy(children = children) }
+            state.withParentSaved(parentId) { it.copy(children = children) }
         }
     }
 
-    /** Applies [change] to the group [parentId] on the layout (saved unless editing) and in its open sheet. */
+    /** [withParentChanged], with the layout saved unless the grid is being edited. */
+    private fun MainUiState.withParentSaved(
+        parentId: String,
+        change: (LauncherItemState) -> LauncherItemState
+    ): MainUiState = withParentChanged(parentId, change).also { deps.grid.saveUnlessEditing(this, it.gridItems) }
+
+    /** Applies [change] to the group [parentId] on the layout and in its open sheet. */
     private fun MainUiState.withParentChanged(
         parentId: String,
         change: (LauncherItemState) -> LauncherItemState
     ): MainUiState {
         val updatedItems = gridItems.map { item -> if (item.id == parentId) change(item) else item }
-        deps.grid.saveUnlessEditing(this, updatedItems)
         val editing = editingGridItem
         val updatedEditingItem = if (editing?.id == parentId) change(editing) else editing
         return updateActiveGridItemsInState(this, updatedItems).copy(editingGridItem = updatedEditingItem)

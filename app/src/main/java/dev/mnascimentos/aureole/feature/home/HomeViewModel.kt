@@ -21,6 +21,7 @@ import dev.mnascimentos.aureole.core.data.repository.GridRepositoryStorage
 import dev.mnascimentos.aureole.core.data.repository.GroupSettings
 import dev.mnascimentos.aureole.core.data.repository.GroupSettingsPrefs
 import dev.mnascimentos.aureole.core.data.repository.HomeSettingsTogglePrefs
+import dev.mnascimentos.aureole.core.data.repository.HomeStateRepositoryStorage
 import dev.mnascimentos.aureole.core.data.repository.OnboardingSettingsStorage
 import dev.mnascimentos.aureole.core.data.repository.SettingsRepository
 import dev.mnascimentos.aureole.core.data.repository.SystemSettings
@@ -163,10 +164,14 @@ class HomeViewModel(
     /** The layouts the grid area and the other areas read and save. */
     internal val gridStorage = GridRepositoryStorage(gridRepository, systemSettings, feedback, gridGate)
 
+    /** What the areas save together: layouts, groups and favorites. */
+    private val homeStorage = HomeStateRepositoryStorage(repositories.homeStateRepository, feedback, gridGate)
+
     /** The groups area: app groups and their editor, folders and the favorites of the apps lists. */
     internal val groups = GroupsArea(
         GroupsAreaDeps(
             holder = areasHolder,
+            home = homeStorage,
             containers = containerStorage,
             folders = FolderRepositoryStorage(folderRepository),
             favorites = FavoritesRepositoryStorage(favoriteContainerRepository, groupSettings),
@@ -184,6 +189,7 @@ class HomeViewModel(
         GridAreaDeps(
             holder = areasHolder,
             grid = gridStorage,
+            home = homeStorage,
             containers = containerStorage,
             links = HomeGridLinks(this),
             onboarding = { onboarding.items.completeLayoutOnOwnSave() },
@@ -210,8 +216,7 @@ class HomeViewModel(
             holder = areasHolder,
             storage = OnboardingSettingsStorage(settingsRepository, systemSettings, drawerSettings, appearanceSettings),
             grid = gridStorage,
-            containers = containerStorage,
-            favorites = FavoritesRepositoryStorage(favoriteContainerRepository, groupSettings),
+            home = homeStorage,
             groupPrefs = GroupSettingsPrefs(groupSettings),
             clockConfigs = clockConfigRepository,
             gridLinks = HomeOnboardingGridLinks(this),

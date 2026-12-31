@@ -12,6 +12,7 @@ import dev.mnascimentos.aureole.core.data.repository.FavoriteContainerRepository
 import dev.mnascimentos.aureole.core.data.repository.FolderRepository
 import dev.mnascimentos.aureole.core.data.repository.SettingsRepository
 import dev.mnascimentos.aureole.core.data.repository.WidgetRepository
+import dev.mnascimentos.aureole.fakes.homeStateRepository
 import dev.mnascimentos.aureole.fakes.loadedGridRepository
 import dev.mnascimentos.aureole.feature.home.HomeViewModel
 import dev.mnascimentos.aureole.feature.home.model.HomeRepositories
@@ -55,6 +56,7 @@ class MainLifecycleObserverTest {
                 favoriteContainerRepository = favoriteContainerRepository,
                 containerRepository = containerRepository,
                 gridRepository = gridRepository,
+                homeStateRepository = homeStateRepository(context, gridRepository, settingsRepository),
                 clockConfigRepository = ClockConfigRepository(context, gridRepository, settingsRepository),
             )
         )

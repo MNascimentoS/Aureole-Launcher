@@ -4,6 +4,7 @@ import dev.mnascimentos.aureole.R
 import dev.mnascimentos.aureole.core.data.model.LauncherItemType
 import dev.mnascimentos.aureole.core.data.model.OnboardingStage
 import dev.mnascimentos.aureole.core.data.model.OnboardingTask
+import dev.mnascimentos.aureole.core.data.repository.layoutChange
 import dev.mnascimentos.aureole.core.designsystem.model.TextResource
 import dev.mnascimentos.aureole.feature.home.components.onboarding.extensions.completingLayoutOnOwnSave
 import dev.mnascimentos.aureole.feature.home.components.onboarding.extensions.hasItemTaskDone
@@ -65,33 +66,32 @@ class OnboardingItemLogic(private val deps: OnboardingAreaDeps, private val chec
             )
         ) ?: return null
         holder.updateMain { updateActiveGridItemsInState(it, it.gridItems + item) }
-        deps.grid.saveGridItems(holder.mainState.value.gridItems, holder.mainState.value.isLandscape)
-        when (type) {
-            LauncherItemType.CLOCK -> deps.gridLinks.giveNewClockItsConfig(item.id)
-            LauncherItemType.SHORTCUTS_CONTAINER -> saveOnboardingContainer(item.id)
-            else -> Unit
+        if (type == LauncherItemType.SHORTCUTS_CONTAINER) {
+            saveWithOnboardingContainer(item.id)
+        } else {
+            deps.grid.saveGridItems(holder.mainState.value.gridItems, holder.mainState.value.isLandscape)
         }
+        if (type == LauncherItemType.CLOCK) deps.gridLinks.giveNewClockItsConfig(item.id)
         return item.id
     }
 
     /**
-     * Saves the config of the container [id] the checklist just placed: no background, no folder labels and the
-     * folders as a grid. The layout's own container and the one from Customize keep their initial values. Position
-     * and expand cell come from the settings, as for any new container.
+     * Saves the layout and, with it, the config of the container [id] the checklist just placed: no background, no
+     * folder labels and the folders as a grid. The layout's own container and the one from Customize keep their
+     * initial values. Position and expand cell come from the settings, as for any new container.
      */
-    private fun saveOnboardingContainer(id: String) {
-        deps.feedback.saveOrOfferRetry(
+    private fun saveWithOnboardingContainer(id: String) {
+        val state = holder.mainState.value
+        val group = onboardingContainerModel(
+            id = id,
+            position = deps.groupPrefs.containerPosition,
+            isExpandCell = deps.groupPrefs.isContainerExpandCell
+        )
+        deps.home.save(
             place = "onboarding_group",
+            change = layoutChange(state.gridItems, state.isLandscape).copy(savedGroups = listOf(group)),
             onFailed = { deps.links.loadContainers() },
             onSaved = { deps.links.loadContainers() }
-        ) {
-            deps.containers.saveContainer(
-                onboardingContainerModel(
-                    id = id,
-                    position = deps.groupPrefs.containerPosition,
-                    isExpandCell = deps.groupPrefs.isContainerExpandCell
-                )
-            )
-        }
+        )
     }
 }

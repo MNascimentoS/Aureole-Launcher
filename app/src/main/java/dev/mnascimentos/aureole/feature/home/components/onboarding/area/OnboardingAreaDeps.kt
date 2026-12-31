@@ -2,10 +2,9 @@ package dev.mnascimentos.aureole.feature.home.components.onboarding.area
 
 import dev.mnascimentos.aureole.core.data.model.OnboardingStage
 import dev.mnascimentos.aureole.core.data.repository.ClockConfigStorage
-import dev.mnascimentos.aureole.core.data.repository.ContainerStorage
-import dev.mnascimentos.aureole.core.data.repository.FavoritesStorage
 import dev.mnascimentos.aureole.core.data.repository.GridStorage
 import dev.mnascimentos.aureole.core.data.repository.GroupPrefs
+import dev.mnascimentos.aureole.core.data.repository.HomeStateStorage
 import dev.mnascimentos.aureole.core.data.repository.OnboardingStorage
 import dev.mnascimentos.aureole.feature.home.components.onboarding.extensions.onboardingHomePeekMillis
 import dev.mnascimentos.aureole.feature.home.components.onboarding.model.OnboardingUiState
@@ -18,17 +17,16 @@ import dev.mnascimentos.aureole.feature.home.components.onboarding.extensions.ho
 
 /**
  * What every part of the onboarding works with: the areas of [holder]; the progress and settings it keeps
- * ([storage]); the layouts ([grid]), groups ([containers]), favorites ([favorites]), group settings ([groupPrefs])
- * and clock looks ([clockConfigs]) a task or a preset writes; the other areas ([gridLinks], [links]); the snackbar
- * ([feedback]), the [scope] of its work and the [waits] of the home peek and the return to the home; and
- * the [gate] that opens once the saved layouts are on screen.
+ * ([storage]); the layouts ([grid]), alone or with the groups and favorites they hold ([home]), the group settings
+ * ([groupPrefs]) and the clock looks ([clockConfigs]) a task or a preset writes; the other areas ([gridLinks],
+ * [links]); the snackbar ([feedback]), the [scope] of its work and the [waits] of the home peek and the return to the
+ * home; and the [gate] that opens once the saved layouts are on screen.
  */
 data class OnboardingAreaDeps(
     val holder: HomeAreasHolder,
     val storage: OnboardingStorage,
     val grid: GridStorage,
-    val containers: ContainerStorage,
-    val favorites: FavoritesStorage,
+    val home: HomeStateStorage,
     val groupPrefs: GroupPrefs,
     val clockConfigs: ClockConfigStorage,
     val gridLinks: OnboardingGridLinks,

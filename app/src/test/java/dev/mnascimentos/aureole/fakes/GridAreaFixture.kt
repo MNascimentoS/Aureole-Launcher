@@ -23,9 +23,11 @@ class GridAreaFixture(
     val holder = HomeAreasHolder()
     val grid = FakeGridStorage()
     val containers = FakeContainerStorage(FakeFolderStorage())
+    val favorites = FakeFavoritesStorage()
     val links = FakeGridAreaLinks()
     val controller = UndoController()
     val feedback = HomeFeedback(holder, controller, FakeTelemetry(), scope)
+    val home = FakeHomeState(grid, containers, favorites, feedback)
 
     /** How many times the person saved the grid edit on their own (the onboarding layout step). */
     var layoutSaves = 0
@@ -39,6 +41,7 @@ class GridAreaFixture(
         GridAreaDeps(
             holder = holder,
             grid = grid,
+            home = home,
             containers = containers,
             links = links,
             onboarding = { layoutSaves++ },

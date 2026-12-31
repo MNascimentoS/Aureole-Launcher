@@ -22,10 +22,12 @@ class GroupsAreaFixture(scope: CoroutineScope) {
     val controller = UndoController()
     val telemetry = FakeTelemetry()
     val feedback = HomeFeedback(holder, controller, telemetry, scope)
+    val home = FakeHomeState(FakeGridStorage(), containers, favorites, feedback)
 
     val area = GroupsArea(
         GroupsAreaDeps(
             holder = holder,
+            home = home,
             containers = containers,
             folders = folders,
             favorites = favorites,

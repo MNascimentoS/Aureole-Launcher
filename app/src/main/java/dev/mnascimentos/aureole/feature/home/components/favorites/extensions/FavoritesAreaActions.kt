@@ -32,6 +32,3 @@ fun HomeViewModel.setShowAllApps(itemId: String, show: Boolean) = groups.favorit
 
 /** Labels switch of the apps list [itemId]: applies at once in both orientations and saves the layouts it changed. */
 fun HomeViewModel.setShowLabels(itemId: String, show: Boolean) = groups.favorites.setShowLabels(itemId, show)
-
-/** Erases the saved favorites of the list [listId] and returns what puts them back. */
-internal fun HomeViewModel.dropFavoritesList(listId: String): () -> Unit = groups.favorites.dropFavoritesList(listId)

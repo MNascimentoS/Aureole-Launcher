@@ -1,11 +1,15 @@
 package dev.mnascimentos.aureole.feature.home.grid.area
 
 import dev.mnascimentos.aureole.R
+import dev.mnascimentos.aureole.core.data.model.AppFolder
+import dev.mnascimentos.aureole.core.data.model.ContainerModel
 import dev.mnascimentos.aureole.core.data.model.LauncherItemState
 import dev.mnascimentos.aureole.core.data.model.LauncherItemType
 import dev.mnascimentos.aureole.core.data.model.ScrollOrientation
+import dev.mnascimentos.aureole.core.data.repository.HomeChange
 import dev.mnascimentos.aureole.core.designsystem.model.TextResource
 import dev.mnascimentos.aureole.fakes.GridAreaFixture
+import dev.mnascimentos.aureole.feature.home.extensions.updateGroupsState
 import dev.mnascimentos.aureole.feature.home.grid.model.GridItemSpec
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -54,7 +58,7 @@ class ScrollViewLogicTest {
         assertTrue(f.children.single().colSpan <= MAX_CHILD_SPAN)
         assertFalse(f.holder.widgetsState.value.isAddingWidgetGroup)
         assertEquals(listOf("group"), f.links.shownContainers)
-        assertEquals(f.main.gridItems, f.grid.lastSaved(isLandscape = false))
+        assertEquals(HomeChange(portrait = f.main.gridItems, newGroups = listOf("group")), f.home.changes.single())
     }
 
     @Test
@@ -83,13 +87,18 @@ class ScrollViewLogicTest {
     @Test
     fun `a child taken off drops its groups and lets their widgets go`() = runTest {
         val f = fixture()
-        f.withLayout(scroll(child("a")))
-        f.links.containerWidgets = listOf(7)
+        val group = LauncherItemState(id = "a", type = LauncherItemType.SHORTCUTS_CONTAINER)
+        f.withLayout(scroll(group))
+        val folder = AppFolder(id = "f", name = "F", panelId = "a", widgetIds = listOf(7))
+        f.holder.updateGroupsState {
+            it.copy(containers = mapOf("a" to ContainerModel(id = "a", folders = listOf(folder))))
+        }
 
         f.area.scrollViews.removeChildFromScrollView(SCROLL, "a")
+        runCurrent()
 
         assertTrue(f.children.isEmpty())
-        assertEquals(listOf(listOf(child("a"))), f.links.droppedItems)
+        assertEquals(listOf("a"), f.home.changes.single().deletedGroups)
         assertEquals(listOf(7), f.links.released)
     }
 

@@ -1,27 +1,42 @@
 package dev.mnascimentos.aureole.feature.home.components.containers.area
 
 import dev.mnascimentos.aureole.core.data.model.ContainerModel
+import dev.mnascimentos.aureole.core.data.repository.HomeGroupsRead
+import dev.mnascimentos.aureole.core.data.repository.withoutItems
 import dev.mnascimentos.aureole.feature.home.components.containers.model.withEditContainerClosed
 import dev.mnascimentos.aureole.feature.home.extensions.updateGroupsState
-import dev.mnascimentos.aureole.feature.home.grid.extensions.missingContainerIds
+import dev.mnascimentos.aureole.feature.home.grid.extensions.containerIds
+import dev.mnascimentos.aureole.feature.home.model.MainUiState
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.launch
 
 /** The groups and folders on screen: read on start and read again after each write. */
 class GroupsStateLogic(private val deps: GroupsAreaDeps) {
     private val holder get() = deps.holder
 
-    /** Reads the saved groups; a group on the grid that was never saved is created with the initial values. */
+    /**
+     * Reads the saved groups, after every save already asked for. A group of the default layout is created with it; one
+     * on a saved layout with nothing saved for it leaves the grid, and what is left over from older versions is erased.
+     */
     fun loadContainers() = deps.gate.whenOpen {
-        deps.scope.launch {
-            val panelsMap = deps.containers.getAllContainers().associateBy { it.id }.toMutableMap()
-            val state = holder.mainState.value
-            (state.gridItems + state.portraitGridItems + state.landscapeGridItems)
-                .missingContainerIds(panelsMap.keys)
-                .forEach { id -> panelsMap[id] = ensureContainer(id) }
-
-            holder.updateGroupsState { it.copy(containers = panelsMap) }
+        var read: HomeGroupsRead? = null
+        deps.saves.saveOrOfferRetry(place = "groups_load", onSaved = { read?.let(::show) }) {
+            read = deps.home.readGroups(shown = holder.mainState.value.everyLayout().containerIds().toSet())
         }
+    }
+
+    private fun show(read: HomeGroupsRead) {
+        val erasedIds = read.erased.map { it.id }.toSet()
+        holder.updateAreas { areas ->
+            areas.copy(
+                main = areas.main.withoutGroups(read.withoutContent),
+                groups = areas.groups.copy(
+                    containers = read.groups.associateBy { it.id },
+                    folders = areas.groups.folders.filterNot { it.panelId in erasedIds }
+                )
+            )
+        }
+        val widgetIds = read.erased.flatMap { it.folders }.flatMap { it.widgetIds }
+        if (widgetIds.isNotEmpty()) deps.links.releaseWidgets(widgetIds)
     }
 
     /**
@@ -102,4 +117,28 @@ class GroupsStateLogic(private val deps: GroupsAreaDeps) {
             )
         }
     }
+}
+
+/** The items of every layout in memory, with the ones an edit goes back to. */
+private fun MainUiState.everyLayout() = listOfNotNull(
+    gridItems,
+    portraitGridItems,
+    landscapeGridItems,
+    cachedGridItems,
+    cachedPortraitGridItems,
+    cachedLandscapeGridItems
+).flatten()
+
+/** The layouts without the groups [ids], which free their space. */
+private fun MainUiState.withoutGroups(ids: Set<String>): MainUiState = if (ids.isEmpty()) {
+    this
+} else {
+    copy(
+        gridItems = gridItems.withoutItems(ids),
+        portraitGridItems = portraitGridItems.withoutItems(ids),
+        landscapeGridItems = landscapeGridItems.withoutItems(ids),
+        cachedGridItems = cachedGridItems?.withoutItems(ids),
+        cachedPortraitGridItems = cachedPortraitGridItems?.withoutItems(ids),
+        cachedLandscapeGridItems = cachedLandscapeGridItems?.withoutItems(ids)
+    )
 }
