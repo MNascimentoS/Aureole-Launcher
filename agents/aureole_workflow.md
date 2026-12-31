@@ -69,3 +69,5 @@ resposta: A (dono) | A (padrão proposto) | A (padrão conservador, registrado p
 - Ao fechar uma spec ou fase, atualizar `specs/index.md` no mesmo passo.
 - Ao criar ou remover um componente público, token, feature, repositório ou chave persistida, atualizar a linha do
   mapa em `agents/mapa/` no mesmo passo.
+- Fase que cria, remove ou muda a navegação de uma tela atualiza no mesmo passo a seção dela em
+  `agents/mapa/telas.md` (`codigo:`, `print:`, `→`), sem apagar linhas `- ✕`.
