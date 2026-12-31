@@ -24,6 +24,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import dev.chrisbanes.haze.HazeState
@@ -43,6 +44,7 @@ import dev.mnascimentos.aureole.core.designsystem.utils.AureolePreview
 import dev.mnascimentos.aureole.core.designsystem.utils.backdropBlur
 import dev.mnascimentos.aureole.core.designsystem.utils.fadingEdges
 import dev.mnascimentos.aureole.core.designsystem.utils.glassBlurRadius
+import dev.mnascimentos.aureole.feature.home.components.appsdrawer.model.APPS_DRAWER_LIST_TAG
 import dev.mnascimentos.aureole.feature.home.components.appsdrawer.model.AppsDrawerMetrics
 import dev.mnascimentos.aureole.feature.home.components.appsdrawer.model.DrawerUiState
 import dev.mnascimentos.aureole.feature.home.model.HomeScreenActions
@@ -116,6 +118,7 @@ fun AppsListDrawer(
             ),
             modifier = Modifier
                 .fillMaxSize()
+                .testTag(APPS_DRAWER_LIST_TAG)
                 .fadingEdges(listState)
         ) {
             if (uiState.isAppsLoading) {

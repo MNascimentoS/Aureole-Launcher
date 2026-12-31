@@ -27,6 +27,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.IntOffset
 import dev.mnascimentos.aureole.core.designsystem.components.AureoleText
@@ -34,6 +35,7 @@ import dev.mnascimentos.aureole.core.designsystem.components.AureoleTextFormatPa
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleDS
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleLauncherTheme
 import dev.mnascimentos.aureole.core.designsystem.utils.AureolePreview
+import dev.mnascimentos.aureole.feature.home.components.scrubber.model.SCRUBBER_BADGE_TAG
 import dev.mnascimentos.aureole.feature.home.components.scrubber.model.ScrubberDimensions
 import dev.mnascimentos.aureole.feature.home.components.scrubber.model.ScrubberMotion
 import dev.mnascimentos.aureole.feature.home.components.scrubber.model.prominentBadgeOffset
@@ -97,7 +99,9 @@ private fun ProminentBadgeBubble(char: Char?) {
         contentColor = colors.onSurfaceHigh,
         border = BorderStroke(AureoleDS.dimens.borderMinimal, colors.outline.copy(alpha = GLASS_EDGE_ALPHA)),
         shadowElevation = ScrubberDimensions.BadgeElevation,
-        modifier = Modifier.size(ScrubberDimensions.ProminentBadgeSize)
+        modifier = Modifier
+            .size(ScrubberDimensions.ProminentBadgeSize)
+            .testTag(SCRUBBER_BADGE_TAG)
     ) {
         AnimatedContent(
             targetState = char,

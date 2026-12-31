@@ -35,6 +35,8 @@ import dev.mnascimentos.aureole.feature.home.components.widgets.WidgetPickerView
 import dev.mnascimentos.aureole.feature.home.model.HomeRepositories
 import dev.mnascimentos.aureole.feature.recovery.RecoveryViewModel
 import dev.mnascimentos.aureole.feature.settings.SettingsViewModel
+import dev.mnascimentos.aureole.util.NotificationShade
+import dev.mnascimentos.aureole.util.SystemNotificationShade
 import org.koin.android.ext.koin.androidContext
 import org.koin.core.module.dsl.bind
 import org.koin.core.module.dsl.factoryOf
@@ -122,6 +124,7 @@ val appModule = module {
         })
     }
     single<HomeBackups> { get<HomeBackupRepository>() }
+    single<NotificationShade> { SystemNotificationShade }
     single<BackupWidgetIds> { StoredBackupWidgetIds(androidContext()) }
     viewModel { RecoveryViewModel(get<DatabaseRecovery>()) }
     viewModel { BackupViewModel(get<HomeBackups>()) }

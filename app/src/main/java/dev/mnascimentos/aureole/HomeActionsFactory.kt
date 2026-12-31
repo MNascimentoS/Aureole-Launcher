@@ -111,6 +111,8 @@ import dev.mnascimentos.aureole.feature.home.model.HomeScreenActions
 import dev.mnascimentos.aureole.feature.home.model.homeAppLaunchRequest
 import dev.mnascimentos.aureole.feature.settings.extensions.openAureoleSettings
 import dev.mnascimentos.aureole.util.IntentUtils
+import dev.mnascimentos.aureole.util.NotificationShade
+import dev.mnascimentos.aureole.util.SystemNotificationShade
 
 class HomeActionsFactory(
     private val context: Context,
@@ -119,6 +121,7 @@ class HomeActionsFactory(
     private val updateActivityResultLauncher: ActivityResultLauncher<IntentSenderRequest>,
     private val cachedAppUpdateInfo: AppUpdateInfo? = null,
     private val launchDefaultHomeRequest: (Intent) -> Unit = {},
+    private val notificationShade: NotificationShade = SystemNotificationShade,
 ) {
     fun createHomeActions(): HomeScreenActions {
         val baseActions = HomeScreenActions(
@@ -135,9 +138,7 @@ class HomeActionsFactory(
             },
             onAppClick = { appInfo -> viewModel.launch(homeAppLaunchRequest(appInfo)) },
             onLaunch = { viewModel.launch(it) },
-            onExpandNotificationShade = {
-                IntentUtils.expandNotificationShade(context)
-            },
+            onExpandNotificationShade = { notificationShade.expand(context) },
             onFolderIntent = { viewModel.onFolderIntent(it) },
             onSetAddAppToFolderDialogVisible = { viewModel.setAddAppToFolderDialogVisible(it) },
             onSetRenameFolderDialogVisible = { viewModel.setRenameFolderDialogVisible(it) },

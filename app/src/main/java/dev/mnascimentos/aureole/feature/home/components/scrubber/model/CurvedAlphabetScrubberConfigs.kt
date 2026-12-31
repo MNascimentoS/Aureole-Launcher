@@ -5,6 +5,9 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 
+/** Test tag of the large letter bubble of the alphabet, which shows the letter under the finger. */
+const val SCRUBBER_BADGE_TAG = "scrubber_badge"
+
 object ScrubberDimensions {
     val BadgeElevation = 6.dp
     val LabelOffset = 14.dp
