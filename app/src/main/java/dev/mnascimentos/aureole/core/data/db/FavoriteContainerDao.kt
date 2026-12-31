@@ -42,4 +42,7 @@ interface FavoriteContainerDao {
 
     @Query("DELETE FROM favorite_containers WHERE id = :containerId")
     suspend fun deleteFavoriteContainer(containerId: String)
+
+    @Query("DELETE FROM favorite_containers")
+    suspend fun deleteAllFavoriteContainers()
 }

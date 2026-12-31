@@ -153,14 +153,4 @@ class GridRepositoryLastGoodTest {
         assertEquals("{ broken", stored(HomeLayoutEntity.PORTRAIT)?.unreadableJson)
         assertEquals(listOf("edited"), repository.getGridItems(isLandscape = false).map { it.id })
     }
-
-    @Test
-    fun `when the layout is reset, should drop the last good ones`() {
-        repository.saveGridItems(listOf(item("p")), isLandscape = false)
-        repository.readGridItems(isLandscape = false)
-
-        repository.resetToDefault()
-
-        assertNull(stored(HomeLayoutEntity.PORTRAIT)?.lastGoodJson)
-    }
 }

@@ -98,6 +98,12 @@ class ContainerRepository(
         }
     }
 
+    /** Deletes every group and every folder, even one in no group. */
+    suspend fun deleteAllContainers() = withContext(Dispatchers.IO) {
+        containerDao.deleteAllContainers()
+        folderDao.getAllFoldersWithItems().forEach { folderDao.deleteFolder(it.toAppFolder().id) }
+    }
+
     suspend fun addAppToPanel(panelId: String, packageName: String) = withContext(Dispatchers.IO) {
         val current = getContainer(panelId) ?: ensureContainerExists(panelId)
         if (!current.appPackageNames.contains(packageName)) {

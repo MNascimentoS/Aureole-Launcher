@@ -20,6 +20,8 @@ data class HomeChange(
     val newGroups: List<String> = emptyList(),
     val deletedFavorites: List<String> = emptyList(),
     val savedFavorites: Map<String, List<String>> = emptyMap(),
+    /** Back to the first home: every layout, group, folder and favorite is erased, before the rest of the change. */
+    val erasesHome: Boolean = false,
 ) {
     val isEmpty: Boolean get() = this == HomeChange()
 }

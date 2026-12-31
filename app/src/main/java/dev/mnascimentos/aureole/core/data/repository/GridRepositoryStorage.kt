@@ -33,10 +33,6 @@ class GridRepositoryStorage(
 
     override fun hasSavedLayout(): Boolean = repository.hasSavedLayout()
 
-    override fun resetToDefault() {
-        if (gate.isOpen) offerRetryOf(repository.resetToDefault())
-    }
-
     override fun isLeftHandedSaved(): Boolean = system.isLeftHandedMode
 
     private fun offerRetryOf(firstWrite: Deferred<Unit>) {

@@ -32,6 +32,12 @@ class HomeStateRepository(
 
     /** Changes the layouts in memory at once; the result tells when, and if, the database took the whole [change]. */
     fun apply(change: HomeChange): Deferred<Unit> {
+        if (change.erasesHome) {
+            // The copy of a layout that could not be read stays.
+            listOf(false, true).forEach { isLandscape ->
+                memory.change(isLandscape) { it.copy(itemsJson = null, lastGoodJson = null) }
+            }
+        }
         listOf(false to change.portrait, true to change.landscape).forEach { (isLandscape, items) ->
             if (items != null) memory.change(isLandscape) { it.copy(itemsJson = codec.encode(items)) }
         }
@@ -47,10 +53,16 @@ class HomeStateRepository(
             saveLayouts()
             writeRows(change)
         }
+        // The favorites of older versions would fill the first list again.
+        if (change.erasesHome) settings.favoriteAppPackages = emptyList()
     }
 
     private suspend fun writeRows(change: HomeChange) {
         val groups = tables.groups
+        if (change.erasesHome) {
+            groups.deleteAllContainers()
+            tables.favorites.deleteAllContainers()
+        }
         change.deletedGroups.forEach { groups.deleteContainer(it) }
         change.savedGroups.forEach { groups.saveContainer(it) }
         change.restoredGroups.forEach { if (groups.getContainer(it.id) == null) groups.saveContainer(it) }

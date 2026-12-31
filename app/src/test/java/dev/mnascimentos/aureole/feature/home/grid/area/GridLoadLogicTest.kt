@@ -5,6 +5,7 @@ import dev.mnascimentos.aureole.core.data.model.LauncherItemState
 import dev.mnascimentos.aureole.core.data.model.LauncherItemType
 import dev.mnascimentos.aureole.core.data.model.OnboardingStage
 import dev.mnascimentos.aureole.core.data.repository.GridSource
+import dev.mnascimentos.aureole.core.data.repository.HomeChange
 import dev.mnascimentos.aureole.core.designsystem.model.TextResource
 import dev.mnascimentos.aureole.fakes.GridAreaFixture
 import dev.mnascimentos.aureole.feature.home.grid.GridEngineUtils
@@ -168,14 +169,14 @@ class GridLoadLogicTest {
     }
 
     @Test
-    fun `the reset puts the default layouts back, leaves the edit and loads them`() = runTest {
+    fun `the reset erases the whole home at once, leaves the edit and loads the layouts`() = runTest {
         val f = fixture()
         f.area.edit.enterGridEditMode()
 
         f.area.load.resetGridItems()
         runCurrent()
 
-        assertEquals(1, f.grid.resets)
+        assertEquals(listOf(HomeChange(erasesHome = true)), f.home.changes)
         assertFalse(f.main.isGridEditMode)
         assertNull(f.main.cachedGridItems)
         assertEquals(listOf(false, true), f.grid.reads)

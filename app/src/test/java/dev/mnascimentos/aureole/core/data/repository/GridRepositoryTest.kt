@@ -50,7 +50,6 @@ class GridRepositoryTest {
 
     @Test
     fun `when json is null or blank, should return default grid items`() {
-        repository.resetToDefault()
         val items = repository.getGridItems(isLandscape = false)
         val defaultItems = GridDefaults.getDefaultGridItems(isLandscape = false)
         assertEquals(defaultItems.size, items.size)

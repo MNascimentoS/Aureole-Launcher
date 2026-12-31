@@ -6,6 +6,9 @@ import dev.mnascimentos.aureole.core.data.db.HomeLayoutEntity
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
+import timber.log.Timber
+
+private const val TAG = "HomeLayoutMemory"
 
 /**
  * The table of layouts ([dao]) in memory: read once by [load], after [layoutImport] had its say, and written back
@@ -36,11 +39,19 @@ internal class HomeLayoutMemory(
         }
     }
 
-    /** Reads the table again. */
-    suspend fun reload() = queue.enqueue {
-        // Dropped first: if the read fails, what was here before must not be saved over the new table.
-        layouts = null
-        readLayouts()
+    /**
+     * Runs [replace], which puts another home in the database, in its turn, and reads the table again right after, so
+     * no other write gets in between. Nothing is read when [replace] says the home is still the same. A failed read
+     * leaves the memory empty for the next [load].
+     */
+    suspend fun replaceHome(replace: suspend () -> Boolean) = queue.enqueue {
+        if (!replace()) return@enqueue
+        synchronized(this) {
+            // Dropped first: even if the read fails, what was here before must not be saved over the new table.
+            layouts = null
+            reads++
+        }
+        runCatching { readLayouts() }.onFailure { Timber.tag(TAG).w(it, "Could not read the new home") }
     }.await()
 
     private suspend fun readLayouts() {

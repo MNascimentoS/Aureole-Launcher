@@ -38,4 +38,7 @@ interface ContainerDao {
 
     @Query("DELETE FROM containers WHERE id = :panelId")
     suspend fun deleteContainer(panelId: String)
+
+    @Query("DELETE FROM containers")
+    suspend fun deleteAllContainers()
 }

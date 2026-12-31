@@ -162,7 +162,7 @@ class HomeStateRepositoryTest {
         val home = withGroupA()
         val restored = CompletableDeferred<Unit>()
         grid.memory.inLine { restored.await() }
-        val reading = async(start = CoroutineStart.UNDISPATCHED) { grid.reload() }
+        val reading = async(start = CoroutineStart.UNDISPATCHED) { grid.replaceHome { true } }
         val late = home.apply(HomeChange(portrait = emptyList(), deletedGroups = listOf("a")))
         restored.complete(Unit)
         reading.await()
@@ -219,6 +219,26 @@ class HomeStateRepositoryTest {
         groups.saveContainer(model("later"))
         assertTrue(home.readGroups(shown = emptySet()).erased.isEmpty())
         assertNotNull(groups.getContainer("later"))
+    }
+
+    @Test
+    fun `starting over erases the grid, the groups and the favorites together, or nothing`() = runBlocking {
+        val home = withGroupA()
+        grid.readGridItems()
+        settings.groups.favoriteAppPackages = listOf("legacy")
+        failure = RefusedWrite()
+        assertTrue(runCatching { home.apply(HomeChange(erasesHome = true)).await() }.isFailure)
+        assertEquals(listOf("a") to listOf("a"), stored())
+        assertEquals(listOf("app"), favorites.getFavoritesForContainer("list"))
+
+        failure = null
+        home.write(HomeChange(erasesHome = true)).await()
+
+        assertTrue(groups.getAllContainers().isEmpty())
+        assertTrue(database.folderDao().getAllFoldersWithItems().isEmpty())
+        assertTrue(favorites.getAllContainerFavorites().isEmpty())
+        assertTrue(database.homeLayoutDao().getLayouts().all { it.itemsJson == null && it.lastGoodJson == null })
+        assertFalse(newGrid().also { it.load() }.hasSavedLayout())
     }
 
     @Test

@@ -1,6 +1,7 @@
 package dev.mnascimentos.aureole.core.data.db
 
 import android.content.Context
+import androidx.core.content.edit
 import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
@@ -11,6 +12,8 @@ import dev.mnascimentos.aureole.core.data.model.ContainerEntity
 import dev.mnascimentos.aureole.core.data.model.ContainerItemEntity
 import dev.mnascimentos.aureole.core.data.model.FolderEntity
 import dev.mnascimentos.aureole.core.data.model.FolderItemEntity
+import dev.mnascimentos.aureole.core.data.repository.GridRepository
+import dev.mnascimentos.aureole.core.data.repository.GroupSettings
 import dev.mnascimentos.aureole.core.telemetry.DefaultTelemetryLogger
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -48,6 +51,17 @@ abstract class AppDatabase : RoomDatabase() {
         /** Version 1 predates every release with groups, so it is the only one allowed to start empty. */
         private const val FIRST_UNSUPPORTED_VERSION = 1
 
+        /** What the person puts on the home, children first; the list of installed apps is not theirs. */
+        private val HOME_TABLES = listOf(
+            "home_layouts",
+            "container_items",
+            "containers",
+            "folder_items",
+            "folders",
+            "container_favorite_items",
+            "favorite_containers"
+        )
+
         @Volatile
         private var instance: AppDatabase? = null
 
@@ -70,16 +84,43 @@ abstract class AppDatabase : RoomDatabase() {
             return state
         }
 
-        /** Keeps the empty database and stops retrying the restore; the copy stays on disk. */
+        /**
+         * Starts from an empty home and stops retrying the restore; the copy stays on disk. The grid an older version
+         * left in the preferences goes too, or it would come back with none of its groups.
+         */
         fun startFresh(context: Context) {
-            getInstance(context)
+            val db = getInstance(context).openHelper.writableDatabase
+            db.beginTransaction()
+            try {
+                HOME_TABLES.forEach { table -> db.execSQL("DELETE FROM `$table`") }
+                db.setTransactionSuccessful()
+            } finally {
+                db.endTransaction()
+            }
             guardFor(context.applicationContext).startFresh()
+            context.getSharedPreferences(GridRepository.PREFS_NAME, Context.MODE_PRIVATE)
+                .edit(commit = true) { GridRepository.LAYOUT_KEYS.forEach { remove(it) } }
+            context.getSharedPreferences(GroupSettings.PREFS_NAME, Context.MODE_PRIVATE)
+                .edit(commit = true) { remove(GroupSettings.KEY_FAVORITE_APPS) }
             recoveryState.value = DatabaseRecoveryState.Unchanged
         }
 
         /** A copy of the home was put back by hand: the home shows the "restored" notice once, as after an update. */
         fun markRestored() {
             recoveryState.value = DatabaseRecoveryState.Restored
+        }
+
+        /**
+         * The whole home was put in place when the app opened: a database that could not be recovered is settled by it.
+         * With [isRestored] it is the home of a copy, and the notice shows.
+         */
+        internal fun settleRecovery(context: Context, isRestored: Boolean) {
+            guardFor(context.applicationContext).startFresh()
+            if (isRestored) {
+                markRestored()
+            } else {
+                recoveryState.compareAndSet(DatabaseRecoveryState.Failed, DatabaseRecoveryState.Unchanged)
+            }
         }
 
         /** The "restored" notice was shown: the state goes back to [DatabaseRecoveryState.Unchanged]. */

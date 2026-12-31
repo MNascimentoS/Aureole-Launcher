@@ -15,11 +15,18 @@ class FakeHomeLayoutDao(vararg saved: HomeLayoutEntity) : HomeLayoutDao {
     @Volatile
     var failure: Exception? = null
 
+    /** Refuses every read while set. */
+    @Volatile
+    var readFailure: Exception? = null
+
     @Volatile
     var writes = 0
         private set
 
-    override suspend fun getLayouts(): List<HomeLayoutEntity> = rows.values.toList()
+    override suspend fun getLayouts(): List<HomeLayoutEntity> {
+        readFailure?.let { throw it }
+        return rows.values.toList()
+    }
 
     override suspend fun saveLayouts(layouts: List<HomeLayoutEntity>) {
         failure?.let { throw it }

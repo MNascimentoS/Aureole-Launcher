@@ -113,11 +113,21 @@ class GridLoadLogic(private val deps: GridAreaDeps) {
         itemsToSave?.let { grid.saveGridItems(it, holder.mainState.value.isLandscape) }
     }
 
-    /** Puts the default layouts back, leaves the edit mode and loads them. */
+    /**
+     * Leaves the edit mode and starts the home over: the layouts are erased with every group, folder and favorite, and
+     * the default ones are loaded once that is saved. Refused, the home stays as it is.
+     */
     fun resetGridItems() {
-        grid.resetToDefault()
         leaveEditMode()
-        loadGridItems(holder.mainState.value.isLandscape)
+        deps.home.save(
+            place = "grid",
+            change = HomeChange(erasesHome = true),
+            onSaved = {
+                deps.links.refreshGroups()
+                deps.links.showFavorites(holder.groupsState.value.containerFavorites.mapValues { null })
+                loadGridItems(holder.mainState.value.isLandscape)
+            }
+        )
     }
 
     private fun leaveEditMode() {

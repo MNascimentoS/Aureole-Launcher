@@ -5,19 +5,22 @@ import androidx.room.RoomDatabase
 import androidx.sqlite.db.SupportSQLiteDatabase
 import dev.mnascimentos.aureole.core.data.backup.model.boundWidgetIds
 import dev.mnascimentos.aureole.core.data.backup.model.withBoundWidgetsOnly
+import dev.mnascimentos.aureole.core.data.repository.GridRepository
 import dev.mnascimentos.aureole.core.data.repository.SystemSettings
 import dev.mnascimentos.aureole.core.data.repository.WallpaperSettings
 import dev.mnascimentos.aureole.core.data.repository.WidgetRepository
+import dev.mnascimentos.aureole.core.data.repository.homeLayoutsFromPreferences
 import dev.mnascimentos.aureole.core.data.repository.isWidgetIdsKey
 import dev.mnascimentos.aureole.core.image.BlurredWallpaperCache
 import java.io.File
 import java.io.FileNotFoundException
 
 /**
- * Puts a whole copy of the home back over the home in use: the groups, folders and favorites, every preference and
- * the custom wallpaper. A copy on an older database version goes through the migrations first, in a throwaway
- * database; when they fail, its rows come back column by column as they are. The database part is one transaction;
- * the caller keeps a copy of the home taken just before, to put it back if a later part fails.
+ * Puts a whole copy of the home back over the home in use: the grid with its groups, folders and favorites, every
+ * preference and the custom wallpaper. A copy on an older database version goes through the migrations first, in a
+ * throwaway database; when they fail, its rows come back column by column as they are. A copy from when the grid was
+ * kept in the preferences has it moved to the database along with the rows. The database part is one transaction; the
+ * caller keeps a copy of the home taken just before, to put it back if a later part fails.
  */
 internal class HomeRestorer(
     private val context: Context,
@@ -32,19 +35,27 @@ internal class HomeRestorer(
     fun restore(directory: File, target: SupportSQLiteDatabase) {
         val copy = File(directory, databaseName)
         val version = DatabaseFiles.readVersion(copy) ?: throw FileNotFoundException("No database in the copy")
-        restoreDatabase(copy, version, target)
-        val preferences = File(directory, HomeBackupStore.PREFERENCES_FILE).readText()
+        // Read before anything changes: a copy without them is refused with the home untouched.
+        val preferences = PreferencesSnapshot.decode(File(directory, HomeBackupStore.PREFERENCES_FILE).readText())
+        restoreDatabase(copy, version, target) {
+            keepGridOfPreferences(it, preferences[GridRepository.PREFS_NAME].orEmpty())
+            keepBoundFolderWidgets(it)
+        }
         val wallpaper = restoreWallpaper(File(directory, HomeBackupStore.WALLPAPER_FILE))
-        PreferencesSnapshot.write(context, PreferencesSnapshot.decode(preferences)) { name, values ->
+        PreferencesSnapshot.write(context, preferences) { name, values ->
             adjusted(name, values, wallpaper)
         }
-        keepBoundFolderWidgets(target)
     }
 
-    private fun restoreDatabase(copy: File, version: Int, target: SupportSQLiteDatabase) {
+    private fun restoreDatabase(
+        copy: File,
+        version: Int,
+        target: SupportSQLiteDatabase,
+        together: (SupportSQLiteDatabase) -> Unit
+    ) {
         val migrated = if (version in FIRST_MIGRATED_VERSION until currentVersion) migratedCopy(copy) else null
         try {
-            DatabaseRowRestorer.restore(target, migrated ?: copy, workDir)
+            DatabaseRowRestorer.restore(target, migrated ?: copy, workDir, together)
         } finally {
             context.deleteDatabase(MIGRATION_DATABASE)
         }
@@ -80,8 +91,23 @@ internal class HomeRestorer(
         // The photo lives in this install's files folder, whatever path the copy was taken on.
         WallpaperSettings.PREFS_NAME ->
             if (wallpaper == null) values else values + (KEY_WALLPAPER_PATH to wallpaper.absolutePath)
+        // The grid is in the database already; left here it would be taken for one not moved yet.
+        GridRepository.PREFS_NAME -> values - GridRepository.LAYOUT_KEYS
         WidgetRepository.PREFS_NAME -> withBoundWidgetsOnly(values, ::isWidgetIdsKey, isWidgetBound)
         else -> values
+    }
+
+    /** Takes the grid from the [values] of the preferences when the rows of the copy brought none. */
+    private fun keepGridOfPreferences(target: SupportSQLiteDatabase, values: Map<String, Any>) {
+        val hasGrid = target.query("SELECT 1 FROM home_layouts LIMIT 1").use { it.moveToFirst() }
+        if (hasGrid) return
+        homeLayoutsFromPreferences(values).forEach { row ->
+            target.execSQL(
+                "INSERT INTO home_layouts (orientation, items_json, last_good_json, unreadable_json) " +
+                    "VALUES (?, ?, ?, ?)",
+                arrayOf(row.orientation, row.itemsJson, row.lastGoodJson, row.unreadableJson)
+            )
+        }
     }
 
     private fun keepBoundFolderWidgets(target: SupportSQLiteDatabase) {

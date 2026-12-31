@@ -17,15 +17,16 @@ internal class HomeBackupFixture(private val context: Context) {
     var restoredCalls = 0
     var boundWidgets: Set<Int> = setOf(KEPT_WIDGET, GONE_WIDGET)
 
+    val config = HomeBackupConfig(
+        databaseName = DB_NAME,
+        clock = { now },
+        isWidgetBound = { it in boundWidgets }
+    )
     val repository = HomeBackupRepository(
         context = context,
         database = database,
         onRestored = { restoredCalls++ },
-        config = HomeBackupConfig(
-            databaseName = DB_NAME,
-            clock = { now },
-            isWidgetBound = { it in boundWidgets }
-        )
+        config = config
     )
 
     val db: SupportSQLiteDatabase get() = database.openHelper.writableDatabase
@@ -33,6 +34,14 @@ internal class HomeBackupFixture(private val context: Context) {
     val wallpaper: File get() = File(context.filesDir, WallpaperSettings.CUSTOM_WALLPAPER_FILE)
     val gridPrefs get() = context.getSharedPreferences(GridRepository.PREFS_NAME, Context.MODE_PRIVATE)
     val widgetPrefs get() = context.getSharedPreferences(WidgetRepository.PREFS_NAME, Context.MODE_PRIVATE)
+
+    /** The saved portrait layout, as a list with it or with nothing. */
+    val grid: List<String> get() = db.column("SELECT items_json FROM home_layouts WHERE orientation = 'PORTRAIT'")
+
+    private fun saveGrid(json: String) = db.execSQL(
+        "INSERT OR REPLACE INTO home_layouts (orientation, items_json) VALUES ('PORTRAIT', ?)",
+        arrayOf(json)
+    )
 
     fun close() {
         database.close()
@@ -47,7 +56,7 @@ internal class HomeBackupFixture(private val context: Context) {
     /** The home the copies are taken of. */
     fun seedHome() {
         db.seedHome()
-        gridPrefs.edit(commit = true) { putString(GRID_KEY, GRID_JSON) }
+        saveGrid(GRID_JSON)
         widgetPrefs.edit(commit = true) {
             putString(WidgetRepository.KEY_TOP_WIDGET_IDS, "$KEPT_WIDGET,$GONE_WIDGET")
             putFloat(ROW_HEIGHT_KEY, ROW_HEIGHT)
@@ -62,14 +71,15 @@ internal class HomeBackupFixture(private val context: Context) {
         db.execSQL("DELETE FROM folders")
         db.execSQL("DELETE FROM containers")
         db.execSQL("DELETE FROM container_favorite_items")
-        gridPrefs.edit(commit = true) { putString(GRID_KEY, "[]") }
+        saveGrid("[]")
         widgetPrefs.edit(commit = true) { clear() }
         wallpaper.delete()
     }
 
     fun assertHomeKept() {
         db.assertHomeKept()
-        assertEquals(GRID_JSON, gridPrefs.getString(GRID_KEY, null))
+        assertEquals(listOf(GRID_JSON), grid)
+        assertEquals(emptyMap<String, Any>(), gridPrefs.all)
         assertEquals(ROW_HEIGHT, widgetPrefs.getFloat(ROW_HEIGHT_KEY, 0f))
         assertEquals(WALLPAPER_BYTES.toList(), wallpaper.readBytes().toList())
     }

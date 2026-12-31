@@ -22,9 +22,6 @@ interface GridStorage {
     /** Whether any layout was ever saved, even an empty one. */
     fun hasSavedLayout(): Boolean
 
-    /** Puts the default layouts back. */
-    fun resetToDefault()
-
     /** The handedness saved in the settings. */
     fun isLeftHandedSaved(): Boolean
 }

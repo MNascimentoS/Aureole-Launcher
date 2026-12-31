@@ -46,8 +46,11 @@ class GridRepository(
      */
     suspend fun load() = memory.load()
 
-    /** Reads the layouts again, after the whole home was restored from a copy. */
-    suspend fun reload() = memory.reload()
+    /**
+     * Runs [replace], which restores the whole home from a copy, with no other write of the home around it, and reads
+     * the layouts again when it says the home is another one.
+     */
+    suspend fun replaceHome(replace: suspend () -> Boolean) = memory.replaceHome(replace)
 
     fun getGridItems(isLandscape: Boolean = false, isLeftHanded: Boolean = false): List<LauncherItemState> =
         readGridItems(isLandscape, isLeftHanded).items
@@ -110,14 +113,6 @@ class GridRepository(
     /** Whether the user's (or the first run's) landscape layout was ever saved, even as an empty home. */
     fun hasSavedLandscapeLayout(): Boolean =
         !isLoaded || memory[true]?.itemsJson != null
-
-    /** Forgets the saved layouts and the last good ones; the copies of unreadable ones stay. */
-    fun resetToDefault(): Deferred<Unit> {
-        listOf(false, true).forEach { isLandscape ->
-            memory.change(isLandscape) { it.copy(itemsJson = null, lastGoodJson = null) }
-        }
-        return writeLayouts()
-    }
 
     companion object {
         /** The preferences that held the layouts up to 0.9.98; [GridLayoutImport] moves them to the database. */

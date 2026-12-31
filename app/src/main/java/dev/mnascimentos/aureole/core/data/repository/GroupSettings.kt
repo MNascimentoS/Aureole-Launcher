@@ -71,7 +71,7 @@ class GroupSettings(private val context: Context) {
         private const val KEY_SHOW_CONTAINER_ADD_FOLDER_BUTTON = "show_container_add_folder_button"
         private const val KEY_CONTAINER_POSITION = "container_position"
         private const val KEY_SHOW_FOLDER_LABELS = "show_folder_labels"
-        private const val KEY_FAVORITE_APPS = "favorite_apps"
+        internal const val KEY_FAVORITE_APPS = "favorite_apps"
         private const val KEY_LEGACY_SHOW_ALL_APPS_ON_HOME = "show_all_apps_on_home"
 
         /** Every key this file took over from the old settings file. */

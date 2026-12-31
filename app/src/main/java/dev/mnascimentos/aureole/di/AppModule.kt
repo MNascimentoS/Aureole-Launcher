@@ -49,7 +49,6 @@ import org.koin.core.module.dsl.singleOf
 import org.koin.core.module.dsl.viewModel
 import org.koin.core.module.dsl.viewModelOf
 import org.koin.dsl.module
-import timber.log.Timber
 
 val appModule = module {
     single { AppDatabase.getInstance(androidContext()) }
@@ -142,12 +141,15 @@ val appModule = module {
     single {
         val clocks = get<ClockConfigRepository>()
         val grid = get<GridRepository>()
-        HomeBackupRepository(androidContext(), get<AppDatabase>(), onRestored = {
-            // A grid that cannot be read now stays out of memory and is read again when the home comes back.
-            runCatching { grid.reload() }.onFailure { Timber.w(it, "Could not read the restored grid") }
-            clocks.reload()
-            AppDatabase.markRestored()
-        })
+        HomeBackupRepository(
+            context = androidContext(),
+            database = get<AppDatabase>(),
+            onRestored = {
+                clocks.reload()
+                AppDatabase.markRestored()
+            },
+            replaceHome = grid::replaceHome
+        )
     }
     single<HomeBackups> { get<HomeBackupRepository>() }
     single<BackupWidgetIds> { StoredBackupWidgetIds(androidContext()) }

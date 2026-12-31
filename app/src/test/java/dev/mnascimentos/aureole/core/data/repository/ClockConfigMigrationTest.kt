@@ -48,7 +48,6 @@ class ClockConfigMigrationTest {
         context.getSharedPreferences(ClockConfigRepository.PREFS_NAME, Context.MODE_PRIVATE).edit().clear().commit()
         settingsRepository = SettingsRepository(context)
         gridRepository = loadedGridRepository(context)
-        gridRepository.resetToDefault()
         settingsRepository.clock.resetClockSettings()
     }
 

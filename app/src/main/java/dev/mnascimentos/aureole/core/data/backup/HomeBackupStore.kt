@@ -34,6 +34,10 @@ internal class HomeBackupStore(
     val databaseFile: File
         get() = File(recoveredCurrent(), databaseName)
 
+    /** The folder [stage] writes to (it may not exist). */
+    val staged: File
+        get() = staging
+
     /** The manifest of the copy, or null when there is no copy. */
     val manifest: HomeBackupManifest?
         get() = File(recoveredCurrent(), MANIFEST_FILE).takeIf { it.exists() }
@@ -139,6 +143,7 @@ internal class HomeBackupStore(
         const val WALLPAPER_FILE = "wallpaper.jpg"
         const val MANIFEST_FILE = "manifest.json"
         const val RESTORE_PENDING_FILE = "restore-pending"
+        const val RESTORE_RUNNING_FILE = "restore-running"
         const val STAGING_SUFFIX = ".new"
         const val PREVIOUS_SUFFIX = ".old"
         private val DATABASE_SUFFIXES = listOf("", "-wal", "-shm")

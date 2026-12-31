@@ -113,9 +113,40 @@ class GridRepositorySaveTest {
         val repository = repository().also { it.load() }
         dao.saveLayouts(listOf(HomeLayoutEntity(HomeLayoutEntity.PORTRAIT, """[{"id":"restored"}]""")))
 
-        repository.reload()
+        repository.replaceHome { true }
 
         assertEquals(listOf("restored"), repository.ids())
+    }
+
+    @Test
+    fun `a save asked for during a restore, should not touch the restored grid even when it cannot be read`() =
+        runBlocking {
+            val repository = repository().also { it.load() }
+            val restored = HomeLayoutEntity(HomeLayoutEntity.PORTRAIT, """[{"id":"restored"}]""")
+            dao.readFailure = SQLiteFullException()
+
+            repository.replaceHome {
+                dao.saveLayouts(listOf(restored))
+                repository.saveGridItems(listOf(item("old")))
+                true
+            }
+            dao.readFailure = null
+            repository.load()
+
+            assertEquals(listOf("restored"), repository.ids())
+        }
+
+    @Test
+    fun `a restore that changed nothing, should keep the memory and what waits to be saved`() = runBlocking {
+        val repository = repository().also { it.load() }
+
+        repository.replaceHome {
+            repository.saveGridItems(listOf(item("mine")))
+            false
+        }
+        repository.writeLayouts().await()
+
+        assertTrue(storedPortrait().contains("mine"))
     }
 
     @Test
@@ -150,11 +181,10 @@ class GridRepositorySaveTest {
     }
 
     @Test
-    fun `with the saved home not on screen yet, should save and reset nothing`() = runBlocking {
+    fun `with the saved home not on screen yet, should save nothing`() = runBlocking {
         val home = Home(repository().also { it.load() }, GridGate())
 
         home.storage.saveGridItems(emptyList(), isLandscape = false)
-        home.storage.resetToDefault()
         home.settle()
 
         assertEquals(0, dao.writes)

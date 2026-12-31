@@ -55,6 +55,9 @@ class BackupWidgetIdsTest {
 
         store.clearRestorePending()
         assertEquals(false, copies.isRestorePending())
+
+        File(home.root, HomeBackupStore.RESTORE_RUNNING_FILE).writeText("restoring")
+        assertEquals(true, copies.isRestorePending())
     }
 
     @Test

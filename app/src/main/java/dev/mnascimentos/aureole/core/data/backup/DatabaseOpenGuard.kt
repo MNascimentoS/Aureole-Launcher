@@ -67,7 +67,7 @@ internal class DatabaseOpenGuard<T : RoomDatabase>(
     /** Tries the restore again into the database in use, for the "Try again" of the error screen. */
     fun retry(database: T): DatabaseRecoveryState = restoreInto(database, store.manifest?.databaseVersion)
 
-    /** Gives up on the copy for now and keeps the empty database; the copy itself is not deleted. */
+    /** Stops retrying the restore and keeps the database as it is; the copy itself is not deleted. */
     fun startFresh() {
         store.clearRestorePending()
     }

@@ -8,8 +8,7 @@ import kotlinx.coroutines.Deferred
 
 /**
  * The saved layouts in memory: [portrait] and [landscape] are read back with [source]; every save and read is
- * recorded ([hasLayout]: a layout saved before the test), and [resets] counts the resets to the default layouts
- * (which put [defaultLayout] back on both).
+ * recorded ([hasLayout]: a layout saved before the test).
  */
 @Suppress("LongParameterList")
 class FakeGridStorage(
@@ -19,12 +18,9 @@ class FakeGridStorage(
     var hasLandscape: Boolean = true,
     var isLeftHanded: Boolean = false,
     var hasLayout: Boolean = false,
-    private val defaultLayout: List<LauncherItemState> = emptyList(),
 ) : GridStorage {
     val saves = mutableListOf<Pair<List<LauncherItemState>, Boolean>>()
     val reads = mutableListOf<Boolean>()
-    var resets = 0
-        private set
 
     /** What the first read of the layouts waits for; none by default. */
     var loading: Deferred<Unit>? = null
@@ -51,12 +47,6 @@ class FakeGridStorage(
     override fun hasSavedLandscapeLayout(): Boolean = hasLandscape
 
     override fun hasSavedLayout(): Boolean = hasLayout || saves.isNotEmpty()
-
-    override fun resetToDefault() {
-        resets++
-        portrait = defaultLayout
-        landscape = defaultLayout
-    }
 
     override fun isLeftHandedSaved(): Boolean = isLeftHanded
 

@@ -203,6 +203,7 @@ class LocalDataWiperTest {
         wiper.wipe()
 
         assertFalse(File(backupRoot, HomeBackupStore.RESTORE_PENDING_FILE).exists())
+        assertFalse(File(backupRoot, HomeBackupStore.RESTORE_RUNNING_FILE).exists())
         assertFalse(File(backupRoot, HomeBackupStore.IMPORTED_DIR).exists())
         keptFiles.forEachIndexed { index, file ->
             assertArrayEquals(byteArrayOf(1, 2, 3, index.toByte()), file.readBytes())
@@ -248,6 +249,7 @@ class LocalDataWiperTest {
         File(context.filesDir, "wallpaper_blur.key").writeText("k")
         WALLPAPER_STASH_FILE_NAMES.forEach { File(context.filesDir, it).writeText("s") }
         File(backupRoot, HomeBackupStore.RESTORE_PENDING_FILE).apply { parentFile?.mkdirs() }.writeText("1")
+        File(backupRoot, HomeBackupStore.RESTORE_RUNNING_FILE).writeText("1")
         File(backupRoot, "${HomeBackupStore.IMPORTED_DIR}/manifest.json").apply { parentFile?.mkdirs() }.writeText("i")
         keptFiles.forEachIndexed { index, file ->
             file.apply { parentFile?.mkdirs() }.writeBytes(byteArrayOf(1, 2, 3, index.toByte()))
