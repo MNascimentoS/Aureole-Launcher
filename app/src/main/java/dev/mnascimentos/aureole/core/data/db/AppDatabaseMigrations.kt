@@ -12,6 +12,7 @@ private const val VERSION_WITH_BACKGROUND_FILL = 6
 private const val VERSION_WITH_ITEM_FILL = 7
 private const val VERSION_WITH_FOLDER_WIDGETS = 8
 private const val VERSION_WITH_FOLDER_OPENING = 9
+private const val VERSION_WITH_HOME_LAYOUTS = 10
 
 /** Version 3 lets containers hold quick buttons. */
 val MIGRATION_2_3 = object : Migration(VERSION_WITHOUT_QUICK_BUTTONS, VERSION_WITH_QUICK_BUTTONS) {
@@ -93,6 +94,19 @@ val MIGRATION_8_9 = object : Migration(VERSION_WITH_FOLDER_WIDGETS, VERSION_WITH
         db.execSQL(
             "UPDATE folders SET opens_expanded = (display_as_grid OR COALESCE(" +
                 "(SELECT is_grid_folder_enabled FROM containers WHERE containers.id = folders.panel_id), 0))"
+        )
+    }
+}
+
+/**
+ * Version 10 keeps the home grid next to the groups it shows (`home_layouts`). The table starts empty: the grid is
+ * still in the preferences, which a migration cannot read, and is imported once the database is open.
+ */
+val MIGRATION_9_10 = object : Migration(VERSION_WITH_FOLDER_OPENING, VERSION_WITH_HOME_LAYOUTS) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL(
+            "CREATE TABLE IF NOT EXISTS `home_layouts` (`orientation` TEXT NOT NULL, `items_json` TEXT, " +
+                "`last_good_json` TEXT, `unreadable_json` TEXT, PRIMARY KEY(`orientation`))"
         )
     }
 }

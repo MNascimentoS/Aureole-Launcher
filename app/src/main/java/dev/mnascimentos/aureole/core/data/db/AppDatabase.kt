@@ -17,7 +17,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
 /** The schema version of [AppDatabase]; every bump needs its `Migration`, exported schema and migration test. */
-internal const val DATABASE_VERSION = 9
+internal const val DATABASE_VERSION = 10
 
 @Database(
     entities = [
@@ -27,7 +27,8 @@ internal const val DATABASE_VERSION = 9
         FavoriteContainerEntity::class,
         ContainerFavoriteItemEntity::class,
         FolderEntity::class,
-        FolderItemEntity::class
+        FolderItemEntity::class,
+        HomeLayoutEntity::class
     ],
     version = DATABASE_VERSION,
     exportSchema = true
@@ -39,6 +40,7 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun containerDao(): ContainerDao
     abstract fun favoriteContainerDao(): FavoriteContainerDao
     abstract fun folderDao(): FolderDao
+    abstract fun homeLayoutDao(): HomeLayoutDao
 
     companion object {
         internal const val DATABASE_NAME = "aureole_app_database.db"
@@ -106,7 +108,8 @@ abstract class AppDatabase : RoomDatabase() {
                     MIGRATION_5_6,
                     MIGRATION_6_7,
                     MIGRATION_7_8,
-                    MIGRATION_8_9
+                    MIGRATION_8_9,
+                    MIGRATION_9_10
                 )
                 .fallbackToDestructiveMigrationFrom(dropAllTables = true, FIRST_UNSUPPORTED_VERSION)
                 .build()

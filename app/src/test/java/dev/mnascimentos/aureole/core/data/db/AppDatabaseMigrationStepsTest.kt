@@ -65,6 +65,16 @@ class AppDatabaseMigrationStepsTest {
     }
 
     @Test
+    fun `when migrating from version 9, should start with no home layout`() {
+        helper.createDatabase(LAYOUTS_DB, MIGRATION_9_10.startVersion).use { it.seedHome() }
+
+        helper.runMigrationsAndValidate(LAYOUTS_DB, MIGRATION_9_10.endVersion, true, MIGRATION_9_10).use { db ->
+            assertEquals(emptyList<String>(), db.column("SELECT orientation FROM home_layouts"))
+            db.assertHomeKept()
+        }
+    }
+
+    @Test
     fun `when opened with the real builder, should migrate the oldest schema without dropping tables`() {
         helper.createDatabase(CHAIN_DB, FIRST_SCHEMA_VERSION).use { it.seedHome() }
         val context: Context = InstrumentationRegistry.getInstrumentation().targetContext
@@ -125,6 +135,7 @@ class AppDatabaseMigrationStepsTest {
         const val SCHEMA_FOLDER = "dev.mnascimentos.aureole.core.data.db.AppDatabase"
         const val FIRST_SCHEMA_VERSION = 3
         const val CHAIN_DB = "migration_chain.db"
+        const val LAYOUTS_DB = "migration_layouts.db"
         const val GROUP_ID = "group_1"
         const val FOLDER_ID = "folder_1"
         const val FAVORITES_ID = "favorites_1"
@@ -134,7 +145,8 @@ class AppDatabaseMigrationStepsTest {
             MIGRATION_5_6,
             MIGRATION_6_7,
             MIGRATION_7_8,
-            MIGRATION_8_9
+            MIGRATION_8_9,
+            MIGRATION_9_10
         )
     }
 }

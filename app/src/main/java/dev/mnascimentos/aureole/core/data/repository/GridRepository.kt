@@ -123,15 +123,26 @@ class GridRepository(
 
     companion object {
         internal const val PREFS_NAME = "aureole_grid_prefs"
-        private const val KEY_GRID_ITEMS = "grid_items_json"
-        private const val KEY_PORTRAIT_GRID_ITEMS = "grid_items_portrait_json"
-        private const val KEY_LANDSCAPE_GRID_ITEMS = "grid_items_landscape_json"
+        internal const val KEY_GRID_ITEMS = "grid_items_json"
+        internal const val KEY_PORTRAIT_GRID_ITEMS = "grid_items_portrait_json"
+        internal const val KEY_LANDSCAPE_GRID_ITEMS = "grid_items_landscape_json"
         private fun lastGoodKey(isLandscape: Boolean) =
             if (isLandscape) KEY_LANDSCAPE_LAST_GOOD else KEY_PORTRAIT_LAST_GOOD
 
-        private const val KEY_PORTRAIT_LAST_GOOD = "grid_items_portrait_last_good_json"
-        private const val KEY_LANDSCAPE_LAST_GOOD = "grid_items_landscape_last_good_json"
-        private const val KEY_PORTRAIT_UNREADABLE = "grid_items_portrait_unreadable_json"
-        private const val KEY_LANDSCAPE_UNREADABLE = "grid_items_landscape_unreadable_json"
+        internal const val KEY_PORTRAIT_LAST_GOOD = "grid_items_portrait_last_good_json"
+        internal const val KEY_LANDSCAPE_LAST_GOOD = "grid_items_landscape_last_good_json"
+        internal const val KEY_PORTRAIT_UNREADABLE = "grid_items_portrait_unreadable_json"
+        internal const val KEY_LANDSCAPE_UNREADABLE = "grid_items_landscape_unreadable_json"
+
+        /** Every key of this file that holds a layout. */
+        internal val LAYOUT_KEYS = setOf(
+            KEY_GRID_ITEMS,
+            KEY_PORTRAIT_GRID_ITEMS,
+            KEY_LANDSCAPE_GRID_ITEMS,
+            KEY_PORTRAIT_LAST_GOOD,
+            KEY_LANDSCAPE_LAST_GOOD,
+            KEY_PORTRAIT_UNREADABLE,
+            KEY_LANDSCAPE_UNREADABLE
+        )
     }
 }
