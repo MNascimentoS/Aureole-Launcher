@@ -2,6 +2,7 @@ package dev.mnascimentos.aureole.feature.home.grid.extensions
 
 import dev.mnascimentos.aureole.core.data.model.LauncherItemState
 import dev.mnascimentos.aureole.core.data.repository.GridRepository
+import dev.mnascimentos.aureole.core.data.repository.GridSource
 import dev.mnascimentos.aureole.feature.home.HomeViewModel
 import dev.mnascimentos.aureole.feature.home.components.containers.extensions.loadContainers
 import dev.mnascimentos.aureole.feature.home.components.onboarding.extensions.abandonPendingTask
@@ -14,6 +15,7 @@ import dev.mnascimentos.aureole.feature.home.grid.model.isMeasureChange
 import dev.mnascimentos.aureole.feature.home.grid.model.withLoadedGrid
 import dev.mnascimentos.aureole.feature.home.grid.model.withMeasuredLimits
 import dev.mnascimentos.aureole.feature.home.model.gridNoticeFor
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.withContext
 
 internal fun HomeViewModel.getGridRepository(): GridRepository {
@@ -46,11 +48,17 @@ private fun HomeViewModel.readGridLayouts(isLandscape: Boolean): LoadedGrid {
     val landscapeItems = landscape.items.let { saved ->
         if (isLandscape) orFirstLandscapeLayout(saved, portrait.items, isLeftHanded) else saved
     }
-    return LoadedGrid(portrait.items, landscapeItems, if (isLandscape) landscape.source else portrait.source)
+    return LoadedGrid(
+        portrait = portrait.items,
+        landscape = landscapeItems,
+        source = if (isLandscape) landscape.source else portrait.source,
+        isEveryLayoutRead = portrait.source == GridSource.Read && landscape.source == GridSource.Read
+    )
 }
 
 private fun HomeViewModel.applyLoadedGrid(loaded: LoadedGrid, isLandscape: Boolean) {
     updateUiState { it.withLoadedGrid(loaded, isLandscape) }
+    homeReads.update { it.copy(isGridRead = true, hasGridFailed = it.hasGridFailed || !loaded.isEveryLayoutRead) }
     // Said once per launch, even when the same unreadable layout is read again.
     gridNoticeFor(loaded.source)?.takeIf { !isLayoutNoticeShown }?.let { notice ->
         isLayoutNoticeShown = true

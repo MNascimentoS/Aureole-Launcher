@@ -134,9 +134,9 @@ fun HomeViewModel.deleteGridItem(id: String) {
 /**
  * Removes the item and offers "Undo", which puts it back in the same cell. A favorites list also loses its saved
  * favorites right away, a clock its config and a container (or the containers of a scroll group) its items,
- * folders and config; the undo writes them back (see [dropFavoritesList], [dropClockConfig] and [dropContainers]).
- * A widget group loses its saved widgets and dots too, unless it is still on the other orientation. The widgets of
- * those groups and folders are let go once the undo is gone.
+ * folders and config, and a "Widgets" group its widget list and dots; the undo writes them back (see
+ * [dropFavoritesList], [dropClockConfig], [dropContainers] and [dropWidgetGroups]). A widget group still on the
+ * other orientation keeps them. The widgets of those groups and folders are let go once the undo is gone.
  */
 fun HomeViewModel.removeGridItemWithUndo(id: String) {
     val item = uiState.value.gridItems.find { it.id == id }
@@ -146,17 +146,17 @@ fun HomeViewModel.removeGridItemWithUndo(id: String) {
     // After the delete, so a clock with the same id still in the other layout keeps the shared config.
     val restoreClock = if (item.safeType == LauncherItemType.CLOCK) dropClockConfig(id) else null
     val droppedContainers = dropContainers(listOf(item))
-    val droppedGroups = dropWidgetGroups(item)
-    // The widgets keep their host ids while "Undo" can still bring the item back.
+    val droppedWidgetGroups = dropWidgetGroups(listOf(item))
+    // The widgets of the group (or of its folders) keep their host ids while "Undo" can still bring it back.
     showUndoHoldingWidgets(
         message = TextResource.fromResId(R.string.home_undo_component_removed),
-        widgetIds = droppedContainers.widgetIds + droppedGroups.widgetIds
+        widgetIds = droppedContainers.widgetIds + droppedWidgetGroups.widgetIds
     ) {
         restoreGridItem(item)
         restoreFavorites?.invoke()
         restoreClock?.invoke()
         droppedContainers.restore()
-        droppedGroups.restore()
+        droppedWidgetGroups.restore()
     }
 }
 

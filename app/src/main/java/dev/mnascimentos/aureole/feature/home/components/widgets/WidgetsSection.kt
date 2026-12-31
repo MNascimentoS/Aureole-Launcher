@@ -30,6 +30,7 @@ import dev.mnascimentos.aureole.composable.homeWidgetsState
 import dev.mnascimentos.aureole.composable.widgets.AddWidgetButton
 import dev.mnascimentos.aureole.composable.widgets.WidgetPlaceholder
 import dev.mnascimentos.aureole.composable.widgets.WidgetPositionIndicatorBar
+import dev.mnascimentos.aureole.core.data.repository.WidgetRepository
 import dev.mnascimentos.aureole.core.designsystem.model.LocalLeftHanded
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleDS
 import dev.mnascimentos.aureole.core.designsystem.theme.AureoleLauncherTheme
@@ -188,7 +189,6 @@ private fun WidgetHostItem(
     }
 }
 
-private const val PREVIEW_APPWIDGET_HOST_ID = 1024
 private const val PREVIEW_HEIGHT_PX = 400f
 
 @AureolePreview
@@ -208,7 +208,7 @@ private fun StackedWidgetSectionPreview() {
                     currentHeightDp = 160.dp,
                     currentHeightPx = PREVIEW_HEIGHT_PX
                 ),
-                appWidgetHost = remember { AppWidgetHost(context, PREVIEW_APPWIDGET_HOST_ID) }
+                appWidgetHost = remember { AppWidgetHost(context, WidgetRepository.APPWIDGET_HOST_ID) }
             )
         }
     }

@@ -8,6 +8,7 @@ import dev.mnascimentos.aureole.core.data.backup.model.withBoundWidgetsOnly
 import dev.mnascimentos.aureole.core.data.repository.SystemSettings
 import dev.mnascimentos.aureole.core.data.repository.WallpaperSettings
 import dev.mnascimentos.aureole.core.data.repository.WidgetRepository
+import dev.mnascimentos.aureole.core.data.repository.isWidgetIdsKey
 import dev.mnascimentos.aureole.core.image.BlurredWallpaperCache
 import java.io.File
 import java.io.FileNotFoundException
@@ -92,9 +93,6 @@ internal class HomeRestorer(
             if (bound != ids) target.execSQL("UPDATE folders SET widget_ids = ? WHERE id = ?", arrayOf(bound, id))
         }
     }
-
-    private fun isWidgetIdsKey(key: String): Boolean =
-        key == WidgetRepository.KEY_TOP_WIDGET_IDS || key.startsWith("${WidgetRepository.KEY_WIDGET_IDS_PREFIX}_")
 
     private companion object {
         /** Version 1 has no migration; a copy on it comes back column by column. */

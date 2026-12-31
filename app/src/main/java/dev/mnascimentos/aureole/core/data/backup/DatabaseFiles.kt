@@ -17,4 +17,21 @@ internal object DatabaseFiles {
             SQLiteDatabase.openDatabase(file.path, null, SQLiteDatabase.OPEN_READONLY, keepOnError).use { it.version }
         }.getOrNull()
     }
+
+    /**
+     * Runs [block] on a throwaway duplicate of the copied database [copy] (with its `-wal` and `-shm`) made in
+     * [workDir], so SQLite never opens, migrates or deletes the copy itself. [workDir] is emptied before and after.
+     */
+    fun <T> readDuplicate(copy: File, workDir: File, block: (SQLiteDatabase) -> T): T {
+        workDir.deleteRecursively()
+        workDir.mkdirs()
+        val duplicate = File(workDir, copy.name)
+        HomeBackupStore.databaseFiles(copy).filter { it.exists() }
+            .forEach { it.copyTo(File(workDir, it.name), overwrite = true) }
+        return try {
+            SQLiteDatabase.openDatabase(duplicate.path, null, SQLiteDatabase.OPEN_READWRITE, keepOnError).use(block)
+        } finally {
+            workDir.deleteRecursively()
+        }
+    }
 }

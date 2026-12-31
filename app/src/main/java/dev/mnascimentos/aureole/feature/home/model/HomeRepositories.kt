@@ -1,5 +1,6 @@
 package dev.mnascimentos.aureole.feature.home.model
 
+import dev.mnascimentos.aureole.core.data.backup.BackupWidgetIds
 import dev.mnascimentos.aureole.core.data.repository.AppRepository
 import dev.mnascimentos.aureole.core.data.repository.AppearanceSettings
 import dev.mnascimentos.aureole.core.data.repository.ClockConfigRepository
@@ -32,4 +33,6 @@ data class HomeRepositories(
     val wallpaperSettings: WallpaperSettings = settingsRepository.wallpaper,
     val drawerSettings: DrawerSettings = settingsRepository.drawer,
     val systemSettings: SystemSettings = settingsRepository.system,
+    /** The widgets the copies of the home still hold, which are not let go when they leave the home. */
+    val backupWidgetIds: BackupWidgetIds = BackupWidgetIds.None,
 )

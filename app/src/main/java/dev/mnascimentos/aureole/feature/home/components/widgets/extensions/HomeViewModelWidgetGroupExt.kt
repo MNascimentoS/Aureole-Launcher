@@ -3,6 +3,7 @@ package dev.mnascimentos.aureole.feature.home.components.widgets.extensions
 import dev.mnascimentos.aureole.core.data.model.LauncherItemState
 import dev.mnascimentos.aureole.core.data.model.LauncherItemType
 import dev.mnascimentos.aureole.feature.home.HomeViewModel
+import dev.mnascimentos.aureole.feature.home.components.containers.folder.extensions.releaseWidgets
 import dev.mnascimentos.aureole.feature.home.components.widgets.model.migrateSingleWidgets
 import dev.mnascimentos.aureole.feature.home.components.widgets.model.widgetDotsKey
 import dev.mnascimentos.aureole.feature.home.extensions.updateWidgetsState
@@ -34,10 +35,14 @@ fun HomeViewModel.cancelAddingWidgetGroup() {
 
 /**
  * A new "Widgets" group with [widgetId], in the largest free slot (or the scroll group being filled), with its dots
- * off since it has one widget, and its editor open. No room: no group, as for any new item.
+ * off since it has one widget, and its editor open. No room: no group, as for any new item, and the widget is let go.
  */
 internal fun HomeViewModel.addWidgetGroup(widgetId: Int) {
-    val groupId = addGridItem(GridItemSpec(type = LauncherItemType.WIDGET_LIST)) ?: return
+    val groupId = addGridItem(GridItemSpec(type = LauncherItemType.WIDGET_LIST))
+    if (groupId == null) {
+        releaseWidgets(listOf(widgetId))
+        return
+    }
     val ids = listOf(widgetId)
     widgetRepository.saveWidgetIdsForStack(groupId, ids)
     widgetRepository.turnDotsOff(listOf(groupId))

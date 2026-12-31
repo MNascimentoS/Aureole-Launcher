@@ -62,4 +62,21 @@ class ClockFormatKeysTest {
             TimeZone.setDefault(default)
         }
     }
+
+    @Test
+    fun `sample in a given zone does not depend on the machine zone`() {
+        // Arrange
+        val default = TimeZone.getDefault()
+        TimeZone.setDefault(TimeZone.getTimeZone("America/Sao_Paulo"))
+
+        try {
+            // Act
+            val result = formatClockSample("HH:mm", Locale.US, 0L, TimeZone.getTimeZone("UTC"))
+
+            // Assert
+            assertEquals("00:00", result)
+        } finally {
+            TimeZone.setDefault(default)
+        }
+    }
 }

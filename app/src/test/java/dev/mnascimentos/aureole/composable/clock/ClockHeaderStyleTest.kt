@@ -16,6 +16,7 @@ import org.junit.Assert.assertNotSame
 import org.junit.Assert.assertSame
 import org.junit.Test
 import java.util.Calendar
+import java.util.TimeZone
 
 class ClockHeaderStyleTest {
 
@@ -44,6 +45,12 @@ class ClockHeaderStyleTest {
             set(Calendar.MINUTE, 30)
         }.timeInMillis
         assertEquals(14, hourOfDay(time))
+    }
+
+    @Test
+    fun `hourOfDay reads the hour in the given zone`() {
+        assertEquals(0, hourOfDay(0L, TimeZone.getTimeZone("UTC")))
+        assertEquals(21, hourOfDay(0L, TimeZone.getTimeZone("America/Sao_Paulo")))
     }
 
     @Test

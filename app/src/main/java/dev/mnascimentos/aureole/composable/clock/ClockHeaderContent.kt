@@ -18,6 +18,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Density
@@ -187,11 +188,14 @@ private fun ClockDateDisplay(
     textColor: Color,
     textAlign: TextAlign
 ) {
+    // Null follows the phone's zone, changes included; a preview pins it.
+    val timeZoneId = if (LocalInspectionMode.current) CLOCK_PREVIEW_TIME_ZONE else null
     AndroidView(
         modifier = Modifier.trimVerticalBands(DATE_TRIM_TOP, DATE_TRIM_BOTTOM),
         factory = { ctx ->
             TextClock(ctx).apply {
                 keepOnOneLine()
+                timeZone = timeZoneId
                 format12Hour = datePattern
                 format24Hour = datePattern
                 textSize = dateSizeSp
@@ -227,11 +231,14 @@ private fun ClockTimeTextClock(params: ClockTimeDisplayParams, sizeSp: Float) {
         "END", "RIGHT" -> View.TEXT_ALIGNMENT_TEXT_END
         else -> View.TEXT_ALIGNMENT_TEXT_START
     }
+    // Null follows the phone's zone, changes included; a preview pins it.
+    val timeZoneId = if (LocalInspectionMode.current) CLOCK_PREVIEW_TIME_ZONE else null
     AndroidView(
         modifier = Modifier.trimVerticalBands(TIME_TRIM_TOP, TIME_TRIM_BOTTOM),
         factory = { ctx ->
             TextClock(ctx).apply {
                 keepOnOneLine()
+                timeZone = timeZoneId
                 format12Hour = params.format12
                 format24Hour = params.format24
                 textSize = sizeSp

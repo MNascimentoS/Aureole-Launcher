@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dev.mnascimentos.aureole.composable.color.model.RecommendedColors
 import dev.mnascimentos.aureole.core.coroutines.LatestJobRunner
+import dev.mnascimentos.aureole.core.data.backup.BackupWidgetIds
 import dev.mnascimentos.aureole.core.data.repository.AppRepository
 import dev.mnascimentos.aureole.core.data.repository.AppearanceSettings
 import dev.mnascimentos.aureole.core.data.repository.ClockConfigRepository
@@ -37,6 +38,7 @@ import dev.mnascimentos.aureole.feature.home.components.onboarding.extensions.is
 import dev.mnascimentos.aureole.feature.home.components.onboarding.extensions.preloadWidgetsOnChecklist
 import dev.mnascimentos.aureole.feature.home.components.onboarding.model.toProgress
 import dev.mnascimentos.aureole.feature.home.components.widgets.extensions.loadWidgetSettings
+import dev.mnascimentos.aureole.feature.home.components.widgets.model.HomeReads
 import dev.mnascimentos.aureole.feature.home.components.widgets.model.WidgetsUiState
 import dev.mnascimentos.aureole.feature.home.extensions.HomeAreasStore
 import dev.mnascimentos.aureole.feature.home.extensions.withAppearanceSettings
@@ -54,7 +56,9 @@ import dev.mnascimentos.aureole.feature.home.model.WallpaperUiState
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 class HomeViewModel(
@@ -80,9 +84,13 @@ class HomeViewModel(
     internal val containerRepository: ContainerRepository = repositories.containerRepository
     internal val gridRepository: GridRepository = repositories.gridRepository
     internal val clockConfigRepository: ClockConfigRepository = repositories.clockConfigRepository
+    internal val backupWidgetIds: BackupWidgetIds = repositories.backupWidgetIds
 
     /** Whether the notice about an unreadable layout was already shown in this launch. */
     internal var isLayoutNoticeShown = false
+
+    /** Which reads of the home are done on this launch, for the clean-up of widgets nothing uses. */
+    internal val homeReads = MutableStateFlow(HomeReads())
 
     private val store = HomeAreasStore { previous, next ->
         OnboardingReducer.reduce(
@@ -191,6 +199,7 @@ class HomeViewModel(
             favoriteContainerRepository.migrateLegacyShowAllApps()
             val containerFavsMap = favoriteContainerRepository.getAllContainerFavorites()
             val savedFolders = folderRepository.getFolders()
+            homeReads.update { it.copy(isFoldersRead = true) }
             store.updateRaw { areas ->
                 areas.copy(
                     wallpaper = areas.wallpaper.withWallpaperSettings(wallpaperSettings),

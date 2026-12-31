@@ -9,6 +9,7 @@ import dev.mnascimentos.aureole.feature.home.components.containers.extensions.dr
 import dev.mnascimentos.aureole.feature.home.components.containers.extensions.ensureContainer
 import dev.mnascimentos.aureole.feature.home.components.containers.extensions.refreshContainerInState
 import dev.mnascimentos.aureole.feature.home.components.containers.folder.extensions.releaseWidgets
+import dev.mnascimentos.aureole.feature.home.components.widgets.extensions.dropWidgetGroups
 import dev.mnascimentos.aureole.feature.home.grid.GridDefaults
 import kotlinx.coroutines.launch
 import java.util.UUID
@@ -139,7 +140,9 @@ fun HomeViewModel.resizeChildInScrollView(
 fun HomeViewModel.removeChildFromScrollView(parentId: String, childId: String) {
     val removed = uiState.value.gridItems.find { it.id == parentId }?.safeChildren?.find { it.id == childId }
     removeChildFromScrollViewState(parentId, childId)
-    if (removed != null) releaseWidgets(dropContainers(listOf(removed)).widgetIds)
+    if (removed != null) {
+        releaseWidgets(dropContainers(listOf(removed)).widgetIds + dropWidgetGroups(listOf(removed)).widgetIds)
+    }
 }
 
 private fun HomeViewModel.removeChildFromScrollViewState(parentId: String, childId: String) {
