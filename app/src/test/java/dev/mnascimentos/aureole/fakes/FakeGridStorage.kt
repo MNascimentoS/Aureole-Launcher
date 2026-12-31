@@ -7,7 +7,8 @@ import dev.mnascimentos.aureole.core.data.repository.GridStorage
 
 /**
  * The saved layouts in memory: [portrait] and [landscape] are read back with [source]; every save and read is
- * recorded, and [resets] counts the resets to the default layouts (which put [defaultLayout] back on both).
+ * recorded ([hasLayout]: a layout saved before the test), and [resets] counts the resets to the default layouts
+ * (which put [defaultLayout] back on both).
  */
 class FakeGridStorage(
     var portrait: List<LauncherItemState> = emptyList(),
@@ -15,6 +16,7 @@ class FakeGridStorage(
     var source: GridSource = GridSource.Read,
     var hasLandscape: Boolean = true,
     var isLeftHanded: Boolean = false,
+    var hasLayout: Boolean = false,
     private val defaultLayout: List<LauncherItemState> = emptyList(),
 ) : GridStorage {
     val saves = mutableListOf<Pair<List<LauncherItemState>, Boolean>>()
@@ -38,6 +40,8 @@ class FakeGridStorage(
     }
 
     override fun hasSavedLandscapeLayout(): Boolean = hasLandscape
+
+    override fun hasSavedLayout(): Boolean = hasLayout || saves.isNotEmpty()
 
     override fun resetToDefault() {
         resets++

@@ -16,6 +16,9 @@ interface GridStorage {
     /** Whether a landscape layout was ever saved. */
     fun hasSavedLandscapeLayout(): Boolean
 
+    /** Whether any layout was ever saved, even an empty one. */
+    fun hasSavedLayout(): Boolean
+
     /** Puts the default layouts back. */
     fun resetToDefault()
 

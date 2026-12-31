@@ -20,6 +20,8 @@ class GridRepositoryStorage(
 
     override fun hasSavedLandscapeLayout(): Boolean = repository.hasSavedLandscapeLayout()
 
+    override fun hasSavedLayout(): Boolean = repository.hasSavedLayout()
+
     override fun resetToDefault() = repository.resetToDefault()
 
     override fun isLeftHandedSaved(): Boolean = system.isLeftHandedMode

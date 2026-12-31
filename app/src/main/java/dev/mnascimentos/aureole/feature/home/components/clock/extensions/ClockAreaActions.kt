@@ -7,7 +7,6 @@ import dev.mnascimentos.aureole.feature.home.HomeViewModel
 import dev.mnascimentos.aureole.feature.home.components.clock.model.withCardColorPicked
 import dev.mnascimentos.aureole.feature.home.components.clock.model.withCardFillPicked
 import dev.mnascimentos.aureole.feature.home.components.clock.model.withTextColorPicked
-import dev.mnascimentos.aureole.feature.home.components.onboarding.extensions.placeNewGridItem
 
 // The clock actions of the home, passed on to the clock area (`ClockAreaLogic`).
 
@@ -32,7 +31,8 @@ fun HomeViewModel.recordClockSize(clockId: String?, size: DpSize) = clock.record
  * its own copy of the default look, so it does not follow later changes of that default. Returns the id of the new
  * clock, or null when the grid had no room for it.
  */
-fun HomeViewModel.addClock(): String? = placeNewGridItem(LauncherItemType.CLOCK, alwaysNewId = true)
+fun HomeViewModel.addClock(): String? =
+    onboarding.layout.placeNewGridItem(LauncherItemType.CLOCK, alwaysNewId = true)
 
 /** Picks the text color; null is "Theme default". */
 fun HomeViewModel.updateClockTextColor(color: ThemeColorRef?) = clock.editClock { it.withTextColorPicked(color) }

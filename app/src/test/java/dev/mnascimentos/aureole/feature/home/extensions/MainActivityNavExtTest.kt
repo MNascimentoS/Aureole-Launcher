@@ -146,8 +146,8 @@ class MainActivityNavExtTest {
 
     @Test
     fun `when release notes and the drawer are both open, should close release notes first`() {
-        viewModel.updateSystemState { it.copy(showReleaseNotesBottomSheet = true) }
-        viewModel.updateDrawerState { it.copy(isAllAppsDrawerOpen = true) }
+        viewModel.areasHolder.updateSystemState { it.copy(showReleaseNotesBottomSheet = true) }
+        viewModel.areasHolder.updateDrawerState { it.copy(isAllAppsDrawerOpen = true) }
 
         handleBackNavigation(viewModel.areas, viewModel)
 
@@ -178,7 +178,7 @@ class MainActivityNavExtTest {
         viewModel.updateUiState {
             MainUiState(onboarding = OnboardingUiState(stage = OnboardingStage.CHECKLIST, isChecklistExpanded = true))
         }
-        viewModel.updateGroupsState { it.copy(showFavoritePickerDialog = true) }
+        viewModel.areasHolder.updateGroupsState { it.copy(showFavoritePickerDialog = true) }
 
         handleBackNavigation(viewModel.areas, viewModel)
 

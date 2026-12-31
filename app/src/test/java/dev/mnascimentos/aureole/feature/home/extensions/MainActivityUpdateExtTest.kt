@@ -67,7 +67,7 @@ class MainActivityUpdateExtTest {
                 clockConfigRepository = ClockConfigRepository(context, GridRepository(context), settingsRepository)
             )
         )
-        viewModel.updateSystemState { it.copy(isInAppUpdateEnabled = true) }
+        viewModel.areasHolder.updateSystemState { it.copy(isInAppUpdateEnabled = true) }
         manager = FakeAppUpdateManager(context)
         retrieved = null
     }
@@ -95,7 +95,7 @@ class MainActivityUpdateExtTest {
 
     @Test
     fun `when in-app updates are disabled, should not ask the store`() {
-        viewModel.updateSystemState { it.copy(isInAppUpdateEnabled = false) }
+        viewModel.areasHolder.updateSystemState { it.copy(isInAppUpdateEnabled = false) }
         manager.setUpdateAvailable(NEW_VERSION, AppUpdateType.FLEXIBLE)
 
         check()

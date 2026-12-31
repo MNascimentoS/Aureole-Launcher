@@ -6,13 +6,11 @@ import dev.mnascimentos.aureole.core.designsystem.model.TextResource
 import dev.mnascimentos.aureole.core.launch.LaunchRequest
 import dev.mnascimentos.aureole.feature.home.HomeViewModel
 import dev.mnascimentos.aureole.feature.home.components.containers.area.GroupsAreaLinks
-import dev.mnascimentos.aureole.feature.home.components.onboarding.extensions.confirmContainerTaskOnSave
-import dev.mnascimentos.aureole.feature.home.components.onboarding.extensions.placeNewGridItem
 
 /** The other areas of the home, as the groups area of [viewModel] sees them. */
 internal class HomeGroupsLinks(private val viewModel: HomeViewModel) : GroupsAreaLinks {
     override fun placeNewGridItem(type: LauncherItemType, alwaysNewId: Boolean): String? =
-        viewModel.placeNewGridItem(type, alwaysNewId)
+        viewModel.onboarding.layout.placeNewGridItem(type, alwaysNewId)
 
     override fun saveGridItems(items: List<LauncherItemState>, isLandscape: Boolean) =
         viewModel.gridStorage.saveGridItems(items, isLandscape)
@@ -21,7 +19,8 @@ internal class HomeGroupsLinks(private val viewModel: HomeViewModel) : GroupsAre
 
     override fun showContainerNotAdded(item: LauncherItemState) = viewModel.grid.newItems.showContainerNotAdded(item)
 
-    override fun confirmContainerTaskOnSave(hasItems: Boolean) = viewModel.confirmContainerTaskOnSave(hasItems)
+    override fun confirmContainerTaskOnSave(hasItems: Boolean) =
+        viewModel.onboarding.tasks.confirmContainerTaskOnSave(hasItems)
 
     override fun refreshApps() = viewModel.drawerArea.onAppsChanged(viewModel.uiState.value.apps)
 

@@ -45,6 +45,15 @@ class HomeFeedback(
     override fun offerUndo(message: TextResource, onDiscard: (() -> Unit)?, undo: () -> Unit) =
         showUndo(message, onDiscard = onDiscard, undo = undo)
 
+    /**
+     * Offers a 4 s "Undo" that belongs to the onboarding itself (a ready-made layout just applied): unlike
+     * [showUndo], it shows while the tour runs.
+     */
+    fun showUndoDuringOnboarding(message: TextResource, undo: () -> Unit) {
+        controller.show(message) { undo() }
+        syncUndoState()
+    }
+
     /** Tells the user something in the snackbar, for 4 s and with no button; it shows during the onboarding too. */
     fun showNotice(message: TextResource) {
         controller.showNotice(message)

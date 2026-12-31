@@ -21,6 +21,7 @@ import dev.mnascimentos.aureole.core.data.repository.GridRepositoryStorage
 import dev.mnascimentos.aureole.core.data.repository.GroupSettings
 import dev.mnascimentos.aureole.core.data.repository.GroupSettingsPrefs
 import dev.mnascimentos.aureole.core.data.repository.HomeSettingsTogglePrefs
+import dev.mnascimentos.aureole.core.data.repository.OnboardingSettingsStorage
 import dev.mnascimentos.aureole.core.data.repository.SettingsRepository
 import dev.mnascimentos.aureole.core.data.repository.SystemSettings
 import dev.mnascimentos.aureole.core.data.repository.WallpaperSettings
@@ -41,11 +42,8 @@ import dev.mnascimentos.aureole.feature.home.components.containers.area.GroupsAr
 import dev.mnascimentos.aureole.feature.home.components.containers.extensions.loadContainers
 import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.FolderViewIntent
 import dev.mnascimentos.aureole.feature.home.components.containers.model.GroupsUiState
-import dev.mnascimentos.aureole.feature.home.components.onboarding.extensions.completeLayoutOnOwnSave
-import dev.mnascimentos.aureole.feature.home.components.onboarding.extensions.confirmPendingTask
-import dev.mnascimentos.aureole.feature.home.components.onboarding.extensions.enableSwipeUpForCoach
-import dev.mnascimentos.aureole.feature.home.components.onboarding.extensions.ensureAppsOnCompletion
-import dev.mnascimentos.aureole.feature.home.components.onboarding.extensions.preloadWidgetsOnChecklist
+import dev.mnascimentos.aureole.feature.home.components.onboarding.area.OnboardingArea
+import dev.mnascimentos.aureole.feature.home.components.onboarding.area.OnboardingAreaDeps
 import dev.mnascimentos.aureole.feature.home.components.overlays.OverlaySheetLogic
 import dev.mnascimentos.aureole.feature.home.components.overlays.SystemAreaLogic
 import dev.mnascimentos.aureole.feature.home.components.widgets.area.WidgetArea
@@ -59,6 +57,8 @@ import dev.mnascimentos.aureole.feature.home.extensions.HomeGridLinks
 import dev.mnascimentos.aureole.feature.home.extensions.HomeGroupsLinks
 import dev.mnascimentos.aureole.feature.home.extensions.HomeLaunchLogic
 import dev.mnascimentos.aureole.feature.home.extensions.HomeMenuLogic
+import dev.mnascimentos.aureole.feature.home.extensions.HomeOnboardingGridLinks
+import dev.mnascimentos.aureole.feature.home.extensions.HomeOnboardingLinks
 import dev.mnascimentos.aureole.feature.home.extensions.HomeUndoOffers
 import dev.mnascimentos.aureole.feature.home.extensions.HomeWidgetLinks
 import dev.mnascimentos.aureole.feature.home.extensions.withAppearanceSettings
@@ -113,12 +113,7 @@ class HomeViewModel(
     /** Every area of the home; a change runs the onboarding rules and effects of this view model. */
     internal val areasHolder = HomeAreasHolder(
         writeOnboardingProgress = { settingsRepository.onboarding.write(it) },
-        afterUpdate = { previous ->
-            confirmPendingTask(previous)
-            enableSwipeUpForCoach(previous.main)
-            ensureAppsOnCompletion(previous.main)
-            preloadWidgetsOnChecklist(previous.main)
-        }
+        afterUpdate = { previous -> onboarding.afterUpdate(previous) }
     )
 
     /** The snackbar: the undo offers of the areas (none during the onboarding), notices and "Try again". */
@@ -187,7 +182,7 @@ class HomeViewModel(
             grid = gridStorage,
             containers = containerStorage,
             links = HomeGridLinks(this),
-            onboarding = { completeLayoutOnOwnSave() },
+            onboarding = { onboarding.items.completeLayoutOnOwnSave() },
             feedback = feedback,
             scope = viewModelScope,
             loadDispatcher = gridLoadDispatcher,
@@ -197,6 +192,23 @@ class HomeViewModel(
                 }
             },
             saves = { before -> widgetArea.release.releaseWidgetGroupsLeftOnSave(before) }
+        )
+    )
+
+    /** The onboarding: the welcome and its presets, the home app step, the gesture coach and the checklist. */
+    internal val onboarding: OnboardingArea = OnboardingArea(
+        OnboardingAreaDeps(
+            holder = areasHolder,
+            storage = OnboardingSettingsStorage(settingsRepository, systemSettings, drawerSettings, appearanceSettings),
+            grid = gridStorage,
+            containers = containerStorage,
+            favorites = FavoritesRepositoryStorage(favoriteContainerRepository, groupSettings),
+            groupPrefs = GroupSettingsPrefs(groupSettings),
+            clockConfigs = clockConfigRepository,
+            gridLinks = HomeOnboardingGridLinks(this),
+            links = HomeOnboardingLinks(this),
+            feedback = feedback,
+            scope = viewModelScope
         )
     )
 
