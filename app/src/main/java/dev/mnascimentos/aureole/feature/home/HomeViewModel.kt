@@ -3,9 +3,9 @@ package dev.mnascimentos.aureole.feature.home
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dev.mnascimentos.aureole.composable.color.model.RecommendedColors
-import dev.mnascimentos.aureole.core.coroutines.LatestJobRunner
 import dev.mnascimentos.aureole.core.data.backup.BackupWidgetIds
 import dev.mnascimentos.aureole.core.data.repository.AppRepository
+import dev.mnascimentos.aureole.core.data.repository.AppRepositoryLaunchStorage
 import dev.mnascimentos.aureole.core.data.repository.AppearanceSettings
 import dev.mnascimentos.aureole.core.data.repository.ClockConfigRepository
 import dev.mnascimentos.aureole.core.data.repository.ClockSettings
@@ -17,8 +17,10 @@ import dev.mnascimentos.aureole.core.data.repository.FavoritesRepositoryStorage
 import dev.mnascimentos.aureole.core.data.repository.FolderRepository
 import dev.mnascimentos.aureole.core.data.repository.FolderRepositoryStorage
 import dev.mnascimentos.aureole.core.data.repository.GridRepository
+import dev.mnascimentos.aureole.core.data.repository.GridRepositoryStorage
 import dev.mnascimentos.aureole.core.data.repository.GroupSettings
 import dev.mnascimentos.aureole.core.data.repository.GroupSettingsPrefs
+import dev.mnascimentos.aureole.core.data.repository.HomeSettingsTogglePrefs
 import dev.mnascimentos.aureole.core.data.repository.SettingsRepository
 import dev.mnascimentos.aureole.core.data.repository.SystemSettings
 import dev.mnascimentos.aureole.core.data.repository.WallpaperSettings
@@ -37,7 +39,9 @@ import dev.mnascimentos.aureole.feature.home.components.clock.model.ClockUiState
 import dev.mnascimentos.aureole.feature.home.components.containers.area.GroupsArea
 import dev.mnascimentos.aureole.feature.home.components.containers.area.GroupsAreaDeps
 import dev.mnascimentos.aureole.feature.home.components.containers.extensions.loadContainers
+import dev.mnascimentos.aureole.feature.home.components.containers.folder.model.FolderViewIntent
 import dev.mnascimentos.aureole.feature.home.components.containers.model.GroupsUiState
+import dev.mnascimentos.aureole.feature.home.components.onboarding.extensions.completeLayoutOnOwnSave
 import dev.mnascimentos.aureole.feature.home.components.onboarding.extensions.confirmPendingTask
 import dev.mnascimentos.aureole.feature.home.components.onboarding.extensions.enableSwipeUpForCoach
 import dev.mnascimentos.aureole.feature.home.components.onboarding.extensions.ensureAppsOnCompletion
@@ -51,7 +55,10 @@ import dev.mnascimentos.aureole.feature.home.components.widgets.model.WidgetsUiS
 import dev.mnascimentos.aureole.feature.home.extensions.AppearanceAreaLogic
 import dev.mnascimentos.aureole.feature.home.extensions.HomeAreasHolder
 import dev.mnascimentos.aureole.feature.home.extensions.HomeFeedback
+import dev.mnascimentos.aureole.feature.home.extensions.HomeGridLinks
 import dev.mnascimentos.aureole.feature.home.extensions.HomeGroupsLinks
+import dev.mnascimentos.aureole.feature.home.extensions.HomeLaunchLogic
+import dev.mnascimentos.aureole.feature.home.extensions.HomeMenuLogic
 import dev.mnascimentos.aureole.feature.home.extensions.HomeUndoOffers
 import dev.mnascimentos.aureole.feature.home.extensions.HomeWidgetLinks
 import dev.mnascimentos.aureole.feature.home.extensions.withAppearanceSettings
@@ -59,6 +66,8 @@ import dev.mnascimentos.aureole.feature.home.extensions.withDrawerSettings
 import dev.mnascimentos.aureole.feature.home.extensions.withGroupSettings
 import dev.mnascimentos.aureole.feature.home.extensions.withSystemSettings
 import dev.mnascimentos.aureole.feature.home.extensions.withWallpaperSettings
+import dev.mnascimentos.aureole.feature.home.grid.area.GridArea
+import dev.mnascimentos.aureole.feature.home.grid.area.GridAreaDeps
 import dev.mnascimentos.aureole.feature.home.grid.extensions.loadGridItemsNow
 import dev.mnascimentos.aureole.feature.home.model.AppearanceUiState
 import dev.mnascimentos.aureole.feature.home.model.HomeAreas
@@ -97,9 +106,6 @@ class HomeViewModel(
     internal val gridRepository: GridRepository = repositories.gridRepository
     internal val clockConfigRepository: ClockConfigRepository = repositories.clockConfigRepository
     internal val backupWidgetIds: BackupWidgetIds = repositories.backupWidgetIds
-
-    /** Whether the notice about an unreadable layout was already shown in this launch. */
-    internal var isLayoutNoticeShown = false
 
     /** Which reads of the home are done on this launch, for the clean-up of widgets nothing uses. */
     internal val homeReads = MutableStateFlow(HomeReads())
@@ -153,11 +159,17 @@ class HomeViewModel(
     /** The appearance area: the palette and the font picked on the home, with their undos. */
     internal val appearance = AppearanceAreaLogic(areasHolder, appearanceSettings, undoOffers)
 
+    /** The groups the groups and grid areas save. */
+    private val containerStorage = ContainerRepositoryStorage(containerRepository)
+
+    /** The layouts the grid area and the other areas read and save. */
+    internal val gridStorage = GridRepositoryStorage(gridRepository, systemSettings)
+
     /** The groups area: app groups and their editor, folders and the favorites of the apps lists. */
     internal val groups = GroupsArea(
         GroupsAreaDeps(
             holder = areasHolder,
-            containers = ContainerRepositoryStorage(containerRepository),
+            containers = containerStorage,
             folders = FolderRepositoryStorage(folderRepository),
             favorites = FavoritesRepositoryStorage(favoriteContainerRepository, groupSettings),
             prefs = GroupSettingsPrefs(groupSettings),
@@ -167,6 +179,37 @@ class HomeViewModel(
             scope = viewModelScope
         )
     )
+
+    /** The grid area: layouts and their loads, edit mode, items, scrolling groups and quick buttons. */
+    internal val grid = GridArea(
+        GridAreaDeps(
+            holder = areasHolder,
+            grid = gridStorage,
+            containers = containerStorage,
+            links = HomeGridLinks(this),
+            onboarding = { completeLayoutOnOwnSave() },
+            feedback = feedback,
+            scope = viewModelScope,
+            loadDispatcher = gridLoadDispatcher,
+            reads = { isEveryLayoutRead ->
+                homeReads.update {
+                    it.copy(isGridRead = true, hasGridFailed = it.hasGridFailed || !isEveryLayoutRead)
+                }
+            },
+            saves = { before -> widgetArea.release.releaseWidgetGroupsLeftOnSave(before) }
+        )
+    )
+
+    /** The menus of the home: side panel toggles, settings, Customize and the apps list. */
+    internal val menus = HomeMenuLogic(
+        holder = areasHolder,
+        prefs = HomeSettingsTogglePrefs(systemSettings, groupSettings, drawerSettings),
+        drawer = drawerArea,
+        closeFolder = { groups.folders.onFolderIntent(FolderViewIntent.CloseFolder) }
+    )
+
+    /** Opens apps, shortcuts and settings for the home. */
+    internal val launcher = HomeLaunchLogic(AppRepositoryLaunchStorage(appRepository), feedback, viewModelScope)
 
     /** Apps, grid, quick button and onboarding. */
     val uiState: StateFlow<MainUiState> = areasHolder.mainState
@@ -210,9 +253,6 @@ class HomeViewModel(
 
     val pendingWidgetId: Int
         get() = areasHolder.areas.widgets.pendingWidgetId
-
-    /** Grid loads: a new one cancels the previous, so a late portrait read never overwrites landscape. */
-    internal val gridLoads = LatestJobRunner(viewModelScope)
 
     var isUpdateInProgressOrDismissed: Boolean = false
         internal set

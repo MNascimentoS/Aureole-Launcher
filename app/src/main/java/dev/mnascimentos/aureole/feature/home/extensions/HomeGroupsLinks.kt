@@ -8,9 +8,6 @@ import dev.mnascimentos.aureole.feature.home.HomeViewModel
 import dev.mnascimentos.aureole.feature.home.components.containers.area.GroupsAreaLinks
 import dev.mnascimentos.aureole.feature.home.components.onboarding.extensions.confirmContainerTaskOnSave
 import dev.mnascimentos.aureole.feature.home.components.onboarding.extensions.placeNewGridItem
-import dev.mnascimentos.aureole.feature.home.grid.extensions.deleteGridItem
-import dev.mnascimentos.aureole.feature.home.grid.extensions.getGridRepository
-import dev.mnascimentos.aureole.feature.home.grid.extensions.showContainerNotAdded
 
 /** The other areas of the home, as the groups area of [viewModel] sees them. */
 internal class HomeGroupsLinks(private val viewModel: HomeViewModel) : GroupsAreaLinks {
@@ -18,18 +15,18 @@ internal class HomeGroupsLinks(private val viewModel: HomeViewModel) : GroupsAre
         viewModel.placeNewGridItem(type, alwaysNewId)
 
     override fun saveGridItems(items: List<LauncherItemState>, isLandscape: Boolean) =
-        viewModel.getGridRepository().saveGridItems(items, isLandscape)
+        viewModel.gridStorage.saveGridItems(items, isLandscape)
 
-    override fun deleteGridItem(id: String) = viewModel.deleteGridItem(id)
+    override fun deleteGridItem(id: String) = viewModel.grid.items.deleteGridItem(id)
 
-    override fun showContainerNotAdded(item: LauncherItemState) = viewModel.showContainerNotAdded(item)
+    override fun showContainerNotAdded(item: LauncherItemState) = viewModel.grid.newItems.showContainerNotAdded(item)
 
     override fun confirmContainerTaskOnSave(hasItems: Boolean) = viewModel.confirmContainerTaskOnSave(hasItems)
 
     override fun refreshApps() = viewModel.drawerArea.onAppsChanged(viewModel.uiState.value.apps)
 
     override fun launch(request: LaunchRequest) {
-        viewModel.launch(request)
+        viewModel.launcher.launch(request)
     }
 
     override fun releaseWidgets(ids: List<Int>) = viewModel.widgetArea.release.releaseWidgets(ids)
