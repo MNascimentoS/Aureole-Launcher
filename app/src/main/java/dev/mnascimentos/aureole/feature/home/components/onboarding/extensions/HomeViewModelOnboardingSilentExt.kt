@@ -7,7 +7,6 @@ import dev.mnascimentos.aureole.core.data.model.OnboardingStage
 import dev.mnascimentos.aureole.core.data.model.OnboardingTask
 import dev.mnascimentos.aureole.core.designsystem.model.TextResource
 import dev.mnascimentos.aureole.feature.home.HomeViewModel
-import dev.mnascimentos.aureole.feature.home.components.clock.extensions.giveNewClockItsConfig
 import dev.mnascimentos.aureole.feature.home.components.containers.extensions.loadContainers
 import dev.mnascimentos.aureole.feature.home.components.onboarding.model.OnboardingPlacementRequest
 import dev.mnascimentos.aureole.feature.home.extensions.saveOrOfferRetry
@@ -67,7 +66,7 @@ internal fun HomeViewModel.placeSilently(type: LauncherItemType): String? {
     updateUiState { updateActiveGridItemsInState(it, it.gridItems + item) }
     gridRepository.saveGridItems(uiState.value.gridItems, uiState.value.isLandscape)
     when (type) {
-        LauncherItemType.CLOCK -> giveNewClockItsConfig(item.id)
+        LauncherItemType.CLOCK -> clock.giveNewClockItsConfig(item.id)
         LauncherItemType.SHORTCUTS_CONTAINER -> saveOnboardingContainer(item.id)
         else -> Unit
     }

@@ -3,7 +3,6 @@ package dev.mnascimentos.aureole.feature.home.components.onboarding.extensions
 import dev.mnascimentos.aureole.core.data.model.LauncherItemState
 import dev.mnascimentos.aureole.core.data.model.LauncherItemType
 import dev.mnascimentos.aureole.feature.home.HomeViewModel
-import dev.mnascimentos.aureole.feature.home.components.clock.extensions.giveNewClockItsConfig
 import dev.mnascimentos.aureole.feature.home.grid.GridDefaults
 import dev.mnascimentos.aureole.feature.home.grid.GridEngineUtils
 import dev.mnascimentos.aureole.feature.home.grid.extensions.addGridItem
@@ -65,7 +64,7 @@ internal fun HomeViewModel.ensureGridItem(type: LauncherItemType): String? {
  */
 internal fun HomeViewModel.placeNewGridItem(type: LauncherItemType, alwaysNewId: Boolean = false): String? =
     (placeAtDefaultPosition(type, alwaysNewId) ?: placeInLargestSlot(type))?.also { id ->
-        if (type == LauncherItemType.CLOCK) giveNewClockItsConfig(id)
+        if (type == LauncherItemType.CLOCK) clock.giveNewClockItsConfig(id)
     }
 
 private fun HomeViewModel.placeAtDefaultPosition(type: LauncherItemType, alwaysNewId: Boolean): String? {

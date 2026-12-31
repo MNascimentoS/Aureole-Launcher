@@ -25,22 +25,20 @@ import dev.mnascimentos.aureole.core.telemetry.TelemetryLogger
 import dev.mnascimentos.aureole.core.undo.UndoController
 import dev.mnascimentos.aureole.feature.home.components.appsdrawer.extensions.updateAppsState
 import dev.mnascimentos.aureole.feature.home.components.appsdrawer.model.DrawerUiState
-import dev.mnascimentos.aureole.feature.home.components.clock.extensions.observeClockConfigs
+import dev.mnascimentos.aureole.feature.home.components.clock.ClockAreaLogic
 import dev.mnascimentos.aureole.feature.home.components.clock.extensions.withClockSettings
 import dev.mnascimentos.aureole.feature.home.components.clock.model.ClockUiState
 import dev.mnascimentos.aureole.feature.home.components.containers.extensions.loadContainers
 import dev.mnascimentos.aureole.feature.home.components.containers.model.GroupsUiState
-import dev.mnascimentos.aureole.feature.home.components.onboarding.extensions.OnboardingReducer
 import dev.mnascimentos.aureole.feature.home.components.onboarding.extensions.confirmPendingTask
 import dev.mnascimentos.aureole.feature.home.components.onboarding.extensions.enableSwipeUpForCoach
 import dev.mnascimentos.aureole.feature.home.components.onboarding.extensions.ensureAppsOnCompletion
-import dev.mnascimentos.aureole.feature.home.components.onboarding.extensions.isAreaTaskEditorOpen
 import dev.mnascimentos.aureole.feature.home.components.onboarding.extensions.preloadWidgetsOnChecklist
-import dev.mnascimentos.aureole.feature.home.components.onboarding.model.toProgress
 import dev.mnascimentos.aureole.feature.home.components.widgets.extensions.loadWidgetSettings
 import dev.mnascimentos.aureole.feature.home.components.widgets.model.HomeReads
 import dev.mnascimentos.aureole.feature.home.components.widgets.model.WidgetsUiState
-import dev.mnascimentos.aureole.feature.home.extensions.HomeAreasStore
+import dev.mnascimentos.aureole.feature.home.extensions.HomeAreasHolder
+import dev.mnascimentos.aureole.feature.home.extensions.showUndo
 import dev.mnascimentos.aureole.feature.home.extensions.withAppearanceSettings
 import dev.mnascimentos.aureole.feature.home.extensions.withDrawerSettings
 import dev.mnascimentos.aureole.feature.home.extensions.withGroupSettings
@@ -92,41 +90,54 @@ class HomeViewModel(
     /** Which reads of the home are done on this launch, for the clean-up of widgets nothing uses. */
     internal val homeReads = MutableStateFlow(HomeReads())
 
-    private val store = HomeAreasStore { previous, next ->
-        OnboardingReducer.reduce(
-            previous = previous,
-            next = next,
-            isAreaEditorOpen = next.isAreaTaskEditorOpen
-        )
-    }
+    /** Every area of the home; a change runs the onboarding rules and effects of this view model. */
+    internal val areasHolder = HomeAreasHolder(
+        writeOnboardingProgress = { settingsRepository.onboarding.write(it) },
+        afterUpdate = { previous ->
+            confirmPendingTask(previous)
+            enableSwipeUpForCoach(previous.main)
+            ensureAppsOnCompletion(previous.main)
+            preloadWidgetsOnChecklist(previous.main)
+        }
+    )
+
+    /** The clock area: the look of each clock, the settings clock look and the clock editor. */
+    internal val clock = ClockAreaLogic(
+        holder = areasHolder,
+        configs = clockConfigRepository,
+        look = clockSettings,
+        undo = { message, undo -> showUndo(message, undo = undo) },
+        scope = viewModelScope,
+        ioDispatcher = Dispatchers.IO
+    )
 
     /** Apps, grid, quick button and onboarding. */
-    val uiState: StateFlow<MainUiState> = store.mainState
+    val uiState: StateFlow<MainUiState> = areasHolder.mainState
 
     /** The clock area: clock looks and the clock editor. */
-    val clockState: StateFlow<ClockUiState> = store.clockState
+    val clockState: StateFlow<ClockUiState> = areasHolder.clockState
 
     /** The widget area: stacks, widget row, picker, popup and dots. */
-    val widgetsState: StateFlow<WidgetsUiState> = store.widgetsState
+    val widgetsState: StateFlow<WidgetsUiState> = areasHolder.widgetsState
 
     /** The groups area: app groups, favorites, folders and their dialogs and sheets. */
-    val groupsState: StateFlow<GroupsUiState> = store.groupsState
+    val groupsState: StateFlow<GroupsUiState> = areasHolder.groupsState
 
     /** The appearance area: theme, font, colors, glass, icons, sheet handle, corners and header offset. */
-    val appearanceState: StateFlow<AppearanceUiState> = store.appearanceState
+    val appearanceState: StateFlow<AppearanceUiState> = areasHolder.appearanceState
 
     /** The wallpaper area: the background photo and its fit and adjustments. */
-    val wallpaperState: StateFlow<WallpaperUiState> = store.wallpaperState
+    val wallpaperState: StateFlow<WallpaperUiState> = areasHolder.wallpaperState
 
     /** The apps drawer area: open state, search, alphabet scrubber, list buttons and the gestures that open it. */
-    val drawerState: StateFlow<DrawerUiState> = store.drawerState
+    val drawerState: StateFlow<DrawerUiState> = areasHolder.drawerState
 
     /** The system area: in-app update, release notes, hand mode and app version. */
-    val systemState: StateFlow<SystemUiState> = store.systemState
+    val systemState: StateFlow<SystemUiState> = areasHolder.systemState
 
     /** Every area as it is now. */
     internal val areas: HomeAreas
-        get() = store.value
+        get() = areasHolder.areas
 
     internal fun updateUiState(transform: (MainUiState) -> MainUiState) {
         updateAreas { it.copy(main = transform(it.main)) }
@@ -134,24 +145,16 @@ class HomeViewModel(
 
     /** Changes several areas in one step: a view never sees one of them changed and the other not yet. */
     internal fun updateAreas(transform: (HomeAreas) -> HomeAreas) {
-        val previous = store.update(transform)
-        val before = previous.main.onboarding.toProgress()
-        val after = store.value.main.onboarding.toProgress()
-        // Persisted outside the update, which holds a lock.
-        if (after != before) settingsRepository.onboarding.write(after)
-        confirmPendingTask(previous)
-        enableSwipeUpForCoach(previous.main)
-        ensureAppsOnCompletion(previous.main)
-        preloadWidgetsOnChecklist(previous.main)
+        areasHolder.updateAreas(transform)
     }
 
     /** Publishes the controller's current offer (or none) to [uiState]. */
     internal fun syncUndoState() {
-        store.updateRaw { it.copy(main = it.main.copy(undoSnackbar = undoController.state.value)) }
+        areasHolder.updateRaw { it.copy(main = it.main.copy(undoSnackbar = undoController.state.value)) }
     }
 
     val pendingWidgetId: Int
-        get() = store.value.widgets.pendingWidgetId
+        get() = areasHolder.areas.widgets.pendingWidgetId
 
     internal var activeVersionCode: Int = 0
     internal var searchJob: Job? = null
@@ -163,9 +166,7 @@ class HomeViewModel(
         internal set
 
     init {
-        // Gives each clock already on the grid the clock look of the settings, once, off the main thread.
-        viewModelScope.launch(Dispatchers.IO) { clockConfigRepository.ensureMigrated() }
-        observeClockConfigs()
+        clock.start()
         loadSettings()
         observeAppsFlow()
         // Once, at creation: the first state must hold the saved layout before anything reads it.
@@ -200,7 +201,7 @@ class HomeViewModel(
             val containerFavsMap = favoriteContainerRepository.getAllContainerFavorites()
             val savedFolders = folderRepository.getFolders()
             homeReads.update { it.copy(isFoldersRead = true) }
-            store.updateRaw { areas ->
+            areasHolder.updateRaw { areas ->
                 areas.copy(
                     wallpaper = areas.wallpaper.withWallpaperSettings(wallpaperSettings),
                     drawer = areas.drawer.withDrawerSettings(drawerSettings),
@@ -215,10 +216,10 @@ class HomeViewModel(
     }
 
     fun setShowUpdateAvailableDialog(visible: Boolean) {
-        store.updateRaw { it.copy(system = it.system.copy(showUpdateAvailableDialog = visible)) }
+        areasHolder.updateRaw { it.copy(system = it.system.copy(showUpdateAvailableDialog = visible)) }
     }
 
     fun setShowUpdateDownloadedDialog(visible: Boolean) {
-        store.updateRaw { it.copy(system = it.system.copy(showUpdateDownloadedDialog = visible)) }
+        areasHolder.updateRaw { it.copy(system = it.system.copy(showUpdateDownloadedDialog = visible)) }
     }
 }

@@ -5,8 +5,6 @@ import dev.mnascimentos.aureole.core.data.model.LauncherItemState
 import dev.mnascimentos.aureole.core.data.model.LauncherItemType
 import dev.mnascimentos.aureole.core.designsystem.model.TextResource
 import dev.mnascimentos.aureole.feature.home.HomeViewModel
-import dev.mnascimentos.aureole.feature.home.components.clock.extensions.dropClockConfig
-import dev.mnascimentos.aureole.feature.home.components.clock.extensions.giveNewClockItsConfig
 import dev.mnascimentos.aureole.feature.home.components.clock.extensions.hasItemOnAnyLayout
 import dev.mnascimentos.aureole.feature.home.components.containers.extensions.dropContainers
 import dev.mnascimentos.aureole.feature.home.components.containers.extensions.openNewContainerEditor
@@ -44,7 +42,7 @@ fun HomeViewModel.addGridItem(spec: GridItemSpec): String? {
     val newId = UUID.randomUUID().toString()
     placeGridItem(spec, newId)
     val isPlaced = uiState.value.hasItemOnAnyLayout(newId)
-    if (spec.type == LauncherItemType.CLOCK && isPlaced) giveNewClockItsConfig(newId)
+    if (spec.type == LauncherItemType.CLOCK && isPlaced) clock.giveNewClockItsConfig(newId)
     // A new group opens its editor at once.
     if (spec.type == LauncherItemType.SHORTCUTS_CONTAINER && isPlaced) openNewContainerEditor(newId)
     return newId.takeIf { isPlaced }
@@ -135,8 +133,8 @@ fun HomeViewModel.deleteGridItem(id: String) {
  * Removes the item and offers "Undo", which puts it back in the same cell. A favorites list also loses its saved
  * favorites right away, a clock its config and a container (or the containers of a scroll group) its items,
  * folders and config, and a "Widgets" group its widget list and dots; the undo writes them back (see
- * [dropFavoritesList], [dropClockConfig], [dropContainers] and [dropWidgetGroups]). A widget group still on the
- * other orientation keeps them. The widgets of those groups and folders are let go once the undo is gone.
+ * [dropFavoritesList], `ClockAreaLogic.dropClockConfig`, [dropContainers] and [dropWidgetGroups]). A widget group
+ * still on the other orientation keeps them. The widgets of those groups and folders are let go once the undo is gone.
  */
 fun HomeViewModel.removeGridItemWithUndo(id: String) {
     val item = uiState.value.gridItems.find { it.id == id }
@@ -144,7 +142,7 @@ fun HomeViewModel.removeGridItemWithUndo(id: String) {
     deleteGridItem(id)
     if (item == null) return
     // After the delete, so a clock with the same id still in the other layout keeps the shared config.
-    val restoreClock = if (item.safeType == LauncherItemType.CLOCK) dropClockConfig(id) else null
+    val restoreClock = if (item.safeType == LauncherItemType.CLOCK) clock.dropClockConfig(id) else null
     val droppedContainers = dropContainers(listOf(item))
     val droppedWidgetGroups = dropWidgetGroups(listOf(item))
     // The widgets of the group (or of its folders) keep their host ids while "Undo" can still bring it back.
