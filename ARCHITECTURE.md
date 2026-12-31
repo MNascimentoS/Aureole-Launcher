@@ -31,11 +31,11 @@ Cada funcionalidade ou tela do aplicativo deve ser dividida em camadas bem defin
 
 ### 4. Repository (`*Repository.kt` / `*RepositoryImpl.kt`)
 - Ponto único de verdade (Single Source of Truth) para os dados da feature.
-- Oculte do ViewModel a origem real dos dados (API remota, banco de dados local Room, SharedPreferences, DataStore ou cache).
+- Oculte do ViewModel a origem real dos dados (banco de dados local Room, SharedPreferences ou cache; o app não usa rede).
 - Retorne dados estruturados em tipos de domínio (geralmente encapsulados em `Result` ou `Flow`).
 
 ### 5. Data Layer (Camada de Dados)
-- Onde residem os modelos de dados locais (Entities), DTOs (Data Transfer Objects), DAOs e chamadas de API (Retrofit/Ktor).
+- Onde residem os modelos de dados locais (Entities), DTOs (Data Transfer Objects), DAOs e fontes locais (Room e SharedPreferences).
 - Realize o mapeamento (Mappers) dos dados brutos para os modelos de domínio antes de enviá-los ao repositório.
 
 ---
@@ -47,7 +47,7 @@ Toda funcionalidade em `feature/<nome_da_feature>/` deve obrigatoriamente seguir
 ```text
 feature/<nome_da_feature>/
 ├── screens/         # Composables de telas inteiras (ex: SettingsScreen.kt, HomeScreen.kt)
-├── components/      # Componentes visuais e diálogos exclusivos da feature (ex: EditSidePanelDialog.kt)
+├── components/      # Componentes visuais e diálogos exclusivos da feature (ex: AppearanceAreaSheet.kt em `feature/settings/components/`)
 ├── extensions/      # Extensões do ViewModel e gerenciadores auxiliares de estado
 ├── model/           # UiStates, Actions, Params e Data Classes exclusivas da feature
 ├── <Feature>Activity.kt
@@ -58,13 +58,13 @@ feature/<nome_da_feature>/
 
 ## 🎨 Aureole Design System e Componentes Reutilizáveis (`/composable`)
 
-- **Referência do Design System:** As diretrizes completas de UI/UX, integração com Figma, tokens de cor (`AureoleColors`), tipografia (`AureoleTypography`), dimensões (`AureoleDimens`) e catálogo de ícones (`AureoleDS.icons`) estão documentadas em `.gemini/aureoleo_design_system.md`.
+- **Referência do Design System:** As diretrizes completas de UI/UX, integração com Figma, tokens de cor (`AureoleColors`), tipografia (`AureoleTypography`), dimensões (`AureoleDimens`) e catálogo de ícones (`AureoleDS.icons`) estão documentadas em `agents/aureole_design_system.md`.
 - **Design Tokens:** É proibido utilizar valores numéricos de dimensões ou cores em código hexadecimal brutos nas telas. Utilize sempre os tokens do tema via `AureoleDS.colors`, `AureoleDS.dimens` (ex: `AureoleDS.dimens.medium`, `AureoleDS.dimens.xSmall`, `AureoleDS.dimens.iconMedium`, `AureoleDS.dimens.radiusSmall`) e ícones de `AureoleDS.icons`. Valores hardcoded em `dp` só são permitidos para animações, offsets, elevations, ou dimensões restritas de layout que não se enquadram nas escalas semânticas de Spacing/Icons/Radius.
 - **Pacote `composable/`:** O pacote raiz `composable/` atua como o nosso repositório de componentes visuais do Design System interno.
 - **Estrutura de `core/designsystem/`:** Organizado nos seguintes subpacotes:
   - `theme/`: Configuração base do tema Compose (`AureoleTheme.kt`, `AureoleColor.kt`, `AureoleTypography.kt`, `AureoleDimens.kt`)
-  - `palette/`: Catálogo unificado de paletas de cores (`ThemePaletteBase.kt` com supressão explícita para o catálogo)
-  - `icons/`: Catálogo unificado de ícones (`AureoleIcons.kt`)
+  - `palette/`: Catálogo unificado de paletas de cores (`ThemePaletteBase.kt`, `ThemePalettePresets.kt`)
+  - `icons/`: Catálogo de ícones (`AureoleIcons.kt` reúne `AureoleIconsPart1..8.kt`)
   - `utils/`: Utilitários visuais e anotações de preview (`HazeUtils.kt`, `AureolePreview.kt`)
 - **Regra de Ouro:** Qualquer componente visual genérico ou compartilhado por mais de uma tela (botões customizados, seletores, toggles, dialogs reutilizáveis) **deve residir obrigatoriamente no pacote `composable/`**.
 - **Assinatura de Componentes:** Todo Composable público reutilizável do Design System deve aceitar `modifier: Modifier = Modifier` logo após os parâmetros de conteúdo obrigatórios e ser estritamente *stateless*.
@@ -93,10 +93,10 @@ feature/<nome_da_feature>/
 
 O código deve ser pequeno, conciso, simples e direto. A leitura deve ser natural.
 
-- **Tamanho Máximo de Arquivos (Limite Estrito):** Arquivos devem ser extremamente concisos. **O tamanho máximo permitido para qualquer arquivo é de 500 linhas** (com exceção explicita de catálogos unificados do Design System como `AureoleIcons.kt` e `ThemePaletteBase.kt`, que contêm supressão documentada). Se um arquivo ultrapassar 500 linhas, ele deve ser imediatamente refatorado e dividido em subcomponentes ou arquivos utilitários. **Arquivos de teste** (`app/src/test/`, `app/src/screenshotTest/`, `app/src/androidTest/`) podem ter **no máximo 800 linhas**; acima disso, a classe de teste deve ser dividida por comportamento ou componente.
+- **Tamanho Máximo de Arquivos (Limite Estrito):** Arquivos devem ser extremamente concisos. **O tamanho máximo permitido para qualquer arquivo é de 500 linhas**, sem exceção para catálogos do Design System. Se um arquivo ultrapassar 500 linhas, ele deve ser imediatamente refatorado e dividido em subcomponentes ou arquivos utilitários. **Arquivos de teste** (`app/src/test/`, `app/src/screenshotTest/`, `app/src/androidTest/`) podem ter **no máximo 800 linhas**; acima disso, a classe de teste deve ser dividida por comportamento ou componente.
 - **Funções Limpas:** Funções devem ter apenas uma responsabilidade clara. Evite aninhamentos profundos (`if` dentro de `if` dentro de `for`).
 - **Zero Detekt Issues (`maxIssues: 0`):** O código deve estar 100% em conformidade com do Detekt. O build falhará se houver violações.
-- **Proibição de `@Suppress` Sem Justificativa:** Não utilize `@Suppress` sem uma justificativa arquitetural explícita, revisada e documentada.
+- **Proibição de `@Suppress`:** Não utilize `@Suppress` (nem `@file:Suppress`): refatore o código em vez de suprimir o aviso.
 - **Proteção das Configurações do Detekt:** Arquivos de configuração do Detekt (como `detekt.yml`) **nunca** devem ser alterados para ignorar erros.
 - **Nomenclatura Expressiva:** Variáveis e funções devem declarar explicitamente o que fazem (ex: `fetchUserPreferences()` em vez de `getData()`).
 
@@ -106,13 +106,13 @@ O código deve ser pequeno, conciso, simples e direto. A leitura deve ser natura
 
 **[Recente] Conformidade Estrita com a Arquitetura**
 O projeto passou por uma grande refatoração para garantir 100% de adequação a estas diretrizes:
-1. **Separação de Modelos e UI:** Todas as `data classes` (configurações, params, etc.) foram removidas dos arquivos de View (`*Screen.kt`, `*Dialog.kt`) e transferidas para pacotes `model/` dedicados (ex: `FolderModels.kt`, `EditSidePanelModels.kt`).
-2. **Criação do pacote `/composable`:** Componentes visuais compartilhados (como `SettingsComponents` e `ColorPickerDialog`) foram realocados de pacotes específicos (`feature/settings` e `core/designsystem`) para o pacote compartilhado centralizado `composable/`.
-3. **Redução do Tamanho de Arquivos:** Arquivos que infligiam a regra de limite de 300-400 linhas foram divididos logicamente (`ThemePalette.kt`, `DynamicGridContainer.kt`, e `WidgetPickerBottomSheet.kt`).
+1. **Separação de Modelos e UI:** Todas as `data classes` (configurações, params, etc.) foram removidas dos arquivos de View (`*Screen.kt`, `*Dialog.kt`) e transferidas para pacotes `model/` dedicados (ex: `FolderModels.kt`, `WidgetPickerModels.kt`).
+2. **Criação do pacote `/composable`:** Componentes visuais compartilhados (como `SettingsComponents`) foram realocados de pacotes específicos para o pacote compartilhado centralizado `composable/`.
+3. **Redução do Tamanho de Arquivos:** Arquivos que infligiam a regra de limite de 300-400 linhas foram divididos logicamente (paletas, `DynamicGridContainer.kt` e o seletor de widgets em `WidgetPickerScreen.kt`).
 4. **Limpeza da MainActivity:** Lógicas de ciclo de vida (como o gerenciador de Widgets e as verificações do *In-App Update*) foram completamente isoladas em observadores (`WidgetLifecycleObserver` e `UpdateLifecycleObserver` dentro da pasta `core/lifecycle/`), tornando a Activity restrita apenas à inicialização do Tema e da UI.
 5. **Organização da Feature `settings`:** A pasta `feature/settings` foi reorganizada em subpacotes lógicos e padronizados (`screens/`, `components/`, `extensions/`, e `model/`), igualando a estrutura modular da feature `home`.
 6. **Padronização do `core/designsystem/theme`:** Reorganizado em subpacotes e renomeados os arquivos de tema para utilizar o prefixo do projeto (`AureoleColor.kt`, `AureoleTheme.kt`, `AureoleTypography.kt`).
-7. **Catálogo Unificado de Paletas:** Unificadas todas as paletas de cores em `ThemePaletteBase.kt` com supressão explícita do Detekt para o registro do Design System.
+7. **Catálogo Unificado de Paletas:** Unificadas todas as paletas de cores em `ThemePaletteBase.kt` e `ThemePalettePresets.kt`, sem supressão do Detekt.
 8. **Injeção de Dependências com Koin & Remoção do Analytics:** Integração completa do Koin para injeção de repositórios em ViewModels, permitindo testes unitários isolados (`AppModuleTest`), e remoção total do Firebase Analytics por razões de privacidade (LGPD e políticas da Play Store).
 
 Siga estas regras para garantir que o projeto escale com saúde e sem acúmulo de débito técnico!
