@@ -7,6 +7,8 @@ import dev.mnascimentos.aureole.core.data.repository.AppRepository
 import dev.mnascimentos.aureole.core.launch.AppLauncher
 import dev.mnascimentos.aureole.di.appModule
 import dev.mnascimentos.aureole.util.NotificationShade
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.test.resetMain
 import org.junit.rules.TestRule
 import org.junit.runner.Description
 import org.junit.runners.model.Statement
@@ -32,6 +34,8 @@ class GestureScenarioRule(private val prepare: (Context) -> Unit = {}) : TestRul
 
     override fun apply(base: Statement, description: Description): Statement = object : Statement() {
         override fun evaluate() {
+            // A class that set the Main dispatcher and left it would keep the home's coroutines from ever running.
+            Dispatchers.resetMain()
             GestureScenario.seed(context, prepare)
             startWithFixedApps()
             try {

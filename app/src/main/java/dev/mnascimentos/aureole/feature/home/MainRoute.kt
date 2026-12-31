@@ -237,8 +237,7 @@ private fun rememberHomeActions(
             appUpdateManager = appUpdateManager,
             updateActivityResultLauncher = updateLauncher,
             cachedAppUpdateInfo = cachedAppUpdateInfo,
-            launchDefaultHomeRequest = { intent -> defaultHomeLauncher.launch(intent) },
-            notificationShade = notificationShade
-        ).createHomeActions()
+            launchDefaultHomeRequest = { intent -> defaultHomeLauncher.launch(intent) }
+        ).apply { this.notificationShade = notificationShade }.createHomeActions()
     }
 }

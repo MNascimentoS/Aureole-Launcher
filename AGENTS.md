@@ -49,6 +49,8 @@ Antes de finalizar alterações complexas, valide com:
 5. `./gradlew validateDebugScreenshotTest`
 6. `./gradlew assembleDebug`
 
+Antes de lançar, rode também os testes de gesto no emulador (fora do CI, não barram o deploy): `ANDROID_SERIAL=emulator-5554 ./gradlew connectedDebugAndroidTest` (um emulador só; ele apaga a home do app debug). A parte Robolectric dos mesmos testes já roda dentro do `testDebugUnitTest`. Detalhes em `agents/aureole_testing.md` §8.
+
 Detekt e lint se corrigem no código: sem `@Suppress`, sem baseline, sem `tools:ignore` ou `severity="ignore"` novos e sem afrouxar regra (detalhes em `agents/aureole_testing.md` §3).
 
 ---

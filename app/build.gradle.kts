@@ -156,9 +156,13 @@ tasks.withType<com.android.compose.screenshot.tasks.PreviewScreenshotValidationT
 // longer fit the default 512 MB heap.
 val screenshotTestHeap = "1g"
 
+// The Robolectric suite (3000+ tests, gestures included) keeps a lot alive in one JVM; at the default heap the garbage
+// collector slows the late gesture tests past their wait.
+val unitTestHeap = "2g"
+
 tasks.withType<Test>().configureEach {
     timeout.set(Duration.ofMinutes(testTaskTimeoutMinutes))
-    if (name.contains("ScreenshotTest")) maxHeapSize = screenshotTestHeap
+    maxHeapSize = if (name.contains("ScreenshotTest")) screenshotTestHeap else unitTestHeap
     configure<JacocoTaskExtension> {
         isIncludeNoLocationClasses = true
         excludes = listOf("jdk.internal.*")

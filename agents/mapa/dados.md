@@ -71,6 +71,7 @@ Caminhos relativos a `app/src/main/java/dev/mnascimentos/aureole/` (`M/`). Não 
 | factory | `HomeRepositories` (agrupa os 8 repositórios e as classes de cada área, todas pedidas ao Koin), `UndoController` |
 | viewModel | `HomeViewModel`, `SettingsViewModel`, `WidgetPickerViewModel` |
 - `AureoleApplication.onCreate` chama `startKoin` (se `GlobalContext` nulo), configura Crashlytics (coleta off em DEBUG) e Timber: `DebugTree` em DEBUG e `util/WarnLogTree` (só warning e error no logcat) em release.
+- `util/NotificationShade` (interface `expand(context)`; `SystemNotificationShade` abre a barra do sistema) é o ponto de troca das notificações: registrado no Koin e usado por `HomeActionsFactory`, para os testes de gesto trocarem por um registro.
 
 ## Lifecycle observers (`core/lifecycle/`)
 | Arquivo | O que faz | Registrado em |

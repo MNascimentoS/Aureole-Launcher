@@ -50,3 +50,9 @@ Before finishing complex changes, validate using:
 ## 7. Database Versions Need a Migration
 - Toda version nova do `AppDatabase` traz, no mesmo commit, a `Migration` do passo, o schema exportado em `app/schemas/` e o teste do passo em `AppDatabaseMigrationStepsTest` (`MigrationTestHelper`, com dados gravados na version antiga). O teste-guarda falha se faltar `Migration` ou schema para a version do `@Database`.
 - Nunca voltar a um fallback destrutivo para versions já publicadas: se a migração falhar, a cópia feita antes (`core/data/backup/`) restaura a home.
+
+## 8. Gesture Tests (Robolectric + emulator)
+- Gesture tests live once in `app/src/sharedTest/` (a `srcDir` of both `test` and `androidTest`), written with `createAndroidComposeRule<MainActivity>` and `performTouchInput`, on a fixed scenario (fake apps through `AppRepository` in Koin, onboarding done). Find items by `testTag` constants, never by position.
+- Robolectric part: runs inside `./gradlew testDebugUnitTest` (alone: `--tests "*Gesture*"`), so it is in the CI. Follow §5.
+- Emulator part: `ANDROID_SERIAL=emulator-5554 ./gradlew connectedDebugAndroidTest` before a release. It is **not** in CI and does not block the deploy (`deploy_internal.yml` is unchanged). It wipes the debug app's home and prefs, so use an emulator. With a newer debug build installed the install fails while Gradle still says `BUILD SUCCESSFUL`: pass `-PVERSION_CODE=<higher>` and check the XML in `app/build/outputs/androidTest-results/connected/debug/`. A `class=A,B` filter runs only the first class.
+- Rules: every test has its own time limit and waits by condition with a deadline (`waitUntil`), never `Thread.sleep`; hold times come from `HomeHoldTiming`, not repeated numbers; the whole gesture suite runs in at most 2 min on each side; files up to 800 lines. Restore-from-backup runs only on the emulator.

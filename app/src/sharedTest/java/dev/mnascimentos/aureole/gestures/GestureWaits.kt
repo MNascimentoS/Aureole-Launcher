@@ -11,7 +11,7 @@ import androidx.compose.ui.test.onFirst
  * How long a gesture test waits for the screen to answer. Every wait is bounded: a test that never sees what it waits
  * for fails at this deadline instead of holding the suite.
  */
-const val GESTURE_WAIT_MS = 5_000L
+const val GESTURE_WAIT_MS = 20_000L
 
 /** Waits, up to [timeoutMillis], until [condition] holds; fails the test past the deadline. */
 fun ComposeTestRule.waitFor(timeoutMillis: Long = GESTURE_WAIT_MS, condition: () -> Boolean) {

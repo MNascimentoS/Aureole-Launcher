@@ -121,8 +121,10 @@ class HomeActionsFactory(
     private val updateActivityResultLauncher: ActivityResultLauncher<IntentSenderRequest>,
     private val cachedAppUpdateInfo: AppUpdateInfo? = null,
     private val launchDefaultHomeRequest: (Intent) -> Unit = {},
-    private val notificationShade: NotificationShade = SystemNotificationShade,
 ) {
+    /** Ponto de troca das notificações: os testes de gesto põem um registro no lugar da barra do sistema. */
+    var notificationShade: NotificationShade = SystemNotificationShade
+
     fun createHomeActions(): HomeScreenActions {
         val baseActions = HomeScreenActions(
             onWidgetRowHeightChanged = { viewModel.setWidgetRowHeight(it) },
