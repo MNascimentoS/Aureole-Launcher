@@ -31,7 +31,8 @@ platform :android do
       properties: gradle_properties
     )
 
-    aab_path = "app/build/outputs/bundle/release/app-release.aab"
+    # Caminho absoluto: o `sh` do fastlane roda dentro de fastlane/, não na raiz do projeto.
+    aab_path = File.expand_path("../app/build/outputs/bundle/release/app-release.aab", __dir__)
     cert_info = sh("keytool -printcert -jarfile #{aab_path}", log: false)
     actual_sha = cert_info[/SHA256:\s*([0-9A-Fa-f:]+)/, 1].to_s.gsub(":", "").downcase
     UI.user_error!("Não foi possível ler o certificado do AAB.") if actual_sha.empty?
