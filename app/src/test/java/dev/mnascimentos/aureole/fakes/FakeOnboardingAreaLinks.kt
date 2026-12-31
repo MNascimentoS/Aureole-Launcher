@@ -5,7 +5,7 @@ import dev.mnascimentos.aureole.feature.home.components.onboarding.model.LayoutP
 
 /** The other areas as the onboarding sees them: everything asked is recorded; [plans] is what the catalog gives. */
 class FakeOnboardingAreaLinks(var plans: () -> List<LayoutPresetPlan> = { emptyList() }) : OnboardingAreaLinks {
-    val favoritesSaved = mutableListOf<Pair<String, List<String>>>()
+    val favoritesShown = mutableListOf<Pair<String, List<String>>>()
     val palettes = mutableListOf<String>()
     val fonts = mutableListOf<String>()
     var containerLoads = 0
@@ -21,8 +21,8 @@ class FakeOnboardingAreaLinks(var plans: () -> List<LayoutPresetPlan> = { emptyL
         containerLoads++
     }
 
-    override fun updateContainerFavorites(containerId: String, favorites: List<String>) {
-        favoritesSaved += containerId to favorites
+    override fun showFavorites(containerId: String, favorites: List<String>) {
+        favoritesShown += containerId to favorites
     }
 
     override fun openAppsDrawer() {

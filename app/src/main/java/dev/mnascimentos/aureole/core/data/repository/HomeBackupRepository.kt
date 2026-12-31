@@ -1,6 +1,5 @@
 package dev.mnascimentos.aureole.core.data.repository
 
-import android.appwidget.AppWidgetManager
 import android.content.Context
 import androidx.core.net.toUri
 import androidx.room.RoomDatabase
@@ -9,7 +8,8 @@ import dev.mnascimentos.aureole.core.data.backup.HomeBackupArchive
 import dev.mnascimentos.aureole.core.data.backup.HomeBackupContentsReader
 import dev.mnascimentos.aureole.core.data.backup.HomeBackupStore
 import dev.mnascimentos.aureole.core.data.backup.HomeBackups
-import dev.mnascimentos.aureole.core.data.backup.HomeRestorer
+import dev.mnascimentos.aureole.core.data.backup.HomeRestoreRun
+import dev.mnascimentos.aureole.core.data.backup.RestoreEnd
 import dev.mnascimentos.aureole.core.data.backup.model.HomeBackup
 import dev.mnascimentos.aureole.core.data.backup.model.HomeBackupContents
 import dev.mnascimentos.aureole.core.data.backup.model.HomeBackupImportResult
@@ -19,6 +19,7 @@ import dev.mnascimentos.aureole.core.data.backup.model.HomeRestoreResult
 import dev.mnascimentos.aureole.core.data.db.AppDatabase
 import dev.mnascimentos.aureole.core.data.db.DATABASE_VERSION
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
@@ -44,13 +45,15 @@ class HomeBackupConfig(
  * update when it is newer. The copy taken before an update stays inside until the next update, even when it is not
  * the one listed. A new copy replaces the previous one only once it is fully written; a restore first copies the home
  * in use ("Before restore") and that copy replaces the previous one only once the restore worked.
- * [onRestored] runs after a restore that worked, to reload what the app keeps in memory.
+ * [replaceHome] runs the restore given to it with no other write of the home around; the restore says whether the home
+ * is another one now. [onRestored] runs after a restore that worked, to reload what the app keeps in memory.
  */
 class HomeBackupRepository(
     private val context: Context,
     private val database: RoomDatabase,
     private val onRestored: suspend () -> Unit = {},
-    private val config: HomeBackupConfig = HomeBackupConfig()
+    private val config: HomeBackupConfig = HomeBackupConfig(),
+    private val replaceHome: suspend (suspend () -> Boolean) -> Unit = { restore -> restore() }
 ) : HomeBackups {
     private val lock = Mutex()
     private val storeOf = { slot: String -> HomeBackupStore(context, config.databaseName, slot, config.clock) }
@@ -62,13 +65,7 @@ class HomeBackupRepository(
         config.databaseName,
         File(context.cacheDir, CONTENTS_WORK_DIR)
     )
-    private val restorer = HomeRestorer(
-        context = context,
-        databaseName = config.databaseName,
-        currentVersion = config.databaseVersion,
-        isWidgetBound = config.isWidgetBound ?: { id -> isBoundOnThisPhone(context, id) },
-        build = config.build
-    )
+    private val restoreRun = HomeRestoreRun(context, config)
 
     /** The copy the list shows, or null when there is none. */
     override suspend fun latestBackup(): HomeBackup? = withContext(Dispatchers.IO) {
@@ -96,26 +93,27 @@ class HomeBackupRepository(
 
     /**
      * Puts [backup] back as the whole home. The home in use is copied first ("Before restore"); without that copy
-     * nothing is touched. When the restore fails halfway, that copy is put back.
+     * nothing is touched. When the restore fails halfway, that copy is put back; when the app dies halfway, the next
+     * launch ends it ([HomeRestoreRun]). Once started it is not cancelled with whoever asked for it.
      */
-    override suspend fun restore(backup: HomeBackup): HomeRestoreResult = locked {
-        val safety = runCatching {
-            database.withWritesHeld { latest.stage(config.databaseVersion, HomeBackupOrigin.BEFORE_RESTORE) }
-        }.onFailure { Timber.tag(TAG).w(it, "Could not copy the home before restoring") }.getOrNull()
-        when {
-            safety == null -> HomeRestoreResult.Failed.also { latest.discardStaged() }
-            putBack(backup.directory) -> {
-                runCatching { latest.commitStaged() }.onFailure { Timber.tag(TAG).w(it, "Could not keep the copy") }
-                if (backup.source == HomeBackupSource.IMPORTED) imported.delete()
-                onRestored()
-                HomeRestoreResult.Restored
+    override suspend fun restore(backup: HomeBackup): HomeRestoreResult = withContext(NonCancellable) {
+        locked {
+            var isRestored = false
+            replaceHome {
+                isRestored = restoreNow(backup)
+                isRestored
             }
-            else -> {
-                putBack(safety)
-                latest.discardStaged()
-                HomeRestoreResult.Failed
-            }
+            if (isRestored) onRestored()
+            if (isRestored) HomeRestoreResult.Restored else HomeRestoreResult.Failed
         }
+    }
+
+    private fun restoreNow(backup: HomeBackup): Boolean {
+        val isCopied = runCatching {
+            database.withWritesHeld { latest.stage(config.databaseVersion, HomeBackupOrigin.BEFORE_RESTORE) }
+        }.onFailure { Timber.tag(TAG).w(it, "Could not copy the home before restoring") }.isSuccess
+        if (!isCopied) latest.discardStaged()
+        return isCopied && restoreRun.restore(backup.directory, database) == RestoreEnd.Copy
     }
 
     /** Writes [backup] as a `.aureole` file to [output]; false when it could not be written. */
@@ -167,11 +165,6 @@ class HomeBackupRepository(
         return input.use { import(it) }
     }
 
-    private fun putBack(directory: File): Boolean = runCatching {
-        restorer.restore(directory, database.openHelper.writableDatabase)
-        database.invalidationTracker.refreshAsync()
-    }.onFailure { Timber.tag(TAG).w(it, "Could not restore the home") }.isSuccess
-
     private suspend fun <T> locked(block: suspend () -> T): T =
         lock.withLock { withContext(Dispatchers.IO) { block() } }
 
@@ -185,10 +178,6 @@ class HomeBackupRepository(
 
 private fun backupOf(store: HomeBackupStore, source: HomeBackupSource = HomeBackupSource.ON_PHONE): HomeBackup? =
     store.manifest?.let { HomeBackup(it, source, store.directory) }
-
-private fun isBoundOnThisPhone(context: Context, widgetId: Int): Boolean = runCatching {
-    AppWidgetManager.getInstance(context).getAppWidgetInfo(widgetId) != null
-}.getOrDefault(false)
 
 /**
  * Runs [block] with the database files settled: the WAL is folded into the main file and other writers wait

@@ -22,7 +22,7 @@ import java.io.File
  * list the home backup saves, plus the default file), both databases, the cache, the custom photo and its blur, the
  * wallpaper files and the widget ids held by the system for this launcher. The last backup copy in
  * `filesDir/db-backup/` and the last home backups (`latest` and `before-update`) stay, so "Backup & restore" still has
- * something to restore; the pending restore marker and the imported copy go, so the app opens from zero. A failure in
+ * something to restore; the restore markers and the imported copy go, so the app opens from zero. A failure in
  * one item is logged and the others still run. A new preference file must be added to [prefsFileNames].
  */
 class LocalDataWiper(
@@ -62,13 +62,15 @@ class LocalDataWiper(
         WALLPAPER_STASH_FILE_NAMES.forEach { name ->
             step("delete $name") { File(context.filesDir, name).delete() }
         }
-        step("delete restore marker and imported copy") { wipeBackupLeftovers() }
+        step("delete restore markers and imported copy") { wipeBackupLeftovers() }
         step("release widget ids") { deleteHost() }
     }
 
     private fun wipeBackupLeftovers() {
         val root = File(context.filesDir, HomeBackupStore.ROOT_DIR)
-        File(root, HomeBackupStore.RESTORE_PENDING_FILE).delete()
+        listOf(HomeBackupStore.RESTORE_PENDING_FILE, HomeBackupStore.RESTORE_RUNNING_FILE).forEach { name ->
+            File(root, name).delete()
+        }
         listOf("", HomeBackupStore.STAGING_SUFFIX, HomeBackupStore.PREVIOUS_SUFFIX).forEach { suffix ->
             File(root, HomeBackupStore.IMPORTED_DIR + suffix).deleteRecursively()
         }

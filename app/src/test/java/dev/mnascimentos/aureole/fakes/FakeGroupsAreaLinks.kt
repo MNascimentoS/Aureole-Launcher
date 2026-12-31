@@ -2,6 +2,7 @@ package dev.mnascimentos.aureole.fakes
 
 import dev.mnascimentos.aureole.core.data.model.LauncherItemState
 import dev.mnascimentos.aureole.core.data.model.LauncherItemType
+import dev.mnascimentos.aureole.core.data.repository.HomeChange
 import dev.mnascimentos.aureole.core.designsystem.model.TextResource
 import dev.mnascimentos.aureole.core.launch.LaunchRequest
 import dev.mnascimentos.aureole.feature.home.components.containers.area.GroupsAreaLinks
@@ -32,8 +33,9 @@ class FakeGroupsAreaLinks(var placeItem: (LauncherItemType) -> String? = { null 
         savedLayouts += items to isLandscape
     }
 
-    override fun deleteGridItem(id: String) {
+    override fun takeOffGrid(id: String): HomeChange {
         deletedGridItems += id
+        return HomeChange()
     }
 
     override fun showContainerNotAdded(item: LauncherItemState) {

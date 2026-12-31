@@ -22,6 +22,11 @@ class GroupSettings(private val context: Context) {
         get() = prefs.getBoolean(KEY_CONTAINER_BACKGROUND_ENABLED, true)
         set(value) = prefs.edit { putBoolean(KEY_CONTAINER_BACKGROUND_ENABLED, value) }
 
+    /** Whether the groups on no layout were already erased; restoring an older copy, which may have some, clears it. */
+    var areLeftoverGroupsErased: Boolean
+        get() = prefs.getBoolean(KEY_LEFTOVER_GROUPS_ERASED, false)
+        set(value) = prefs.edit { putBoolean(KEY_LEFTOVER_GROUPS_ERASED, value) }
+
     var isContainerExpandCell: Boolean
         get() = prefs.getBoolean(KEY_CONTAINER_EXPAND_CELL, false)
         set(value) = prefs.edit { putBoolean(KEY_CONTAINER_EXPAND_CELL, value) }
@@ -61,11 +66,12 @@ class GroupSettings(private val context: Context) {
         private const val DEFAULT_CONTAINER_POSITION = "Center"
         private const val KEY_CONTAINER_ENABLED = "container_enabled"
         private const val KEY_CONTAINER_BACKGROUND_ENABLED = "container_background_enabled"
+        private const val KEY_LEFTOVER_GROUPS_ERASED = "leftover_groups_erased"
         private const val KEY_CONTAINER_EXPAND_CELL = "container_expand_cell"
         private const val KEY_SHOW_CONTAINER_ADD_FOLDER_BUTTON = "show_container_add_folder_button"
         private const val KEY_CONTAINER_POSITION = "container_position"
         private const val KEY_SHOW_FOLDER_LABELS = "show_folder_labels"
-        private const val KEY_FAVORITE_APPS = "favorite_apps"
+        internal const val KEY_FAVORITE_APPS = "favorite_apps"
         private const val KEY_LEGACY_SHOW_ALL_APPS_ON_HOME = "show_all_apps_on_home"
 
         /** Every key this file took over from the old settings file. */

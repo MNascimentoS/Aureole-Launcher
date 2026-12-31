@@ -1,13 +1,18 @@
 package dev.mnascimentos.aureole.feature.home.grid.area
 
 import dev.mnascimentos.aureole.core.data.model.LauncherItemState
+import dev.mnascimentos.aureole.core.data.repository.HomeChange
+import dev.mnascimentos.aureole.core.data.repository.layoutChange
 import dev.mnascimentos.aureole.feature.home.components.onboarding.extensions.abandonPendingTask
 import dev.mnascimentos.aureole.feature.home.components.onboarding.extensions.keepingCreatedAppsList
 import dev.mnascimentos.aureole.feature.home.grid.GridEngineUtils
+import dev.mnascimentos.aureole.feature.home.grid.extensions.containerIds
+import dev.mnascimentos.aureole.feature.home.grid.extensions.missingContainerIds
 import dev.mnascimentos.aureole.feature.home.grid.extensions.updateActiveGridItemsInState
+import dev.mnascimentos.aureole.feature.home.grid.model.contentLeftBy
 
 /** The grid edit mode: entering it, moving and resizing items, cancelling and saving, and the sheets it opens. */
-class GridEditLogic(private val deps: GridAreaDeps) {
+class GridEditLogic(private val deps: GridAreaDeps, private val content: GridContentLogic) {
     private val holder get() = deps.holder
 
     /** Opens or closes "Add component"; closing forgets the scrolling group it was adding to (unless a widget is). */
@@ -42,8 +47,12 @@ class GridEditLogic(private val deps: GridAreaDeps) {
         }
     }
 
-    /** Goes back to the layout the edit started from; the favorites task keeps the apps list it created (saved). */
+    /**
+     * Goes back to the layout the edit started from; the favorites task keeps the apps list it created (saved). Nothing
+     * that was on the home is erased: only the groups and favorites the edit itself added go with it.
+     */
     fun cancelGridEditMode() {
+        val edited = holder.mainState.value.let { it.portraitGridItems + it.landscapeGridItems }
         var keptAppsList: List<LauncherItemState>? = null
         holder.updateMain { state ->
             val cachedPortrait = state.cachedPortraitGridItems ?: state.portraitGridItems
@@ -65,7 +74,9 @@ class GridEditLogic(private val deps: GridAreaDeps) {
                 onboarding = state.onboarding.abandonPendingTask()
             )
         }
-        keptAppsList?.let { deps.grid.saveGridItems(it, holder.mainState.value.isLandscape) }
+        val kept = keptAppsList?.let { layoutChange(it, holder.mainState.value.isLandscape) } ?: HomeChange()
+        val left = holder.areas.contentLeftBy(edited)
+        content.erase(kept, left) { deps.links.releaseWidgets(left.widgetIds) }
     }
 
     /** Saves the grid edit mode; with the onboarding list on screen and no task pending, that completes the layout. */
@@ -76,14 +87,13 @@ class GridEditLogic(private val deps: GridAreaDeps) {
     }
 
     /**
-     * Saves both layouts and leaves the edit mode, with no onboarding bookkeeping. The "Widgets" groups the edit took
-     * from both layouts lose their widgets, which are let go.
+     * Saves both layouts and leaves the edit mode, with no onboarding bookkeeping. In the same save, the groups and
+     * apps lists the edit took from both layouts are erased and the groups it added are created. The widgets of what
+     * left are let go.
      */
     fun persistGridEditMode() {
         val state = holder.mainState.value
         val before = state.cachedPortraitGridItems.orEmpty() + state.cachedLandscapeGridItems.orEmpty()
-        deps.grid.saveGridItems(state.portraitGridItems, isLandscape = false)
-        deps.grid.saveGridItems(state.landscapeGridItems, isLandscape = true)
         holder.updateMain {
             it.copy(
                 isGridEditMode = false,
@@ -92,6 +102,18 @@ class GridEditLogic(private val deps: GridAreaDeps) {
                 cachedGridItems = null
             )
         }
+        val left = holder.areas.contentLeftBy(before)
+        // An "Undo" still open can bring a group back with its widgets: then the clean-up of the next launch lets go.
+        val canComeBack = state.undoSnackbar?.hasAction == true
+        content.erase(
+            HomeChange(
+                portrait = state.portraitGridItems,
+                landscape = state.landscapeGridItems,
+                newGroups = (state.portraitGridItems + state.landscapeGridItems)
+                    .missingContainerIds(before.containerIds().toSet())
+            ),
+            left
+        ) { if (!canComeBack) deps.links.releaseWidgets(left.widgetIds) }
         deps.saves.releaseWidgetGroupsLeftOnSave(before)
     }
 

@@ -4,27 +4,45 @@ import dev.mnascimentos.aureole.core.data.model.LauncherItemState
 import dev.mnascimentos.aureole.core.launch.LaunchPlace
 import dev.mnascimentos.aureole.core.launch.LaunchResult
 import dev.mnascimentos.aureole.core.launch.LaunchTarget
+import dev.mnascimentos.aureole.feature.home.extensions.HomeSaves
+import dev.mnascimentos.aureole.feature.home.grid.area.GridGate
+import kotlinx.coroutines.Deferred
 
 // The ports of the grid area and of the home menus over the real repositories and settings, which stay as they are.
 
-/** [GridStorage] over the real [repository] and the handedness of [system]. */
+/**
+ * [GridStorage] over the real [repository] and the handedness of [system]. A write the database refuses is offered
+ * again through [saves]. Until [gate] opens the home on screen is not the saved one, so nothing of it is saved.
+ */
 class GridRepositoryStorage(
     private val repository: GridRepository,
     private val system: SystemSettings,
+    private val saves: HomeSaves,
+    private val gate: GridGate,
 ) : GridStorage {
+    override suspend fun load() = repository.load()
+
     override fun readGridItems(isLandscape: Boolean, isLeftHanded: Boolean): GridReadResult =
         repository.readGridItems(isLandscape = isLandscape, isLeftHanded = isLeftHanded)
 
-    override fun saveGridItems(items: List<LauncherItemState>, isLandscape: Boolean) =
-        repository.saveGridItems(items, isLandscape)
+    override fun saveGridItems(items: List<LauncherItemState>, isLandscape: Boolean) {
+        if (gate.isOpen) offerRetryOf(repository.saveGridItems(items, isLandscape))
+    }
 
     override fun hasSavedLandscapeLayout(): Boolean = repository.hasSavedLandscapeLayout()
 
     override fun hasSavedLayout(): Boolean = repository.hasSavedLayout()
 
-    override fun resetToDefault() = repository.resetToDefault()
-
     override fun isLeftHandedSaved(): Boolean = system.isLeftHandedMode
+
+    private fun offerRetryOf(firstWrite: Deferred<Unit>) {
+        var write: Deferred<Unit>? = firstWrite
+        saves.saveOrOfferRetry(place = "grid") {
+            val current = write ?: repository.writeLayouts()
+            write = null
+            current.await()
+        }
+    }
 }
 
 /** [AppLaunchStorage] over the real [repository]. */

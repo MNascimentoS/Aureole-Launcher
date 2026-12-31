@@ -1,9 +1,13 @@
 package dev.mnascimentos.aureole.core.data.repository
 
 import android.content.Context
+import androidx.room.Room
+import dev.mnascimentos.aureole.core.data.db.AppDatabase
+import dev.mnascimentos.aureole.core.data.db.HomeLayoutEntity
 import dev.mnascimentos.aureole.core.data.model.LauncherItemType
 import dev.mnascimentos.aureole.core.data.model.ScrollOrientation
 import dev.mnascimentos.aureole.feature.home.grid.GridDefaults
+import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -17,21 +21,35 @@ import org.robolectric.RuntimeEnvironment
 class GridRepositoryParsingTest {
 
     private lateinit var context: Context
+    private lateinit var database: AppDatabase
     private lateinit var repository: GridRepository
 
     @Before
     fun setUp() {
         context = RuntimeEnvironment.getApplication()
-        repository = GridRepository(context)
-        prefs().edit().clear().commit()
+        database = Room.inMemoryDatabaseBuilder(context, AppDatabase::class.java).build()
+        open()
     }
 
     @After
     fun tearDown() {
-        prefs().edit().clear().commit()
+        database.close()
     }
 
-    private fun prefs() = context.getSharedPreferences("aureole_grid_prefs", Context.MODE_PRIVATE)
+    /** The app opening again over the same table. */
+    private fun open() {
+        repository = GridRepository(context, dao = database.homeLayoutDao())
+        runBlocking { repository.load() }
+    }
+
+    /** Puts [layout] in the table as it is and opens the app over it. */
+    private fun openWith(layout: HomeLayoutEntity) {
+        runBlocking {
+            repository.writeLayouts().await()
+            database.homeLayoutDao().saveLayouts(listOf(layout))
+        }
+        open()
+    }
 
     private fun ids(isLandscape: Boolean) = repository.getGridItems(isLandscape).map { it.safeType }
 
@@ -52,7 +70,9 @@ class GridRepositoryParsingTest {
 
     @Test
     fun `when only the legacy portrait key exists, should read it`() {
-        prefs().edit().putString("grid_items_json", """[{"id":"legacy","type":"CLOCK"}]""").commit()
+        context.getSharedPreferences("aureole_grid_prefs", Context.MODE_PRIVATE).edit()
+            .putString("grid_items_json", """[{"id":"legacy","type":"CLOCK"}]""").commit()
+        open()
 
         assertEquals(listOf("legacy"), repository.getGridItems(isLandscape = false).map { it.id })
         assertEquals(defaults(isLandscape = true), ids(isLandscape = true))
@@ -60,19 +80,19 @@ class GridRepositoryParsingTest {
 
     @Test
     fun `when the saved data is broken, should fall back to the defaults`() {
-        prefs().edit().putString("grid_items_portrait_json", "{broken").commit()
+        openWith(HomeLayoutEntity(HomeLayoutEntity.PORTRAIT, "{broken"))
         assertEquals(defaults(isLandscape = false), ids(isLandscape = false))
 
-        prefs().edit().putString("grid_items_portrait_json", "null").commit()
+        openWith(HomeLayoutEntity(HomeLayoutEntity.PORTRAIT, "null"))
         assertEquals(defaults(isLandscape = false), ids(isLandscape = false))
 
-        prefs().edit().putString("grid_items_portrait_json", "[null]").commit()
+        openWith(HomeLayoutEntity(HomeLayoutEntity.PORTRAIT, "[null]"))
         assertEquals(defaults(isLandscape = false), ids(isLandscape = false))
     }
 
     @Test
     fun `when the saved list is empty, should keep the home empty`() {
-        prefs().edit().putString("grid_items_portrait_json", "[]").commit()
+        openWith(HomeLayoutEntity(HomeLayoutEntity.PORTRAIT, "[]"))
 
         assertTrue(repository.getGridItems(isLandscape = false).isEmpty())
         assertTrue(repository.hasSavedLayout())
@@ -80,10 +100,12 @@ class GridRepositoryParsingTest {
 
     @Test
     fun `when saved items miss fields, should fill ids, types and orientation`() {
-        prefs().edit().putString(
-            "grid_items_portrait_json",
-            """[{"id":"","type":null,"scrollOrientation":null,"children":[{"id":null,"type":"CLOCK"}]}]"""
-        ).commit()
+        openWith(
+            HomeLayoutEntity(
+                HomeLayoutEntity.PORTRAIT,
+                """[{"id":"","type":null,"scrollOrientation":null,"children":[{"id":null,"type":"CLOCK"}]}]"""
+            )
+        )
 
         val item = repository.getGridItems(isLandscape = false).single()
 

@@ -44,23 +44,48 @@ class ContainerLogicTest {
     }
 
     @Test
-    fun `loading creates the groups on the grid that were never saved, with the settings`() = runTest {
+    fun `loading takes a group with nothing saved off every layout and leaves the others`() = runTest {
         val f = fixture()
         f.containers.containers["saved"] = ContainerModel(id = "saved")
+        f.home.withoutContent = setOf(PANEL)
+        val saved = LauncherItemState(id = "saved", type = LauncherItemType.SHORTCUTS_CONTAINER)
+        val lost = LauncherItemState(id = PANEL, type = LauncherItemType.SHORTCUTS_CONTAINER)
+        val scroll = LauncherItemState(id = "s", type = LauncherItemType.SCROLL_VIEW, children = listOf(lost))
         f.holder.updateAreas {
-            val grid = listOf(
-                LauncherItemState(id = "saved", type = LauncherItemType.SHORTCUTS_CONTAINER),
-                LauncherItemState(id = PANEL, type = LauncherItemType.SHORTCUTS_CONTAINER)
+            it.copy(
+                main = it.main.copy(
+                    gridItems = listOf(saved, lost),
+                    portraitGridItems = listOf(saved, lost),
+                    landscapeGridItems = listOf(scroll),
+                    cachedPortraitGridItems = listOf(lost)
+                )
             )
-            it.copy(main = it.main.copy(gridItems = grid))
         }
 
         f.area.state.loadContainers()
         runCurrent()
 
-        assertEquals(setOf("saved", PANEL), f.groups.containers.keys)
-        assertEquals("Center", f.containers.containers.getValue(PANEL).position)
-        assertTrue(f.containers.containers.getValue(PANEL).isExpandCell)
+        val main = f.holder.mainState.value
+        assertEquals(setOf("saved"), f.groups.containers.keys)
+        assertEquals(listOf(saved), main.gridItems)
+        assertEquals(listOf(saved), main.portraitGridItems)
+        assertTrue(main.landscapeGridItems.single().safeChildren.isEmpty())
+        assertEquals(emptyList<LauncherItemState>(), main.cachedPortraitGridItems)
+        assertEquals(setOf("saved", PANEL), f.home.shownOnReads.single())
+    }
+
+    @Test
+    fun `groups left over from older versions leave with their folders and let the widgets go`() = runTest {
+        val f = fixture()
+        val folder = AppFolder(id = "f", name = "F", panelId = "old", widgetIds = listOf(4))
+        f.holder.updateGroupsState { it.copy(folders = listOf(folder)) }
+        f.home.erased = listOf(ContainerModel(id = "old", folders = listOf(folder)))
+
+        f.area.state.loadContainers()
+        runCurrent()
+
+        assertTrue(f.groups.folders.isEmpty())
+        assertEquals(listOf(4), f.links.released)
     }
 
     @Test
@@ -194,38 +219,6 @@ class ContainerLogicTest {
         assertTrue(f.groups.folders.isEmpty())
         assertFalse(f.groups.isEditContainerDialogVisible)
         assertNull(f.groups.editingContainerId)
-    }
-
-    @Test
-    fun `a group taken off both layouts is erased and its restore saves it back`() = runTest {
-        val f = fixture()
-        val model = ContainerModel(id = PANEL, title = "Kept")
-        f.withSavedGroup(model)
-        val item = LauncherItemState(id = PANEL, type = LauncherItemType.SHORTCUTS_CONTAINER)
-
-        val dropped = f.area.drops.dropContainers(listOf(item))
-        runCurrent()
-        assertEquals(listOf(PANEL), f.containers.deleted)
-        assertTrue(f.groups.containers.isEmpty())
-
-        dropped.restore()
-        runCurrent()
-        assertEquals("Kept", f.groups.containers.getValue(PANEL).title)
-    }
-
-    @Test
-    fun `a group still on the grid or removed during the grid edit is left alone`() = runTest {
-        val f = fixture()
-        f.withSavedGroup(ContainerModel(id = PANEL))
-        val item = LauncherItemState(id = PANEL, type = LauncherItemType.SHORTCUTS_CONTAINER)
-        f.holder.updateAreas { it.copy(main = it.main.copy(landscapeGridItems = listOf(item))) }
-
-        assertTrue(f.area.drops.dropContainers(listOf(item)).widgetIds.isEmpty())
-
-        f.holder.updateAreas { it.copy(main = it.main.copy(landscapeGridItems = emptyList(), isGridEditMode = true)) }
-        f.area.drops.dropContainers(listOf(item))
-        runCurrent()
-        assertTrue(f.containers.deleted.isEmpty())
     }
 
     @Test

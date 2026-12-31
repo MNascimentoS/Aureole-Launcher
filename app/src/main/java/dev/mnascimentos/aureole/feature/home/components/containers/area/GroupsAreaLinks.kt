@@ -2,6 +2,7 @@ package dev.mnascimentos.aureole.feature.home.components.containers.area
 
 import dev.mnascimentos.aureole.core.data.model.LauncherItemState
 import dev.mnascimentos.aureole.core.data.model.LauncherItemType
+import dev.mnascimentos.aureole.core.data.repository.HomeChange
 import dev.mnascimentos.aureole.core.designsystem.model.TextResource
 import dev.mnascimentos.aureole.core.launch.LaunchRequest
 
@@ -17,8 +18,8 @@ interface GroupsAreaLinks {
     /** Saves [items] as the layout of the orientation [isLandscape]. */
     fun saveGridItems(items: List<LauncherItemState>, isLandscape: Boolean)
 
-    /** Takes the item [id] off the grid. */
-    fun deleteGridItem(id: String)
+    /** Takes the item [id] off the grid on screen and returns the layout to save (nothing during the grid edit). */
+    fun takeOffGrid(id: String): HomeChange
 
     /** Says the group [item] just added left the home because it closed empty, with "Try again". */
     fun showContainerNotAdded(item: LauncherItemState)

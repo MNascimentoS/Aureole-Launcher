@@ -10,7 +10,8 @@ import java.io.FileNotFoundException
  * Brings the rows of a copied database into a database already on the current schema, table by table and column by
  * column: a column the copy does not have gets its default, a column the current schema dropped is left behind.
  * The copy itself is never opened: the rows are read from a throwaway duplicate, so SQLite can neither checkpoint
- * nor (on corruption) delete it. Everything happens in one transaction, so a failure leaves the target untouched.
+ * nor (on corruption) delete it. Everything happens in one transaction, with whatever the caller has to write along,
+ * so a failure leaves the target untouched.
  */
 internal object DatabaseRowRestorer {
 
@@ -19,7 +20,12 @@ internal object DatabaseRowRestorer {
     /** Tables whose rows other tables point to come first, so their children never land without a parent. */
     private val parentTables = listOf("containers", "favorite_containers", "folders")
 
-    fun restore(target: SupportSQLiteDatabase, copy: File, workDir: File) {
+    fun restore(
+        target: SupportSQLiteDatabase,
+        copy: File,
+        workDir: File,
+        together: (SupportSQLiteDatabase) -> Unit = {}
+    ) {
         if (!copy.exists()) throw FileNotFoundException("No copy to restore from")
         workDir.deleteRecursively()
         workDir.mkdirs()
@@ -28,13 +34,17 @@ internal object DatabaseRowRestorer {
             .forEach { it.copyTo(File(workDir, it.name), overwrite = true) }
         try {
             SQLiteDatabase.openDatabase(duplicate.path, null, SQLiteDatabase.OPEN_READWRITE, DatabaseFiles.keepOnError)
-                .use { source -> copyRows(source, target) }
+                .use { source -> copyRows(source, target, together) }
         } finally {
             workDir.deleteRecursively()
         }
     }
 
-    private fun copyRows(source: SQLiteDatabase, target: SupportSQLiteDatabase) {
+    private fun copyRows(
+        source: SQLiteDatabase,
+        target: SupportSQLiteDatabase,
+        together: (SupportSQLiteDatabase) -> Unit
+    ) {
         val sourceTables = source.rawQuery(TABLES_SQL, null).use { it.strings() }.toSet()
         val targetTables = target.query(TABLES_SQL).use { it.strings() }
             .filterNot { it in skippedTables }
@@ -44,6 +54,7 @@ internal object DatabaseRowRestorer {
             target.execSQL("PRAGMA defer_foreign_keys = ON")
             targetTables.asReversed().forEach { table -> target.execSQL("DELETE FROM `$table`") }
             targetTables.filter { it in sourceTables }.forEach { table -> copyTable(source, target, table) }
+            together(target)
             target.setTransactionSuccessful()
         } finally {
             target.endTransaction()

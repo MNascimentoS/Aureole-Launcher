@@ -7,6 +7,7 @@ import dev.mnascimentos.aureole.core.data.repository.AppRepository
 import dev.mnascimentos.aureole.core.data.repository.FolderRepository
 import dev.mnascimentos.aureole.core.data.repository.GridRepository
 import dev.mnascimentos.aureole.core.data.repository.SettingsRepository
+import dev.mnascimentos.aureole.fakes.loadedGridRepository
 import dev.mnascimentos.aureole.feature.settings.SettingsViewModel
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -32,7 +33,7 @@ class SettingsLifecycleObserverTest {
         settingsRepository = SettingsRepository(context)
         appRepository = AppRepository(context)
         folderRepository = FolderRepository(context)
-        gridRepository = GridRepository(context)
+        gridRepository = loadedGridRepository(context)
 
         viewModel = SettingsViewModel(
             settingsRepository = settingsRepository,

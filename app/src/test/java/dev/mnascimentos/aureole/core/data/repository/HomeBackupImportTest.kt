@@ -142,7 +142,8 @@ class HomeBackupImportTest {
         home.db.assertHomeKept()
         // Only the 8→9 migration gives a folder not shown as a grid a popup; the column default would be 1.
         assertEquals(listOf("0"), home.db.column("SELECT opens_expanded FROM folders"))
-        assertEquals(GRID_JSON, home.gridPrefs.getString(GRID_KEY, null))
+        assertEquals(listOf(GRID_JSON), home.grid)
+        assertFalse(home.gridPrefs.contains(GRID_KEY))
     }
 
     private fun manifest(version: Int) =

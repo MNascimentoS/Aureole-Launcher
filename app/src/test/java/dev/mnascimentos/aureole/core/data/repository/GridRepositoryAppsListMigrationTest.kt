@@ -1,8 +1,12 @@
 package dev.mnascimentos.aureole.core.data.repository
 
 import android.content.Context
+import androidx.room.Room
+import dev.mnascimentos.aureole.core.data.db.AppDatabase
+import dev.mnascimentos.aureole.core.data.db.HomeLayoutEntity
 import dev.mnascimentos.aureole.core.data.model.LauncherItemState
 import dev.mnascimentos.aureole.core.data.model.LauncherItemType
+import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -18,30 +22,45 @@ import org.robolectric.RuntimeEnvironment
 class GridRepositoryAppsListMigrationTest {
 
     private lateinit var context: Context
+    private lateinit var database: AppDatabase
     private lateinit var repository: GridRepository
 
     @Before
     fun setUp() {
         context = RuntimeEnvironment.getApplication()
-        repository = GridRepository(context)
-        prefs().edit().clear().commit()
+        database = Room.inMemoryDatabaseBuilder(context, AppDatabase::class.java).build()
+        open()
     }
 
     @After
     fun tearDown() {
-        prefs().edit().clear().commit()
+        database.close()
     }
 
-    private fun prefs() = context.getSharedPreferences("aureole_grid_prefs", Context.MODE_PRIVATE)
+    /** The app opening again over the same table. */
+    private fun open() {
+        repository = GridRepository(context, dao = database.homeLayoutDao())
+        runBlocking { repository.load() }
+    }
 
-    private fun saveLegacy(key: String, json: String) {
-        prefs().edit().putString(key, json).commit()
+    private fun stored(orientation: String): HomeLayoutEntity? = runBlocking {
+        repository.writeLayouts().await()
+        database.homeLayoutDao().getLayouts().find { it.orientation == orientation }
+    }
+
+    /** Puts [layout] in the table as it is and opens the app over it. */
+    private fun openWith(layout: HomeLayoutEntity) {
+        runBlocking {
+            repository.writeLayouts().await()
+            database.homeLayoutDao().saveLayouts(listOf(layout))
+        }
+        open()
     }
 
     @Test
     fun `a home of 0_9_30 keeps its lists, in both orientations and inside scroll views`() {
-        saveLegacy(PORTRAIT_KEY, LEGACY_JSON)
-        saveLegacy(LANDSCAPE_KEY, LEGACY_JSON)
+        openWith(HomeLayoutEntity(HomeLayoutEntity.PORTRAIT, LEGACY_JSON))
+        openWith(HomeLayoutEntity(HomeLayoutEntity.LANDSCAPE, LEGACY_JSON))
 
         for (isLandscape in listOf(false, true)) {
             val items = repository.getGridItems(isLandscape = isLandscape)
@@ -60,10 +79,10 @@ class GridRepositoryAppsListMigrationTest {
 
     @Test
     fun `the migrated layout is saved back, so a second read gives the same home`() {
-        saveLegacy(PORTRAIT_KEY, LEGACY_JSON)
+        openWith(HomeLayoutEntity(HomeLayoutEntity.PORTRAIT, LEGACY_JSON))
 
         val first = repository.getGridItems(isLandscape = false)
-        val saved = prefs().getString(PORTRAIT_KEY, null).orEmpty()
+        val saved = stored(HomeLayoutEntity.PORTRAIT)?.itemsJson.orEmpty()
 
         assertFalse(saved.contains("ALL_APPS_LIST"))
         assertTrue(saved.contains("\"showAllApps\":false"))
@@ -72,7 +91,9 @@ class GridRepositoryAppsListMigrationTest {
 
     @Test
     fun `a home saved only under the legacy key is migrated too`() {
-        saveLegacy(LEGACY_KEY, """[{"id":"all","type":"ALL_APPS_LIST"}]""")
+        context.getSharedPreferences("aureole_grid_prefs", Context.MODE_PRIVATE).edit()
+            .putString("grid_items_json", """[{"id":"all","type":"ALL_APPS_LIST"}]""").commit()
+        open()
 
         val list = repository.getGridItems(isLandscape = false).single()
 
@@ -92,9 +113,6 @@ class GridRepositoryAppsListMigrationTest {
     }
 
     private companion object {
-        const val LEGACY_KEY = "grid_items_json"
-        const val PORTRAIT_KEY = "grid_items_portrait_json"
-        const val LANDSCAPE_KEY = "grid_items_landscape_json"
         const val LEGACY_JSON = """[
             {"id":"all","type":"ALL_APPS_LIST","col":0,"row":0,"colSpan":5,"rowSpan":5},
             {"id":"favs","type":"APPS_LIST","col":2,"row":3,"colSpan":5,"rowSpan":7},

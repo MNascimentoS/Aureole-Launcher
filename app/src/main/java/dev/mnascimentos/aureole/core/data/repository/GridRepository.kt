@@ -1,15 +1,16 @@
 package dev.mnascimentos.aureole.core.data.repository
 
 import android.content.Context
-import androidx.core.content.edit
-import com.google.gson.Gson
-import com.google.gson.reflect.TypeToken
+import dev.mnascimentos.aureole.core.data.backup.model.DatabaseRecoveryState
+import dev.mnascimentos.aureole.core.data.db.AppDatabase
+import dev.mnascimentos.aureole.core.data.db.HomeLayoutDao
 import dev.mnascimentos.aureole.core.data.model.LauncherItemState
 import dev.mnascimentos.aureole.core.telemetry.DefaultTelemetryLogger
 import dev.mnascimentos.aureole.core.telemetry.TelemetryLogger
 import dev.mnascimentos.aureole.feature.home.grid.GridDefaults
+import kotlinx.coroutines.Deferred
+import kotlinx.coroutines.flow.StateFlow
 import timber.log.Timber
-import java.util.UUID
 
 private const val TAG = "GridRepository"
 
@@ -19,14 +20,37 @@ enum class GridSource { Read, LastGood, Default }
 /** The [items] of one orientation and the [source] they came from. */
 data class GridReadResult(val items: List<LauncherItemState>, val source: GridSource)
 
+/**
+ * The home grid of both orientations. [load] reads it from the database once, off the main thread; from then on every
+ * read comes from memory and every save changes the memory at once and goes to the database in the line of the home
+ * writes. Until [load] is done nothing can be saved, so a grid not read yet is never overwritten.
+ */
 class GridRepository(
-    private val context: Context,
-    private val telemetry: TelemetryLogger = DefaultTelemetryLogger()
+    context: Context,
+    private val telemetry: TelemetryLogger = DefaultTelemetryLogger(),
+    dao: HomeLayoutDao = AppDatabase.getInstance(context).homeLayoutDao(),
+    queue: HomeWriteQueue = HomeWriteQueue(),
+    recovery: StateFlow<DatabaseRecoveryState> = AppDatabase.recovery
 ) {
 
-    private val gson = Gson()
-    private val prefs
-        get() = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+    private val codec = GridLayoutCodec()
+    internal val memory = HomeLayoutMemory(dao, queue, GridLayoutImport(context, dao) { recovery.value }, recovery)
+
+    /** Whether the saved layouts are in memory. */
+    val isLoaded: Boolean get() = memory.isLoaded
+
+    /**
+     * Brings the layouts of an older version into the database, if there are any, and reads them all. Later calls
+     * return at once. While the database could not be recovered it waits for the person to decide what to do. Throws
+     * when the database refuses, and the next call tries again.
+     */
+    suspend fun load() = memory.load()
+
+    /**
+     * Runs [replace], which restores the whole home from a copy, with no other write of the home around it, and reads
+     * the layouts again when it says the home is another one.
+     */
+    suspend fun replaceHome(replace: suspend () -> Boolean) = memory.replaceHome(replace)
 
     fun getGridItems(isLandscape: Boolean = false, isLeftHanded: Boolean = false): List<LauncherItemState> =
         readGridItems(isLandscape, isLeftHanded).items
@@ -34,104 +58,82 @@ class GridRepository(
     /**
      * Reads one orientation. A layout that reads well is also kept as the last good one. One that cannot be read is
      * copied aside (never overwritten by a save) and the last good one, or else the default, is returned.
+     * Before [load] there is nothing to show: it returns no items, never the default layout.
      */
     fun readGridItems(isLandscape: Boolean = false, isLeftHanded: Boolean = false): GridReadResult {
-        val key = if (isLandscape) KEY_LANDSCAPE_GRID_ITEMS else KEY_PORTRAIT_GRID_ITEMS
-        var json = prefs.getString(key, null)
-        if (json == null && !isLandscape) {
-            json = prefs.getString(KEY_GRID_ITEMS, null)
-        }
+        val saved = memory[isLandscape] ?: return GridReadResult(emptyList(), GridSource.Read)
+        val defaults = { GridDefaults.getDefaultGridItems(isLandscape, isLeftHanded) }
+        val json = saved.itemsJson
         if (json.isNullOrBlank()) {
-            return GridReadResult(GridDefaults.getDefaultGridItems(isLandscape, isLeftHanded), GridSource.Read)
+            return GridReadResult(defaults(), GridSource.Read)
         }
-        return runCatching { parseGridItems(json, isLandscape, isLeftHanded) }
-            .onSuccess { items ->
-                val lastGoodKey = lastGoodKey(isLandscape)
-                val good = gson.toJson(items.map { it.withExplicitShowAllApps() })
-                if (prefs.getString(lastGoodKey, null) != good) prefs.edit { putString(lastGoodKey, good) }
+        return runCatching { codec.decode(json, defaults) }
+            .onSuccess {
+                val good = codec.encode(it.items)
+                if (memory.keepAsLastGood(isLandscape, json, good, it.isMigrated)) writeLayouts()
             }
-            .map { items -> GridReadResult(items, GridSource.Read) }
-            .getOrElse { e -> unreadable(json, e, isLandscape, isLeftHanded) }
+            .map { GridReadResult(it.items, GridSource.Read) }
+            .getOrElse { e -> unreadable(json, e, isLandscape, defaults) }
     }
 
-    private fun unreadable(json: String, e: Throwable, isLandscape: Boolean, isLeftHanded: Boolean): GridReadResult {
+    private fun unreadable(
+        json: String,
+        e: Throwable,
+        isLandscape: Boolean,
+        defaults: () -> List<LauncherItemState>
+    ): GridReadResult {
         Timber.tag(TAG).w(e, "Failed to parse or sanitize grid items JSON")
         telemetry.logHandledFailure("grid_read", e.javaClass.simpleName)
-        val unreadableKey = if (isLandscape) KEY_LANDSCAPE_UNREADABLE else KEY_PORTRAIT_UNREADABLE
-        if (prefs.getString(unreadableKey, null) != json) prefs.edit { putString(unreadableKey, json) }
-        val lastGood = prefs.getString(lastGoodKey(isLandscape), null)?.takeIf { it.isNotBlank() }
-            ?.let { runCatching { parseGridItems(it, isLandscape, isLeftHanded) }.getOrNull() }
+        if (memory.change(isLandscape) { it.copy(unreadableJson = json) }) writeLayouts()
+        val lastGood = memory[isLandscape]?.lastGoodJson?.takeIf { it.isNotBlank() }
+            ?.let { runCatching { codec.decode(it, defaults).items }.getOrNull() }
         return if (lastGood != null) {
             GridReadResult(lastGood, GridSource.LastGood)
         } else {
-            GridReadResult(GridDefaults.getDefaultGridItems(isLandscape, isLeftHanded), GridSource.Default)
+            GridReadResult(defaults(), GridSource.Default)
         }
     }
 
-    private fun parseGridItems(json: String, isLandscape: Boolean, isLeftHanded: Boolean): List<LauncherItemState> {
-        val type = object : TypeToken<List<LauncherItemState>>() {}.type
-        val items: List<LauncherItemState>? = gson.fromJson(json, type)
-        // A saved empty list is a home the user (or the first run) left empty on purpose.
-        return when {
-            items == null -> error("The saved layout is a null JSON")
-            items.isEmpty() -> emptyList()
-            else -> migrated(items.filterNotNull().map { item -> sanitizeItem(item) }, isLandscape)
-                .ifEmpty { GridDefaults.getDefaultGridItems(isLandscape, isLeftHanded) }
-        }
+    /** Changes the layout in memory at once; the result tells when, and if, the database took it. */
+    fun saveGridItems(items: List<LauncherItemState>, isLandscape: Boolean = false): Deferred<Unit> {
+        memory.change(isLandscape) { it.copy(itemsJson = codec.encode(items)) }
+        return writeLayouts()
     }
 
-    /** [items] with the apps lists of an older version migrated, saved back the first time so it runs once. */
-    private fun migrated(items: List<LauncherItemState>, isLandscape: Boolean): List<LauncherItemState> {
-        val migrated = items.map { it.migrateLegacyAppsList() }
-        if (migrated != items) saveGridItems(migrated, isLandscape)
-        return migrated
-    }
+    /**
+     * Writes the layouts as they are in memory now, in its turn, so repeating a refused write never brings an
+     * older layout back. Fails when the layouts were not read yet.
+     */
+    fun writeLayouts(): Deferred<Unit> = memory.write()
 
-    private fun sanitizeItem(item: LauncherItemState): LauncherItemState {
-        val sanitizedChildren = item.safeChildren.map { child -> sanitizeItem(child) }
-        val rawId = item.id as String?
-        val finalId = if (rawId.isNullOrBlank()) "item_${UUID.randomUUID()}" else rawId
-        return item.copy(
-            id = finalId,
-            type = item.safeType,
-            scrollOrientation = item.safeScrollOrientation,
-            children = sanitizedChildren
-        )
-    }
-
-    fun saveGridItems(items: List<LauncherItemState>, isLandscape: Boolean = false) {
-        val key = if (isLandscape) KEY_LANDSCAPE_GRID_ITEMS else KEY_PORTRAIT_GRID_ITEMS
-        val json = gson.toJson(items.map { it.withExplicitShowAllApps() })
-        prefs.edit { putString(key, json) }
-    }
-
+    /** Whether any layout was ever saved, even an empty one; before [load] it says yes, as nobody knows yet. */
     fun hasSavedLayout(): Boolean =
-        listOf(KEY_GRID_ITEMS, KEY_PORTRAIT_GRID_ITEMS, KEY_LANDSCAPE_GRID_ITEMS).any { prefs.contains(it) }
+        !isLoaded || listOf(false, true).any { memory[it]?.itemsJson != null }
 
     /** Whether the user's (or the first run's) landscape layout was ever saved, even as an empty home. */
-    fun hasSavedLandscapeLayout(): Boolean = prefs.contains(KEY_LANDSCAPE_GRID_ITEMS)
-
-    fun resetToDefault() {
-        prefs.edit {
-            remove(KEY_GRID_ITEMS)
-            remove(KEY_PORTRAIT_GRID_ITEMS)
-            remove(KEY_LANDSCAPE_GRID_ITEMS)
-            remove(KEY_PORTRAIT_LAST_GOOD)
-            remove(KEY_LANDSCAPE_LAST_GOOD)
-        }
-    }
+    fun hasSavedLandscapeLayout(): Boolean =
+        !isLoaded || memory[true]?.itemsJson != null
 
     companion object {
+        /** The preferences that held the layouts up to 0.9.98; [GridLayoutImport] moves them to the database. */
         internal const val PREFS_NAME = "aureole_grid_prefs"
-        private const val KEY_GRID_ITEMS = "grid_items_json"
-        private const val KEY_PORTRAIT_GRID_ITEMS = "grid_items_portrait_json"
-        private const val KEY_LANDSCAPE_GRID_ITEMS = "grid_items_landscape_json"
-        private fun lastGoodKey(isLandscape: Boolean) =
-            if (isLandscape) KEY_LANDSCAPE_LAST_GOOD else KEY_PORTRAIT_LAST_GOOD
+        internal const val KEY_GRID_ITEMS = "grid_items_json"
+        internal const val KEY_PORTRAIT_GRID_ITEMS = "grid_items_portrait_json"
+        internal const val KEY_LANDSCAPE_GRID_ITEMS = "grid_items_landscape_json"
+        internal const val KEY_PORTRAIT_LAST_GOOD = "grid_items_portrait_last_good_json"
+        internal const val KEY_LANDSCAPE_LAST_GOOD = "grid_items_landscape_last_good_json"
+        internal const val KEY_PORTRAIT_UNREADABLE = "grid_items_portrait_unreadable_json"
+        internal const val KEY_LANDSCAPE_UNREADABLE = "grid_items_landscape_unreadable_json"
 
-        private const val KEY_PORTRAIT_LAST_GOOD = "grid_items_portrait_last_good_json"
-        private const val KEY_LANDSCAPE_LAST_GOOD = "grid_items_landscape_last_good_json"
-        private const val KEY_PORTRAIT_UNREADABLE = "grid_items_portrait_unreadable_json"
-        private const val KEY_LANDSCAPE_UNREADABLE = "grid_items_landscape_unreadable_json"
+        /** Every key of this file that holds a layout. */
+        internal val LAYOUT_KEYS = setOf(
+            KEY_GRID_ITEMS,
+            KEY_PORTRAIT_GRID_ITEMS,
+            KEY_LANDSCAPE_GRID_ITEMS,
+            KEY_PORTRAIT_LAST_GOOD,
+            KEY_LANDSCAPE_LAST_GOOD,
+            KEY_PORTRAIT_UNREADABLE,
+            KEY_LANDSCAPE_UNREADABLE
+        )
     }
 }

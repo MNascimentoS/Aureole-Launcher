@@ -11,6 +11,7 @@ import dev.mnascimentos.aureole.core.data.repository.FavoriteContainerRepository
 import dev.mnascimentos.aureole.core.data.repository.FolderRepository
 import dev.mnascimentos.aureole.core.data.repository.GridRepository
 import dev.mnascimentos.aureole.core.data.repository.GroupSettings
+import dev.mnascimentos.aureole.core.data.repository.HomeStateRepository
 import dev.mnascimentos.aureole.core.data.repository.SettingsRepository
 import dev.mnascimentos.aureole.core.data.repository.SystemSettings
 import dev.mnascimentos.aureole.core.data.repository.WallpaperSettings
@@ -26,6 +27,7 @@ data class HomeRepositories(
     val containerRepository: ContainerRepository,
     val gridRepository: GridRepository,
     val clockConfigRepository: ClockConfigRepository,
+    val homeStateRepository: HomeStateRepository,
     val clockSettings: ClockSettings = settingsRepository.clock,
     val groupSettings: GroupSettings = settingsRepository.groups,
     val widgetSettings: WidgetSettings = settingsRepository.widgets,

@@ -4,6 +4,7 @@ import dev.mnascimentos.aureole.R
 import dev.mnascimentos.aureole.core.data.model.LauncherItemType
 import dev.mnascimentos.aureole.core.data.model.LayoutPreset
 import dev.mnascimentos.aureole.core.data.model.OnboardingStage
+import dev.mnascimentos.aureole.core.data.repository.HomeChange
 import dev.mnascimentos.aureole.core.designsystem.model.TextResource
 import dev.mnascimentos.aureole.feature.home.components.onboarding.extensions.canTakeLayoutPreset
 import dev.mnascimentos.aureole.feature.home.components.onboarding.extensions.idOf
@@ -64,43 +65,53 @@ class OnboardingPresetLogic(private val deps: OnboardingAreaDeps) {
         if (plan == null || !isOpen) return
         val isLeftHanded = deps.grid.isLeftHandedSaved()
         val portrait = presetPortraitItems(plan, isLeftHanded)
-        deps.grid.saveGridItems(portrait, isLandscape = false)
-        deps.grid.saveGridItems(onboardingLandscapeLayout(portrait, isLeftHanded), isLandscape = true)
-        deps.gridLinks.loadGridItemsNow(state.isLandscape)
         val placement = PresetPlacement(
             clockId = portrait.idOf(LauncherItemType.CLOCK),
             appsListId = portrait.idOf(LauncherItemType.APPS_LIST),
             containerId = portrait.idOf(LauncherItemType.SHORTCUTS_CONTAINER)
         )
-        savePresetContent(plan, placement)
+        saveClock(plan, placement)
+        savePreset(
+            plan = plan,
+            placement = placement,
+            layouts = HomeChange(portrait = portrait, landscape = onboardingLandscapeLayout(portrait, isLeftHanded))
+        )
+        deps.gridLinks.loadGridItemsNow(state.isLandscape)
         holder.updateOnboarding(OnboardingStage.WELCOME) { applyingPreset(plan) }
         offerPresetUndo(plan.preset, before = onboarding, placement = placement)
     }
 
-    private fun savePresetContent(plan: LayoutPresetPlan, placement: PresetPlacement) {
-        placement.clockId?.let { id ->
-            val config = deps.clockConfigs.defaultConfig().copy(style = plan.spec.clockLayout.key)
-            holder.updateClockState { it.copy(clockConfigs = it.clockConfigs + (id to config)) }
-            deps.scope.launch { deps.clockConfigs.save(id, config) }
-        }
-        placement.appsListId?.takeIf { plan.favorites.isNotEmpty() }?.let { id ->
-            deps.links.updateContainerFavorites(id, plan.favorites)
-        }
-        val containerId = placement.containerId?.takeIf { plan.groupKind != PresetGroupKind.NONE } ?: return
-        deps.feedback.saveOrOfferRetry(
-            place = "preset_group",
-            onFailed = { deps.links.loadContainers() },
-            onSaved = { deps.links.loadContainers() }
-        ) {
-            deps.containers.saveContainer(
-                presetContainerModel(
-                    plan = plan,
-                    id = containerId,
-                    position = deps.groupPrefs.containerPosition,
-                    isExpandCell = deps.groupPrefs.isContainerExpandCell
-                )
+    private fun saveClock(plan: LayoutPresetPlan, placement: PresetPlacement) {
+        val id = placement.clockId ?: return
+        val config = deps.clockConfigs.defaultConfig().copy(style = plan.spec.clockLayout.key)
+        holder.updateClockState { it.copy(clockConfigs = it.clockConfigs + (id to config)) }
+        deps.scope.launch { deps.clockConfigs.save(id, config) }
+    }
+
+    /** Saves both [layouts] with the preset's favorites and group: all of it or nothing. */
+    private fun savePreset(plan: LayoutPresetPlan, placement: PresetPlacement, layouts: HomeChange) {
+        val listId = placement.appsListId?.takeIf { plan.favorites.isNotEmpty() }
+        val group = placement.containerId?.takeIf { plan.groupKind != PresetGroupKind.NONE }?.let { id ->
+            presetContainerModel(
+                plan = plan,
+                id = id,
+                position = deps.groupPrefs.containerPosition,
+                isExpandCell = deps.groupPrefs.isContainerExpandCell
             )
         }
+        deps.home.save(
+            place = "preset_group",
+            change = layouts.copy(
+                savedGroups = listOfNotNull(group),
+                newGroups = listOfNotNull(placement.containerId),
+                savedFavorites = listOfNotNull(listId).associateWith { plan.favorites }
+            ),
+            onFailed = { deps.links.loadContainers() },
+            onSaved = {
+                listId?.let { deps.links.showFavorites(it, plan.favorites) }
+                deps.links.loadContainers()
+            }
+        )
     }
 
     /**
@@ -117,8 +128,20 @@ class OnboardingPresetLogic(private val deps: OnboardingAreaDeps) {
 
     /** Back to the empty home and the welcome: the grid, the clock look, the favorites and the group all go. */
     private fun undoPreset(before: OnboardingUiState, placement: PresetPlacement) {
-        deps.grid.saveGridItems(emptyList(), isLandscape = false)
-        deps.grid.saveGridItems(emptyList(), isLandscape = true)
+        deps.home.save(
+            place = "preset_undo",
+            change = HomeChange(
+                portrait = emptyList(),
+                landscape = emptyList(),
+                deletedGroups = listOfNotNull(placement.containerId),
+                deletedFavorites = listOfNotNull(placement.appsListId)
+            ),
+            onFailed = { deps.links.loadContainers() },
+            onSaved = {
+                placement.clockId?.let { deps.clockConfigs.remove(it) }
+                deps.links.loadContainers()
+            }
+        )
         deps.gridLinks.loadGridItemsNow(holder.mainState.value.isLandscape)
         holder.updateAreas { areas ->
             val state = areas.main
@@ -134,15 +157,6 @@ class OnboardingPresetLogic(private val deps: OnboardingAreaDeps) {
                     clockConfigs = placement.clockId?.let { clock.clockConfigs - it } ?: clock.clockConfigs
                 )
             )
-        }
-        deps.feedback.saveOrOfferRetry(
-            place = "preset_undo",
-            onFailed = { deps.links.loadContainers() },
-            onSaved = { deps.links.loadContainers() }
-        ) {
-            placement.clockId?.let { deps.clockConfigs.remove(it) }
-            placement.appsListId?.let { deps.favorites.deleteFavorites(it) }
-            placement.containerId?.let { deps.containers.deleteContainer(it) }
         }
     }
 }

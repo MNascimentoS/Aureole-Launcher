@@ -7,6 +7,9 @@ import dev.mnascimentos.aureole.core.launch.LaunchTarget
 
 /** What the grid area of the home reads and writes of the layouts ([GridRepository]) and the saved handedness. */
 interface GridStorage {
+    /** Reads the saved layouts into memory, once; throws when they cannot be read. */
+    suspend fun load()
+
     /** Reads the layout of the orientation [isLandscape], in the handedness [isLeftHanded], and where it came from. */
     fun readGridItems(isLandscape: Boolean, isLeftHanded: Boolean): GridReadResult
 
@@ -18,9 +21,6 @@ interface GridStorage {
 
     /** Whether any layout was ever saved, even an empty one. */
     fun hasSavedLayout(): Boolean
-
-    /** Puts the default layouts back. */
-    fun resetToDefault()
 
     /** The handedness saved in the settings. */
     fun isLeftHandedSaved(): Boolean

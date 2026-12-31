@@ -3,7 +3,6 @@ package dev.mnascimentos.aureole.feature.home.extensions
 import dev.mnascimentos.aureole.core.data.model.LauncherItemState
 import dev.mnascimentos.aureole.core.designsystem.model.TextResource
 import dev.mnascimentos.aureole.feature.home.HomeViewModel
-import dev.mnascimentos.aureole.feature.home.components.containers.model.DroppedContainers
 import dev.mnascimentos.aureole.feature.home.components.widgets.model.DroppedWidgetGroups
 import dev.mnascimentos.aureole.feature.home.grid.area.GridAreaLinks
 
@@ -15,10 +14,14 @@ internal class HomeGridLinks(private val viewModel: HomeViewModel) : GridAreaLin
 
     override fun openNewContainerEditor(id: String) = viewModel.groups.containers.openNewContainerEditor(id)
 
-    override fun dropFavoritesList(id: String): () -> Unit = viewModel.groups.favorites.dropFavoritesList(id)
+    override fun showFavorites(favorites: Map<String, List<String>?>) {
+        val lists = viewModel.groups.favorites
+        val erased = favorites.filterValues { it == null }.keys
+        if (erased.isNotEmpty()) lists.forgetFavorites(erased)
+        favorites.forEach { (id, apps) -> if (apps != null) lists.showFavorites(id, apps) }
+    }
 
-    override fun dropContainers(items: List<LauncherItemState>): DroppedContainers =
-        viewModel.groups.drops.dropContainers(items)
+    override suspend fun refreshGroups() = viewModel.groups.state.refreshContainers()
 
     override suspend fun ensureContainerShown(id: String) {
         val groups = viewModel.groups.state

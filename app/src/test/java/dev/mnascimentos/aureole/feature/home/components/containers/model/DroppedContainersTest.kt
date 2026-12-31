@@ -3,7 +3,6 @@ package dev.mnascimentos.aureole.feature.home.components.containers.model
 import dev.mnascimentos.aureole.core.data.model.AppFolder
 import dev.mnascimentos.aureole.core.data.model.ContainerModel
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class DroppedContainersTest {
@@ -29,14 +28,5 @@ class DroppedContainersTest {
         )
 
         assertEquals(listOf(1, 2, 5), state.widgetIdsOfGroups(listOf("group")))
-    }
-
-    @Test
-    fun `no group or a group without widgets lets nothing go`() {
-        val state = GroupsUiState(folders = listOf(tools.copy(widgetIds = emptyList()), loose))
-
-        assertTrue(state.widgetIdsOfGroups(emptyList()).isEmpty())
-        assertTrue(state.widgetIdsOfGroups(listOf("group")).isEmpty())
-        assertTrue(DroppedContainers().widgetIds.isEmpty())
     }
 }

@@ -29,8 +29,8 @@ interface OnboardingAreaLinks {
     /** Reads every group again. */
     fun loadContainers()
 
-    /** Saves [favorites] as the favorites of the apps list [containerId]. */
-    fun updateContainerFavorites(containerId: String, favorites: List<String>)
+    /** Shows [favorites], just saved, as the favorites of the apps list [containerId]. */
+    fun showFavorites(containerId: String, favorites: List<String>)
 
     /** Opens the apps list. */
     fun openAppsDrawer()

@@ -1,6 +1,7 @@
 package dev.mnascimentos.aureole.di
 
 import android.appwidget.AppWidgetHost
+import androidx.room.withTransaction
 import dev.mnascimentos.aureole.core.data.LocalDataWiper
 import dev.mnascimentos.aureole.core.data.backup.AppDatabaseRecovery
 import dev.mnascimentos.aureole.core.data.backup.BackupWidgetIds
@@ -13,13 +14,19 @@ import dev.mnascimentos.aureole.core.data.db.AppInfoDao
 import dev.mnascimentos.aureole.core.data.db.ContainerDao
 import dev.mnascimentos.aureole.core.data.db.FavoriteContainerDao
 import dev.mnascimentos.aureole.core.data.db.FolderDao
+import dev.mnascimentos.aureole.core.data.db.HomeLayoutDao
 import dev.mnascimentos.aureole.core.data.repository.AppRepository
 import dev.mnascimentos.aureole.core.data.repository.ClockConfigRepository
 import dev.mnascimentos.aureole.core.data.repository.ContainerRepository
 import dev.mnascimentos.aureole.core.data.repository.FavoriteContainerRepository
 import dev.mnascimentos.aureole.core.data.repository.FolderRepository
 import dev.mnascimentos.aureole.core.data.repository.GridRepository
+import dev.mnascimentos.aureole.core.data.repository.GroupSettings
 import dev.mnascimentos.aureole.core.data.repository.HomeBackupRepository
+import dev.mnascimentos.aureole.core.data.repository.HomeStateRepository
+import dev.mnascimentos.aureole.core.data.repository.HomeTables
+import dev.mnascimentos.aureole.core.data.repository.HomeTransaction
+import dev.mnascimentos.aureole.core.data.repository.HomeWriteQueue
 import dev.mnascimentos.aureole.core.data.repository.SettingsRepository
 import dev.mnascimentos.aureole.core.data.repository.WidgetRepository
 import dev.mnascimentos.aureole.core.launch.AndroidLaunchSystem
@@ -49,6 +56,8 @@ val appModule = module {
     single { get<AppDatabase>().containerDao() }
     single { get<AppDatabase>().favoriteContainerDao() }
     single { get<AppDatabase>().folderDao() }
+    single { get<AppDatabase>().homeLayoutDao() }
+    single { HomeWriteQueue() }
 
     single { IconCache(androidContext()) }
     single { AppLauncher(AndroidLaunchSystem(androidContext()), get<TelemetryLogger>()) }
@@ -72,8 +81,22 @@ val appModule = module {
         )
     }
     single<ContainerRepository> { ContainerRepository(get<ContainerDao>(), get<FolderDao>()) }
-    single { GridRepository(androidContext(), get<TelemetryLogger>()) }
+    single { GridRepository(androidContext(), get<TelemetryLogger>(), get<HomeLayoutDao>(), get<HomeWriteQueue>()) }
     single { ClockConfigRepository(androidContext(), get<GridRepository>(), get<SettingsRepository>()) }
+    single {
+        val database = get<AppDatabase>()
+        HomeStateRepository(
+            grid = get<GridRepository>(),
+            tables = HomeTables(
+                groups = get<ContainerRepository>(),
+                favorites = get<FavoriteContainerRepository>(),
+                transaction = HomeTransaction { block -> database.withTransaction { block() } }
+            ),
+            settings = get<GroupSettings>(),
+            backups = get<BackupWidgetIds>(),
+            telemetry = get<TelemetryLogger>()
+        )
+    }
     factory {
         HomeRepositories(
             appRepository = get(),
@@ -84,6 +107,7 @@ val appModule = module {
             containerRepository = get(),
             gridRepository = get(),
             clockConfigRepository = get(),
+            homeStateRepository = get(),
             clockSettings = get(),
             groupSettings = get(),
             widgetSettings = get(),
@@ -116,10 +140,16 @@ val appModule = module {
     single<DatabaseRecovery> { AppDatabaseRecovery(androidContext()) }
     single {
         val clocks = get<ClockConfigRepository>()
-        HomeBackupRepository(androidContext(), get<AppDatabase>(), onRestored = {
-            clocks.reload()
-            AppDatabase.markRestored()
-        })
+        val grid = get<GridRepository>()
+        HomeBackupRepository(
+            context = androidContext(),
+            database = get<AppDatabase>(),
+            onRestored = {
+                clocks.reload()
+                AppDatabase.markRestored()
+            },
+            replaceHome = grid::replaceHome
+        )
     }
     single<HomeBackups> { get<HomeBackupRepository>() }
     single<BackupWidgetIds> { StoredBackupWidgetIds(androidContext()) }

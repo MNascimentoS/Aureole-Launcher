@@ -3,8 +3,8 @@ package dev.mnascimentos.aureole.feature.settings
 import android.content.Context
 import dev.mnascimentos.aureole.core.data.repository.AppRepository
 import dev.mnascimentos.aureole.core.data.repository.FolderRepository
-import dev.mnascimentos.aureole.core.data.repository.GridRepository
 import dev.mnascimentos.aureole.core.data.repository.SettingsRepository
+import dev.mnascimentos.aureole.fakes.loadedGridRepository
 import dev.mnascimentos.aureole.feature.settings.model.SettingsDialog
 import dev.mnascimentos.aureole.feature.settings.model.SettingsUiState
 import org.junit.Assert.assertFalse
@@ -22,7 +22,7 @@ class SettingsDialogVisibilityTest {
         settingsRepository = SettingsRepository(context),
         appRepository = AppRepository(context),
         folderRepository = FolderRepository(context),
-        gridRepository = GridRepository(context)
+        gridRepository = loadedGridRepository(context)
     )
 
     private fun SettingsUiState.isShowing(dialog: SettingsDialog): Boolean = when (dialog) {

@@ -2,12 +2,11 @@ package dev.mnascimentos.aureole.feature.home.grid.area
 
 import dev.mnascimentos.aureole.core.data.model.LauncherItemState
 import dev.mnascimentos.aureole.core.designsystem.model.TextResource
-import dev.mnascimentos.aureole.feature.home.components.containers.model.DroppedContainers
 import dev.mnascimentos.aureole.feature.home.components.widgets.model.DroppedWidgetGroups
 
 /**
  * What the grid area asks of the other areas of the home: the clock gives a new clock its look or drops it, the
- * groups open, create, drop and read again their groups and favorites, and the widget area keeps or lets go widgets.
+ * groups open, create and read again their groups and favorites, and the widget area keeps or lets go widgets.
  */
 interface GridAreaLinks {
     /** A clock [id] was just added: it gets a config of its own. */
@@ -19,11 +18,11 @@ interface GridAreaLinks {
     /** Opens "Customize group" on the group [id] just added. */
     fun openNewContainerEditor(id: String)
 
-    /** The apps list [id] left the home: erases its favorites and returns what puts them back. */
-    fun dropFavoritesList(id: String): () -> Unit
+    /** Shows the favorites just saved of each apps list in [favorites]; null for a list erased with its item. */
+    fun showFavorites(favorites: Map<String, List<String>?>)
 
-    /** Erases the groups among [items] and returns what puts them back. */
-    fun dropContainers(items: List<LauncherItemState>): DroppedContainers
+    /** Reads the groups and folders again, saved or refused. */
+    suspend fun refreshGroups()
 
     /** Creates the group [id] when it was never saved and shows it. */
     suspend fun ensureContainerShown(id: String)
@@ -60,4 +59,9 @@ fun interface GridReadLinks {
  */
 fun interface GridSaveLinks {
     fun releaseWidgetGroupsLeftOnSave(before: List<LauncherItemState>)
+}
+
+/** What the home reads as soon as the saved layouts are on screen for the first time: the groups and the widgets. */
+fun interface GridOpenedLinks {
+    fun readWhatTheGridHolds()
 }

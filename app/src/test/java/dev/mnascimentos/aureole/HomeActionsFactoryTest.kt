@@ -21,10 +21,11 @@ import dev.mnascimentos.aureole.core.data.repository.ClockConfigRepository
 import dev.mnascimentos.aureole.core.data.repository.ContainerRepository
 import dev.mnascimentos.aureole.core.data.repository.FavoriteContainerRepository
 import dev.mnascimentos.aureole.core.data.repository.FolderRepository
-import dev.mnascimentos.aureole.core.data.repository.GridRepository
 import dev.mnascimentos.aureole.core.data.repository.SettingsRepository
 import dev.mnascimentos.aureole.core.data.repository.WidgetRepository
 import dev.mnascimentos.aureole.core.designsystem.model.TextResource
+import dev.mnascimentos.aureole.fakes.homeStateRepository
+import dev.mnascimentos.aureole.fakes.loadedGridRepository
 import dev.mnascimentos.aureole.feature.home.HomeViewModel
 import dev.mnascimentos.aureole.feature.home.components.onboarding.model.OnboardingUiState
 import dev.mnascimentos.aureole.feature.home.model.HomeRepositories
@@ -295,6 +296,7 @@ class HomeActionsFactoryTest {
 
     private fun createViewModel(context: Context): HomeViewModel {
         val settingsRepository = SettingsRepository(context)
+        val gridRepository = loadedGridRepository(context)
         return HomeViewModel(
             HomeRepositories(
                 appRepository = AppRepository(context),
@@ -303,8 +305,13 @@ class HomeActionsFactoryTest {
                 folderRepository = FolderRepository(context),
                 favoriteContainerRepository = FavoriteContainerRepository(context, settingsRepository),
                 containerRepository = ContainerRepository(context),
-                gridRepository = GridRepository(context),
-                clockConfigRepository = ClockConfigRepository(context, GridRepository(context), settingsRepository)
+                gridRepository = gridRepository,
+                homeStateRepository = homeStateRepository(context, gridRepository, settingsRepository),
+                clockConfigRepository = ClockConfigRepository(
+                    context,
+                    gridRepository,
+                    settingsRepository
+                )
             )
         )
     }

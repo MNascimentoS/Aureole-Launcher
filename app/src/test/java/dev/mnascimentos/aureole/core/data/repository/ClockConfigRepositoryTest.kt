@@ -3,6 +3,7 @@ package dev.mnascimentos.aureole.core.data.repository
 import android.content.Context
 import dev.mnascimentos.aureole.core.data.model.CLOCK_CARD_THEME_REF
 import dev.mnascimentos.aureole.core.data.model.ClockConfig
+import dev.mnascimentos.aureole.fakes.loadedGridRepository
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.joinAll
@@ -37,7 +38,7 @@ class ClockConfigRepositoryTest {
         clockPrefs.edit().clear().commit()
         settingsRepository = SettingsRepository(context)
         settingsRepository.clock.resetClockSettings()
-        gridRepository = GridRepository(context)
+        gridRepository = loadedGridRepository(context)
         // A home without clocks, so only what each test saves is there.
         gridRepository.saveGridItems(emptyList(), isLandscape = false)
         gridRepository.saveGridItems(emptyList(), isLandscape = true)

@@ -10,9 +10,10 @@ import dev.mnascimentos.aureole.core.data.repository.ClockConfigRepository
 import dev.mnascimentos.aureole.core.data.repository.ContainerRepository
 import dev.mnascimentos.aureole.core.data.repository.FavoriteContainerRepository
 import dev.mnascimentos.aureole.core.data.repository.FolderRepository
-import dev.mnascimentos.aureole.core.data.repository.GridRepository
 import dev.mnascimentos.aureole.core.data.repository.SettingsRepository
 import dev.mnascimentos.aureole.core.data.repository.WidgetRepository
+import dev.mnascimentos.aureole.fakes.homeStateRepository
+import dev.mnascimentos.aureole.fakes.loadedGridRepository
 import dev.mnascimentos.aureole.feature.home.HomeViewModel
 import dev.mnascimentos.aureole.feature.home.components.appsdrawer.model.DrawerUiState
 import dev.mnascimentos.aureole.feature.home.components.onboarding.model.OnboardingUiState
@@ -62,6 +63,7 @@ class MainActivityNavExtTest {
         Dispatchers.setMain(UnconfinedTestDispatcher())
         val context: Context = RuntimeEnvironment.getApplication()
         val settingsRepository = SettingsRepository(context)
+        val gridRepository = loadedGridRepository(context)
         viewModel = HomeViewModel(
             HomeRepositories(
                 appRepository = AppRepository(context),
@@ -70,8 +72,13 @@ class MainActivityNavExtTest {
                 folderRepository = FolderRepository(context),
                 favoriteContainerRepository = FavoriteContainerRepository(context, settingsRepository),
                 containerRepository = ContainerRepository(context),
-                gridRepository = GridRepository(context),
-                clockConfigRepository = ClockConfigRepository(context, GridRepository(context), settingsRepository)
+                gridRepository = gridRepository,
+                homeStateRepository = homeStateRepository(context, gridRepository, settingsRepository),
+                clockConfigRepository = ClockConfigRepository(
+                    context,
+                    gridRepository,
+                    settingsRepository
+                )
             )
         )
     }

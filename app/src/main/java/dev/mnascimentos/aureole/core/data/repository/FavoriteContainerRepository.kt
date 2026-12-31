@@ -73,6 +73,11 @@ class FavoriteContainerRepository(
         favoriteContainerDao.deleteFavoriteContainer(containerId)
     }
 
+    /** Deletes the favorites of every list. */
+    suspend fun deleteAllContainers() = withContext(Dispatchers.IO) {
+        favoriteContainerDao.deleteAllFavoriteContainers()
+    }
+
     companion object {
         const val DEFAULT_CONTAINER_ID = "default_favorites"
     }

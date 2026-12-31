@@ -1,10 +1,14 @@
 package dev.mnascimentos.aureole.core.data.repository
 
 import android.content.Context
+import androidx.room.Room
 import dev.mnascimentos.aureole.core.data.backup.model.DatabaseRecoveryEvent
+import dev.mnascimentos.aureole.core.data.db.AppDatabase
+import dev.mnascimentos.aureole.core.data.db.HomeLayoutEntity
 import dev.mnascimentos.aureole.core.data.model.LauncherItemState
 import dev.mnascimentos.aureole.core.telemetry.TelemetryLogger
 import dev.mnascimentos.aureole.feature.home.grid.GridDefaults
+import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -19,6 +23,7 @@ import org.robolectric.RuntimeEnvironment
 class GridRepositoryLastGoodTest {
 
     private lateinit var context: Context
+    private lateinit var database: AppDatabase
     private lateinit var repository: GridRepository
     private val failures = mutableListOf<Pair<String, String>>()
 
@@ -47,22 +52,40 @@ class GridRepositoryLastGoodTest {
     @Before
     fun setUp() {
         context = RuntimeEnvironment.getApplication()
-        repository = GridRepository(context, telemetry)
-        prefs().edit().clear().commit()
+        database = Room.inMemoryDatabaseBuilder(context, AppDatabase::class.java).build()
+        open()
     }
 
     @After
     fun tearDown() {
-        prefs().edit().clear().commit()
+        database.close()
     }
 
-    private fun prefs() = context.getSharedPreferences("aureole_grid_prefs", Context.MODE_PRIVATE)
+    /** The app opening again over the same table. */
+    private fun open() {
+        repository = GridRepository(context, telemetry, dao = database.homeLayoutDao())
+        runBlocking { repository.load() }
+    }
+
+    private fun stored(orientation: String): HomeLayoutEntity? = runBlocking {
+        repository.writeLayouts().await()
+        database.homeLayoutDao().getLayouts().find { it.orientation == orientation }
+    }
+
+    /** Puts [layout] in the table as it is and opens the app over it. */
+    private fun openWith(layout: HomeLayoutEntity) {
+        runBlocking {
+            repository.writeLayouts().await()
+            database.homeLayoutDao().saveLayouts(listOf(layout))
+        }
+        open()
+    }
 
     private fun item(id: String) = LauncherItemState(id = id, col = 0, row = 0, colSpan = 1, rowSpan = 1)
 
-    private fun breakLayout(key: String, json: String = "{ not a layout") {
-        prefs().edit().putString(key, json).commit()
-    }
+    /** Breaks the saved layout of [orientation], as a bad write would, and opens the app again. */
+    private fun breakLayout(orientation: String, json: String = "{ not a layout") =
+        openWith((stored(orientation) ?: HomeLayoutEntity(orientation)).copy(itemsJson = json))
 
     @Test
     fun `when the layout reads well, should keep it as the last good one per orientation`() {
@@ -72,8 +95,8 @@ class GridRepositoryLastGoodTest {
         assertEquals(GridSource.Read, repository.readGridItems(isLandscape = false).source)
         assertEquals(GridSource.Read, repository.readGridItems(isLandscape = true).source)
 
-        assertTrue(prefs().getString("grid_items_portrait_last_good_json", null).orEmpty().contains("\"p\""))
-        assertTrue(prefs().getString("grid_items_landscape_last_good_json", null).orEmpty().contains("\"l\""))
+        assertTrue(stored(HomeLayoutEntity.PORTRAIT)?.lastGoodJson.orEmpty().contains("\"p\""))
+        assertTrue(stored(HomeLayoutEntity.LANDSCAPE)?.lastGoodJson.orEmpty().contains("\"l\""))
     }
 
     @Test
@@ -81,14 +104,14 @@ class GridRepositoryLastGoodTest {
         val result = repository.readGridItems(isLandscape = false)
 
         assertEquals(GridSource.Read, result.source)
-        assertNull(prefs().getString("grid_items_portrait_last_good_json", null))
+        assertNull(stored(HomeLayoutEntity.PORTRAIT)?.lastGoodJson)
     }
 
     @Test
     fun `when the json is broken and a last good exists, should return the last good`() {
         repository.saveGridItems(listOf(item("kept")), isLandscape = false)
         repository.readGridItems(isLandscape = false)
-        breakLayout("grid_items_portrait_json")
+        breakLayout(HomeLayoutEntity.PORTRAIT)
 
         val result = repository.readGridItems(isLandscape = false)
 
@@ -99,7 +122,7 @@ class GridRepositoryLastGoodTest {
 
     @Test
     fun `when the json is broken and there is no last good, should return the default`() {
-        breakLayout("grid_items_portrait_json", "null")
+        breakLayout(HomeLayoutEntity.PORTRAIT, "null")
 
         val result = repository.readGridItems(isLandscape = false)
 
@@ -113,31 +136,21 @@ class GridRepositoryLastGoodTest {
         repository.saveGridItems(listOf(item("l")), isLandscape = true)
         repository.readGridItems(isLandscape = false)
         repository.readGridItems(isLandscape = true)
-        breakLayout("grid_items_landscape_json")
+        breakLayout(HomeLayoutEntity.LANDSCAPE)
 
         assertEquals(GridSource.Read, repository.readGridItems(isLandscape = false).source)
         assertEquals(GridSource.LastGood, repository.readGridItems(isLandscape = true).source)
-        assertNull(prefs().getString("grid_items_portrait_unreadable_json", null))
+        assertNull(stored(HomeLayoutEntity.PORTRAIT)?.unreadableJson)
     }
 
     @Test
     fun `when the json is broken, should keep the unreadable copy after the next save`() {
-        breakLayout("grid_items_portrait_json", "{ broken")
+        breakLayout(HomeLayoutEntity.PORTRAIT, "{ broken")
         repository.readGridItems(isLandscape = false)
 
         repository.saveGridItems(listOf(item("edited")), isLandscape = false)
 
-        assertEquals("{ broken", prefs().getString("grid_items_portrait_unreadable_json", null))
+        assertEquals("{ broken", stored(HomeLayoutEntity.PORTRAIT)?.unreadableJson)
         assertEquals(listOf("edited"), repository.getGridItems(isLandscape = false).map { it.id })
-    }
-
-    @Test
-    fun `when the layout is reset, should drop the last good ones`() {
-        repository.saveGridItems(listOf(item("p")), isLandscape = false)
-        repository.readGridItems(isLandscape = false)
-
-        repository.resetToDefault()
-
-        assertNull(prefs().getString("grid_items_portrait_last_good_json", null))
     }
 }

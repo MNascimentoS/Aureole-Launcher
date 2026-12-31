@@ -134,13 +134,10 @@ class FavoritesLogicTest {
         val f = fixture()
         f.withList(LIST, listOf("a"))
 
-        val restore = f.area.favorites.dropFavoritesList(LIST)
-        runCurrent()
-        assertEquals(listOf(LIST), f.favorites.deleted)
+        f.area.favorites.forgetFavorites(listOf(LIST))
         assertFalse(LIST in f.groups.containerFavorites)
 
-        restore()
-        runCurrent()
+        f.area.favorites.showFavorites(LIST, listOf("a"))
         assertEquals(listOf("a"), f.groups.containerFavorites[LIST])
     }
 
@@ -150,7 +147,7 @@ class FavoritesLogicTest {
         f.favorites.legacyFavorites = listOf("a")
         f.holder.updateGroupsState { it.copy(favoriteAppPackages = listOf("a")) }
 
-        f.area.favorites.dropFavoritesList("default_favorites")
+        f.area.favorites.forgetFavorites(listOf("default_favorites"))
         runCurrent()
 
         assertTrue(f.favorites.legacyFavorites.isEmpty())

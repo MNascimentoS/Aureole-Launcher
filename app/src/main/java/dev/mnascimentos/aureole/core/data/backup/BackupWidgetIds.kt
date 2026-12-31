@@ -16,7 +16,7 @@ interface BackupWidgetIds {
     /** Every widget id a copy kept on this phone holds; null when a copy is there but could not be read. */
     suspend fun widgetIdsInCopies(): Set<Int>?
 
-    /** A restore failed and is still to be retried: the home on disk is not the whole home yet. */
+    /** A restore was cut short, or failed and is still to be retried: the home on disk is not the whole home yet. */
     suspend fun isRestorePending(): Boolean = false
 
     companion object {
@@ -48,7 +48,7 @@ class StoredBackupWidgetIds(
     }
 
     override suspend fun isRestorePending(): Boolean = withContext(Dispatchers.IO) {
-        HomeBackupStore(context, databaseName).isRestorePending
+        HomeBackupStore(context, databaseName).isRestorePending || HomeRestoreMarker(context).isPresent
     }
 
     private companion object {

@@ -2,6 +2,7 @@ package dev.mnascimentos.aureole.feature.home.extensions
 
 import dev.mnascimentos.aureole.core.data.model.LauncherItemState
 import dev.mnascimentos.aureole.core.data.model.LauncherItemType
+import dev.mnascimentos.aureole.core.data.repository.HomeChange
 import dev.mnascimentos.aureole.core.designsystem.model.TextResource
 import dev.mnascimentos.aureole.core.launch.LaunchRequest
 import dev.mnascimentos.aureole.feature.home.HomeViewModel
@@ -15,7 +16,7 @@ internal class HomeGroupsLinks(private val viewModel: HomeViewModel) : GroupsAre
     override fun saveGridItems(items: List<LauncherItemState>, isLandscape: Boolean) =
         viewModel.gridStorage.saveGridItems(items, isLandscape)
 
-    override fun deleteGridItem(id: String) = viewModel.grid.items.deleteGridItem(id)
+    override fun takeOffGrid(id: String): HomeChange = viewModel.grid.items.takeOffGrid(id)
 
     override fun showContainerNotAdded(item: LauncherItemState) = viewModel.grid.newItems.showContainerNotAdded(item)
 

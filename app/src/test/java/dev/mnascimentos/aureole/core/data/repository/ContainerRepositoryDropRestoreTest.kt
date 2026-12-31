@@ -15,7 +15,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 
-/** Removing a container (and the undo that writes its snapshot back), as `dropContainers` does it. */
+/** Removing a container (and the undo that writes its snapshot back), as the home does it. */
 @RunWith(RobolectricTestRunner::class)
 class ContainerRepositoryDropRestoreTest {
 

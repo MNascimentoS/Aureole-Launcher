@@ -24,8 +24,8 @@ internal class HomeOnboardingGridLinks(private val viewModel: HomeViewModel) : O
 internal class HomeOnboardingLinks(private val viewModel: HomeViewModel) : OnboardingAreaLinks {
     override fun loadContainers() = viewModel.groups.state.loadContainers()
 
-    override fun updateContainerFavorites(containerId: String, favorites: List<String>) =
-        viewModel.groups.favorites.updateContainerFavorites(containerId, favorites)
+    override fun showFavorites(containerId: String, favorites: List<String>) =
+        viewModel.groups.favorites.showFavorites(containerId, favorites)
 
     override fun openAppsDrawer() = viewModel.menus.setAllAppsDrawerOpen(true)
 

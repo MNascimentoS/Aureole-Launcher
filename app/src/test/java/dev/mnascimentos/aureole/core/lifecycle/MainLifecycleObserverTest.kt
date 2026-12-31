@@ -10,9 +10,10 @@ import dev.mnascimentos.aureole.core.data.repository.ClockConfigRepository
 import dev.mnascimentos.aureole.core.data.repository.ContainerRepository
 import dev.mnascimentos.aureole.core.data.repository.FavoriteContainerRepository
 import dev.mnascimentos.aureole.core.data.repository.FolderRepository
-import dev.mnascimentos.aureole.core.data.repository.GridRepository
 import dev.mnascimentos.aureole.core.data.repository.SettingsRepository
 import dev.mnascimentos.aureole.core.data.repository.WidgetRepository
+import dev.mnascimentos.aureole.fakes.homeStateRepository
+import dev.mnascimentos.aureole.fakes.loadedGridRepository
 import dev.mnascimentos.aureole.feature.home.HomeViewModel
 import dev.mnascimentos.aureole.feature.home.model.HomeRepositories
 import kotlinx.coroutines.Dispatchers
@@ -44,7 +45,7 @@ class MainLifecycleObserverTest {
         val containerRepository = ContainerRepository(context)
         val folderRepository = FolderRepository(context)
         val favoriteContainerRepository = FavoriteContainerRepository(context, settingsRepository)
-        val gridRepository = GridRepository(context)
+        val gridRepository = loadedGridRepository(context)
 
         viewModel = HomeViewModel(
             HomeRepositories(
@@ -55,6 +56,7 @@ class MainLifecycleObserverTest {
                 favoriteContainerRepository = favoriteContainerRepository,
                 containerRepository = containerRepository,
                 gridRepository = gridRepository,
+                homeStateRepository = homeStateRepository(context, gridRepository, settingsRepository),
                 clockConfigRepository = ClockConfigRepository(context, gridRepository, settingsRepository),
             )
         )

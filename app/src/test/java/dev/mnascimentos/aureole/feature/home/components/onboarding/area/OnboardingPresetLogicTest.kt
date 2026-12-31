@@ -114,7 +114,10 @@ class OnboardingPresetLogicTest {
         val groupId = portrait.single { it.safeType == LauncherItemType.SHORTCUTS_CONTAINER }.id
         assertEquals(plan.spec.clockLayout.key, f.areas.clock.clockConfigs.getValue(clockId).style)
         assertEquals(listOf(clockId), f.clockConfigs.saves.map { it.first })
-        assertEquals(listOf(appsId to plan.favorites), f.links.favoritesSaved)
+        assertEquals(listOf(appsId to plan.favorites), f.links.favoritesShown)
+        assertEquals(plan.favorites, f.favorites.lists[appsId])
+        // The layouts, the favorites and the group went in one save.
+        assertEquals(1, f.home.changes.size)
         assertNotNull(f.containers.containers[groupId])
         assertEquals(OnboardingStage.DEFAULT_HOME, f.state.stage)
         assertEquals(LayoutPreset.PRODUCTIVE, f.state.appliedPreset)

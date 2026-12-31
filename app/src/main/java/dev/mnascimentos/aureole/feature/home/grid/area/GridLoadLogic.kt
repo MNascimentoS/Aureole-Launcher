@@ -4,7 +4,9 @@ import dev.mnascimentos.aureole.core.coroutines.LatestJobRunner
 import dev.mnascimentos.aureole.core.data.model.LauncherItemState
 import dev.mnascimentos.aureole.core.data.model.OnboardingStage
 import dev.mnascimentos.aureole.core.data.repository.GridSource
+import dev.mnascimentos.aureole.core.data.repository.HomeChange
 import dev.mnascimentos.aureole.feature.home.grid.GridEngineUtils
+import dev.mnascimentos.aureole.feature.home.grid.extensions.containerIds
 import dev.mnascimentos.aureole.feature.home.grid.extensions.landscapeFromPortrait
 import dev.mnascimentos.aureole.feature.home.grid.extensions.missingContainerIds
 import dev.mnascimentos.aureole.feature.home.grid.model.GridLimits
@@ -13,6 +15,7 @@ import dev.mnascimentos.aureole.feature.home.grid.model.isMeasureChange
 import dev.mnascimentos.aureole.feature.home.grid.model.withLoadedGrid
 import dev.mnascimentos.aureole.feature.home.grid.model.withMeasuredLimits
 import dev.mnascimentos.aureole.feature.home.model.gridNoticeFor
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.withContext
 
 /** The layouts read from disk, the measured grid they are fitted to and the reset to the default layouts. */
@@ -27,12 +30,44 @@ class GridLoadLogic(private val deps: GridAreaDeps) {
     var isLayoutNoticeShown = false
         private set
 
+    private var opening: Job? = null
+
+    /**
+     * Reads the saved layouts for the first time and shows them; what was waiting for them runs next. Until then the
+     * home shows only the background and saves nothing. A failed read offers "Try again", and coming back to the
+     * home tries again too.
+     */
+    fun openHome() {
+        if (deps.gate.isOpen || opening?.isActive == true) return
+        opening = deps.feedback.saveOrOfferRetry(
+            place = "grid_load",
+            onSaved = {
+                deps.gate.open {
+                    // An edit started over the home not read yet has nothing of the saved layout in it.
+                    leaveEditMode()
+                    loadGridItemsNow()
+                    deps.opened.readWhatTheGridHolds()
+                }
+            },
+            write = { grid.load() }
+        )
+    }
+
     /** Reads both layouts off the main thread; only the latest call applies its result. */
     fun loadGridItems(isLandscape: Boolean = false) {
+        if (!deps.gate.isOpen) {
+            deps.gate.whenOpen { loadGridItems(isLandscape) }
+            openHome()
+            return
+        }
         if (holder.mainState.value.isGridEditMode) return
         loads.launch {
-            val loaded = withContext(deps.loadDispatcher) { readGridLayouts(isLandscape) }
-            applyLoadedGrid(loaded, isLandscape)
+            val loaded = withContext(deps.loadDispatcher) {
+                // Already in memory, except when reading them again after a restore failed.
+                val isRead = runCatching { grid.load() }.isSuccess
+                if (isRead) readGridLayouts(isLandscape) else null
+            }
+            loaded?.let { applyLoadedGrid(it, isLandscape) }
         }
     }
 
@@ -41,19 +76,22 @@ class GridLoadLogic(private val deps: GridAreaDeps) {
      * after loading (the onboarding dismiss). It also drops any load still in flight, whose result would be older.
      */
     fun loadGridItemsNow(isLandscape: Boolean = false) {
-        if (holder.mainState.value.isGridEditMode) return
+        if (!deps.gate.isOpen || holder.mainState.value.isGridEditMode) return
         loads.cancel()
         applyLoadedGrid(readGridLayouts(isLandscape), isLandscape)
     }
 
     /** Fits the layouts to the grid measured as [maxCols] by [maxRows]; only a layout not in memory is read. */
-    fun updateGridItemsOrientation(maxCols: Int, maxRows: Int) {
+    fun updateGridItemsOrientation(maxCols: Int, maxRows: Int) =
+        deps.gate.whenOpen { fitToMeasuredGrid(maxCols, maxRows) }
+
+    private fun fitToMeasuredGrid(maxCols: Int, maxRows: Int) {
         val limits = GridLimits(maxCols, maxRows)
         val measuredLandscape = (maxCols == GridEngineUtils.LANDSCAPE_MAX_COLS)
         val current = holder.mainState.value
         if (!current.isMeasureChange(limits, measuredLandscape)) return
 
-        // Disk is read here, outside the state lambda, and only for a layout that is not in memory yet.
+        // The saved layout is read here, outside the state lambda, and only for a layout that is not in memory yet.
         val isLeftHanded = holder.systemState.value.isLeftHandedMode
         val portraitFallback = if (current.portraitGridItems.isEmpty()) {
             grid.readGridItems(isLandscape = false, isLeftHanded = isLeftHanded).items
@@ -75,9 +113,24 @@ class GridLoadLogic(private val deps: GridAreaDeps) {
         itemsToSave?.let { grid.saveGridItems(it, holder.mainState.value.isLandscape) }
     }
 
-    /** Puts the default layouts back, leaves the edit mode and loads them. */
+    /**
+     * Leaves the edit mode and starts the home over: the layouts are erased with every group, folder and favorite, and
+     * the default ones are loaded once that is saved. Refused, the home stays as it is.
+     */
     fun resetGridItems() {
-        grid.resetToDefault()
+        leaveEditMode()
+        deps.home.save(
+            place = "grid",
+            change = HomeChange(erasesHome = true),
+            onSaved = {
+                deps.links.refreshGroups()
+                deps.links.showFavorites(holder.groupsState.value.containerFavorites.mapValues { null })
+                loadGridItems(holder.mainState.value.isLandscape)
+            }
+        )
+    }
+
+    private fun leaveEditMode() {
         holder.updateAreas {
             it.copy(
                 main = it.main.copy(
@@ -88,7 +141,6 @@ class GridLoadLogic(private val deps: GridAreaDeps) {
                 )
             )
         }
-        loadGridItems(holder.mainState.value.isLandscape)
     }
 
     private fun readGridLayouts(isLandscape: Boolean): LoadedGrid {
@@ -135,7 +187,9 @@ class GridLoadLogic(private val deps: GridAreaDeps) {
         val isOnboardingDone = holder.mainState.value.onboarding.stage == OnboardingStage.COMPLETED
         if (!isFirstOpen || portrait.isEmpty() || !isOnboardingDone) return saved
         return landscapeFromPortrait(portrait, isLeftHanded).also {
-            grid.saveGridItems(it, isLandscape = true)
+            // The groups of a portrait never saved are the default ones, which may not exist yet.
+            val newGroups = if (grid.hasSavedLayout()) emptyList() else it.containerIds()
+            deps.home.save(place = "grid", change = HomeChange(landscape = it, newGroups = newGroups))
         }
     }
 }
