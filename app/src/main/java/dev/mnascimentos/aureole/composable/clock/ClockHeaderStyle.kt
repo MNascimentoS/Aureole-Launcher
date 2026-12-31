@@ -6,12 +6,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import dev.chrisbanes.haze.HazeState
 import dev.mnascimentos.aureole.R
 import dev.mnascimentos.aureole.core.designsystem.utils.glassSurface
 import java.util.Calendar
+import java.util.TimeZone
 
 private const val MORNING_HOUR_START = 5
 private const val MORNING_HOUR_END = 11
@@ -31,9 +33,18 @@ internal fun greetingRes(hour: Int): Int = when (hour) {
     else -> R.string.home_clock_greeting_evening
 }
 
-/** Hour of the day (0–23) at [timeMillis] in the default time zone. */
-internal fun hourOfDay(timeMillis: Long = System.currentTimeMillis()): Int =
-    Calendar.getInstance().apply { this.timeInMillis = timeMillis }.get(Calendar.HOUR_OF_DAY)
+/** Hour of the day (0–23) at [timeMillis] in [timeZone], the default one unless given. */
+internal fun hourOfDay(timeMillis: Long = System.currentTimeMillis(), timeZone: TimeZone = TimeZone.getDefault()): Int =
+    Calendar.getInstance(timeZone).apply { this.timeInMillis = timeMillis }.get(Calendar.HOUR_OF_DAY)
+
+/** Zone of the time the clock writes in a preview, so screenshots come out the same on any machine. */
+internal const val CLOCK_PREVIEW_TIME_ZONE = "UTC"
+
+/** Zone the clock writes the time in: the phone's, or [CLOCK_PREVIEW_TIME_ZONE] in a preview. */
+@Composable
+@ReadOnlyComposable
+internal fun clockTimeZone(): TimeZone =
+    if (LocalInspectionMode.current) TimeZone.getTimeZone(CLOCK_PREVIEW_TIME_ZONE) else TimeZone.getDefault()
 
 /**
  * The greeting the clock shows for the hour of [nowMillis], now by default (the message of a layout with one when no
@@ -43,7 +54,7 @@ internal fun hourOfDay(timeMillis: Long = System.currentTimeMillis()): Int =
 @Composable
 @ReadOnlyComposable
 internal fun currentHourGreeting(nowMillis: Long = System.currentTimeMillis()): String =
-    stringResource(greetingRes(hourOfDay(nowMillis)))
+    stringResource(greetingRes(hourOfDay(nowMillis, clockTimeZone())))
 
 /** Background behind the clock: transparent when off, [surfaceColor] unless a custom [bgColorInt] is set. */
 internal fun resolveClockBgColor(

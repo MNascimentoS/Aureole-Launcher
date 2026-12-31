@@ -20,6 +20,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import dev.mnascimentos.aureole.composable.clock.ClockHeaderUtils
+import dev.mnascimentos.aureole.composable.clock.clockTimeZone
 import dev.mnascimentos.aureole.composable.clock.model.CLOCK_TIME_PATTERN_12H
 import dev.mnascimentos.aureole.composable.clock.model.ClockDateFormat
 import dev.mnascimentos.aureole.composable.clock.model.ClockTimeFormat
@@ -44,6 +45,7 @@ internal fun EditClockTimeTiles(
     modifier: Modifier = Modifier
 ) {
     val locale = LocalConfiguration.current.locales[0]
+    val timeZone = clockTimeZone()
     val is24Hour = DateFormat.is24HourFormat(LocalContext.current)
     val selected = ClockTimeFormat.fromKey(selectedKey)
     TileGrid(
@@ -55,7 +57,7 @@ internal fun EditClockTimeTiles(
         val uses12Hour = option.format == ClockTimeFormat.H12 || (option.format == ClockTimeFormat.SYSTEM && !is24Hour)
         val pattern = if (uses12Hour) CLOCK_TIME_PATTERN_12H else format24
         AureoleCenteredOptionTile(
-            sample = { TileSample(formatClockSample(pattern, locale, nowMillis)) },
+            sample = { TileSample(formatClockSample(pattern, locale, nowMillis, timeZone)) },
             label = stringResource(option.labelRes),
             selected = option.format == selected,
             onClick = { onSelect(option.format.key) },
@@ -74,6 +76,7 @@ internal fun EditClockDateTiles(
     enabled: Boolean = true
 ) {
     val locale = LocalConfiguration.current.locales[0]
+    val timeZone = clockTimeZone()
     val selected = ClockDateFormat.fromKey(selectedKey)
     TileGrid(
         modifier = modifier,
@@ -82,7 +85,7 @@ internal fun EditClockDateTiles(
     ) { option, tileModifier ->
         val pattern = ClockHeaderUtils.resolveClockDatePattern(option.format.storageKey, locale)
         AureoleCenteredOptionTile(
-            sample = { TileSample(formatClockSample(pattern, locale, nowMillis)) },
+            sample = { TileSample(formatClockSample(pattern, locale, nowMillis, timeZone)) },
             label = stringResource(option.labelRes),
             selected = option.format == selected,
             onClick = if (enabled) ({ onSelect(option.format.storageKey) }) else null,

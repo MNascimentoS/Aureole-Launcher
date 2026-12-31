@@ -3,6 +3,7 @@ package dev.mnascimentos.aureole.composable.clock.model
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import java.util.TimeZone
 
 /**
  * 12 h time without a leading zero and with AM/PM ("3:15 PM"). The AM/PM sits a thin
@@ -46,6 +47,13 @@ enum class ClockTimeFormat(val key: String) {
 /** Skeleton of the date format stored under [key]; an unknown key means the full date. */
 fun clockDateSkeleton(key: String): String = ClockDateFormat.fromKey(key).skeleton
 
-/** Text [pattern] produces for [nowMillis] in [locale]; used by the previews on the format tiles. */
-fun formatClockSample(pattern: String, locale: Locale, nowMillis: Long): String =
-    SimpleDateFormat(pattern, locale).format(Date(nowMillis))
+/**
+ * Text [pattern] produces for [nowMillis] in [locale] and [timeZone] (the default one unless given); used by the
+ * previews on the format tiles.
+ */
+fun formatClockSample(
+    pattern: String,
+    locale: Locale,
+    nowMillis: Long,
+    timeZone: TimeZone = TimeZone.getDefault()
+): String = SimpleDateFormat(pattern, locale).apply { this.timeZone = timeZone }.format(Date(nowMillis))
