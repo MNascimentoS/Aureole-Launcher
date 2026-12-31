@@ -10,9 +10,9 @@ import dev.mnascimentos.aureole.core.data.repository.ClockConfigRepository
 import dev.mnascimentos.aureole.core.data.repository.ContainerRepository
 import dev.mnascimentos.aureole.core.data.repository.FavoriteContainerRepository
 import dev.mnascimentos.aureole.core.data.repository.FolderRepository
-import dev.mnascimentos.aureole.core.data.repository.GridRepository
 import dev.mnascimentos.aureole.core.data.repository.SettingsRepository
 import dev.mnascimentos.aureole.core.data.repository.WidgetRepository
+import dev.mnascimentos.aureole.fakes.loadedGridRepository
 import dev.mnascimentos.aureole.feature.home.HomeViewModel
 import dev.mnascimentos.aureole.feature.home.components.onboarding.model.OnboardingUiState
 import dev.mnascimentos.aureole.feature.home.components.overlays.extensions.toggleWidgetStackDots
@@ -58,7 +58,7 @@ class WidgetGroupFlowTest {
     private val context: Application = RuntimeEnvironment.getApplication()
     private val settingsRepository = SettingsRepository(context)
     private val widgetRepository = WidgetRepository(context)
-    private val gridRepository = GridRepository(context)
+    private val gridRepository = loadedGridRepository(context)
     private val viewModels = mutableListOf<HomeViewModel>()
 
     @Before

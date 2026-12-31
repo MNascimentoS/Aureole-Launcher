@@ -68,7 +68,7 @@ import dev.mnascimentos.aureole.feature.home.extensions.withSystemSettings
 import dev.mnascimentos.aureole.feature.home.extensions.withWallpaperSettings
 import dev.mnascimentos.aureole.feature.home.grid.area.GridArea
 import dev.mnascimentos.aureole.feature.home.grid.area.GridAreaDeps
-import dev.mnascimentos.aureole.feature.home.grid.extensions.loadGridItemsNow
+import dev.mnascimentos.aureole.feature.home.grid.area.GridGate
 import dev.mnascimentos.aureole.feature.home.model.AppearanceUiState
 import dev.mnascimentos.aureole.feature.home.model.HomeAreas
 import dev.mnascimentos.aureole.feature.home.model.HomeRepositories
@@ -154,11 +154,14 @@ class HomeViewModel(
     /** The appearance area: the palette and the font picked on the home, with their undos. */
     internal val appearance = AppearanceAreaLogic(areasHolder, appearanceSettings, undoOffers)
 
+    /** Opens once the saved layouts are on screen; what needs them waits for it. */
+    internal val gridGate = GridGate()
+
     /** The groups the groups and grid areas save. */
     private val containerStorage = ContainerRepositoryStorage(containerRepository)
 
     /** The layouts the grid area and the other areas read and save. */
-    internal val gridStorage = GridRepositoryStorage(gridRepository, systemSettings)
+    internal val gridStorage = GridRepositoryStorage(gridRepository, systemSettings, feedback, gridGate)
 
     /** The groups area: app groups and their editor, folders and the favorites of the apps lists. */
     internal val groups = GroupsArea(
@@ -171,7 +174,8 @@ class HomeViewModel(
             links = HomeGroupsLinks(this),
             undo = undoOffers,
             saves = feedback,
-            scope = viewModelScope
+            scope = viewModelScope,
+            gate = gridGate
         )
     )
 
@@ -191,7 +195,12 @@ class HomeViewModel(
                     it.copy(isGridRead = true, hasGridFailed = it.hasGridFailed || !isEveryLayoutRead)
                 }
             },
-            saves = { before -> widgetArea.release.releaseWidgetGroupsLeftOnSave(before) }
+            saves = { before -> widgetArea.release.releaseWidgetGroupsLeftOnSave(before) },
+            gate = gridGate,
+            opened = {
+                loadContainers()
+                loadWidgetSettings()
+            }
         )
     )
 
@@ -208,7 +217,8 @@ class HomeViewModel(
             gridLinks = HomeOnboardingGridLinks(this),
             links = HomeOnboardingLinks(this),
             feedback = feedback,
-            scope = viewModelScope
+            scope = viewModelScope,
+            gate = gridGate
         )
     )
 
@@ -273,10 +283,8 @@ class HomeViewModel(
         clock.start()
         loadSettings()
         observeAppsFlow()
-        // Once, at creation: the first state must hold the saved layout before anything reads it.
-        loadGridItemsNow()
-        loadContainers()
-        loadWidgetSettings()
+        // The groups and the widgets follow, once the saved layouts are on screen.
+        grid.load.openHome()
         syncApps()
     }
 

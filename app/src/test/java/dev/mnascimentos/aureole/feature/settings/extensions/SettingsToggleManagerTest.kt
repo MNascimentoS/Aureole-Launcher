@@ -3,9 +3,9 @@ package dev.mnascimentos.aureole.feature.settings.extensions
 import android.content.Context
 import dev.mnascimentos.aureole.core.data.repository.AppRepository
 import dev.mnascimentos.aureole.core.data.repository.FolderRepository
-import dev.mnascimentos.aureole.core.data.repository.GridRepository
 import dev.mnascimentos.aureole.core.data.repository.SettingsRepository
 import dev.mnascimentos.aureole.core.designsystem.utils.AppMotion
+import dev.mnascimentos.aureole.fakes.loadedGridRepository
 import dev.mnascimentos.aureole.feature.settings.SettingsViewModel
 import dev.mnascimentos.aureole.feature.settings.model.SettingToggle
 import org.junit.Assert.assertEquals
@@ -30,7 +30,7 @@ class SettingsToggleManagerTest {
             settingsRepository = settingsRepository,
             appRepository = AppRepository(context),
             folderRepository = FolderRepository(context),
-            gridRepository = GridRepository(context)
+            gridRepository = loadedGridRepository(context)
         )
     }
 

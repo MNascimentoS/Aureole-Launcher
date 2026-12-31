@@ -12,6 +12,7 @@ import dev.mnascimentos.aureole.feature.home.extensions.HomeAreasHolder
 import dev.mnascimentos.aureole.feature.home.extensions.HomeFeedback
 import dev.mnascimentos.aureole.feature.home.grid.area.GridArea
 import dev.mnascimentos.aureole.feature.home.grid.area.GridAreaDeps
+import dev.mnascimentos.aureole.feature.home.grid.area.GridGate
 import dev.mnascimentos.aureole.feature.home.grid.model.GridItemSpec
 import dev.mnascimentos.aureole.feature.home.grid.model.gridLimitsFor
 import dev.mnascimentos.aureole.feature.home.model.HomeAreas
@@ -23,7 +24,11 @@ import kotlinx.coroutines.CoroutineScope
  * the onboarding rules and its after-update effects, and the onboarding works on the real grid area (over the same
  * fakes), so a task or a preset that changes several areas is checked end to end. The work runs in [scope].
  */
-class OnboardingAreaFixture(scope: CoroutineScope, loadDispatcher: CoroutineDispatcher) {
+class OnboardingAreaFixture(
+    scope: CoroutineScope,
+    loadDispatcher: CoroutineDispatcher,
+    val gate: GridGate = GridGate(isOpen = true),
+) {
     val storage = FakeOnboardingStorage()
     val grid = FakeGridStorage()
     val folders = FakeFolderStorage()
@@ -60,7 +65,8 @@ class OnboardingAreaFixture(scope: CoroutineScope, loadDispatcher: CoroutineDisp
             onboarding = { onboarding.items.completeLayoutOnOwnSave() },
             feedback = feedback,
             scope = scope,
-            loadDispatcher = loadDispatcher
+            loadDispatcher = loadDispatcher,
+            gate = gate
         )
     )
 
@@ -91,7 +97,8 @@ class OnboardingAreaFixture(scope: CoroutineScope, loadDispatcher: CoroutineDisp
             links = links,
             feedback = feedback,
             scope = scope,
-            waits = OnboardingWaits(homePeekMillis = { HOME_PEEK_MILLIS }, homeReturnSettleMillis = { RETURN_MILLIS })
+            waits = OnboardingWaits(homePeekMillis = { HOME_PEEK_MILLIS }, homeReturnSettleMillis = { RETURN_MILLIS }),
+            gate = gate
         )
     ).also { onboarding = it }
 

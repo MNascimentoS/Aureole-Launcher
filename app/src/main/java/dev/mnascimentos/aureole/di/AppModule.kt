@@ -13,6 +13,7 @@ import dev.mnascimentos.aureole.core.data.db.AppInfoDao
 import dev.mnascimentos.aureole.core.data.db.ContainerDao
 import dev.mnascimentos.aureole.core.data.db.FavoriteContainerDao
 import dev.mnascimentos.aureole.core.data.db.FolderDao
+import dev.mnascimentos.aureole.core.data.db.HomeLayoutDao
 import dev.mnascimentos.aureole.core.data.repository.AppRepository
 import dev.mnascimentos.aureole.core.data.repository.ClockConfigRepository
 import dev.mnascimentos.aureole.core.data.repository.ContainerRepository
@@ -20,6 +21,7 @@ import dev.mnascimentos.aureole.core.data.repository.FavoriteContainerRepository
 import dev.mnascimentos.aureole.core.data.repository.FolderRepository
 import dev.mnascimentos.aureole.core.data.repository.GridRepository
 import dev.mnascimentos.aureole.core.data.repository.HomeBackupRepository
+import dev.mnascimentos.aureole.core.data.repository.HomeWriteQueue
 import dev.mnascimentos.aureole.core.data.repository.SettingsRepository
 import dev.mnascimentos.aureole.core.data.repository.WidgetRepository
 import dev.mnascimentos.aureole.core.launch.AndroidLaunchSystem
@@ -42,6 +44,7 @@ import org.koin.core.module.dsl.singleOf
 import org.koin.core.module.dsl.viewModel
 import org.koin.core.module.dsl.viewModelOf
 import org.koin.dsl.module
+import timber.log.Timber
 
 val appModule = module {
     single { AppDatabase.getInstance(androidContext()) }
@@ -49,6 +52,8 @@ val appModule = module {
     single { get<AppDatabase>().containerDao() }
     single { get<AppDatabase>().favoriteContainerDao() }
     single { get<AppDatabase>().folderDao() }
+    single { get<AppDatabase>().homeLayoutDao() }
+    single { HomeWriteQueue() }
 
     single { IconCache(androidContext()) }
     single { AppLauncher(AndroidLaunchSystem(androidContext()), get<TelemetryLogger>()) }
@@ -72,7 +77,7 @@ val appModule = module {
         )
     }
     single<ContainerRepository> { ContainerRepository(get<ContainerDao>(), get<FolderDao>()) }
-    single { GridRepository(androidContext(), get<TelemetryLogger>()) }
+    single { GridRepository(androidContext(), get<TelemetryLogger>(), get<HomeLayoutDao>(), get<HomeWriteQueue>()) }
     single { ClockConfigRepository(androidContext(), get<GridRepository>(), get<SettingsRepository>()) }
     factory {
         HomeRepositories(
@@ -116,7 +121,10 @@ val appModule = module {
     single<DatabaseRecovery> { AppDatabaseRecovery(androidContext()) }
     single {
         val clocks = get<ClockConfigRepository>()
+        val grid = get<GridRepository>()
         HomeBackupRepository(androidContext(), get<AppDatabase>(), onRestored = {
+            // A grid that cannot be read now stays out of memory and is read again when the home comes back.
+            runCatching { grid.reload() }.onFailure { Timber.w(it, "Could not read the restored grid") }
             clocks.reload()
             AppDatabase.markRestored()
         })

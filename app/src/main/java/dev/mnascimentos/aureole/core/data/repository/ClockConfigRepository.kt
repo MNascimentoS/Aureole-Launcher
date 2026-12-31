@@ -57,6 +57,10 @@ class ClockConfigRepository(
      */
     override suspend fun ensureMigrated() {
         if (isLoaded) return
+        // Outside the lock, which a restore also takes: the grid may take long to be read.
+        if (!withContext(Dispatchers.IO) { prefs.getBoolean(KEY_MIGRATED_FROM_GLOBALS, false) }) {
+            gridRepository.loadToMigrateClocks()
+        }
         migrationLock.withLock {
             if (isLoaded) return
             withContext(Dispatchers.IO) {
@@ -79,6 +83,7 @@ class ClockConfigRepository(
     }
 
     private fun migrateFromGlobals() {
+        check(gridRepository.isLoaded) { "The clocks of the home are not known yet" }
         val clockIds = gridRepository.currentClockItemIds(settingsRepository.system.isLeftHandedMode)
         val globalJson = gson.toJson(defaultConfig())
         prefs.edit(commit = true) {
@@ -134,6 +139,11 @@ class ClockConfigRepository(
 }
 
 private const val KEY_CONFIG_PREFIX = "clock_config_"
+
+/** The clocks to migrate are the ones of the saved grid. When it cannot be read, the next start tries again. */
+private suspend fun GridRepository.loadToMigrateClocks() {
+    runCatching { load() }.onFailure { Timber.tag(TAG).w(it, "Could not read the grid to migrate the clocks") }
+}
 
 private fun keyOf(itemId: String) = KEY_CONFIG_PREFIX + itemId
 

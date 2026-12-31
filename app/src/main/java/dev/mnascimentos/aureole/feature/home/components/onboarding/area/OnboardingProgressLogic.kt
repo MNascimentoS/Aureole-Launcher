@@ -16,8 +16,9 @@ class OnboardingProgressLogic(private val deps: OnboardingAreaDeps, private val 
     /**
      * Loads the stored progress on every resume. The in-memory state wins unless the stored one changed
      * outside the home (for example, Settings restarting the tour), so transient flags survive a resume.
+     * Waits for the saved layouts: only they tell a fresh install from a home already built.
      */
-    fun syncOnboarding() {
+    fun syncOnboarding() = deps.gate.whenOpen {
         val isDefaultLauncher = deps.storage.isDefaultLauncher()
         val saved = deps.storage.readProgress()
         val stored = saved ?: resolveFirstProgress()

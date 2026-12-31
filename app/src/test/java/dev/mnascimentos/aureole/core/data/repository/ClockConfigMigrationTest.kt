@@ -6,6 +6,7 @@ import dev.mnascimentos.aureole.core.data.model.LauncherItemState
 import dev.mnascimentos.aureole.core.data.model.LauncherItemType
 import dev.mnascimentos.aureole.core.designsystem.theme.model.FONT_KEY_LAUNCHER
 import dev.mnascimentos.aureole.core.designsystem.theme.model.FONT_KEY_SERIF
+import dev.mnascimentos.aureole.fakes.loadedGridRepository
 import dev.mnascimentos.aureole.feature.home.grid.GridDefaults
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
@@ -46,7 +47,7 @@ class ClockConfigMigrationTest {
         context = RuntimeEnvironment.getApplication()
         context.getSharedPreferences(ClockConfigRepository.PREFS_NAME, Context.MODE_PRIVATE).edit().clear().commit()
         settingsRepository = SettingsRepository(context)
-        gridRepository = GridRepository(context)
+        gridRepository = loadedGridRepository(context)
         gridRepository.resetToDefault()
         settingsRepository.clock.resetClockSettings()
     }

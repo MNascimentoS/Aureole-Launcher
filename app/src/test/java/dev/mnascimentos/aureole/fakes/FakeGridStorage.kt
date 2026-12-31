@@ -4,6 +4,7 @@ import dev.mnascimentos.aureole.core.data.model.LauncherItemState
 import dev.mnascimentos.aureole.core.data.repository.GridReadResult
 import dev.mnascimentos.aureole.core.data.repository.GridSource
 import dev.mnascimentos.aureole.core.data.repository.GridStorage
+import kotlinx.coroutines.Deferred
 
 /**
  * The saved layouts in memory: [portrait] and [landscape] are read back with [source]; every save and read is
@@ -24,6 +25,13 @@ class FakeGridStorage(
     val reads = mutableListOf<Boolean>()
     var resets = 0
         private set
+
+    /** What the first read of the layouts waits for; none by default. */
+    var loading: Deferred<Unit>? = null
+
+    override suspend fun load() {
+        loading?.await()
+    }
 
     override fun readGridItems(isLandscape: Boolean, isLeftHanded: Boolean): GridReadResult {
         reads += isLandscape

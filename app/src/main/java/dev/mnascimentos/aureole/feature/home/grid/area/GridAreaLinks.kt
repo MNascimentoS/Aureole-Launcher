@@ -61,3 +61,8 @@ fun interface GridReadLinks {
 fun interface GridSaveLinks {
     fun releaseWidgetGroupsLeftOnSave(before: List<LauncherItemState>)
 }
+
+/** What the home reads as soon as the saved layouts are on screen for the first time: the groups and the widgets. */
+fun interface GridOpenedLinks {
+    fun readWhatTheGridHolds()
+}

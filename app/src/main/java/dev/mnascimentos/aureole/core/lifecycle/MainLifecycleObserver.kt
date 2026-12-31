@@ -38,8 +38,10 @@ class MainLifecycleObserver(
         val versionName = getAppVersionName(context)
         // Before release notes: they stay hidden while the onboarding runs.
         viewModel.syncOnboarding()
-        viewModel.onReturnedToHome()
-        viewModel.checkReleaseNotes(versionCode, versionName)
+        viewModel.gridGate.whenOpen {
+            viewModel.onReturnedToHome()
+            viewModel.checkReleaseNotes(versionCode, versionName)
+        }
         onResumed()
     }
 

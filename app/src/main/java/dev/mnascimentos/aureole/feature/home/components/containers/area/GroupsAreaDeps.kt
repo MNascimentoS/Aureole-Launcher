@@ -7,11 +7,13 @@ import dev.mnascimentos.aureole.core.data.repository.GroupPrefs
 import dev.mnascimentos.aureole.feature.home.extensions.HomeAreasHolder
 import dev.mnascimentos.aureole.feature.home.extensions.HomeSaves
 import dev.mnascimentos.aureole.feature.home.extensions.HomeUndoOffers
+import dev.mnascimentos.aureole.feature.home.grid.area.GridGate
 import kotlinx.coroutines.CoroutineScope
 
 /**
  * What every part of the groups area works with: the areas of [holder]; the groups, folders, favorites and group
- * settings it saves; the other areas ([links]); its undos ([undo]) and writes ([saves]); and the [scope] of its reads.
+ * settings it saves; the other areas ([links]); its undos ([undo]) and writes ([saves]); the [scope] of its reads;
+ * and the [gate] that opens once the saved layouts are on screen.
  */
 data class GroupsAreaDeps(
     val holder: HomeAreasHolder,
@@ -23,4 +25,5 @@ data class GroupsAreaDeps(
     val undo: HomeUndoOffers,
     val saves: HomeSaves,
     val scope: CoroutineScope,
+    val gate: GridGate = GridGate(isOpen = true),
 )

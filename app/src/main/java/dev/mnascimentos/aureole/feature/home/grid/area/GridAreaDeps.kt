@@ -13,7 +13,8 @@ import kotlinx.coroutines.CoroutineScope
  * What every part of the grid area works with: the areas of [holder]; the layouts it reads and saves ([grid]) and
  * the groups a quick button lives in ([containers]); the other areas ([links], [onboarding]); the snackbar
  * ([feedback]); the [scope] of its work, the [loadDispatcher] that reads the layouts off the main thread, who learns
- * when they were read ([reads]) and who lets go what a saved edit took ([saves]).
+ * when they were read ([reads]) and who lets go what a saved edit took ([saves]); the [gate] that opens once the saved
+ * layouts are on screen, and what the home reads right after that ([opened]).
  */
 data class GridAreaDeps(
     val holder: HomeAreasHolder,
@@ -26,6 +27,8 @@ data class GridAreaDeps(
     val loadDispatcher: CoroutineDispatcher,
     val reads: GridReadLinks = GridReadLinks {},
     val saves: GridSaveLinks = GridSaveLinks {},
+    val gate: GridGate = GridGate(isOpen = true),
+    val opened: GridOpenedLinks = GridOpenedLinks {},
 )
 
 /** Saves [items] as the layout on screen in [state], unless the grid is being edited (its save comes later). */

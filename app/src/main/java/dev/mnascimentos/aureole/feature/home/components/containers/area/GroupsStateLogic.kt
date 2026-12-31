@@ -12,7 +12,7 @@ class GroupsStateLogic(private val deps: GroupsAreaDeps) {
     private val holder get() = deps.holder
 
     /** Reads the saved groups; a group on the grid that was never saved is created with the initial values. */
-    fun loadContainers() {
+    fun loadContainers() = deps.gate.whenOpen {
         deps.scope.launch {
             val panelsMap = deps.containers.getAllContainers().associateBy { it.id }.toMutableMap()
             val state = holder.mainState.value

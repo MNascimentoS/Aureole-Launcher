@@ -12,9 +12,9 @@ import dev.mnascimentos.aureole.core.data.repository.ClockConfigRepository
 import dev.mnascimentos.aureole.core.data.repository.ContainerRepository
 import dev.mnascimentos.aureole.core.data.repository.FavoriteContainerRepository
 import dev.mnascimentos.aureole.core.data.repository.FolderRepository
-import dev.mnascimentos.aureole.core.data.repository.GridRepository
 import dev.mnascimentos.aureole.core.data.repository.SettingsRepository
 import dev.mnascimentos.aureole.core.data.repository.WidgetRepository
+import dev.mnascimentos.aureole.fakes.loadedGridRepository
 import dev.mnascimentos.aureole.feature.home.HomeViewModel
 import dev.mnascimentos.aureole.feature.home.components.widgets.model.getWidgetIdsForStack
 import dev.mnascimentos.aureole.feature.home.model.HomeRepositories
@@ -48,8 +48,12 @@ class WidgetHostManagerTest {
                 folderRepository = FolderRepository(context),
                 favoriteContainerRepository = FavoriteContainerRepository(context, settingsRepository),
                 containerRepository = ContainerRepository(context),
-                gridRepository = GridRepository(context),
-                clockConfigRepository = ClockConfigRepository(context, GridRepository(context), settingsRepository),
+                gridRepository = loadedGridRepository(context),
+                clockConfigRepository = ClockConfigRepository(
+                    context,
+                    loadedGridRepository(context),
+                    settingsRepository
+                ),
             )
         )
         appWidgetHost = object : AppWidgetHost(context, 1024) {

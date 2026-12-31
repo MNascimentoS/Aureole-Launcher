@@ -11,6 +11,7 @@ import dev.mnascimentos.aureole.feature.home.components.onboarding.extensions.on
 import dev.mnascimentos.aureole.feature.home.components.onboarding.model.OnboardingUiState
 import dev.mnascimentos.aureole.feature.home.extensions.HomeAreasHolder
 import dev.mnascimentos.aureole.feature.home.extensions.HomeFeedback
+import dev.mnascimentos.aureole.feature.home.grid.area.GridGate
 import dev.mnascimentos.aureole.feature.home.grid.area.updateMain
 import kotlinx.coroutines.CoroutineScope
 import dev.mnascimentos.aureole.feature.home.components.onboarding.extensions.homeReturnSettleMillis as systemReturnSettleMillis
@@ -19,7 +20,8 @@ import dev.mnascimentos.aureole.feature.home.components.onboarding.extensions.ho
  * What every part of the onboarding works with: the areas of [holder]; the progress and settings it keeps
  * ([storage]); the layouts ([grid]), groups ([containers]), favorites ([favorites]), group settings ([groupPrefs])
  * and clock looks ([clockConfigs]) a task or a preset writes; the other areas ([gridLinks], [links]); the snackbar
- * ([feedback]), the [scope] of its work and the [waits] of the home peek and the return to the home.
+ * ([feedback]), the [scope] of its work and the [waits] of the home peek and the return to the home; and
+ * the [gate] that opens once the saved layouts are on screen.
  */
 data class OnboardingAreaDeps(
     val holder: HomeAreasHolder,
@@ -34,6 +36,7 @@ data class OnboardingAreaDeps(
     val feedback: HomeFeedback,
     val scope: CoroutineScope,
     val waits: OnboardingWaits = OnboardingWaits(),
+    val gate: GridGate = GridGate(isOpen = true),
 )
 
 /**
