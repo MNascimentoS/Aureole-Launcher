@@ -172,7 +172,8 @@ val coverageFileFilter = listOf(
     "dev/mnascimentos/aureole/data/db/*",
     "**/ComposableSingletons*.*",
     "**/*Preview*.*",
-    // ViewModels and their extension files are not measured: their Robolectric tests were removed as flaky.
+    // Only the ViewModel classes (and the Settings ViewModel extension files) are not measured: their Robolectric
+    // tests were removed as flaky. The HomeViewModel areas (`**/area/*`, HomeAreasHolder, HomeFeedback) ARE measured.
     "**/*ViewModel*.*"
 )
 

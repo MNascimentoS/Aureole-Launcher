@@ -11,7 +11,7 @@ import dev.mnascimentos.aureole.core.data.model.resolveClockLayout
  * plus the clock editor notice. It has its own preferences file; the keys came from the old settings file
  * ([SettingsAreaMigration]).
  */
-class ClockSettings(private val context: Context) {
+class ClockSettings(private val context: Context) : ClockLookStorage {
 
     internal val prefs: SharedPreferences
         get() = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
@@ -86,6 +86,47 @@ class ClockSettings(private val context: Context) {
             remove(KEY_CLOCK_TEXT_COLOR_REF)
             removeClockCardAndSize()
         }
+    }
+
+    override fun saveClockLook(config: ClockConfig) {
+        clockStyle = config.style
+        clockCustomGreeting = config.customGreeting
+        clockMessage = config.message
+        clockAlignment = config.alignment
+        clockFontFamily = config.fontFamily
+        clockFontBold = config.isFontBold
+        clockTextSize = config.textSize
+        clockTimeFormat = config.timeFormat
+        clockDateFormat = config.dateFormat
+        clockTextColor = config.textColor
+        clockBackgroundColor = config.backgroundColor
+        clockTextColorRef = config.textColorRef
+        clockBackgroundColorRef = config.backgroundColorRef
+        clockCardFill = config.cardFill
+    }
+
+    /** Resets the look and reads it back field by field, as saved (no old-font migration, no card fill). */
+    override fun resetClockLook(): ClockConfig {
+        resetClockSettings()
+        return ClockConfig(
+            style = clockStyle,
+            customGreeting = clockCustomGreeting,
+            message = clockMessage,
+            alignment = clockAlignment,
+            fontFamily = clockFontFamily,
+            isFontBold = clockFontBold,
+            textSize = clockTextSize,
+            timeFormat = clockTimeFormat,
+            dateFormat = clockDateFormat,
+            textColor = clockTextColor,
+            backgroundColor = clockBackgroundColor,
+            textColorRef = clockTextColorRef,
+            backgroundColorRef = clockBackgroundColorRef
+        )
+    }
+
+    override fun dismissClockSaveHint() {
+        isClockSaveHintDismissed = true
     }
 
     companion object {

@@ -2,8 +2,6 @@ package dev.mnascimentos.aureole.feature.home.grid.extensions
 
 import dev.mnascimentos.aureole.core.data.model.LauncherItemState
 import dev.mnascimentos.aureole.core.data.model.LauncherItemType
-import dev.mnascimentos.aureole.core.data.model.OnboardingStage
-import dev.mnascimentos.aureole.feature.home.HomeViewModel
 import dev.mnascimentos.aureole.feature.home.grid.GridDefaults
 import dev.mnascimentos.aureole.feature.home.grid.GridEngineUtils
 import dev.mnascimentos.aureole.feature.home.grid.model.GridLimits
@@ -47,22 +45,4 @@ private fun placeInLargestSlot(item: LauncherItemState, items: List<LauncherItem
     ) ?: return emptyList()
     val (colSpan, rowSpan, slot) = found
     return listOf(item.copy(col = slot.first, row = slot.second, colSpan = colSpan, rowSpan = rowSpan))
-}
-
-/**
- * The first time the landscape opens after the onboarding (its layout is empty or was never saved) while
- * the portrait home has items, the landscape is built from them and saved. A layout saved with items is
- * never touched. Only once the onboarding is done: while it runs the user is still building the home.
- */
-internal fun HomeViewModel.orFirstLandscapeLayout(
-    saved: List<LauncherItemState>,
-    portrait: List<LauncherItemState>,
-    isLeftHanded: Boolean
-): List<LauncherItemState> {
-    val isFirstOpen = saved.isEmpty() || !getGridRepository().hasSavedLandscapeLayout()
-    val isOnboardingDone = uiState.value.onboarding.stage == OnboardingStage.COMPLETED
-    if (!isFirstOpen || portrait.isEmpty() || !isOnboardingDone) return saved
-    return landscapeFromPortrait(portrait, isLeftHanded).also {
-        getGridRepository().saveGridItems(it, isLandscape = true)
-    }
 }

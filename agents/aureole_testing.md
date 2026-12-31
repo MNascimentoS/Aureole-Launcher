@@ -24,7 +24,7 @@ Before finishing complex changes, validate using:
 ## 3.1 CI gates on the Play path
 - In `deploy_internal.yml`, lint, detekt, `validateDebugScreenshotTest` and the release build block the deploy: none of them has `continue-on-error`. Screenshots tolerate up to **0.1%** of difference.
 - `./gradlew bundleRelease` needs the release keystore and its three variables (`verifyReleaseSigning` lists what is missing, without values); `assembleRelease` is unaffected.
-- Upload to Play needs the GitHub secret `RELEASE_CERT_SHA256`: the Fastfile reads the AAB certificate and aborts if its SHA-256 differs or is the debug one.
+- Before the upload to Play, the Fastfile reads the AAB certificate and aborts if it is the debug one.
 
 ## 4. Coverage Rules
 - The build fails below **85% line coverage**, **70% instruction coverage** or **60% logic branch coverage**.
@@ -45,6 +45,7 @@ Before finishing complex changes, validate using:
 - Booting `HomeViewModel` or `SettingsViewModel` under Robolectric (real repositories, Room, prefs, IO threads) produced flaky tests and hung builds. **New ViewModel logic must be written as pure functions or extensions** (in `model/` or `extensions/`) **and tested as plain JVM tests**, without creating the ViewModel and without Robolectric.
 - A ViewModel does not need its own unit test (Robolectric in CI made them flaky). Any logic that must be tested lives **outside the ViewModel** (repository, use case, manager or pure function in `model/`/`extensions/`) and has its own unit test. <!-- verifica: logica-testada -->
 - Keep in the ViewModel only the wiring (collect a flow, call a pure function, save through a repository). Repositories are tested on their own; screens with Compose UI tests or screenshots.
+- `HomeViewModel` follows this: its logic lives in area classes (`ClockAreaLogic`, `WidgetArea`, `GroupsArea`, `GridArea`, `OnboardingArea`, … in `area/` folders, built on `HomeAreasHolder` and storage ports with fakes in `src/test/.../fakes/`), each tested on the JVM and **measured by JaCoCo with the same floors as the rest of the project**. Only the ViewModel classes themselves stay out of the coverage report. Keep each area class at ≤ 10 functions and files under 500 lines (800 for tests).
 - Existing ViewModel tests stay while they are stable. A ViewModel test that fails intermittently is not retried or relaxed: replace it with a JVM test of the same logic (extracting the logic if needed) and delete it.
 
 ## 7. Database Versions Need a Migration

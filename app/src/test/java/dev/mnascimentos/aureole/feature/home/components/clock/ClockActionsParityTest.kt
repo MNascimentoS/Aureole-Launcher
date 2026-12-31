@@ -123,7 +123,7 @@ class ClockActionsParityTest {
     @Test
     fun `editing a clock of the grid changes only its own config`() {
         val vm = createViewModel()
-        vm.updateClockState { it.copy(clockConfigs = mapOf(CLOCK_ID to ClockConfig())) }
+        vm.areasHolder.updateClockState { it.copy(clockConfigs = mapOf(CLOCK_ID to ClockConfig())) }
 
         vm.openEditClockBottomSheet(CLOCK_ID)
         vm.updateClockStyle(STYLE)

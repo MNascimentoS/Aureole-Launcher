@@ -34,7 +34,7 @@ Exemplo: `clockTextColorRef` em `M/core/data/repository/ClockSettings.kt`. Cada 
 1. Constante `KEY_X` e `DEFAULT_X` no `companion object` da classe da área.
 2. Propriedade `var x: T get() = prefs.getX(KEY_X, DEFAULT_X) set(v) = prefs.edit { putX(KEY_X, v) }`.
 3. Se o reset deve limpar: `resetClockSettings` ou `performFactoryReset`/`LocalDataWiper`. Arquivo de prefs novo: entra em `PreferencesSnapshot.files` (o Reset e a cópia da home vêm dessa lista; o teste cobra) e em `SettingsAreaMigration.areaPrefsNames` (regras de backup). Chave antiga que muda de arquivo: `SettingsAreaMigration` (copia, confere, marca, limpa) e teste por chave.
-4. Exponha pelo UiState da área (`ClockUiState`, `GroupsUiState`, … ou `SettingsUiState`), lendo no ViewModel (ex.: `clock/extensions/HomeViewModelClockSheetExt.kt`).
+4. Exponha pelo UiState da área (`ClockUiState`, `GroupsUiState`, … ou `SettingsUiState`), lendo na classe da área, não no ViewModel (ex.: `ClockAreaLogic`; teste em JVM puro com os fakes de `test/.../fakes/`).
 5. Cor do usuário: guarde `ThemeColorRef.toJson()`, leia com `parseThemeColorRef` (teste `ThemeColorRefTest`). Classe própria de prefs: `OnboardingPreferences.kt` + `OnboardingPreferencesTest`.
 
 ## Novo screenshot test

@@ -1,0 +1,26 @@
+package dev.mnascimentos.aureole.feature.home.components.containers.area
+
+import dev.mnascimentos.aureole.core.data.repository.ContainerStorage
+import dev.mnascimentos.aureole.core.data.repository.FavoritesStorage
+import dev.mnascimentos.aureole.core.data.repository.FolderStorage
+import dev.mnascimentos.aureole.core.data.repository.GroupPrefs
+import dev.mnascimentos.aureole.feature.home.extensions.HomeAreasHolder
+import dev.mnascimentos.aureole.feature.home.extensions.HomeSaves
+import dev.mnascimentos.aureole.feature.home.extensions.HomeUndoOffers
+import kotlinx.coroutines.CoroutineScope
+
+/**
+ * What every part of the groups area works with: the areas of [holder]; the groups, folders, favorites and group
+ * settings it saves; the other areas ([links]); its undos ([undo]) and writes ([saves]); and the [scope] of its reads.
+ */
+data class GroupsAreaDeps(
+    val holder: HomeAreasHolder,
+    val containers: ContainerStorage,
+    val folders: FolderStorage,
+    val favorites: FavoritesStorage,
+    val prefs: GroupPrefs,
+    val links: GroupsAreaLinks,
+    val undo: HomeUndoOffers,
+    val saves: HomeSaves,
+    val scope: CoroutineScope,
+)

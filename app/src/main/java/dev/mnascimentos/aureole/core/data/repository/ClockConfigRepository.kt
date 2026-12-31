@@ -32,7 +32,7 @@ class ClockConfigRepository(
     private val context: Context,
     private val gridRepository: GridRepository,
     private val settingsRepository: SettingsRepository,
-) {
+) : ClockConfigStorage {
     private val gson = Gson()
     private val migrationLock = Mutex()
     private val writeLock = Mutex()
@@ -45,17 +45,17 @@ class ClockConfigRepository(
     private val _configs = MutableStateFlow<Map<String, ClockConfig>>(emptyMap())
 
     /** Every saved clock config by grid item id; filled by the first read or write. */
-    val configs: StateFlow<Map<String, ClockConfig>> = _configs.asStateFlow()
+    override val configs: StateFlow<Map<String, ClockConfig>> = _configs.asStateFlow()
 
     /** The look a new clock starts with: the clock look in the settings. */
-    fun defaultConfig(): ClockConfig = settingsRepository.clock.globalClockConfig()
+    override fun defaultConfig(): ClockConfig = settingsRepository.clock.globalClockConfig()
 
     /**
      * Copies the settings clock look to every clock of the current layouts, once per install. Later calls (and a new
      * install, whose flag is saved on the first run) change nothing. A clock that already has a config keeps it.
      * Runs off the main thread; when it fails the flag is not saved, so the next start tries again.
      */
-    suspend fun ensureMigrated() {
+    override suspend fun ensureMigrated() {
         if (isLoaded) return
         migrationLock.withLock {
             if (isLoaded) return
@@ -103,14 +103,14 @@ class ClockConfigRepository(
      * Saves the config of the clock [itemId]. The [configs] change at once, in call order; the file then gets the
      * newest config of the clock, so a slower earlier write never overwrites a later one.
      */
-    suspend fun save(itemId: String, config: ClockConfig) {
+    override suspend fun save(itemId: String, config: ClockConfig) {
         ensureMigrated()
         _configs.update { it + (itemId to config) }
         persist(itemId)
     }
 
     /** Deletes the config of the clock [itemId] only. */
-    suspend fun remove(itemId: String) {
+    override suspend fun remove(itemId: String) {
         ensureMigrated()
         _configs.update { it - itemId }
         persist(itemId)

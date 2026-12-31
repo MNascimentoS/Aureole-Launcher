@@ -8,7 +8,7 @@ import androidx.core.content.edit
  * The system side of the settings: left-handed mode, the in-app update and the last version whose notes were
  * seen. It has its own preferences file; the keys came from the old settings file ([SettingsAreaMigration]).
  */
-class SystemSettings(private val context: Context) {
+class SystemSettings(private val context: Context) : ReleaseNotesStorage {
 
     internal val prefs: SharedPreferences
         get() = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
@@ -21,12 +21,12 @@ class SystemSettings(private val context: Context) {
         get() = prefs.getBoolean(KEY_IN_APP_UPDATE_ENABLED, true)
         set(value) = prefs.edit { putBoolean(KEY_IN_APP_UPDATE_ENABLED, value) }
 
-    var lastSeenVersionCode: Int
+    override var lastSeenVersionCode: Int
         get() = prefs.getInt(KEY_LAST_SEEN_VERSION_CODE, 0)
         set(value) = prefs.edit { putInt(KEY_LAST_SEEN_VERSION_CODE, value) }
 
     /** "x.y.z" of the last release note seen (opened on its own or skipped); null before any. */
-    var lastSeenReleaseNotesVersion: String?
+    override var lastSeenReleaseNotesVersion: String?
         get() = prefs.getString(KEY_LAST_SEEN_RELEASE_NOTES_VERSION, null)
         set(value) = prefs.edit { putString(KEY_LAST_SEEN_RELEASE_NOTES_VERSION, value) }
 
